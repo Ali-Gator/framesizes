@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-146**
+_Next id:_ **BL-147**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -103,7 +103,7 @@ when to add and when to fold items in.
   but not for `store/opera/*.png`; a re-render at another viewport or scale writes the wrong size
   unnoticed, and Opera's form wants 612 × 408 (at most 800 × 600), non-interlaced.
   _Refs:_ `apps/extension/store/opera/`, `scripts/render-store-graphics.ts` · _Status:_ open — t28-opera-extension review, 2026-11-28
-- **[BL-147] X1 stays in pin mode for Opera installs until the go-live edit** — Opera add-ons
+- **[BL-146] X1 stays in pin mode for Opera installs until the go-live edit** — Opera add-ons
   assigns the id when it publishes the listing, so between publication and the edit that sets
   `OPERA_EXTENSION_ID` and `OPERA_STORE_URL` the pin poll never asks the Opera id. A visitor who
   pins it stays in pin mode; "Already pinned?" is the way out. Ship the two values the day the
