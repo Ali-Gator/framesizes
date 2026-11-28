@@ -78,14 +78,14 @@ export function OperaPinPicture({ label, dir = "ltr" }: { label: string; dir?: "
           {/* Tab strip */}
           <rect width="880" height="400" fill="#e4e7ec" />
           <circle cx="22" cy="20" r="8" fill="none" stroke="#7c8590" strokeWidth="3" />
-          <rect x="48" y="7" width="232" height="28" rx="8" fill="#fff" />
+          <rect x="48" y="7" width="248" height="28" rx="8" fill="#fff" />
           <path
-            d="M258 18 l6 6 M264 18 l-6 6"
+            d="M274 18 l6 6 M280 18 l-6 6"
             stroke={GREY}
             strokeWidth="1.3"
             strokeLinecap="round"
           />
-          <path d="M294 21 h12 M300 15 v12" stroke={GREY} strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M310 21 h12 M316 15 v12" stroke={GREY} strokeWidth="1.5" strokeLinecap="round" />
           <g fill="none" stroke={GREY} strokeWidth="1.2">
             <path d="M760 20 h12" />
             <rect x="806" y="14" width="11" height="11" />
