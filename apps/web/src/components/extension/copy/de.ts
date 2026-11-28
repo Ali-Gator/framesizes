@@ -70,20 +70,18 @@ export const de = {
   },
   faq: {
     title: "Fragen",
-    items: [
-      {
-        q: "Funktioniert sie in jedem Shop?",
-        a: "Auf jeder Seite mit einem Bild, auf das Sie mit der rechten Maustaste klicken können. Nennt die Seite keine Größe, geben Sie Breite und Höhe selbst ein.",
-      },
-      {
-        q: "Warum ist die Schaltfläche nicht in meiner Symbolleiste?",
-        a: "Chrome legt neue Erweiterungen hinter die Puzzleteil-Schaltfläche. Pinnen Sie sie einmal an, dann bleibt sie in der Symbolleiste.",
-      },
-      {
-        q: "In welchen Browsern läuft sie?",
-        a: "In Chrome 116 oder neuer oder in Microsoft Edge 116 oder neuer, auf einem Computer. Sie öffnet sich in der Seitenleiste des Browsers.",
-      },
-    ],
+    shops: {
+      q: "Funktioniert sie in jedem Shop?",
+      a: "Auf jeder Seite mit einem Bild, auf das Sie mit der rechten Maustaste klicken können. Nennt die Seite keine Größe, geben Sie Breite und Höhe selbst ein.",
+    },
+    button: {
+      q: "Warum ist die Schaltfläche nicht in meiner Symbolleiste?",
+      a: "Chrome legt neue Erweiterungen hinter die Puzzleteil-Schaltfläche. Pinnen Sie sie einmal an, dann bleibt sie in der Symbolleiste.",
+    },
+    browsers: {
+      q: "In welchen Browsern läuft sie?",
+      a: "In Chrome 116 oder neuer, in Microsoft Edge 116 oder neuer oder in Opera 102 oder neuer, auf einem Computer. Sie öffnet sich in der Seitenleiste des Browsers.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const de = {
     },
     faqButton:
       "Edge legt neue Erweiterungen hinter die Puzzleteil-Schaltfläche. Pinnen Sie sie einmal an, dann bleibt sie in der Symbolleiste.",
+  },
+  opera: {
+    answer:
+      "Klicken Sie in der Opera-Symbolleiste auf die Schaltfläche der Erweiterung, um die Seitenleiste zu öffnen und eine Bilderwand zu planen. Klicken Sie in einem beliebigen Shop mit der rechten Maustaste auf ein Poster und wählen Sie „Try on my wall“, um es in echter Größe an Ihre Wand zu hängen.",
+    store: "Bei Opera add-ons herunterladen",
+    pin: {
+      text: "Opera legt neue Erweiterungen hinter die Würfel-Schaltfläche. Klicken Sie oben rechts in Opera auf den Würfel (1) und dann auf die Pinnnadel (2) neben Gallery Wall Layout Generator. Danach bleibt die Schaltfläche in der Symbolleiste.",
+      picture:
+        "Die Opera-Symbolleiste: Die Würfel-Schaltfläche, markiert mit 1, öffnet das Menü „Erweiterungen“, und die Pinnnadel neben Gallery Wall Layout Generator ist mit 2 markiert",
+    },
+    faqButton:
+      "Opera legt neue Erweiterungen hinter die Würfel-Schaltfläche. Pinnen Sie sie einmal an, dann bleibt sie in der Symbolleiste.",
   },
   chrome: {
     extensions: "Erweiterungen",

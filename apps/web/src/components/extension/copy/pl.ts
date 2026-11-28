@@ -70,20 +70,18 @@ export const pl = {
   },
   faq: {
     title: "Pytania",
-    items: [
-      {
-        q: "Czy działa w każdym sklepie?",
-        a: "Na każdej stronie z obrazem, który można kliknąć prawym przyciskiem myszy. Jeśli strona nie podaje rozmiaru, wpisz szerokość i wysokość samodzielnie.",
-      },
-      {
-        q: "Dlaczego przycisku nie ma na moim pasku narzędzi?",
-        a: "Chrome chowa nowe rozszerzenia za przyciskiem z elementem układanki. Przypnij je raz, a przycisk zostanie na pasku narzędzi.",
-      },
-      {
-        q: "W jakich przeglądarkach działa?",
-        a: "W Chrome 116 lub nowszym albo w Microsoft Edge 116 lub nowszym, na komputerze. Otwiera się w panelu bocznym przeglądarki.",
-      },
-    ],
+    shops: {
+      q: "Czy działa w każdym sklepie?",
+      a: "Na każdej stronie z obrazem, który można kliknąć prawym przyciskiem myszy. Jeśli strona nie podaje rozmiaru, wpisz szerokość i wysokość samodzielnie.",
+    },
+    button: {
+      q: "Dlaczego przycisku nie ma na moim pasku narzędzi?",
+      a: "Chrome chowa nowe rozszerzenia za przyciskiem z elementem układanki. Przypnij je raz, a przycisk zostanie na pasku narzędzi.",
+    },
+    browsers: {
+      q: "W jakich przeglądarkach działa?",
+      a: "W Chrome 116 lub nowszym, w Microsoft Edge 116 lub nowszym albo w Operze 102 lub nowszej, na komputerze. Otwiera się w panelu bocznym przeglądarki.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const pl = {
     },
     faqButton:
       "Edge chowa nowe rozszerzenia za przyciskiem z elementem układanki. Przypnij je raz, a przycisk zostanie na pasku narzędzi.",
+  },
+  opera: {
+    answer:
+      "Kliknij przycisk rozszerzenia na pasku narzędzi Opery, aby otworzyć panel boczny i zaplanować ścianę z obrazami. W dowolnym sklepie kliknij plakat prawym przyciskiem myszy i wybierz „Try on my wall”, aby powiesić go na swojej ścianie w prawdziwym rozmiarze.",
+    store: "Pobierz z Opera add-ons",
+    pin: {
+      text: "Opera trzyma nowe rozszerzenia za przyciskiem z kostką. Kliknij kostkę (1) w prawym górnym rogu Opery, a potem pinezkę (2) obok Gallery Wall Layout Generator. Jego przycisk zostanie na pasku narzędzi.",
+      picture:
+        "Pasek narzędzi Opery: przycisk z kostką, oznaczony cyfrą 1, otwiera menu Rozszerzenia, a pinezka obok Gallery Wall Layout Generator jest oznaczona cyfrą 2",
+    },
+    faqButton:
+      "Opera chowa nowe rozszerzenia za przyciskiem z kostką. Przypnij je raz, a przycisk zostanie na pasku narzędzi.",
   },
   chrome: {
     extensions: "Rozszerzenia",

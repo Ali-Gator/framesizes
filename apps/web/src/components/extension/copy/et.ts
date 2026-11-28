@@ -70,20 +70,18 @@ export const et = {
   },
   faq: {
     title: "Küsimused",
-    items: [
-      {
-        q: "Kas see töötab igas poes?",
-        a: "Igal lehel, kus on pilt, millel saate paremklõpsata. Kui leht suurust ei näita, sisestage laius ja kõrgus ise.",
-      },
-      {
-        q: "Miks nuppu mu tööriistaribal pole?",
-        a: "Chrome paneb uued laiendused pusletüki nupu taha. Kinnitage see üks kord ja see jääb tööriistaribale.",
-      },
-      {
-        q: "Millistes brauserites see töötab?",
-        a: "Chrome 116 või uuemas või Microsoft Edge 116 või uuemas, arvutis. See avaneb brauseri külgpaneelil.",
-      },
-    ],
+    shops: {
+      q: "Kas see töötab igas poes?",
+      a: "Igal lehel, kus on pilt, millel saate paremklõpsata. Kui leht suurust ei näita, sisestage laius ja kõrgus ise.",
+    },
+    button: {
+      q: "Miks nuppu mu tööriistaribal pole?",
+      a: "Chrome paneb uued laiendused pusletüki nupu taha. Kinnitage see üks kord ja see jääb tööriistaribale.",
+    },
+    browsers: {
+      q: "Millistes brauserites see töötab?",
+      a: "Chrome 116 või uuemas, Microsoft Edge 116 või uuemas või Opera 102 või uuemas, arvutis. See avaneb brauseri külgpaneelil.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const et = {
     },
     faqButton:
       "Edge paneb uued laiendused pusletüki nupu taha. Kinnitage see üks kord ja see jääb tööriistaribale.",
+  },
+  opera: {
+    answer:
+      "Klõpsake Opera tööriistaribal laienduse nuppu, et avada külgpaneel ja planeerida pildiseina. Paremklõpsake mis tahes poes plakatil ja valige „Try on my wall”, et riputada see päris suuruses oma seinale.",
+    store: "Hankige see lehelt Opera add-ons",
+    pin: {
+      text: "Opera hoiab uusi laiendusi kuubiku nupu taga. Klõpsake Opera paremas ülanurgas kuubikul (1) ja seejärel nööpnõelal (2) laienduse Gallery Wall Layout Generator kõrval. Selle nupp jääb seejärel tööriistaribale.",
+      picture:
+        "Opera tööriistariba: numbriga 1 tähistatud kuubiku nupp avab menüü Laiendused ja numbriga 2 on tähistatud nööpnõel laienduse Gallery Wall Layout Generator kõrval",
+    },
+    faqButton:
+      "Opera paneb uued laiendused kuubiku nupu taha. Kinnitage see üks kord ja see jääb tööriistaribale.",
   },
   chrome: {
     extensions: "Laiendused",

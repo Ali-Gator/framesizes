@@ -11,6 +11,7 @@ import {
 import { SOFA_PARTS } from "@/components/frames-on-wall/display";
 
 import { EDGE_LABELS } from "./edge-pin-picture";
+import { OPERA_LABELS } from "./opera-pin-picture";
 import type { SiteStore } from "./store";
 
 /**
@@ -118,11 +119,13 @@ const MENU_MARK = (
 
 /**
  * Step 2: a shop image with the right-click menu open on "Try on my wall". Chrome's own items come
- * in `menu`'s language; Edge's (board e2) stay English, marked `lang="en"`, each row with its icon.
- * `dir="rtl"` mirrors either store's figure (board e4): the print on the right, the menu opening to
+ * in `menu`'s language; Edge's (board e2) stay English, marked `lang="en"`, each row with its icon;
+ * Opera's (board e3, Opera 141) stay English too, each item in its own group.
+ * `dir="rtl"` mirrors any store's figure (board e4): the print on the right, the menu opening to
  * its left, icons on the right, text still left to right.
  * {@link openspec/specs/extension-site/spec.md#requirement-the-right-click-figure-follows-the-pages-direction}
  * {@link openspec/specs/extension-site/spec.md#requirement-edges-drawings-keep-edges-english-labels}
+ * {@link openspec/specs/extension-site/spec.md#requirement-operas-drawings-keep-operas-english-labels}
  */
 export function MenuFigure({
   label,
@@ -136,8 +139,10 @@ export function MenuFigure({
   dir?: "ltr" | "rtl";
 }) {
   const edge = store === "edge";
-  const lang = edge ? "en" : undefined;
-  const items = edge ? EDGE_LABELS : menu;
+  // Edge's and Opera's labels stay English in every language; Chrome's are the page's.
+  const lang = store === "chrome" ? undefined : "en";
+  const items = edge ? EDGE_LABELS : store === "opera" ? OPERA_LABELS : menu;
+  const menuClass = store === "chrome" ? "ext-menu" : `ext-menu ext-menu-${store}`;
   return (
     <div
       role="img"
@@ -145,7 +150,7 @@ export function MenuFigure({
       className={`ext-fig ext-fig-shop${dir === "rtl" ? " ext-fig-rtl" : ""}`}
     >
       <PrintArt className="ext-fig-shop-print" />
-      <div className={edge ? "ext-menu ext-menu-edge" : "ext-menu"} aria-hidden="true" dir="ltr">
+      <div className={menuClass} aria-hidden="true" dir="ltr">
         <span lang={lang}>
           {edge && (
             <svg viewBox="0 0 16 16" fill="none" stroke="#424242" strokeWidth="1.2">

@@ -70,20 +70,18 @@ export const id = {
   },
   faq: {
     title: "Pertanyaan",
-    items: [
-      {
-        q: "Apakah berfungsi di semua toko?",
-        a: "Di halaman mana pun yang memiliki gambar yang bisa Anda klik kanan. Jika halaman tidak mencantumkan ukuran, ketik sendiri lebar dan tingginya.",
-      },
-      {
-        q: "Mengapa tombolnya tidak ada di toolbar saya?",
-        a: "Chrome menaruh ekstensi baru di balik tombol kepingan puzzle. Sematkan sekali dan tombolnya akan tetap di toolbar.",
-      },
-      {
-        q: "Di browser apa saja ekstensi ini berjalan?",
-        a: "Chrome 116 atau yang lebih baru, atau Microsoft Edge 116 atau yang lebih baru, di komputer. Ekstensi ini terbuka di panel samping browser.",
-      },
-    ],
+    shops: {
+      q: "Apakah berfungsi di semua toko?",
+      a: "Di halaman mana pun yang memiliki gambar yang bisa Anda klik kanan. Jika halaman tidak mencantumkan ukuran, ketik sendiri lebar dan tingginya.",
+    },
+    button: {
+      q: "Mengapa tombolnya tidak ada di toolbar saya?",
+      a: "Chrome menaruh ekstensi baru di balik tombol kepingan puzzle. Sematkan sekali dan tombolnya akan tetap di toolbar.",
+    },
+    browsers: {
+      q: "Di browser apa saja ekstensi ini berjalan?",
+      a: "Chrome 116 atau yang lebih baru, Microsoft Edge 116 atau yang lebih baru, atau Opera 102 atau yang lebih baru, di komputer. Ekstensi ini terbuka di panel samping browser.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const id = {
     },
     faqButton:
       "Edge menaruh ekstensi baru di balik tombol kepingan puzzle. Sematkan sekali dan tombolnya akan tetap di toolbar.",
+  },
+  opera: {
+    answer:
+      "Klik tombol ekstensi di toolbar Opera untuk membuka panel samping dan merencanakan dinding galeri. Di toko mana pun, klik kanan sebuah poster dan pilih “Try on my wall” untuk menggantungnya di dinding Anda dalam ukuran sebenarnya.",
+    store: "Dapatkan dari Opera add-ons",
+    pin: {
+      text: "Opera menyimpan ekstensi baru di balik tombol kubus. Klik kubus (1) di kanan atas Opera, lalu pin (2) di samping Gallery Wall Layout Generator. Tombolnya akan tetap ada di toolbar.",
+      picture:
+        "Toolbar Opera: tombol kubus, bertanda 1, membuka menu Ekstensi, dan pin di samping Gallery Wall Layout Generator bertanda 2",
+    },
+    faqButton:
+      "Opera menaruh ekstensi baru di balik tombol kubus. Sematkan sekali dan tombolnya akan tetap di toolbar.",
   },
   chrome: {
     extensions: "Ekstensi",

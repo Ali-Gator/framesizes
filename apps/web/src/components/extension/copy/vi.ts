@@ -70,20 +70,18 @@ export const vi = {
   },
   faq: {
     title: "Câu hỏi",
-    items: [
-      {
-        q: "Tiện ích có dùng được ở mọi cửa hàng không?",
-        a: "Ở mọi trang có hình ảnh mà bạn nhấp chuột phải được. Nếu trang không ghi kích thước, hãy tự nhập chiều rộng và chiều cao.",
-      },
-      {
-        q: "Tại sao nút không có trên thanh công cụ?",
-        a: "Chrome để các tiện ích mới phía sau nút hình mảnh ghép. Ghim một lần và nút sẽ luôn nằm trên thanh công cụ.",
-      },
-      {
-        q: "Tiện ích chạy trên trình duyệt nào?",
-        a: "Chrome 116 trở lên hoặc Microsoft Edge 116 trở lên, trên máy tính. Tiện ích mở trong bảng điều khiển bên của trình duyệt.",
-      },
-    ],
+    shops: {
+      q: "Tiện ích có dùng được ở mọi cửa hàng không?",
+      a: "Ở mọi trang có hình ảnh mà bạn nhấp chuột phải được. Nếu trang không ghi kích thước, hãy tự nhập chiều rộng và chiều cao.",
+    },
+    button: {
+      q: "Tại sao nút không có trên thanh công cụ?",
+      a: "Chrome để các tiện ích mới phía sau nút hình mảnh ghép. Ghim một lần và nút sẽ luôn nằm trên thanh công cụ.",
+    },
+    browsers: {
+      q: "Tiện ích chạy trên trình duyệt nào?",
+      a: "Chrome 116 trở lên, Microsoft Edge 116 trở lên hoặc Opera 102 trở lên, trên máy tính. Tiện ích mở trong bảng điều khiển bên của trình duyệt.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const vi = {
     },
     faqButton:
       "Edge để các tiện ích mới phía sau nút hình mảnh ghép. Ghim một lần và nút sẽ luôn nằm trên thanh công cụ.",
+  },
+  opera: {
+    answer:
+      "Nhấp vào nút của tiện ích trên thanh công cụ Opera để mở bảng điều khiển bên và lên kế hoạch cho tường tranh. Ở bất kỳ cửa hàng nào, hãy nhấp chuột phải vào một áp phích và chọn “Try on my wall” để treo nó lên tường của bạn ở kích thước thật.",
+    store: "Tải từ Opera add-ons",
+    pin: {
+      text: "Opera để các tiện ích mới phía sau nút hình khối lập phương. Nhấp vào khối lập phương (1) ở góc trên bên phải Opera, rồi nhấp vào ghim (2) bên cạnh Gallery Wall Layout Generator. Sau đó nút của tiện ích sẽ luôn nằm trên thanh công cụ.",
+      picture:
+        "Thanh công cụ Opera: nút hình khối lập phương, đánh số 1, mở trình đơn Tiện ích, và ghim bên cạnh Gallery Wall Layout Generator được đánh số 2",
+    },
+    faqButton:
+      "Opera để các tiện ích mới phía sau nút hình khối lập phương. Ghim một lần và nút sẽ luôn nằm trên thanh công cụ.",
   },
   chrome: {
     extensions: "Tiện ích",

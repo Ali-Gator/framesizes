@@ -31,7 +31,7 @@ const ROWS: Row[] = [
     ua: "Mozilla/5.0 (iPhone) Version/18.0 EdgiOS/131.0 Mobile",
     store: "edge",
   },
-  { name: "Opera OPR/", ua: `${CHROME_UA} OPR/115.0.0.0`, store: "chrome" },
+  { name: "Opera OPR/", ua: `${CHROME_UA} OPR/115.0.0.0`, store: "opera" },
   { name: "legacy Edge/18", ua: `${CHROME_UA} Edge/18.17763`, store: "chrome" },
   {
     name: "Firefox",
@@ -39,7 +39,50 @@ const ROWS: Row[] = [
     store: "chrome",
   },
   { name: "Safari", ua: "Mozilla/5.0 (Macintosh) Version/18.1 Safari/605.1.15", store: "chrome" },
-  { name: "?store=opera", search: "?store=opera", ua: CHROME_UA, store: "chrome" },
+  { name: "?store=opera", search: "?store=opera", ua: CHROME_UA, store: "opera" },
+  {
+    name: "?store=opera in Chrome",
+    search: "?pinned=0&store=opera",
+    ua: CHROME_UA,
+    store: "opera",
+  },
+  { name: "OPR/124", ua: `${CHROME_UA} OPR/124.0.0.0`, store: "opera" },
+  {
+    name: "brands with Opera",
+    brands: [{ brand: "Chromium" }, { brand: "Opera" }],
+    ua: CHROME_UA,
+    store: "opera",
+  },
+  {
+    name: "brands with Opera GX",
+    brands: [{ brand: "Chromium" }, { brand: "Opera GX" }],
+    ua: CHROME_UA,
+    store: "opera",
+  },
+  {
+    name: "?store=edge in Opera",
+    search: "?store=edge",
+    ua: `${CHROME_UA} OPR/124.0.0.0`,
+    store: "edge",
+  },
+  {
+    name: "Opera on Android",
+    ua: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 OPR/86.0.0.0",
+    store: "opera",
+  },
+  {
+    name: "Opera on iOS",
+    ua: "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 OPT/5.0.0",
+    store: "chrome",
+  },
+  {
+    name: "fromQuery false ignores ?store=opera",
+    search: "?store=opera",
+    ua: CHROME_UA,
+    fromQuery: false,
+    store: "chrome",
+  },
+  { name: "?store=firefox", search: "?store=firefox", ua: CHROME_UA, store: "chrome" },
   {
     name: "fromQuery false ignores ?store=edge",
     search: "?store=edge",
@@ -66,6 +109,8 @@ describe("pickStore", () => {
   /** {@link openspec/specs/extension-site/spec.md#scenario-the-edge-install-tab} */
   /** {@link openspec/specs/extension-site/spec.md#scenario-a-chrome-web-store-install-opened-in-edge} */
   /** {@link openspec/specs/extension-site/spec.md#scenario-chrome-and-every-other-browser} */
+  /** {@link openspec/specs/extension-site/spec.md#scenario-the-opera-install-tab} */
+  /** {@link openspec/specs/extension-site/spec.md#scenario-opera-by-its-browser} */
   it.each(ROWS)(
     "$name picks $store",
     ({ search = "", brands, ua = "", fromQuery = true, store }) => {
@@ -115,6 +160,14 @@ describe("applyStore", () => {
     window.history.replaceState(null, "", "/?store=edge");
     expect(applyStore(true)).toBe("edge");
     expect(applyStore(false)).not.toBe("edge");
+    window.history.replaceState(null, "", "/");
+  });
+
+  /** {@link openspec/specs/extension-site/spec.md#scenario-the-opera-install-tab} */
+  it("picks Opera from ?store=opera", () => {
+    window.history.replaceState(null, "", "/?pinned=0&store=opera");
+    expect(applyStore(true)).toBe("opera");
+    expect(applyStore(false)).not.toBe("opera");
     window.history.replaceState(null, "", "/");
   });
 });

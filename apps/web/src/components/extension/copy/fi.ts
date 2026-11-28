@@ -70,20 +70,18 @@ export const fi = {
   },
   faq: {
     title: "Kysymyksiä",
-    items: [
-      {
-        q: "Toimiiko se jokaisessa kaupassa?",
-        a: "Millä tahansa sivulla, jonka kuvaa voi klikata hiiren oikealla painikkeella. Jos sivulla ei ole kokoa, kirjoita leveys ja korkeus itse.",
-      },
-      {
-        q: "Miksi painike ei ole työkalupalkissani?",
-        a: "Chrome laittaa uudet laajennukset palapelinpalan painikkeen taakse. Kiinnitä se kerran, niin se pysyy työkalupalkissa.",
-      },
-      {
-        q: "Missä selaimissa se toimii?",
-        a: "Chrome 116:ssa tai uudemmassa tai Microsoft Edge 116:ssa tai uudemmassa, tietokoneella. Se avautuu selaimen sivupaneeliin.",
-      },
-    ],
+    shops: {
+      q: "Toimiiko se jokaisessa kaupassa?",
+      a: "Millä tahansa sivulla, jonka kuvaa voi klikata hiiren oikealla painikkeella. Jos sivulla ei ole kokoa, kirjoita leveys ja korkeus itse.",
+    },
+    button: {
+      q: "Miksi painike ei ole työkalupalkissani?",
+      a: "Chrome laittaa uudet laajennukset palapelinpalan painikkeen taakse. Kiinnitä se kerran, niin se pysyy työkalupalkissa.",
+    },
+    browsers: {
+      q: "Missä selaimissa se toimii?",
+      a: "Chrome 116:ssa tai uudemmassa, Microsoft Edge 116:ssa tai uudemmassa tai Opera 102:ssa tai uudemmassa, tietokoneella. Se avautuu selaimen sivupaneeliin.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const fi = {
     },
     faqButton:
       "Edge laittaa uudet laajennukset palapelinpalan painikkeen taakse. Kiinnitä se kerran, niin se pysyy työkalupalkissa.",
+  },
+  opera: {
+    answer:
+      "Avaa sivupaneeli ja suunnittele tauluseinä klikkaamalla laajennuksen painiketta Operan työkalupalkissa. Klikkaa missä tahansa verkkokaupassa julistetta hiiren oikealla painikkeella ja valitse ”Try on my wall”, niin se ripustetaan seinällesi oikeassa koossa.",
+    store: "Hae se Opera add-onsista",
+    pin: {
+      text: "Opera pitää uudet laajennukset kuution painikkeen takana. Klikkaa kuutiota (1) Operan oikeassa yläkulmassa ja sitten nastaa (2) kohdan Gallery Wall Layout Generator vieressä. Sen painike pysyy sen jälkeen työkalupalkissa.",
+      picture:
+        "Operan työkalupalkki: numerolla 1 merkitty kuution painike avaa Laajennukset-valikon, ja nasta kohdan Gallery Wall Layout Generator vieressä on merkitty numerolla 2",
+    },
+    faqButton:
+      "Opera laittaa uudet laajennukset kuution painikkeen taakse. Kiinnitä se kerran, niin se pysyy työkalupalkissa.",
   },
   chrome: {
     extensions: "Laajennukset",

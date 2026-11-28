@@ -62,3 +62,44 @@ describe("StoreLink for Edge", () => {
     expect(doc.querySelector(".st-chrome a")).not.toBeNull();
   });
 });
+
+describe("StoreLink for Opera", () => {
+  const EDGE = "ponmlkjihgfedcbaponmlkjihgfedcba";
+  const OPERA = {
+    id: "aaaabbbbccccddddeeeeffffgggghhhh",
+    url: "https://addons.opera.com/en/extensions/details/gallery-wall-layout-generator/",
+  };
+
+  /** {@link openspec/specs/extension-site/spec.md#scenario-opera-with-its-values} */
+  it("adds Opera's link, hidden outside Opera, once Opera's values are set", () => {
+    const doc = parse(
+      renderToStaticMarkup(
+        <StoreLink pages={withLive("X1")} extensionId={ID} edgeId={EDGE} opera={OPERA} />,
+      ),
+    );
+    const opera = doc.querySelector(".st-opera a");
+    expect(opera?.textContent).toBe("Get it from Opera add-ons");
+    expect(opera?.getAttribute("href")).toBe(OPERA.url);
+    expect(opera?.getAttribute("target")).toBe("_blank");
+    expect(opera?.getAttribute("rel")).toBe("noopener");
+    expect(doc.querySelector(".st-opera.st-chrome")).toBeNull();
+  });
+
+  /** {@link openspec/specs/extension-site/spec.md#scenario-opera-before-its-values} */
+  it("has no Opera link, and shows Opera none, before Opera's values", () => {
+    for (const opera of [
+      { id: "", url: "" },
+      { id: OPERA.id, url: "" },
+    ]) {
+      const doc = parse(
+        renderToStaticMarkup(
+          <StoreLink pages={withLive("X1")} extensionId={ID} edgeId={EDGE} opera={opera} />,
+        ),
+      );
+      expect(doc.querySelector(".st-opera")).toBeNull();
+      expect(doc.querySelector('a[href^="https://addons.opera.com"]')).toBeNull();
+      // Chrome's link carries only .st-chrome, so the Opera hide rule hides it.
+      expect(doc.querySelector(".st-chrome")?.className).toBe("st-chrome");
+    }
+  });
+});

@@ -70,20 +70,18 @@ export const hr = {
   },
   faq: {
     title: "Pitanja",
-    items: [
-      {
-        q: "Radi li u svakoj trgovini?",
-        a: "Na svakoj stranici sa slikom koju možete kliknuti desnom tipkom. Ako stranica ne navodi veličinu, sami upišite širinu i visinu.",
-      },
-      {
-        q: "Zašto gumb nije na mojoj alatnoj traci?",
-        a: "Chrome stavlja nova proširenja iza gumba s komadićem slagalice. Prikvačite ga jednom i ostat će na alatnoj traci.",
-      },
-      {
-        q: "U kojim preglednicima radi?",
-        a: "U Chromeu 116 ili novijem ili u Microsoft Edgeu 116 ili novijem, na računalu. Otvara se u bočnoj ploči preglednika.",
-      },
-    ],
+    shops: {
+      q: "Radi li u svakoj trgovini?",
+      a: "Na svakoj stranici sa slikom koju možete kliknuti desnom tipkom. Ako stranica ne navodi veličinu, sami upišite širinu i visinu.",
+    },
+    button: {
+      q: "Zašto gumb nije na mojoj alatnoj traci?",
+      a: "Chrome stavlja nova proširenja iza gumba s komadićem slagalice. Prikvačite ga jednom i ostat će na alatnoj traci.",
+    },
+    browsers: {
+      q: "U kojim preglednicima radi?",
+      a: "U Chromeu 116 ili novijem, u Microsoft Edgeu 116 ili novijem ili u Operi 102 ili novijoj, na računalu. Otvara se u bočnoj ploči preglednika.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const hr = {
     },
     faqButton:
       "Edge stavlja nova proširenja iza gumba s komadićem slagalice. Prikvačite ga jednom i ostat će na alatnoj traci.",
+  },
+  opera: {
+    answer:
+      "Kliknite gumb proširenja na alatnoj traci Opere da biste otvorili bočnu ploču i isplanirali zid sa slikama. U bilo kojoj trgovini desnom tipkom miša kliknite poster i odaberite „Try on my wall” da biste ga objesili na svoj zid u stvarnoj veličini.",
+    store: "Preuzmite ga s Opera add-ons",
+    pin: {
+      text: "Opera drži nova proširenja iza gumba s kockom. Kliknite kocku (1) u gornjem desnom kutu Opere, a zatim pribadaču (2) pokraj Gallery Wall Layout Generator. Njegov gumb tada ostaje na alatnoj traci.",
+      picture:
+        "Alatna traka Opere: gumb s kockom, označen brojem 1, otvara izbornik Proširenja, a pribadača pokraj Gallery Wall Layout Generator označena je brojem 2",
+    },
+    faqButton:
+      "Opera stavlja nova proširenja iza gumba s kockom. Prikvačite ga jednom i ostat će na alatnoj traci.",
   },
   chrome: {
     extensions: "Proširenja",

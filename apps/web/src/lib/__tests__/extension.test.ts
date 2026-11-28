@@ -7,6 +7,8 @@ import {
   EDGE_EXTENSION_ID,
   EXTENSION_ID,
   knownIds,
+  OPERA_EXTENSION_ID,
+  OPERA_STORE_URL,
   STORE_URL,
   STORES,
   storeUrl,
@@ -144,6 +146,34 @@ describe("the Edge gate", () => {
     expect(knownIds(EXTENSION_ID, "")).toEqual([EXTENSION_ID]);
     expect(knownIds(EXTENSION_ID, ID)).toEqual([EXTENSION_ID, ID]);
     expect(knownIds("", ID)).toEqual([ID]);
+  });
+});
+
+/** {@link openspec/specs/extension-site/spec.md#scenario-the-opera-gate} */
+describe("the Opera gate", () => {
+  it("takes both Opera values empty, or a 32-letter id and an addons.opera.com address", () => {
+    expect(OPERA_EXTENSION_ID === "").toBe(OPERA_STORE_URL === "");
+    if (OPERA_EXTENSION_ID !== "") {
+      expect(OPERA_EXTENSION_ID).toMatch(/^[a-p]{32}$/);
+      expect(OPERA_STORE_URL.startsWith("https://addons.opera.com/")).toBe(true);
+    }
+  });
+
+  /** {@link openspec/specs/extension-site/spec.md#scenario-opera-with-its-values} */
+  it("addresses Opera's listing by its address, not its id", () => {
+    expect(STORES.opera.pageUrl()).toBe(OPERA_STORE_URL);
+  });
+
+  it("knows Chrome's, Edge's and then Opera's id, leaving out an empty one", () => {
+    const OPERA = "ponmlkjihgfedcbaponmlkjihgfedcba";
+    expect(knownIds(EXTENSION_ID, EDGE_EXTENSION_ID, "")).toEqual(
+      knownIds(EXTENSION_ID, EDGE_EXTENSION_ID),
+    );
+    expect(knownIds(EXTENSION_ID, ID, OPERA)).toEqual([EXTENSION_ID, ID, OPERA]);
+    expect(knownIds(EXTENSION_ID, "", OPERA)).toEqual([EXTENSION_ID, OPERA]);
+    expect(knownIds()).toEqual(
+      [EXTENSION_ID, EDGE_EXTENSION_ID, OPERA_EXTENSION_ID].filter(Boolean),
+    );
   });
 });
 

@@ -2,7 +2,14 @@
 
 import { useEffect, useLayoutEffect } from "react";
 
-import { askExtensions, EDGE_EXTENSION_ID, knownIds } from "@/lib/extension";
+import {
+  askExtensions,
+  EDGE_EXTENSION_ID,
+  knownIds,
+  OPERA,
+  type OperaValues,
+  operaId,
+} from "@/lib/extension";
 
 import { modeOf } from "./mode";
 import { applyStore } from "./store";
@@ -25,10 +32,13 @@ const POLL_MS = 2000;
 export function ModeSwitch({
   extensionId,
   edgeId = EDGE_EXTENSION_ID,
+  opera = OPERA,
 }: {
   extensionId: string;
   edgeId?: string;
+  opera?: OperaValues;
 }) {
+  const oId = operaId(opera);
   // Before paint, so a client-side visit never shows the other store's lines first.
   useLayoutEffect(() => {
     applyStore(true);
@@ -38,7 +48,7 @@ export function ModeSwitch({
   }, []);
   useEffect(() => {
     const html = document.documentElement;
-    const ids = knownIds(extensionId, edgeId);
+    const ids = knownIds(extensionId, edgeId, oId);
     let timer: ReturnType<typeof setTimeout> | undefined;
     // Each run of the poll has its own token, so a reply to a stopped run is ignored.
     let run = 0;
@@ -92,6 +102,6 @@ export function ModeSwitch({
       window.removeEventListener("hashchange", onHash);
       delete html.dataset.extMode;
     };
-  }, [extensionId, edgeId]);
+  }, [extensionId, edgeId, oId]);
   return null;
 }

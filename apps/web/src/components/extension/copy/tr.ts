@@ -70,20 +70,18 @@ export const tr = {
   },
   faq: {
     title: "Sorular",
-    items: [
-      {
-        q: "Her mağazada çalışır mı?",
-        a: "Sağ tıklayabileceğiniz bir resim olan her sayfada çalışır. Sayfada boyut yazmıyorsa genişliği ve yüksekliği kendiniz yazın.",
-      },
-      {
-        q: "Düğme neden araç çubuğumda değil?",
-        a: "Chrome yeni uzantıları yapboz parçası düğmesinin arkasına koyar. Bir kez sabitleyin, araç çubuğunda kalsın.",
-      },
-      {
-        q: "Hangi tarayıcılarda çalışır?",
-        a: "Bilgisayarda Chrome 116 veya daha yeni ya da Microsoft Edge 116 veya daha yeni sürümlerde. Tarayıcının yan panelinde açılır.",
-      },
-    ],
+    shops: {
+      q: "Her mağazada çalışır mı?",
+      a: "Sağ tıklayabileceğiniz bir resim olan her sayfada çalışır. Sayfada boyut yazmıyorsa genişliği ve yüksekliği kendiniz yazın.",
+    },
+    button: {
+      q: "Düğme neden araç çubuğumda değil?",
+      a: "Chrome yeni uzantıları yapboz parçası düğmesinin arkasına koyar. Bir kez sabitleyin, araç çubuğunda kalsın.",
+    },
+    browsers: {
+      q: "Hangi tarayıcılarda çalışır?",
+      a: "Bilgisayarda Chrome 116 veya daha yeni, Microsoft Edge 116 veya daha yeni ya da Opera 102 veya daha yeni sürümlerde. Tarayıcının yan panelinde açılır.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const tr = {
     },
     faqButton:
       "Edge yeni uzantıları yapboz parçası düğmesinin arkasına koyar. Bir kez sabitleyin, araç çubuğunda kalsın.",
+  },
+  opera: {
+    answer:
+      "Yan paneli açıp bir galeri duvarı planlamak için Opera araç çubuğundaki uzantı düğmesini tıklayın. Herhangi bir mağazada bir postere sağ tıklayıp “Try on my wall” seçeneğini belirleyin; poster gerçek boyutunda duvarınıza asılsın.",
+    store: "Opera add-ons'tan edinin",
+    pin: {
+      text: "Opera yeni uzantıları küp düğmesinin arkasında tutar. Opera'nın sağ üst köşesindeki küpü (1), ardından Gallery Wall Layout Generator yanındaki raptiyeyi (2) tıklayın. Düğmesi bundan sonra araç çubuğunda kalır.",
+      picture:
+        "Opera araç çubuğu: 1 ile işaretli küp düğmesi Uzantılar menüsünü açar, Gallery Wall Layout Generator yanındaki raptiye 2 ile işaretlidir",
+    },
+    faqButton:
+      "Opera yeni uzantıları küp düğmesinin arkasına koyar. Bir kez sabitleyin, araç çubuğunda kalsın.",
   },
   chrome: {
     extensions: "Uzantılar",
