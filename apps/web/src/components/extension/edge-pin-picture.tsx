@@ -17,7 +17,7 @@ const INK = "#1f1f1f";
 const GREY = "#424242";
 
 /** The extension's mark on an ink square, `s` px wide, never mirrored. */
-function Mark({ x, y, s }: { x: number; y: number; s: number }) {
+export function Mark({ x, y, s }: { x: number; y: number; s: number }) {
   const k = s / 20;
   return (
     <g transform={`translate(${x} ${y}) scale(${k})`}>
@@ -31,7 +31,7 @@ function Mark({ x, y, s }: { x: number; y: number; s: number }) {
   );
 }
 
-function Marker({ x, y, n }: { x: number; y: number; n: number }) {
+export function Marker({ x, y, n }: { x: number; y: number; n: number }) {
   return (
     <g>
       <circle cx={x} cy={y} r="20" className="pp-tape pp-ink-stroke" strokeWidth="2.5" />

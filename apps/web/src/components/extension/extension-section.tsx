@@ -1,4 +1,11 @@
-import { EDGE_EXTENSION_ID, EXTENSION_ID, STORES } from "@/lib/extension";
+import {
+  EDGE_EXTENSION_ID,
+  EXTENSION_ID,
+  OPERA,
+  type OperaValues,
+  operaId,
+  STORES,
+} from "@/lib/extension";
 import { PAGES, type SitePage } from "@/lib/site-map";
 
 import { ByStore } from "./by-store";
@@ -32,7 +39,10 @@ function AppIcon() {
 /**
  * The extension section under the widget on G1 and F2: one card, only while the extension page
  * (X1) is live. It picks the store from the browser alone, and builds Edge's lines only once Edge's
- * store id is set; until then Edge visitors see the Chrome section.
+ * store id is set, Opera's only once Opera's id and listing address are; until then those visitors
+ * see the Chrome section. Opera is always among the stores, so `<html data-ext-store="opera">`
+ * leaves Chrome's lines (`st-chrome st-opera`) showing.
+ * {@link openspec/specs/extension-site/spec.md#requirement-opera-appears-only-with-its-store-values}
  * {@link openspec/specs/extension-site/spec.md#requirement-the-extension-section-sits-under-the-widget-on-g1-and-f2}
  * {@link openspec/specs/extension-site/spec.md#requirement-edge-appears-only-with-its-store-id}
  */
@@ -40,14 +50,17 @@ export function ExtensionSection({
   pages = PAGES,
   extensionId = EXTENSION_ID,
   edgeId = EDGE_EXTENSION_ID,
+  opera = OPERA,
 }: {
   pages?: readonly SitePage[];
   extensionId?: string;
   edgeId?: string;
+  opera?: OperaValues;
 }) {
   if (!pages.find((p) => p.id === "X1")?.live || !extensionId) return null;
-  const stores = edgeId ? (["chrome", "edge"] as const) : (["chrome"] as const);
+  const stores = edgeId ? (["chrome", "edge", "opera"] as const) : (["chrome", "opera"] as const);
   const [c, e] = [STORES.chrome.section, STORES.edge.section];
+  const o = operaId(opera) ? STORES.opera.section : undefined;
   return (
     <section className="ext-sec" aria-labelledby="ext-sec-h">
       <script dangerouslySetInnerHTML={{ __html: storeScript(false) }} />
@@ -55,17 +68,17 @@ export function ExtensionSection({
         <AppIcon />
         <div className="ext-sec-text">
           <p className="label text-ink-muted">
-            <ByStore stores={stores} chrome={c.label} edge={e.label} />
+            <ByStore stores={stores} chrome={c.label} edge={e.label} opera={o?.label} />
           </p>
           <h2 id="ext-sec-h" className="h3">
             Plan on any shop&apos;s page
           </h2>
           <p className="max-w-[560px]">
             Gallery Wall Layout Generator puts the gallery wall planner in{" "}
-            <ByStore stores={stores} chrome={c.sidePanel} edge={e.sidePanel} />, so you can
-            right-click a print on any shop and see it on your wall at true size.
+            <ByStore stores={stores} chrome={c.sidePanel} edge={e.sidePanel} opera={o?.sidePanel} />
+            , so you can right-click a print on any shop and see it on your wall at true size.
           </p>
-          <ExtensionStatus extensionId={extensionId} edgeId={edgeId} />
+          <ExtensionStatus extensionId={extensionId} edgeId={edgeId} opera={opera} />
         </div>
       </div>
       <div className="ext-sec-fig">

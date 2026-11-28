@@ -70,20 +70,18 @@ export const hu = {
   },
   faq: {
     title: "Kérdések",
-    items: [
-      {
-        q: "Minden webáruházban működik?",
-        a: "Minden olyan oldalon, ahol jobb gombbal rákattinthat egy képre. Ha az oldal nem ad meg méretet, írja be saját maga a szélességet és a magasságot.",
-      },
-      {
-        q: "Miért nincs a gomb az eszköztáramon?",
-        a: "A Chrome az új bővítményeket a puzzle-darab gomb mögé teszi. Tűzze ki egyszer, és az eszköztáron marad.",
-      },
-      {
-        q: "Mely böngészőkben működik?",
-        a: "A Chrome 116-os vagy újabb, illetve a Microsoft Edge 116-os vagy újabb verziójában, számítógépen. A böngésző oldalpanelén nyílik meg.",
-      },
-    ],
+    shops: {
+      q: "Minden webáruházban működik?",
+      a: "Minden olyan oldalon, ahol jobb gombbal rákattinthat egy képre. Ha az oldal nem ad meg méretet, írja be saját maga a szélességet és a magasságot.",
+    },
+    button: {
+      q: "Miért nincs a gomb az eszköztáramon?",
+      a: "A Chrome az új bővítményeket a puzzle-darab gomb mögé teszi. Tűzze ki egyszer, és az eszköztáron marad.",
+    },
+    browsers: {
+      q: "Mely böngészőkben működik?",
+      a: "A Chrome 116-os vagy újabb, a Microsoft Edge 116-os vagy újabb, illetve az Opera 102-es vagy újabb verziójában, számítógépen. A böngésző oldalpanelén nyílik meg.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const hu = {
     },
     faqButton:
       "Az Edge az új bővítményeket a puzzle-darab gomb mögé teszi. Tűzze ki egyszer, és az eszköztáron marad.",
+  },
+  opera: {
+    answer:
+      "Kattintson a bővítmény gombjára az Opera eszköztárán, hogy megnyissa az oldalpanelt és megtervezzen egy képfalat. Bármelyik webáruházban kattintson jobb gombbal egy poszterre, és válassza a „Try on my wall” lehetőséget, hogy valódi méretben a falára kerüljön.",
+    store: "Töltse le az Opera add-ons oldalról",
+    pin: {
+      text: "Az Opera az új bővítményeket a kocka gomb mögött tartja. Kattintson az Opera jobb felső sarkában a kockára (1), majd a Gallery Wall Layout Generator melletti gombostűre (2). A gombja ezután az eszköztáron marad.",
+      picture:
+        "Az Opera eszköztára: az 1-gyel jelölt kocka gomb megnyitja a Bővítmények menüt, a Gallery Wall Layout Generator melletti gombostű pedig 2-vel van jelölve",
+    },
+    faqButton:
+      "Az Opera az új bővítményeket a kocka gomb mögé teszi. Tűzze ki egyszer, és az eszköztáron marad.",
   },
   chrome: {
     extensions: "Bővítmények",

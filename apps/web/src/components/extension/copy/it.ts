@@ -70,20 +70,18 @@ export const it = {
   },
   faq: {
     title: "Domande",
-    items: [
-      {
-        q: "Funziona in tutti i negozi?",
-        a: "In qualsiasi pagina con un'immagine su cui puoi fare clic destro. Se la pagina non indica la misura, scrivi tu larghezza e altezza.",
-      },
-      {
-        q: "Perché il pulsante non è nella mia barra degli strumenti?",
-        a: "Chrome mette le nuove estensioni dietro il pulsante del pezzo di puzzle. Fissala una volta e resterà nella barra degli strumenti.",
-      },
-      {
-        q: "Su quali browser funziona?",
-        a: "Su Chrome 116 o versioni successive, o su Microsoft Edge 116 o versioni successive, da computer. Si apre nel pannello laterale del browser.",
-      },
-    ],
+    shops: {
+      q: "Funziona in tutti i negozi?",
+      a: "In qualsiasi pagina con un'immagine su cui puoi fare clic destro. Se la pagina non indica la misura, scrivi tu larghezza e altezza.",
+    },
+    button: {
+      q: "Perché il pulsante non è nella mia barra degli strumenti?",
+      a: "Chrome mette le nuove estensioni dietro il pulsante del pezzo di puzzle. Fissala una volta e resterà nella barra degli strumenti.",
+    },
+    browsers: {
+      q: "Su quali browser funziona?",
+      a: "Su Chrome 116 o versioni successive, su Microsoft Edge 116 o versioni successive o su Opera 102 o versioni successive, da computer. Si apre nel pannello laterale del browser.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const it = {
     },
     faqButton:
       "Edge mette le nuove estensioni dietro il pulsante del pezzo di puzzle. Fissala una volta e resterà nella barra degli strumenti.",
+  },
+  opera: {
+    answer:
+      "Fai clic sul pulsante dell'estensione nella barra degli strumenti di Opera per aprire il pannello laterale e progettare una parete di quadri. In qualsiasi negozio, fai clic destro su una stampa e scegli «Try on my wall» per appenderla alla tua parete a grandezza reale.",
+    store: "Scaricala da Opera add-ons",
+    pin: {
+      text: "Opera tiene le nuove estensioni dietro il pulsante a forma di cubo. Fai clic sul cubo (1) in alto a destra in Opera, poi sulla puntina (2) accanto a Gallery Wall Layout Generator. Il suo pulsante resterà nella barra degli strumenti.",
+      picture:
+        "La barra degli strumenti di Opera: il pulsante a forma di cubo, segnato con 1, apre il menu Estensioni, e la puntina accanto a Gallery Wall Layout Generator è segnata con 2",
+    },
+    faqButton:
+      "Opera mette le nuove estensioni dietro il pulsante del cubo. Fissala una volta e resterà nella barra degli strumenti.",
   },
   chrome: {
     extensions: "Estensioni",

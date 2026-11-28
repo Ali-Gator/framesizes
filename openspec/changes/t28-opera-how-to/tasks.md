@@ -38,18 +38,18 @@ New tests cite their scenario at its permanent path, `{@link openspec/specs/<cap
 
 ## 2. Store values (tests first)
 
-- [ ] 2.1 Extend `apps/web/src/lib/__tests__/extension.test.ts` with new cases citing "The Opera gate" and "Opera with its values":
+- [x] 2.1 Extend `apps/web/src/lib/__tests__/extension.test.ts` with new cases citing "The Opera gate" and "Opera with its values":
   - `OPERA_EXTENSION_ID` and `OPERA_STORE_URL` are both `""`, or the id matches `^[a-p]{32}$` and the address starts with `https://addons.opera.com/`;
   - `STORES.opera.pageUrl` gives the address;
   - `knownIds()` leaves out an empty Opera id, and with fixtures lists Chrome's, Edge's and then Opera's.
 
   Verify they fail first.
 
-- [ ] 2.2 Implement design D3 in `apps/web/src/lib/extension.ts`, with the section words from the canvas's Main board, and update the file's doc comment. Verify 2.1 passes.
+- [x] 2.2 Implement design D3 in `apps/web/src/lib/extension.ts`, with the section words from the canvas's Main board, and update the file's doc comment. Verify 2.1 passes.
 
 ## 3. Store pick (tests first)
 
-- [ ] 3.1 With the owner's yes, edit `store.test.ts:34` and `:42` to expect `"opera"`. Add `ROWS` for:
+- [x] 3.1 With the owner's yes, edit `store.test.ts:34` and `:42` to expect `"opera"`. Add `ROWS` for:
   - `?store=opera` in Chrome;
   - `OPR/124`;
   - the "Opera" and "Opera GX" brands;
@@ -60,11 +60,11 @@ New tests cite their scenario at its permanent path, `{@link openspec/specs/<cap
 
   Add an `applyStore` case for `?store=opera`. Cite "The Opera install tab" and "Opera by its browser". Verify the new rows fail first.
 
-- [ ] 3.2 Implement design D1 in `store.ts` (`SiteStore`, `pickStore`, `storeScript`, the doc comment). Verify 3.1 passes, the script drift test included.
+- [x] 3.2 Implement design D1 in `store.ts` (`SiteStore`, `pickStore`, `storeScript`, the doc comment). Verify 3.1 passes, the script drift test included.
 
 ## 4. Variants and their CSS
 
-- [ ] 4.1 Add new cases to `__tests__/by-store.test.tsx`, citing "Opera's text beside them" and "Two stores share a text":
+- [x] 4.1 Add new cases to `__tests__/by-store.test.tsx`, citing "Opera's text beside them" and "Two stores share a text":
   - three distinct texts give three children, `st-chrome`, `st-edge` and `st-opera`;
   - Opera equal to Chrome gives `class="st-chrome st-opera"` and `st-edge`;
   - `opera: null` gives no Opera element;
@@ -72,12 +72,12 @@ New tests cite their scenario at its permanent path, `{@link openspec/specs/<cap
 
   The existing cases stay unedited and must pass. Then implement design D2 in `by-store.tsx`.
 
-- [ ] 4.2 Replace the hide rule in `widgets.css` with design D2's three lines, and update its comment. This is verified by the e2e in 8.2.
+- [x] 4.2 Replace the hide rule in `widgets.css` with design D2's three lines, and update its comment. This is verified by the e2e in 8.2.
 
 ## 5. Copy and the keyed FAQ (BL-142)
 
-- [ ] 5.1 Add a unit test citing "The toolbar answer per store". It renders X1's FAQ for every dictionary and checks that the item with that language's toolbar question holds the Chrome, Edge and Opera toolbar answers, and no other item does. Verify it fails first.
-- [ ] 5.2 English (`copy/en.ts`):
+- [x] 5.1 Add a unit test citing "The toolbar answer per store". It renders X1's FAQ for every dictionary and checks that the item with that language's toolbar question holds the Chrome, Edge and Opera toolbar answers, and no other item does. Verify it fails first.
+- [x] 5.2 English (`copy/en.ts`):
   - key the FAQ (design D6);
   - add the `opera` block from the canvas's Main board;
   - change the browsers answer to "Chrome 116 or newer, Microsoft Edge 116 or newer, or Opera 102 or newer, on a computer. It opens in the browser's side panel.";
@@ -85,16 +85,16 @@ New tests cite their scenario at its permanent path, `{@link openspec/specs/<cap
 
   Run `humanizer:humanizer` over the new and changed English lines, the Opera section strings from 2.2 included. It keeps every fact, "cube (1)", "pin (2)", 116, 102 and "Opera add-ons". If a rewording changes what the canvas says, show it to the owner first.
 
-- [ ] 5.3 Change `how-to.tsx` to the keyed FAQ (design D6), and remove the position comment. Verify 5.1 passes for English.
-- [ ] 5.4 The 27 translations: key the FAQ, add the `opera` block, and change the browsers answer. The store line is translated around the store's name, which stays "Opera add-ons", as Edge's does (German: "Bei Microsoft Edge Add-ons herunterladen"). Verify:
+- [x] 5.3 Change `how-to.tsx` to the keyed FAQ (design D6), and remove the position comment. Verify 5.1 passes for English.
+- [x] 5.4 The 27 translations: key the FAQ, add the `opera` block, and change the browsers answer. The store line is translated around the store's name, which stays "Opera add-ons", as Edge's does (German: "Bei Microsoft Edge Add-ons herunterladen"). Verify:
   - `pnpm typecheck` (the `satisfies` check);
   - `copy-limits.test.ts` and `head-names-no-browser.test.ts`, unedited;
   - 5.1 for all 28.
-- [ ] 5.5 Delete BL-142 from `docs/backlog.md`.
+- [x] 5.5 Delete BL-142 from `docs/backlog.md`.
 
 ## 6. Drawings
 
-- [ ] 6.1 Add `__tests__/opera-drawings.test.tsx`, citing "The Opera pin picture's labels", "The Opera pin picture in French", "The Opera right-click figure's labels" and "The Arabic Opera pin picture". It checks:
+- [x] 6.1 Add `__tests__/opera-drawings.test.tsx`, citing "The Opera pin picture's labels", "The Opera pin picture in French", "The Opera right-click figure's labels" and "The Arabic Opera pin picture". It checks:
   - the pin picture's labels from `OPERA_LABELS`, each `lang="en"`;
   - the marks 1 and 2;
   - a French accessible name;
@@ -103,18 +103,18 @@ New tests cite their scenario at its permanent path, `{@link openspec/specs/<cap
 
   Verify it fails first.
 
-- [ ] 6.2 Write `opera-pin-picture.tsx` (`OPERA_LABELS`, `OperaPinPicture` LTR and RTL) from the approved d3 and d5. Route `PinPicture store="opera"` to it, and add `MenuFigure store="opera"` from e3, with its style in `widgets.css`. Verify 6.1 passes, and that `edge-drawings.test.tsx` passes unedited.
+- [x] 6.2 Write `opera-pin-picture.tsx` (`OPERA_LABELS`, `OperaPinPicture` LTR and RTL) from the approved d3 and d5. Route `PinPicture store="opera"` to it, and add `MenuFigure store="opera"` from e3, with its style in `widgets.css`. Verify 6.1 passes, and that `edge-drawings.test.tsx` passes unedited.
 
 ## 7. Wiring
 
-- [ ] 7.1 `how-to.tsx`:
+- [x] 7.1 `how-to.tsx`:
   - `BUILT` becomes all three stores;
   - Opera variants for the answer, the pin text, the pin picture, the right-click figure and the toolbar answer;
   - `StoreLink` gets `operaLabel`.
 
   Pass the Opera values (design D3) to `ModeSwitch`, `ExtensionStatus`, `StoreLink` and `ExtensionSection`. Each builds Opera only when both values are set.
 
-- [ ] 7.2 Add unit tests:
+- [x] 7.2 Add unit tests:
   - `store-link.test.tsx` and `extension-section.test.tsx`: with fixture Opera values, "Get it from Opera add-ons", and "Opera extension", "Opera's side panel", "Add to Opera", "Opens Opera add-ons", Opera's phone line and "You have it" line; with empty values, no `addons.opera.com` link and the Chrome markup as it was;
   - `mode-switch.test.tsx`: "The Opera package pins its button", with only the Opera id replying.
 

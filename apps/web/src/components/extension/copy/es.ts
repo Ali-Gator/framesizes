@@ -70,20 +70,18 @@ export const es = {
   },
   faq: {
     title: "Preguntas",
-    items: [
-      {
-        q: "¿Funciona en todas las tiendas?",
-        a: "En cualquier página con una imagen en la que puedas hacer clic derecho. Si la página no indica el tamaño, escribe tú el ancho y el alto.",
-      },
-      {
-        q: "¿Por qué no está el botón en mi barra de herramientas?",
-        a: "Chrome coloca las extensiones nuevas detrás del botón de la pieza de puzle. Fíjala una vez y se quedará en la barra de herramientas.",
-      },
-      {
-        q: "¿En qué navegadores funciona?",
-        a: "En Chrome 116 o posterior, o en Microsoft Edge 116 o posterior, en un ordenador. Se abre en el panel lateral del navegador.",
-      },
-    ],
+    shops: {
+      q: "¿Funciona en todas las tiendas?",
+      a: "En cualquier página con una imagen en la que puedas hacer clic derecho. Si la página no indica el tamaño, escribe tú el ancho y el alto.",
+    },
+    button: {
+      q: "¿Por qué no está el botón en mi barra de herramientas?",
+      a: "Chrome coloca las extensiones nuevas detrás del botón de la pieza de puzle. Fíjala una vez y se quedará en la barra de herramientas.",
+    },
+    browsers: {
+      q: "¿En qué navegadores funciona?",
+      a: "En Chrome 116 o posterior, en Microsoft Edge 116 o posterior o en Opera 102 o posterior, en un ordenador. Se abre en el panel lateral del navegador.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const es = {
     },
     faqButton:
       "Edge coloca las extensiones nuevas detrás del botón de la pieza de puzle. Fíjala una vez y se quedará en la barra de herramientas.",
+  },
+  opera: {
+    answer:
+      "Haz clic en el botón de la extensión en la barra de herramientas de Opera para abrir el panel lateral y planificar una pared de cuadros. En cualquier tienda, haz clic derecho en una lámina y elige «Try on my wall» para colgarla en tu pared a tamaño real.",
+    store: "Consíguela en Opera add-ons",
+    pin: {
+      text: "Opera guarda las extensiones nuevas detrás del botón del cubo. Haz clic en el cubo (1), arriba a la derecha de Opera, y luego en la chincheta (2) junto a Gallery Wall Layout Generator. Su botón se quedará en la barra de herramientas.",
+      picture:
+        "La barra de herramientas de Opera: el botón del cubo, marcado con un 1, abre el menú Extensiones, y la chincheta junto a Gallery Wall Layout Generator está marcada con un 2",
+    },
+    faqButton:
+      "Opera coloca las extensiones nuevas detrás del botón del cubo. Fíjala una vez y se quedará en la barra de herramientas.",
   },
   chrome: {
     extensions: "Extensiones",

@@ -70,20 +70,18 @@ export const sv = {
   },
   faq: {
     title: "Frågor",
-    items: [
-      {
-        q: "Fungerar det i alla butiker?",
-        a: "På alla sidor med en bild du kan högerklicka på. Om sidan inte anger någon storlek skriver du in bredd och höjd själv.",
-      },
-      {
-        q: "Varför finns inte knappen i mitt verktygsfält?",
-        a: "Chrome lägger nya tillägg bakom pusselbitsknappen. Fäst den en gång så ligger den kvar i verktygsfältet.",
-      },
-      {
-        q: "Vilka webbläsare fungerar det i?",
-        a: "Chrome 116 eller senare, eller Microsoft Edge 116 eller senare, på en dator. Det öppnas i webbläsarens sidopanel.",
-      },
-    ],
+    shops: {
+      q: "Fungerar det i alla butiker?",
+      a: "På alla sidor med en bild du kan högerklicka på. Om sidan inte anger någon storlek skriver du in bredd och höjd själv.",
+    },
+    button: {
+      q: "Varför finns inte knappen i mitt verktygsfält?",
+      a: "Chrome lägger nya tillägg bakom pusselbitsknappen. Fäst den en gång så ligger den kvar i verktygsfältet.",
+    },
+    browsers: {
+      q: "Vilka webbläsare fungerar det i?",
+      a: "Chrome 116 eller senare, Microsoft Edge 116 eller senare, eller Opera 102 eller senare, på en dator. Det öppnas i webbläsarens sidopanel.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const sv = {
     },
     faqButton:
       "Edge lägger nya tillägg bakom pusselbitsknappen. Fäst den en gång så ligger den kvar i verktygsfältet.",
+  },
+  opera: {
+    answer:
+      "Klicka på tilläggets knapp i Operas verktygsfält för att öppna sidopanelen och planera en tavelvägg. Högerklicka på en affisch i valfri webbutik och välj ”Try on my wall” för att hänga den på din vägg i verklig storlek.",
+    store: "Hämta det från Opera add-ons",
+    pin: {
+      text: "Opera lägger nya tillägg bakom kubknappen. Klicka på kuben (1) uppe till höger i Opera och sedan på nålen (2) bredvid Gallery Wall Layout Generator. Knappen ligger sedan kvar i verktygsfältet.",
+      picture:
+        "Operas verktygsfält: kubknappen, markerad med 1, öppnar menyn Tillägg, och nålen bredvid Gallery Wall Layout Generator är markerad med 2",
+    },
+    faqButton:
+      "Opera lägger nya tillägg bakom kubknappen. Fäst den en gång så ligger den kvar i verktygsfältet.",
   },
   chrome: {
     extensions: "Tillägg",

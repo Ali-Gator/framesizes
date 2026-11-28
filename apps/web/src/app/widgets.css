@@ -999,10 +999,13 @@
   font-weight: 600;
 }
 
-/* One store at a time, from `<html data-ext-store>` (components/extension/store.ts, ByStore). Global:
- * X1 and the G1/F2 section both use it. */
-html:not([data-ext-store="edge"]) .st-edge,
-html[data-ext-store="edge"] .st-chrome {
+/* One store at a time, from `<html data-ext-store>` (components/extension/store.ts, ByStore). A
+ * variant shared by two stores carries both classes (`st-chrome st-opera`) and hides only when the
+ * picked store is neither. No attribute means Chrome. Global: X1 and the G1/F2 section both use it. */
+html:not([data-ext-store="edge"]):not([data-ext-store="opera"])
+  :is(.st-edge, .st-opera):not(.st-chrome),
+html[data-ext-store="edge"] :is(.st-chrome, .st-opera):not(.st-edge),
+html[data-ext-store="opera"] :is(.st-chrome, .st-edge):not(.st-opera) {
   display: none !important;
 }
 

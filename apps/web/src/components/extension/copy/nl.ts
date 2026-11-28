@@ -70,20 +70,18 @@ export const nl = {
   },
   faq: {
     title: "Vragen",
-    items: [
-      {
-        q: "Werkt het in elke webshop?",
-        a: "Op elke pagina met een afbeelding waarop je met de rechtermuisknop kunt klikken. Staat er geen maat op de pagina, typ dan zelf de breedte en hoogte.",
-      },
-      {
-        q: "Waarom staat de knop niet in mijn werkbalk?",
-        a: "Chrome zet nieuwe extensies achter de puzzelstukknop. Zet hem één keer vast en hij blijft in de werkbalk.",
-      },
-      {
-        q: "In welke browsers werkt het?",
-        a: "In Chrome 116 of nieuwer, of in Microsoft Edge 116 of nieuwer, op een computer. Het opent in het zijpaneel van de browser.",
-      },
-    ],
+    shops: {
+      q: "Werkt het in elke webshop?",
+      a: "Op elke pagina met een afbeelding waarop je met de rechtermuisknop kunt klikken. Staat er geen maat op de pagina, typ dan zelf de breedte en hoogte.",
+    },
+    button: {
+      q: "Waarom staat de knop niet in mijn werkbalk?",
+      a: "Chrome zet nieuwe extensies achter de puzzelstukknop. Zet hem één keer vast en hij blijft in de werkbalk.",
+    },
+    browsers: {
+      q: "In welke browsers werkt het?",
+      a: "In Chrome 116 of nieuwer, in Microsoft Edge 116 of nieuwer of in Opera 102 of nieuwer, op een computer. Het opent in het zijpaneel van de browser.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const nl = {
     },
     faqButton:
       "Edge zet nieuwe extensies achter de puzzelstukknop. Zet hem één keer vast en hij blijft in de werkbalk.",
+  },
+  opera: {
+    answer:
+      "Klik op de knop van de extensie in de werkbalk van Opera om het zijpaneel te openen en een fotowand te plannen. Klik in een willekeurige webshop met de rechtermuisknop op een poster en kies ‘Try on my wall’ om hem op ware grootte aan je muur te hangen.",
+    store: "Download bij Opera add-ons",
+    pin: {
+      text: "Opera bewaart nieuwe extensies achter de kubusknop. Klik rechtsboven in Opera op de kubus (1) en daarna op de punaise (2) naast Gallery Wall Layout Generator. De knop blijft dan in de werkbalk staan.",
+      picture:
+        "De werkbalk van Opera: de kubusknop, gemarkeerd met 1, opent het menu Extensies, en de punaise naast Gallery Wall Layout Generator is gemarkeerd met 2",
+    },
+    faqButton:
+      "Opera zet nieuwe extensies achter de kubusknop. Zet hem één keer vast en hij blijft in de werkbalk.",
   },
   chrome: {
     extensions: "Extensies",

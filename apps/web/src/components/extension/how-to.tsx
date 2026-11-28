@@ -21,8 +21,8 @@ import { StoreLink } from "./store-link";
 
 const X1 = builtPage("X1");
 
-/** X1 builds both stores: Edge's how-to needs no store id. */
-const BUILT = ["chrome", "edge"] as const;
+/** X1 builds every store: the how-to text needs no store id. */
+const BUILT = ["chrome", "edge", "opera"] as const;
 
 /** The extension's own words, shown in English in every language, and the door height. */
 const RICH = /(Gallery Wall Layout Generator|Try on my wall|\{door\})/;
@@ -64,6 +64,36 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /**
+ * X1's questions in a fixed order, each answer under its own question; only the toolbar answer
+ * names the picked browser.
+ * {@link openspec/specs/extension-site/spec.md#requirement-each-faq-answer-sits-under-its-own-question}
+ */
+export function HowToFaq({ copy }: { copy: ExtensionCopy }) {
+  const { shops, button, browsers } = copy.faq;
+  return (
+    <FAQ
+      items={[
+        { q: shops.q, a: <p>{rich(shops.a)}</p> },
+        {
+          q: button.q,
+          a: (
+            <p>
+              <ByStore
+                stores={BUILT}
+                chrome={rich(button.a)}
+                edge={rich(copy.edge.faqButton)}
+                opera={rich(copy.opera.faqButton)}
+              />
+            </p>
+          ),
+        },
+        { q: browsers.q, a: <p>{rich(browsers.a)}</p> },
+      ]}
+    />
+  );
+}
+
+/**
  * X1's body in one language: the English route and every `[locale]` route render it. Usage mode is
  * the server HTML; pin mode comes from `?pinned=0` or `#pin` (mode.ts).
  * {@link openspec/specs/extension-site/spec.md#requirement-the-extension-pages-server-html-is-the-how-to}
@@ -74,6 +104,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  * {@link openspec/specs/localization/spec.md#requirement-a-language-version-marks-its-own-language}
  * {@link openspec/specs/extension-site/spec.md#requirement-each-stores-lines-sit-in-the-html-once}
  * {@link openspec/specs/extension-site/spec.md#requirement-edge-visitors-get-edges-how-to}
+ * {@link openspec/specs/extension-site/spec.md#requirement-opera-visitors-get-operas-how-to}
  */
 export function ExtensionHowTo({ copy, locale }: { copy: ExtensionCopy; locale: string }) {
   const lang = localeByCode(locale);
@@ -100,6 +131,7 @@ export function ExtensionHowTo({ copy, locale }: { copy: ExtensionCopy; locale: 
         />
       }
       edge={<MenuFigure label={shop?.figure ?? ""} store="edge" dir={lang.dir} />}
+      opera={<MenuFigure label={shop?.figure ?? ""} store="opera" dir={lang.dir} />}
     />,
     <NailFigure key="nails" label={nails?.figure ?? ""} />,
   ];
@@ -118,9 +150,14 @@ export function ExtensionHowTo({ copy, locale }: { copy: ExtensionCopy; locale: 
         <h1 className="display md:display-xl">{rich(copy.seo.h1)}</h1>
         {/* {@link openspec/specs/extension-site/spec.md#scenario-the-answer-paragraph} */}
         <p className="max-w-prose md:body-lg">
-          <ByStore stores={BUILT} chrome={rich(copy.answer)} edge={rich(copy.edge.answer)} />
+          <ByStore
+            stores={BUILT}
+            chrome={rich(copy.answer)}
+            edge={rich(copy.edge.answer)}
+            opera={rich(copy.opera.answer)}
+          />
         </p>
-        <StoreLink label={copy.store} edgeLabel={copy.edge.store} />
+        <StoreLink label={copy.store} edgeLabel={copy.edge.store} operaLabel={copy.opera.store} />
         <p className="ext-usage small text-ink-muted">
           {`${copy.noButton} `}
           <a href="#pin">{copy.showPin}</a>
@@ -132,13 +169,19 @@ export function ExtensionHowTo({ copy, locale }: { copy: ExtensionCopy; locale: 
           {copy.pin.title}
         </h2>
         <p className="max-w-prose">
-          <ByStore stores={BUILT} chrome={rich(copy.pin.text)} edge={rich(copy.edge.pin.text)} />
+          <ByStore
+            stores={BUILT}
+            chrome={rich(copy.pin.text)}
+            edge={rich(copy.edge.pin.text)}
+            opera={rich(copy.opera.pin.text)}
+          />
         </p>
         <ByStore
           as="div"
           stores={BUILT}
           chrome={<PinPicture label={copy.pin.picture} chrome={copy.chrome} dir={lang.dir} />}
           edge={<PinPicture label={copy.edge.pin.picture} dir={lang.dir} store="edge" />}
+          opera={<PinPicture label={copy.opera.pin.picture} dir={lang.dir} store="opera" />}
         />
         <p>
           {`${copy.pin.pinned} `}
@@ -183,25 +226,7 @@ export function ExtensionHowTo({ copy, locale }: { copy: ExtensionCopy; locale: 
         </Section>
 
         <Section title={copy.faq.title}>
-          <FAQ
-            items={copy.faq.items.map((item, i) => ({
-              q: item.q,
-              // The second question, about the toolbar button, names the picked browser.
-              a: (
-                <p>
-                  {i === 1 ? (
-                    <ByStore
-                      stores={BUILT}
-                      chrome={rich(item.a)}
-                      edge={rich(copy.edge.faqButton)}
-                    />
-                  ) : (
-                    rich(item.a)
-                  )}
-                </p>
-              ),
-            }))}
-          />
+          <HowToFaq copy={copy} />
         </Section>
 
         {/* Every page Related tools links to is English only. */}

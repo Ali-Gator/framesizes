@@ -1,7 +1,7 @@
 /**
  * The extension "Gallery Wall Layout Generator" as the site sees it: each store's id and page
- * (Chrome Web Store, Microsoft Edge Add-ons), the section's words per store, and the status
- * question it answers for framesizes.app (apps/extension background.ts).
+ * (Chrome Web Store, Microsoft Edge Add-ons, Opera add-ons), the section's words per store, and the
+ * status question it answers for framesizes.app (apps/extension background.ts).
  */
 
 /**
@@ -20,6 +20,16 @@ export const STORE_URL = storeUrl(EXTENSION_ID);
  * {@link openspec/specs/extension-site/spec.md#requirement-edge-appears-only-with-its-store-id}
  */
 export const EDGE_EXTENSION_ID: string = "jahhnnkmhgjkcmnkkclanlhlngmjhfmn";
+
+/**
+ * Opera add-ons assigns the id when it publishes the listing, and the listing's address uses a slug,
+ * not the id, so both are set together at the Opera go-live (the unit suite refuses one without the
+ * other). While they are "", no page links to Opera add-ons or asks an Opera id; X1 still shows
+ * Opera's how-to, and G1/F2 show Chrome's section in Opera.
+ * {@link openspec/specs/extension-site/spec.md#requirement-opera-appears-only-with-its-store-values}
+ */
+export const OPERA_EXTENSION_ID: string = "";
+export const OPERA_STORE_URL: string = "";
 
 /** The stores the site builds, each with its page and the G1/F2 section's English words. */
 export const STORES = {
@@ -45,11 +55,32 @@ export const STORES = {
       have: "You have it. Click its button in Edge's toolbar to open the side panel.",
     },
   },
+  opera: {
+    pageUrl: () => OPERA_STORE_URL,
+    section: {
+      label: "Opera extension",
+      sidePanel: "Opera's side panel",
+      add: "Add to Opera",
+      opens: "Opens Opera add-ons",
+      phone: "This extension runs in Opera on a computer. Open this page on a computer to add it.",
+      have: "You have it. Click its button in Opera's toolbar to open the side panel.",
+    },
+  },
 } as const;
 
-/** The set store ids, Chrome's first. */
-export const knownIds = (chrome = EXTENSION_ID, edge = EDGE_EXTENSION_ID) =>
-  [chrome, edge].filter(Boolean);
+/** Opera's two store values, which only ever come together. */
+export type OperaValues = { id: string; url: string };
+export const OPERA: OperaValues = { id: OPERA_EXTENSION_ID, url: OPERA_STORE_URL };
+
+/** Opera's id once both values are set, else "": nothing asks or links to Opera before that. */
+export const operaId = (opera: OperaValues) => (opera.id && opera.url ? opera.id : "");
+
+/** The set store ids: Chrome's, then Edge's, then Opera's. */
+export const knownIds = (
+  chrome = EXTENSION_ID,
+  edge = EDGE_EXTENSION_ID,
+  opera = OPERA_EXTENSION_ID,
+) => [chrome, edge, opera].filter(Boolean);
 
 export type ExtensionStatus = { installed: false } | { installed: true; pinned: boolean };
 

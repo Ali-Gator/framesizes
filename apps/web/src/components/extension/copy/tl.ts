@@ -71,20 +71,18 @@ export const tl = {
   },
   faq: {
     title: "Mga tanong",
-    items: [
-      {
-        q: "Gumagana ba ito sa bawat tindahan?",
-        a: "Sa kahit anong page na may larawang puwede mong i-right click. Kung walang nakalistang laki ang page, i-type mo mismo ang lapad at taas.",
-      },
-      {
-        q: "Bakit wala ang button sa toolbar ko?",
-        a: "Inilalagay ng Chrome ang mga bagong extension sa likod ng button na puzzle piece. I-pin ito nang isang beses at mananatili ito sa toolbar.",
-      },
-      {
-        q: "Saang mga browser ito gumagana?",
-        a: "Sa Chrome 116 o mas bago, o sa Microsoft Edge 116 o mas bago, sa computer. Bumubukas ito sa side panel ng browser.",
-      },
-    ],
+    shops: {
+      q: "Gumagana ba ito sa bawat tindahan?",
+      a: "Sa kahit anong page na may larawang puwede mong i-right click. Kung walang nakalistang laki ang page, i-type mo mismo ang lapad at taas.",
+    },
+    button: {
+      q: "Bakit wala ang button sa toolbar ko?",
+      a: "Inilalagay ng Chrome ang mga bagong extension sa likod ng button na puzzle piece. I-pin ito nang isang beses at mananatili ito sa toolbar.",
+    },
+    browsers: {
+      q: "Saang mga browser ito gumagana?",
+      a: "Sa Chrome 116 o mas bago, sa Microsoft Edge 116 o mas bago, o sa Opera 102 o mas bago, sa computer. Bumubukas ito sa side panel ng browser.",
+    },
   },
   edge: {
     answer:
@@ -97,6 +95,18 @@ export const tl = {
     },
     faqButton:
       "Inilalagay ng Edge ang mga bagong extension sa likod ng button na puzzle piece. I-pin ito nang isang beses at mananatili ito sa toolbar.",
+  },
+  opera: {
+    answer:
+      "I-click ang button ng extension sa toolbar ng Opera para buksan ang side panel at magplano ng gallery wall. Sa kahit anong tindahan, i-right click ang isang poster at piliin ang “Try on my wall” para isabit ito sa pader mo sa totoong laki.",
+    store: "Kunin ito sa Opera add-ons",
+    pin: {
+      text: "Itinatago ng Opera ang mga bagong extension sa likod ng button na cube. I-click ang cube (1) sa kanang itaas ng Opera, pagkatapos ang pin (2) sa tabi ng Gallery Wall Layout Generator. Mananatili na sa toolbar ang button nito.",
+      picture:
+        "Ang toolbar ng Opera: ang button na cube, na may markang 1, ay nagbubukas ng menu ng Mga Extension, at may markang 2 ang pin sa tabi ng Gallery Wall Layout Generator",
+    },
+    faqButton:
+      "Inilalagay ng Opera ang mga bagong extension sa likod ng button na cube. I-pin ito nang isang beses at mananatili ito sa toolbar.",
   },
   chrome: {
     extensions: "Mga Extension",

@@ -70,20 +70,18 @@ export const no = {
   },
   faq: {
     title: "Spørsmål",
-    items: [
-      {
-        q: "Virker den i alle nettbutikker?",
-        a: "På alle sider med et bilde du kan høyreklikke på. Hvis siden ikke oppgir størrelse, skriver du inn bredde og høyde selv.",
-      },
-      {
-        q: "Hvorfor er ikke knappen i verktøylinjen min?",
-        a: "Chrome legger nye utvidelser bak puslebrikkeknappen. Fest den én gang, så blir den værende i verktøylinjen.",
-      },
-      {
-        q: "Hvilke nettlesere virker den i?",
-        a: "Chrome 116 eller nyere, eller Microsoft Edge 116 eller nyere, på en datamaskin. Den åpnes i sidepanelet i nettleseren.",
-      },
-    ],
+    shops: {
+      q: "Virker den i alle nettbutikker?",
+      a: "På alle sider med et bilde du kan høyreklikke på. Hvis siden ikke oppgir størrelse, skriver du inn bredde og høyde selv.",
+    },
+    button: {
+      q: "Hvorfor er ikke knappen i verktøylinjen min?",
+      a: "Chrome legger nye utvidelser bak puslebrikkeknappen. Fest den én gang, så blir den værende i verktøylinjen.",
+    },
+    browsers: {
+      q: "Hvilke nettlesere virker den i?",
+      a: "Chrome 116 eller nyere, Microsoft Edge 116 eller nyere, eller Opera 102 eller nyere, på en datamaskin. Den åpnes i sidepanelet i nettleseren.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const no = {
     },
     faqButton:
       "Edge legger nye utvidelser bak puslebrikkeknappen. Fest den én gang, så blir den værende i verktøylinjen.",
+  },
+  opera: {
+    answer:
+      "Klikk på knappen til utvidelsen i verktøylinjen i Opera for å åpne sidepanelet og planlegge en bildevegg. I hvilken som helst nettbutikk høyreklikker du på en plakat og velger «Try on my wall» for å henge den på veggen din i ekte størrelse.",
+    store: "Hent den fra Opera add-ons",
+    pin: {
+      text: "Opera legger nye utvidelser bak kubeknappen. Klikk på kuben (1) øverst til høyre i Opera, og deretter på nålen (2) ved siden av Gallery Wall Layout Generator. Knappen blir da værende i verktøylinjen.",
+      picture:
+        "Verktøylinjen i Opera: kubeknappen, merket 1, åpner Utvidelser-menyen, og nålen ved siden av Gallery Wall Layout Generator er merket 2",
+    },
+    faqButton:
+      "Opera legger nye utvidelser bak kubeknappen. Fest den én gang, så blir den værende i verktøylinjen.",
   },
   chrome: {
     extensions: "Utvidelser",

@@ -70,20 +70,18 @@ export const fr = {
   },
   faq: {
     title: "Questions",
-    items: [
-      {
-        q: "Est-ce que ça marche sur toutes les boutiques ?",
-        a: "Sur toute page avec une image sur laquelle vous pouvez faire un clic droit. Si la page n'indique pas de taille, saisissez vous-même la largeur et la hauteur.",
-      },
-      {
-        q: "Pourquoi le bouton n'est-il pas dans ma barre d'outils ?",
-        a: "Chrome place les nouvelles extensions derrière le bouton pièce de puzzle. Épinglez-la une fois et elle reste dans la barre d'outils.",
-      },
-      {
-        q: "Sur quels navigateurs fonctionne-t-elle ?",
-        a: "Chrome 116 ou version ultérieure, ou Microsoft Edge 116 ou version ultérieure, sur ordinateur. Elle s'ouvre dans le panneau latéral du navigateur.",
-      },
-    ],
+    shops: {
+      q: "Est-ce que ça marche sur toutes les boutiques ?",
+      a: "Sur toute page avec une image sur laquelle vous pouvez faire un clic droit. Si la page n'indique pas de taille, saisissez vous-même la largeur et la hauteur.",
+    },
+    button: {
+      q: "Pourquoi le bouton n'est-il pas dans ma barre d'outils ?",
+      a: "Chrome place les nouvelles extensions derrière le bouton pièce de puzzle. Épinglez-la une fois et elle reste dans la barre d'outils.",
+    },
+    browsers: {
+      q: "Sur quels navigateurs fonctionne-t-elle ?",
+      a: "Chrome 116 ou version ultérieure, Microsoft Edge 116 ou version ultérieure, ou Opera 102 ou version ultérieure, sur ordinateur. Elle s'ouvre dans le panneau latéral du navigateur.",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,18 @@ export const fr = {
     },
     faqButton:
       "Edge place les nouvelles extensions derrière le bouton pièce de puzzle. Épinglez-la une fois et elle reste dans la barre d'outils.",
+  },
+  opera: {
+    answer:
+      "Cliquez sur le bouton de l'extension dans la barre d'outils d'Opera pour ouvrir le panneau latéral et composer un mur de cadres. Sur n'importe quelle boutique, faites un clic droit sur une affiche et choisissez « Try on my wall » pour l'accrocher à votre mur en taille réelle.",
+    store: "Téléchargez-la sur Opera add-ons",
+    pin: {
+      text: "Opera range les nouvelles extensions derrière le bouton en forme de cube. Cliquez sur le cube (1) en haut à droite d'Opera, puis sur l'épingle (2) à côté de Gallery Wall Layout Generator. Son bouton reste ensuite dans la barre d'outils.",
+      picture:
+        "La barre d'outils d'Opera : le bouton cube, marqué 1, ouvre le menu Extensions, et l'épingle à côté de Gallery Wall Layout Generator est marquée 2",
+    },
+    faqButton:
+      "Opera place les nouvelles extensions derrière le bouton cube. Épinglez-la une fois et elle reste dans la barre d'outils.",
   },
   chrome: {
     extensions: "Extensions",

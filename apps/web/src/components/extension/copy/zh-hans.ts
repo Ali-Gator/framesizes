@@ -71,20 +71,18 @@ export const zhHans = {
   },
   faq: {
     title: "常见问题",
-    items: [
-      {
-        q: "它适用于所有商店吗？",
-        a: "适用于任何带有可右键点击图片的页面。如果页面没有标注尺寸，请自行输入宽度和高度。",
-      },
-      {
-        q: "为什么工具栏里没有这个按钮？",
-        a: "Chrome 会把新扩展程序放在拼图按钮后面。固定一次后，它就会一直留在工具栏中。",
-      },
-      {
-        q: "它支持哪些浏览器？",
-        a: "电脑上的 Chrome 116 或更高版本，或 Microsoft Edge 116 或更高版本。它会在浏览器的侧边栏中打开。",
-      },
-    ],
+    shops: {
+      q: "它适用于所有商店吗？",
+      a: "适用于任何带有可右键点击图片的页面。如果页面没有标注尺寸，请自行输入宽度和高度。",
+    },
+    button: {
+      q: "为什么工具栏里没有这个按钮？",
+      a: "Chrome 会把新扩展程序放在拼图按钮后面。固定一次后，它就会一直留在工具栏中。",
+    },
+    browsers: {
+      q: "它支持哪些浏览器？",
+      a: "电脑上的 Chrome 116 或更高版本、Microsoft Edge 116 或更高版本，或 Opera 102 或更高版本。它会在浏览器的侧边栏中打开。",
+    },
   },
   edge: {
     answer:
@@ -96,6 +94,17 @@ export const zhHans = {
         "Edge 工具栏：标有 1 的拼图按钮会打开扩展程序菜单，Gallery Wall Layout Generator 旁边的图钉标有 2",
     },
     faqButton: "Edge 会把新扩展程序放在拼图按钮后面。固定一次后，它就会一直留在工具栏中。",
+  },
+  opera: {
+    answer:
+      "点击 Opera 工具栏中的扩展程序按钮，即可打开侧边栏并规划照片墙。在任意商店中，右键点击一张海报并选择“Try on my wall”，就能按实际尺寸把它挂到你的墙上。",
+    store: "前往 Opera add-ons 获取",
+    pin: {
+      text: "Opera 会把新扩展程序放在立方体按钮后面。点击 Opera 右上角的立方体图标（1），再点击 Gallery Wall Layout Generator 旁边的图钉（2）。之后它的按钮就会一直显示在工具栏中。",
+      picture:
+        "Opera 工具栏：标有 1 的立方体按钮会打开扩展程序菜单，Gallery Wall Layout Generator 旁边的图钉标有 2",
+    },
+    faqButton: "Opera 会把新扩展程序放在立方体按钮后面。固定一次后，它就会一直留在工具栏中。",
   },
   chrome: {
     extensions: "扩展程序",

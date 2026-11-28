@@ -46,3 +46,44 @@ describe("ByStore", () => {
     expect(h2.querySelectorAll("div")).toHaveLength(2);
   });
 });
+
+const ALL = ["chrome", "edge", "opera"] as const;
+
+/** {@link openspec/specs/extension-site/spec.md#scenario-operas-text-beside-them} */
+describe("ByStore with Opera", () => {
+  const classes = (h2: HTMLElement) => [...h2.children].map((c) => [c.className, c.textContent]);
+
+  it("renders one child per store when the three texts differ", () => {
+    expect(classes(render(<ByStore chrome="C" edge="E" opera="O" stores={ALL} />))).toEqual([
+      ["st-chrome", "C"],
+      ["st-edge", "E"],
+      ["st-opera", "O"],
+    ]);
+  });
+
+  /** {@link openspec/specs/extension-site/spec.md#scenario-two-stores-share-a-text} */
+  it("shares one child between Chrome and Opera when their texts are equal", () => {
+    expect(classes(render(<ByStore chrome="C" edge="E" stores={ALL} />))).toEqual([
+      ["st-chrome st-opera", "C"],
+      ["st-edge", "E"],
+    ]);
+    expect(classes(render(<ByStore chrome="C" edge="E" opera="C" stores={ALL} />))).toEqual([
+      ["st-chrome st-opera", "C"],
+      ["st-edge", "E"],
+    ]);
+  });
+
+  it("renders no Opera element when Opera shows nothing", () => {
+    const h2 = render(<ByStore chrome="C" edge="E" opera={null} stores={ALL} />);
+    expect(classes(h2)).toEqual([
+      ["st-chrome", "C"],
+      ["st-edge", "E"],
+    ]);
+  });
+
+  it("renders one plain child when all three are equal", () => {
+    const h2 = render(<ByStore chrome="Same" edge="Same" opera="Same" stores={ALL} />);
+    expect(h2.children).toHaveLength(0);
+    expect(h2.textContent).toBe("Same");
+  });
+});

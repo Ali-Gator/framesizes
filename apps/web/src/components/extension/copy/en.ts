@@ -27,6 +27,11 @@ const HUB = HUBS.find((h) => h.id === X1.hub);
  * Edge's own menu labels are not here: they stay English in every language (`EDGE_LABELS`,
  * edge-pin-picture.tsx), checked in Edge 158 on 2026-11-28.
  *
+ * `opera` holds the lines that differ for Opera, the same shape as `edge`. Opera's own labels
+ * ("Extensions", "Access requested", "To give an extension access to this site, click it.",
+ * "Manage Extensions", "Copy Image", "Inspect Element") stay English in every language
+ * (`OPERA_LABELS`, opera-pin-picture.tsx), checked in Opera 141 on macOS on 2026-11-28.
+ *
  * {@link openspec/specs/extension-site/spec.md#requirement-the-extension-page-exists-in-every-site-language}
  * {@link openspec/specs/extension-site/spec.md#requirement-the-drawings-use-chromes-own-labels-in-the-pages-language}
  */
@@ -91,22 +96,21 @@ export const en = {
     ],
     tip: "Your wall photo stays on this computer.",
   },
+  /** Keyed by question, listed in this order; only `button.a` changes by store. */
   faq: {
     title: "Questions",
-    items: [
-      {
-        q: "Does it work on every shop?",
-        a: "On any page with an image you can right-click. If the page lists no size, type the width and height yourself.",
-      },
-      {
-        q: "Why isn't the button in my toolbar?",
-        a: "Chrome puts new extensions behind the puzzle-piece button. Pin it once and it stays in the toolbar.",
-      },
-      {
-        q: "Which browsers does it run on?",
-        a: "Chrome 116 or newer, or Microsoft Edge 116 or newer, on a computer. It opens in the browser's side panel.",
-      },
-    ],
+    shops: {
+      q: "Does it work on every shop?",
+      a: "On any page with an image you can right-click. If the page lists no size, type the width and height yourself.",
+    },
+    button: {
+      q: "Why isn't the button in my toolbar?",
+      a: "Chrome puts new extensions behind the puzzle-piece button. Pin it once and it stays in the toolbar.",
+    },
+    browsers: {
+      q: "Which browsers does it run on?",
+      a: "Chrome 116 or newer, Microsoft Edge 116 or newer, or Opera 102 or newer, on a computer. It opens in the browser's side panel.",
+    },
   },
   edge: {
     answer:
@@ -119,6 +123,18 @@ export const en = {
     },
     faqButton:
       "Edge puts new extensions behind the puzzle-piece button. Pin it once and it stays in the toolbar.",
+  },
+  opera: {
+    answer:
+      "Click the extension's button in Opera's toolbar to open the side panel and plan a gallery wall. On any shop, right-click a print and pick “Try on my wall” to hang it on your wall at true size.",
+    store: "Get it from Opera add-ons",
+    pin: {
+      text: "Opera keeps new extensions behind the cube button. Click the cube (1) at the top right of Opera, then the pin (2) next to Gallery Wall Layout Generator. Its button then stays in the toolbar.",
+      picture:
+        "Opera's toolbar: the cube button, marked 1, opens the Extensions menu, and the pin next to Gallery Wall Layout Generator is marked 2",
+    },
+    faqButton:
+      "Opera puts new extensions behind the cube button. Pin it once and it stays in the toolbar.",
   },
   chrome: {
     extensions: "Extensions",

@@ -216,3 +216,50 @@ describe("the Edge package's pin poll", () => {
     expect(send.mock.calls.map(([id]) => id)).toEqual(expect.arrayContaining([ID, EDGE]));
   });
 });
+
+/** {@link openspec/specs/extension-site/spec.md#scenario-the-opera-package-pins-its-button} */
+describe("the Opera package's pin poll", () => {
+  const EDGE = "ponmlkjihgfedcbaponmlkjihgfedcba";
+  const OPERA = {
+    id: "aaaabbbbccccddddeeeeffffgggghhhh",
+    url: "https://addons.opera.com/en/extensions/details/gallery-wall-layout-generator/",
+  };
+
+  it("switches to usage when only Opera's id replies pinned, keeping ?store=opera", async () => {
+    const pinned = [false, true];
+    const send = vi.fn((id: string, _message: unknown, reply: (answer: unknown) => void) => {
+      if (id !== OPERA.id) return;
+      reply({ installed: true, pinned: pinned.length > 1 ? pinned.shift() : pinned[0] });
+    });
+    win.chrome = { runtime: { sendMessage: send } };
+    window.history.replaceState(null, "", `${PATH}?pinned=0&store=opera`);
+    const created = createRoot(host);
+    root = created;
+    await act(async () =>
+      created.render(<ModeSwitch extensionId={ID} edgeId={EDGE} opera={OPERA} />),
+    );
+    expect(document.documentElement.dataset.extStore).toBe("opera");
+    await wait(1000);
+    expect(mode()).toBe("pin");
+    await wait(2000 + 1000);
+    expect(mode()).toBe("usage");
+    expect(location.search).toBe("?store=opera");
+    expect(send.mock.calls.map(([id]) => id)).toEqual(expect.arrayContaining([ID, EDGE, OPERA.id]));
+  });
+
+  /** {@link openspec/specs/extension-site/spec.md#scenario-opera-before-its-values} */
+  it("asks no Opera id before both Opera values are set", async () => {
+    const send = vi.fn();
+    win.chrome = { runtime: { sendMessage: send } };
+    window.history.replaceState(null, "", `${PATH}?pinned=0&store=opera`);
+    const created = createRoot(host);
+    root = created;
+    await act(async () =>
+      created.render(
+        <ModeSwitch extensionId={ID} edgeId={EDGE} opera={{ id: OPERA.id, url: "" }} />,
+      ),
+    );
+    await wait(1000);
+    expect(send.mock.calls.map(([id]) => id)).not.toContain(OPERA.id);
+  });
+});

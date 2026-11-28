@@ -153,3 +153,52 @@ describe("ExtensionSection for Edge", () => {
     );
   });
 });
+
+describe("ExtensionSection for Opera", () => {
+  const EDGE = "ponmlkjihgfedcbaponmlkjihgfedcba";
+  const OPERA = {
+    id: "aaaabbbbccccddddeeeeffffgggghhhh",
+    url: "https://addons.opera.com/en/extensions/details/gallery-wall-layout-generator/",
+  };
+  const operaText = (doc: Document) => [...doc.querySelectorAll(".st-opera")].map((el) => text(el));
+
+  /**
+   * {@link openspec/specs/extension-site/spec.md#scenario-the-section-in-opera}
+   * {@link openspec/specs/extension-site/spec.md#scenario-opera-on-a-phone}
+   * {@link openspec/specs/extension-site/spec.md#scenario-opera-with-its-values}
+   */
+  it("holds Opera's lines beside Chrome's and Edge's once Opera's values are set", () => {
+    const doc = parse(
+      renderToStaticMarkup(
+        <ExtensionSection pages={LIVE} extensionId={ID} edgeId={EDGE} opera={OPERA} />,
+      ),
+    );
+    expect(operaText(doc)).toEqual([
+      "Opera extension",
+      "Opera's side panel",
+      "Add to Opera",
+      "Opens Opera add-ons",
+      "This extension runs in Opera on a computer. Open this page on a computer to add it.",
+      "You have it. Click its button in Opera's toolbar to open the side panel.",
+    ]);
+    const add = doc.querySelector(".st-opera a");
+    expect(add?.getAttribute("href")).toBe(OPERA.url);
+    expect(add?.getAttribute("target")).toBe("_blank");
+    expect(add?.getAttribute("rel")).toBe("noopener");
+    expect(doc.querySelector(".st-chrome.st-opera")).toBeNull();
+  });
+
+  /** {@link openspec/specs/extension-site/spec.md#scenario-the-section-in-opera-before-its-values} */
+  it("shows Opera Chrome's lines before Opera's values, with no Opera link", () => {
+    const html = renderToStaticMarkup(
+      <ExtensionSection pages={LIVE} extensionId={ID} edgeId={EDGE} opera={{ id: "", url: "" }} />,
+    );
+    const doc = parse(html);
+    expect(html).not.toContain("addons.opera.com");
+    expect(doc.querySelectorAll(".st-opera:not(.st-chrome)")).toHaveLength(0);
+    // Chrome's lines carry .st-opera too, so `data-ext-store="opera"` leaves them showing.
+    expect([...doc.querySelectorAll(".st-chrome.st-opera")].map((el) => text(el))).toEqual(
+      expect.arrayContaining(["Chrome extension", "Add to Chrome"]),
+    );
+  });
+});
