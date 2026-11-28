@@ -41,7 +41,7 @@ No existing test is edited.
 ## 2. Install tab names the store (tests first)
 
 - [x] 2.1 In `apps/extension/src/__tests__/background.test.ts`, add one case to "the install tab's store". `howToUrl("fr", false, "opera")`, and `onInstalled` with the Opera store, open `https://framesizes.app/fr/extensions/gallery-wall-layout-generator?pinned=0&store=opera`. Cite {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-fresh-install-from-opera-add-ons}. The case should pass once 1.2 widens `Store`, since `howToUrl` needs no change. Verify it passes and the other cases are untouched.
-- [ ] 2.2 Run a sideload check in Opera. The owner loads `apps/extension/dist-opera` unpacked in Opera stable and confirms:
+- [x] 2.2 Run a sideload check in Opera. The owner loads `apps/extension/dist-opera` unpacked in Opera stable and confirms:
   - a first install opens `…?pinned=0&store=opera`;
   - the toolbar button opens the panel on the planner;
   - "Try on my wall" opens the panel with the try;
@@ -52,7 +52,7 @@ No existing test is edited.
 ## 3. Screenshots
 
 - [x] 3.1 Extend `scripts/render-store-graphics.ts` with the Opera step (design D3): three `apps/extension/store/opera/screenshot-<n>-612x408.png`. If the run rewrites the Edge PNGs byte-differently, restore them. Verify each PNG's IHDR reads 612 × 408 with interlace 0, as `manifest.test.ts` reads sizes.
-- [ ] 3.2 Show the owner the three PNGs. On approval, record them under CLAUDE.md "Workflow config" → "Design source" ("T28 Opera store screenshots", date) and commit them. Revisions loop here until approved.
+- [x] 3.2 Show the owner the three PNGs. On approval, record them under CLAUDE.md "Workflow config" → "Design source" ("T28 Opera store screenshots", date) and commit them. Revisions loop here until approved.
 
 ## 4. Listing kit
 
