@@ -7,9 +7,9 @@ import { type Messages, packageMessages, STORES, storeOf } from "./src/stores";
 
 const here = import.meta.dirname;
 const web = path.resolve(here, "../web/src");
-// `STORE=edge vite build` builds the Edge Add-ons package into dist-edge/; unset is Chrome's dist/.
+// `STORE=edge|opera vite build` builds that store's package into dist-<store>/; unset is Chrome's dist/.
 // A store the table lacks stops the build, so a typo never overwrites dist/ with Chrome's package.
-if (process.env.STORE && !(process.env.STORE in STORES)) {
+if (process.env.STORE && !Object.hasOwn(STORES, process.env.STORE)) {
   throw new Error(
     `Unknown STORE "${process.env.STORE}": use one of ${Object.keys(STORES).join(", ")}`,
   );
@@ -65,6 +65,7 @@ export default defineConfig({
   build: {
     outDir,
     emptyOutDir: true,
+    minify: STORES[store].minify,
     sourcemap: false,
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },

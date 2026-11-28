@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { packageMessages } from "../stores";
+import { packageMessages, STORES, storeOf } from "../stores";
 
 /*
  * What each store's package writes into `_locales`, from the messages in `public/`.
@@ -41,5 +41,34 @@ describe("the per-store packages", () => {
     expect(short.length).toBeLessThanOrEqual(132);
     expect(short).not.toBe(messages("en").shortDesc.message);
     expect(short).not.toMatch(/Chrome|Google/);
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-opera-package-is-english-only} */
+  it("keeps only English in the Opera package, with the name and its own short description", () => {
+    const en = packageMessages("opera", "en", messages("en"));
+    expect(Object.keys(en ?? {}).sort()).toEqual(["appName", "shortDesc"]);
+    expect(en?.appName?.message).toBe("Gallery Wall Layout Generator");
+    for (const lang of LANGS.filter((l) => l !== "en")) {
+      expect(packageMessages("opera", lang, messages(lang))).toBeNull();
+    }
+    expect(storeOf("opera")).toBe("opera");
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-opera-short-description} */
+  it("gives Opera a short description of its own that names no other browser", () => {
+    const short = packageMessages("opera", "en", messages("en"))?.shortDesc?.message ?? "";
+    const edge = packageMessages("edge", "en", messages("en"))?.shortDesc?.message;
+    expect(short.length).toBeGreaterThan(0);
+    expect(short.length).toBeLessThanOrEqual(132);
+    expect(short).not.toBe(messages("en").shortDesc.message);
+    expect(short).not.toBe(edge);
+    expect(short).not.toMatch(/Chrome|Google|Edge/);
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-only-the-opera-package-is-unminified} */
+  it("leaves only the Opera package unminified", () => {
+    expect(STORES.opera.minify).toBe(false);
+    expect(STORES.chrome.minify).toBe(true);
+    expect(STORES.edge.minify).toBe(true);
   });
 });
