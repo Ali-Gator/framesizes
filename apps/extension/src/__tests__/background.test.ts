@@ -138,4 +138,15 @@ describe("the install tab's store", () => {
     await onInstalled(api, { reason: "install" }, "edge");
     expect(calls.filter((c) => c.startsWith("tab"))).toEqual([`tab ${url}`]);
   });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-fresh-install-from-opera-add-ons} */
+  it("adds store=opera after pinned for the Opera package", async () => {
+    const url =
+      "https://framesizes.app/fr/extensions/gallery-wall-layout-generator?pinned=0&store=opera";
+    expect(howToUrl("fr", false, "opera")).toBe(url);
+    const { api, calls } = fake(false);
+    api.i18n = { getUILanguage: () => "fr" };
+    await onInstalled(api, { reason: "install" }, "opera");
+    expect(calls.filter((c) => c.startsWith("tab"))).toEqual([`tab ${url}`]);
+  });
 });
