@@ -99,5 +99,6 @@ Read by the global `backlog-batch`, `backlog-fix` and `phase-review` skills (`~/
   - Design system: https://claude.ai/artifact/SFXVU5PvBaHDquyEefVDd5
 - **Chrome Web Store listing (T23):** https://docs.google.com/document/d/1TMWz0VdN7widrUj8JASdWACttfJeCHBb8QQ2QbOwbL0/edit?tab=t.0 (Google Doc: name, short and long description, keyword tables with Times used). The only copy; the Tracker's "Chrome extension and wall tool" section links to it.
 - **Microsoft Edge Add-ons listing kit (T27):** https://claude.ai/artifact/M9vqUC7riwoQ46wpsfYkSY (Claude Doc: package, long description with keyword table, search terms, Properties and Privacy answers, certification notes, graphics, publishing guide). Written for package 0.1.1.
+- **Opera add-ons listing kit (T28):** https://claude.ai/artifact/EAYjQy8dDf7Yi9eMLGaXUj (Claude Doc: package, summary and long description with keyword table, links, graphics, source note for reviewers, publishing guide). Written for package 0.1.1.
 - **Importance order (backlog-batch pass 1):** a wrong size or broken widget a visitor sees; then SEO defects on a live page (indexing, titles, canonical, Core Web Vitals); then ads/affiliate revenue leaks; then anything the next hub launch needs; then internal correctness and test gaps; polish last.
 - **Required checks on `main`:** `check`, `e2e`, `validate`.

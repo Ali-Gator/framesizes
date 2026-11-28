@@ -51,12 +51,12 @@ No existing test is edited.
 
 ## 3. Screenshots
 
-- [ ] 3.1 Extend `scripts/render-store-graphics.ts` with the Opera step (design D3): three `apps/extension/store/opera/screenshot-<n>-612x408.png`. If the run rewrites the Edge PNGs byte-differently, restore them. Verify each PNG's IHDR reads 612 × 408 with interlace 0, as `manifest.test.ts` reads sizes.
+- [x] 3.1 Extend `scripts/render-store-graphics.ts` with the Opera step (design D3): three `apps/extension/store/opera/screenshot-<n>-612x408.png`. If the run rewrites the Edge PNGs byte-differently, restore them. Verify each PNG's IHDR reads 612 × 408 with interlace 0, as `manifest.test.ts` reads sizes.
 - [ ] 3.2 Show the owner the three PNGs. On approval, record them under CLAUDE.md "Workflow config" → "Design source" ("T28 Opera store screenshots", date) and commit them. Revisions loop here until approved.
 
 ## 4. Listing kit
 
-- [ ] 4.1 Create the Claude Doc "Gallery Wall Layout Generator: Opera add-ons" (design D5) with:
+- [x] 4.1 Create the Claude Doc "Gallery Wall Layout Generator: Opera add-ons" (design D5) with:
   - the summary, one sentence;
   - the long description: written fresh against the Chrome Google Doc's keyword tables, with a Times used column. It names no other browser, calls the panel the "Opera side panel", and ends with "Official website: https://framesizes.app/". Run it through `humanizer:humanizer` before it goes in;
   - the name and short description as packaged;
@@ -66,14 +66,14 @@ No existing test is edited.
 
   Verify the description's character count, stated in the doc, and that it contains none of "Chrome", "Google", "Edge", "Firefox" or "Safari".
 
-- [ ] 4.2 Write the source note (design D4):
+- [x] 4.2 Write the source note (design D4):
   1. Clone the repo fresh into the scratchpad at the branch's last commit.
   2. Run `pnpm install --frozen-lockfile && pnpm --filter extension zip:opera`.
   3. Run `diff -r` of its `dist-opera/` against the one to upload, which must print nothing.
 
   Then write the note with the commit URL, the Node and pnpm versions, the commands, the output path, and the bundled React versions.
 
-- [ ] 4.3 In the same doc, add the numbered publishing guide:
+- [x] 4.3 In the same doc, add the numbered publishing guide:
   1. Opera account, then sign in at addons.opera.com;
   2. the developer upload of `gallery-wall-layout-generator-opera.zip`;
   3. each form field from the kit;
@@ -94,7 +94,7 @@ No existing test is edited.
 
   Verify `openspec validate --all --no-interactive` passes.
 
-- [ ] 5.2 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. All must pass.
+- [x] 5.2 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. All must pass.
 
 ## Workflow follow-up
 
