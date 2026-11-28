@@ -40,7 +40,8 @@ function AppIcon() {
  * The extension section under the widget on G1 and F2: one card, only while the extension page
  * (X1) is live. It picks the store from the browser alone, and builds Edge's lines only once Edge's
  * store id is set, Opera's only once Opera's id and listing address are; until then those visitors
- * see the Chrome section. Opera is always among the stores, so `<html data-ext-store="opera">`
+ * see the Chrome section. Every store is always among the stores, so an unbuilt one shares Chrome's
+ * variant (`st-chrome st-opera`) and `<html data-ext-store>`
  * leaves Chrome's lines (`st-chrome st-opera`) showing.
  * {@link openspec/specs/extension-site/spec.md#requirement-opera-appears-only-with-its-store-values}
  * {@link openspec/specs/extension-site/spec.md#requirement-the-extension-section-sits-under-the-widget-on-g1-and-f2}
@@ -58,8 +59,9 @@ export function ExtensionSection({
   opera?: OperaValues;
 }) {
   if (!pages.find((p) => p.id === "X1")?.live || !extensionId) return null;
-  const stores = edgeId ? (["chrome", "edge", "opera"] as const) : (["chrome", "opera"] as const);
-  const [c, e] = [STORES.chrome.section, STORES.edge.section];
+  const stores = ["chrome", "edge", "opera"] as const;
+  const c = STORES.chrome.section;
+  const e = edgeId ? STORES.edge.section : undefined;
   const o = operaId(opera) ? STORES.opera.section : undefined;
   return (
     <section className="ext-sec" aria-labelledby="ext-sec-h">
@@ -68,14 +70,19 @@ export function ExtensionSection({
         <AppIcon />
         <div className="ext-sec-text">
           <p className="label text-ink-muted">
-            <ByStore stores={stores} chrome={c.label} edge={e.label} opera={o?.label} />
+            <ByStore stores={stores} chrome={c.label} edge={e?.label} opera={o?.label} />
           </p>
           <h2 id="ext-sec-h" className="h3">
             Plan on any shop&apos;s page
           </h2>
           <p className="max-w-[560px]">
             Gallery Wall Layout Generator puts the gallery wall planner in{" "}
-            <ByStore stores={stores} chrome={c.sidePanel} edge={e.sidePanel} opera={o?.sidePanel} />
+            <ByStore
+              stores={stores}
+              chrome={c.sidePanel}
+              edge={e?.sidePanel}
+              opera={o?.sidePanel}
+            />
             , so you can right-click a print on any shop and see it on your wall at true size.
           </p>
           <ExtensionStatus extensionId={extensionId} edgeId={edgeId} opera={opera} />

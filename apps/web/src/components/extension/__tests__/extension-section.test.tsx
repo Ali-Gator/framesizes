@@ -201,4 +201,19 @@ describe("ExtensionSection for Opera", () => {
       expect.arrayContaining(["Chrome extension", "Add to Chrome"]),
     );
   });
+
+  /** {@link openspec/specs/extension-site/spec.md#scenario-edge-before-its-id} */
+  it("gives Edge Chrome's lines when only Opera's values are set", () => {
+    const doc = parse(
+      renderToStaticMarkup(
+        <ExtensionSection pages={LIVE} extensionId={ID} edgeId="" opera={OPERA} />,
+      ),
+    );
+    // Chrome's lines carry .st-edge, so `data-ext-store="edge"` leaves them showing.
+    expect([...doc.querySelectorAll(".st-chrome.st-edge")].map((el) => text(el))).toEqual(
+      expect.arrayContaining(["Chrome extension", "Add to Chrome"]),
+    );
+    expect(doc.querySelectorAll(".st-edge:not(.st-chrome)")).toHaveLength(0);
+    expect(operaText(doc)).toContain("Opera extension");
+  });
 });

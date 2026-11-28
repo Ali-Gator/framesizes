@@ -139,7 +139,7 @@ export function OperaPinPicture({ label, dir = "ltr" }: { label: string; dir?: "
           <rect x="44" y="86" width="836" height="314" rx="10" fill="#f3f4ef" />
           <rect x="84" y="124" width="240" height="20" rx="4" fill="#dfe2db" />
           <rect x="84" y="158" width="230" height="10" rx="3" fill="#e5e7e1" />
-          <rect x={rtl ? 114 : 84} y="176" width="200" height="10" rx="3" fill="#e5e7e1" />
+          <rect x="84" y="176" width="200" height="10" rx="3" fill="#e5e7e1" />
           <rect x="84" y="208" width="240" height="150" rx="10" fill="#e7e9e2" />
           {/* Extensions menu */}
           <rect

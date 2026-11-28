@@ -76,11 +76,8 @@ export const OPERA: OperaValues = { id: OPERA_EXTENSION_ID, url: OPERA_STORE_URL
 export const operaId = (opera: OperaValues) => (opera.id && opera.url ? opera.id : "");
 
 /** The set store ids: Chrome's, then Edge's, then Opera's. */
-export const knownIds = (
-  chrome = EXTENSION_ID,
-  edge = EDGE_EXTENSION_ID,
-  opera = OPERA_EXTENSION_ID,
-) => [chrome, edge, opera].filter(Boolean);
+export const knownIds = (chrome = EXTENSION_ID, edge = EDGE_EXTENSION_ID, opera = operaId(OPERA)) =>
+  [chrome, edge, opera].filter(Boolean);
 
 export type ExtensionStatus = { installed: false } | { installed: true; pinned: boolean };
 

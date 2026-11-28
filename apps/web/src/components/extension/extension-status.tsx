@@ -57,7 +57,9 @@ export function ExtensionStatus({
       live = false;
     };
   }, [extensionId, edgeId, oId]);
-  const stores: SiteStore[] = edgeId ? ["chrome", "edge", "opera"] : ["chrome", "opera"];
+  // Every store, built or not: an unbuilt one (`undefined`) shares Chrome's variant and class.
+  const stores: SiteStore[] = ["chrome", "edge", "opera"];
+  const Ed = edgeId ? E : undefined;
   const add = (href: string, label: string) => (
     <a className="fs-btn fs-btn-primary" href={href} target="_blank" rel="noopener">
       {label}
@@ -70,19 +72,19 @@ export function ExtensionStatus({
           <ByStore
             stores={stores}
             chrome={add(STORES.chrome.pageUrl(extensionId), C.add)}
-            edge={add(STORES.edge.pageUrl(edgeId), E.add)}
+            edge={Ed && add(STORES.edge.pageUrl(edgeId), Ed.add)}
             opera={O && add(opera.url, O.add)}
           />
           <span className="small text-ink-muted">
-            <ByStore stores={stores} chrome={C.opens} edge={E.opens} opera={O?.opens} />
+            <ByStore stores={stores} chrome={C.opens} edge={Ed?.opens} opera={O?.opens} />
           </span>
         </span>
         <p className="ext-sec-phone">
-          <ByStore stores={stores} chrome={C.phone} edge={E.phone} opera={O?.phone} />
+          <ByStore stores={stores} chrome={C.phone} edge={Ed?.phone} opera={O?.phone} />
         </p>
       </div>
       <p className="ext-sec-have" style={installed ? undefined : { visibility: "hidden" }}>
-        <ByStore stores={stores} chrome={C.have} edge={E.have} opera={O?.have} />
+        <ByStore stores={stores} chrome={C.have} edge={Ed?.have} opera={O?.have} />
       </p>
     </div>
   );

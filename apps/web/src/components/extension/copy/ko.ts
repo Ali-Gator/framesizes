@@ -100,7 +100,7 @@ export const ko = {
       "Opera 툴바에서 확장 프로그램 버튼을 클릭하면 사이드 패널이 열리고 갤러리 월을 계획할 수 있습니다. 어느 쇼핑몰에서든 포스터를 마우스 오른쪽 버튼으로 클릭하고 'Try on my wall'을 선택하면 실제 크기로 내 벽에 걸어 볼 수 있습니다.",
     store: "Opera add-ons에서 받기",
     pin: {
-      text: "Opera는 새 확장 프로그램을 큐브 버튼 뒤에 둡니다. Opera 오른쪽 위의 큐브(1)을 클릭한 다음 Gallery Wall Layout Generator 옆의 핀(2)을 클릭하세요. 그러면 버튼이 툴바에 계속 표시됩니다.",
+      text: "Opera는 새 확장 프로그램을 큐브 버튼 뒤에 둡니다. Opera 오른쪽 위의 큐브(1)를 클릭한 다음 Gallery Wall Layout Generator 옆의 핀(2)을 클릭하세요. 그러면 버튼이 툴바에 계속 표시됩니다.",
       picture:
         "Opera 툴바: 1로 표시된 큐브 버튼을 누르면 확장 프로그램 메뉴가 열리고, Gallery Wall Layout Generator 옆의 핀은 2로 표시되어 있습니다",
     },

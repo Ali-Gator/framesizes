@@ -1,6 +1,5 @@
 /**
- * Which store's lines the page shows, kept on `<html data-ext-store>` so CSS (extension.css,
- * widgets.css) hides the other stores' variants (`ByStore`). Chrome is the default: no script,
+ * Which store's lines the page shows, kept on `<html data-ext-store>` so CSS (widgets.css) hides the other stores' variants (`ByStore`). Chrome is the default: no script,
  * crawlers and every other browser, Opera on iOS (`OPT/`, no extensions) included.
  * {@link openspec/specs/extension-site/spec.md#requirement-the-page-picks-the-visitors-store}
  */

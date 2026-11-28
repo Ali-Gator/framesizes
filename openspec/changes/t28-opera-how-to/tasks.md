@@ -122,8 +122,8 @@ New tests cite their scenario at its permanent path, `{@link openspec/specs/<cap
 
 ## 8. e2e
 
-- [ ] 8.1 With the owner's yes, edit `e2e/extension-page-stores.spec.ts:59–64`, `:66–73` and `:238–245` (see the list above).
-- [ ] 8.2 Add cases to `e2e/extension-page-stores.spec.ts`:
+- [x] 8.1 With the owner's yes, edit `e2e/extension-page-stores.spec.ts:59–64`, `:66–73` and `:238–245` (see the list above).
+- [x] 8.2 Add cases to `e2e/extension-page-stores.spec.ts`:
   - the Opera install tab (`?pinned=0&store=opera`): Opera's pin text and one visible pin picture named with the cube;
   - `?pinned=1&store=opera`: Opera's answer and its right-click labels;
   - Opera's user agent with no `store`;
@@ -139,8 +139,8 @@ New tests cite their scenario at its permanent path, `{@link openspec/specs/<cap
 
 ## 9. Gates and docs
 
-- [ ] 9.1 Run `pnpm fix`, then `pnpm test` and `openspec validate --all --no-interactive`. All must pass.
-- [ ] 9.2 Check X1 in the browser pane at `?pinned=0&store=opera`, `?pinned=1&store=opera` and `/ar/…?pinned=0&store=opera`, at 1280 and 390, against boards c1, c2, d3, d5 and e3. Fix what differs. Screenshot each for the PR.
+- [x] 9.1 Run `pnpm fix`, then `pnpm test` and `openspec validate --all --no-interactive`. All must pass.
+- [x] 9.2 Check X1 in the browser pane at `?pinned=0&store=opera`, `?pinned=1&store=opera` and `/ar/…?pinned=0&store=opera`, at 1280 and 390, against boards c1, c2, d3, d5 and e3. Fix what differs. Screenshot each for the PR.
 
 ## Workflow follow-up
 

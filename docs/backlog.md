@@ -103,6 +103,12 @@ when to add and when to fold items in.
   but not for `store/opera/*.png`; a re-render at another viewport or scale writes the wrong size
   unnoticed, and Opera's form wants 612 × 408 (at most 800 × 600), non-interlaced.
   _Refs:_ `apps/extension/store/opera/`, `scripts/render-store-graphics.ts` · _Status:_ open — t28-opera-extension review, 2026-11-28
+- **[BL-147] X1 stays in pin mode for Opera installs until the go-live edit** — Opera add-ons
+  assigns the id when it publishes the listing, so between publication and the edit that sets
+  `OPERA_EXTENSION_ID` and `OPERA_STORE_URL` the pin poll never asks the Opera id. A visitor who
+  pins it stays in pin mode; "Already pinned?" is the way out. Ship the two values the day the
+  listing goes live.
+  _Refs:_ `apps/web/src/lib/extension.ts`, `components/extension/mode-switch.tsx` · _Status:_ deferred — the Opera listing's publication, t28-opera-how-to review, 2026-11-28
 - **[BL-145] `.woff` font fallbacks in the store packages** — each `@fontsource` weight ships `.woff`
   beside `.woff2`; Chromium browsers load only `.woff2`, and Opera's criteria forbid unused files.
   Drop the `.woff` files from the extension build only if Opera's moderator flags them.
