@@ -88,7 +88,7 @@ No existing test is edited.
 
 ## 5. Spec and gates
 
-- [ ] 5.1 After archive, update `openspec/specs/gallery-wall-extension/spec.md` by hand. These sections are not carried by the delta:
+- [x] 5.1 After archive, update `openspec/specs/gallery-wall-extension/spec.md` by hand. These sections are not carried by the delta:
   - Public Interface: `Store` adds `"opera"`, `STORES` gains `minify`, `storeOf` takes `"opera"`, plus the `zip:opera` and `dist-opera/` lines;
   - Behavior: the per-store build line names Opera and its unminified scripts.
 
