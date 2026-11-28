@@ -4,9 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
-    "zip": "vite build && cd dist && rm -f ../gallery-wall-layout-generator.zip && zip -qr ../gallery-wall-layout-generator.zip .",
-    "zip:edge": "STORE=edge vite build && cd dist-edge && rm -f ../gallery-wall-layout-generator-edge.zip && zip -qr ../gallery-wall-layout-generator-edge.zip .",
-    "zip:opera": "STORE=opera vite build && cd dist-opera && rm -f ../gallery-wall-layout-generator-opera.zip && zip -qr ../gallery-wall-layout-generator-opera.zip .",
+    "zip": "vite build && cd dist && rm -f ../gallery-wall-layout-generator.zip && zip -qr ../gallery-wall-layout-generator.zip . -x '*.DS_Store'",
+    "zip:edge": "STORE=edge vite build && cd dist-edge && rm -f ../gallery-wall-layout-generator-edge.zip && zip -qr ../gallery-wall-layout-generator-edge.zip . -x '*.DS_Store'",
+    "zip:opera": "STORE=opera vite build && cd dist-opera && rm -f ../gallery-wall-layout-generator-opera.zip && zip -qr ../gallery-wall-layout-generator-opera.zip . -x '*.DS_Store'",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
