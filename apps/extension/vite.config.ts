@@ -9,7 +9,7 @@ const here = import.meta.dirname;
 const web = path.resolve(here, "../web/src");
 // `STORE=edge|opera vite build` builds that store's package into dist-<store>/; unset is Chrome's dist/.
 // A store the table lacks stops the build, so a typo never overwrites dist/ with Chrome's package.
-if (process.env.STORE && !(process.env.STORE in STORES)) {
+if (process.env.STORE && !Object.hasOwn(STORES, process.env.STORE)) {
   throw new Error(
     `Unknown STORE "${process.env.STORE}": use one of ${Object.keys(STORES).join(", ")}`,
   );

@@ -1,5 +1,6 @@
 // Renders the store graphics the Chrome set lacks. Run once, commit the PNGs:
-//   node scripts/render-store-graphics.ts
+//   node scripts/render-store-graphics.ts [edge|opera]   (no argument renders both)
+// Name one store to leave the other's approved PNGs untouched.
 // Playwright's Chromium screenshots HTML snippets. For Microsoft Edge Add-ons (store/edge/): the
 // 300 × 300 logo from icon.svg, and the 1400 × 560 large promotional tile in the small tile's style
 // (yellow, the mark, Schibsted Grotesk). For Opera add-ons (store/opera/): each 1280 × 800
@@ -41,12 +42,17 @@ h1 { margin: 0; font: 800 68px/1 "Schibsted Grotesk"; color: #14181C; letter-spa
 const logo = `<!doctype html><style>html, body { margin: 0; background: transparent; }
 svg { display: block; width: 300px; height: 300px; }</style>${svg}`;
 
-fs.mkdirSync(out, { recursive: true });
+const only = process.argv[2];
+if (only && only !== "edge" && only !== "opera")
+  throw new Error(`Unknown store "${only}": use edge or opera`);
 const browser = await chromium.launch();
-for (const [file, html, width, height] of [
-  ["logo-300.png", logo, 300, 300],
-  ["promo-large-1400x560.png", tile, 1400, 560],
-] as const) {
+if (only !== "opera") fs.mkdirSync(out, { recursive: true });
+for (const [file, html, width, height] of only === "opera"
+  ? []
+  : ([
+      ["logo-300.png", logo, 300, 300],
+      ["promo-large-1400x560.png", tile, 1400, 560],
+    ] as const)) {
   const page = await browser.newPage({ viewport: { width, height } });
   await page.setContent(html);
   await page.evaluate(() => document.fonts.ready);
@@ -54,8 +60,8 @@ for (const [file, html, width, height] of [
   stdout.write(`${path.join(out, file)}\n`);
 }
 
-fs.mkdirSync(opera, { recursive: true });
-for (const n of [1, 2, 3]) {
+if (only !== "edge") fs.mkdirSync(opera, { recursive: true });
+for (const n of only === "edge" ? [] : [1, 2, 3]) {
   const source = fs.readdirSync(store).find((f) => f.startsWith(`screenshot-${n}-`));
   if (!source) throw new Error(`No store/screenshot-${n}-*.png`);
   const png = fs.readFileSync(path.join(store, source)).toString("base64");

@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-143**
+_Next id:_ **BL-146**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -95,6 +95,20 @@ when to add and when to fold items in.
   _Refs:_ `openspec/specs/frame-mat-calculator/spec.md` "The intro in the server HTML", pre-publish checklist 8 · _Status:_ gated — owner's copy decision
 
 ## Chrome extension
+
+- **[BL-143] Pin the Opera build's `minify` wiring with a test** — only the `STORES` flags are tested;
+  if `build.minify: STORES[store].minify` drops out of `vite.config.ts`, every test stays green and
+  `zip:opera` ships minified code, which Opera's reviewers reject. Assert it on a built `dist-opera/`
+  (e2e build step) or on the resolved Vite config.
+  _Refs:_ `apps/extension/vite.config.ts`, `openspec/specs/gallery-wall-extension/spec.md#scenario-only-the-opera-package-is-unminified` · _Status:_ open — t28-opera-extension review, 2026-11-28
+- **[BL-144] Size check for the Opera screenshots** — `manifest.test.ts` reads IHDR for the icons
+  but not for `store/opera/*.png`; a re-render at another viewport or scale writes the wrong size
+  unnoticed, and Opera's form wants 612 × 408 (at most 800 × 600), non-interlaced.
+  _Refs:_ `apps/extension/store/opera/`, `scripts/render-store-graphics.ts` · _Status:_ open — t28-opera-extension review, 2026-11-28
+- **[BL-145] `.woff` font fallbacks in the store packages** — each `@fontsource` weight ships `.woff`
+  beside `.woff2`; Chromium browsers load only `.woff2`, and Opera's criteria forbid unused files.
+  Drop the `.woff` files from the extension build only if Opera's moderator flags them.
+  _Refs:_ `apps/extension/dist-opera/assets/` · _Status:_ deferred — an Opera moderation note naming them
 
 - **[BL-82] A link's try is titled after the page, not the print** — on a link, `readPage` takes the
   title from the page's `h1` and the sizes from the whole page, so on a category grid the try reads
