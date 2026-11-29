@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-147**
+_Next id:_ **BL-150**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -48,6 +48,16 @@ when to add and when to fold items in.
 
 ## Site
 
+- **[BL-147] Visible "Updated" line on every live page** — only F1 shows a date ("last checked",
+  the size data's `CHECK.date`). Show "Updated <Month D, YYYY>" from the page's
+  `seo.lastModified` (the sitemap's date, so it moves only on a real change) on every live page
+  with head values. From the tool-page blocks doc (owner, 2026-11-29).
+  _Refs:_ `apps/web/src/lib/site-map.ts`, `openspec/specs/seo-base/spec.md` · _Status:_ open
+- **[BL-148] F5 FAQ repeats the "Frame sizes for common prints" cases** — "What size frame for
+  11x14 print do I need?" and "What size frame for diploma certificates?" repeat the section's
+  11x14 and diploma h3s with the same answers, and make seven questions (the doc's range is 4–6).
+  Drop the two; the section keeps both secondary keys. The spec says "seven questions".
+  _Refs:_ `apps/web/src/app/frame-mat-calculator/page.tsx` (`QUESTIONS`), `openspec/specs/frame-mat-calculator/spec.md` · _Status:_ open
 - **[BL-87] Write the company-page widget exemption into CLAUDE.md** — CLAUDE.md says every page
   carries its own widget; A1–A5 carry none by design (t26 proposal and design). Add the exemption
   to its Conventions so a later review does not flag it.
@@ -174,6 +184,11 @@ when to add and when to fold items in.
 
 ## Widgets
 
+- **[BL-149] F4 step headings run two titles together in the server HTML** — the "2. Enter the
+  sizes" and "3. Your answer" `h3`s hold a desktop and a phone span with no space, so the HTML
+  reads "2. Enter the sizesMeasure the inside at the back". Give the heading one text, or at
+  least separate the spans.
+  _Refs:_ `apps/web/src/components/measure-frame/measure-frame.tsx` · _Status:_ open
 - **[BL-136] F5 reverse card can show a border smaller than the one typed** — the ⅟₁₆ in slack
   (backlog-8, BL-120) lets the matched print be a hair bigger than the largest print, and the card
   shows the border for that print: 20.3 × 25.4 cm with 4.5 cm names the 5x7 with "Mat border
