@@ -70,8 +70,6 @@ const L = ({ inches }: { inches: number }) => (
 /** A length with no unit: eighths of an inch, or centimetres to one decimal. */
 const n = (inches: number, unit: "in" | "cm") =>
   unit === "cm" ? toCm(inches).toFixed(1) : inEighths(inches);
-const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const withArticle = (text: string) => `${article(text)} ${text}`;
 /** "1½ in at the sides, 1¾ in at the top and bottom", or "2¼ in all round". */
 function Borders({ frame, print }: { frame: Size; print: Size }) {
   const b = matBorders(frame, print);
@@ -159,34 +157,8 @@ const STEPS = [
   },
 ] as const;
 
-/** {@link openspec/specs/frame-mat-calculator/spec.md#requirement-the-questions-answer-in-the-server-html} */
+/** {@link openspec/specs/frame-mat-calculator/spec.md#requirement-the-page-answers-five-questions-in-the-server-html} */
 const QUESTIONS = [
-  {
-    q: "What size frame for 11x14 print do I need?",
-    a: (
-      <p>
-        {cap(withArticle(join(CASE_11.preCut.map((f) => f.id))))} frame. It is sold with a pre-cut
-        mat for 11x14, with a border of <Borders frame={CASE_11.preCut[0] as Size} print={P11} />.
-      </p>
-    ),
-  },
-  {
-    q: "What size frame for diploma certificates?",
-    a: (
-      <p>
-        {cap(withArticle(DIPLOMA.frame.id))} frame. Diploma frames come with a mat cut for{" "}
-        {article(id(DIPLOMA.print))} {id(DIPLOMA.print)} diploma:{" "}
-        <Borders frame={DIPLOMA.frame} print={DIPLOMA.print} />.
-        {WIDER.map((f) => (
-          <span key={f.id}>
-            {" "}
-            For a wider border, {article(f.id)} {f.id} frame comes with a pre-cut{" "}
-            {id(DIPLOMA.print)} mat: <Borders frame={f} print={DIPLOMA.print} />.
-          </span>
-        ))}
-      </p>
-    ),
-  },
   {
     q: "How much bigger than the print is the frame?",
     a: (
