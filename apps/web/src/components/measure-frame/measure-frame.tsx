@@ -232,7 +232,7 @@ export function MeasureFrame() {
                 headings.current.enter = el;
               }}
             >
-              <span data-desk-only="">2. Enter the sizes</span>
+              <span data-desk-only="">2. Enter the sizes</span>{" "}
               <span data-phone-only="">{KIND[kind].h}</span>
             </h3>
             {state.kept ? (
@@ -356,7 +356,7 @@ export function MeasureFrame() {
               headings.current.result = el;
             }}
           >
-            <span data-desk-only="">3. Your answer</span>
+            <span data-desk-only="">3. Your answer</span>{" "}
             <span data-phone-only="">{kind === "mat" ? "Your mat" : "Your frame"}</span>
           </h3>
 
