@@ -107,6 +107,7 @@ export const hr = {
     faqButton:
       "Opera stavlja nova proširenja iza gumba s kockom. Prikvačite ga jednom i ostat će na alatnoj traci.",
   },
+  updated: "Ažurirano {date}",
   chrome: {
     extensions: "Proširenja",
     noAccess: "Pristup nije potreban",

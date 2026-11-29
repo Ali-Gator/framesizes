@@ -84,7 +84,9 @@ test("the Privacy Policy's title and canonical", async ({ page }) => {
 });
 
 /** {@link openspec/specs/company-pages/spec.md#scenario-the-privacy-policys-date} */
-test("the three policies show when they were last updated", async ({ page }) => {
+test("the three policies show their date once, on the Updated line at the end", async ({
+  page,
+}) => {
   for (const [path, id] of [
     ["/privacy-policy", "A3"],
     ["/terms-of-use", "A4"],
@@ -93,7 +95,11 @@ test("the three policies show when they were last updated", async ({ page }) => 
     const html = await serverHtml(page, path);
     expect(html.times, path).toHaveLength(1);
     expect(html.times[0]?.datetime, path).toBe(livePage(id).seo.lastModified);
-    expect(html.times[0]?.before, path).toMatch(/^Last updated /);
+    expect(html.times[0]?.before, path).toMatch(/^Updated /);
+    expect(html.mainText, path).not.toContain("Last updated");
+    // The JSON-LD script follows the line, so the text ends with it once the script is dropped.
+    const prose = html.mainText.slice(0, html.mainText.lastIndexOf('{"@context"')).trim();
+    expect(prose.endsWith(html.times[0]?.before ?? "-"), path).toBe(true);
   }
 });
 

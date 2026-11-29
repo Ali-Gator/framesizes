@@ -111,6 +111,7 @@ export const ar = {
     faqButton:
       "يضع Opera الإضافات الجديدة خلف زر المكعب. ثبِّت الزر مرة واحدة وسيبقى في شريط الأدوات.",
   },
+  updated: "آخر تحديث: {date}",
   chrome: {
     extensions: "الإضافات",
     noAccess: "لا حاجة للوصول",

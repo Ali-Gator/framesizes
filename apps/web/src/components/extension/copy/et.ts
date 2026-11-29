@@ -107,6 +107,7 @@ export const et = {
     faqButton:
       "Opera paneb uued laiendused kuubiku nupu taha. Kinnitage see üks kord ja see jääb tööriistaribale.",
   },
+  updated: "Uuendatud {date}",
   chrome: {
     extensions: "Laiendused",
     noAccess: "Juurdepääsu pole vaja",

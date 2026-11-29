@@ -18,6 +18,7 @@ import {
 import type { ReactNode } from "react";
 
 import { RelatedTools } from "@/components/frame-chart/related-tools";
+import { UpdatedLine } from "@/components/site/updated-line";
 import { drawing } from "@/components/frame-mat/answer";
 import { FrameMat } from "@/components/frame-mat/frame-mat";
 import { MatDrawing } from "@/components/frame-mat/mat-drawing";
@@ -425,6 +426,7 @@ export default function FrameMatCalculator() {
       </Section>
 
       <RelatedTools current="F5" outside={["PH2"]} />
+      <UpdatedLine id="F5" />
 
       <script
         type="application/ld+json"

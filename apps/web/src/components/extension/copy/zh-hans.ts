@@ -106,6 +106,7 @@ export const zhHans = {
     },
     faqButton: "Opera 会把新扩展程序放在立方体按钮后面。固定一次后，它就会一直留在工具栏中。",
   },
+  updated: "更新于 {date}",
   chrome: {
     extensions: "扩展程序",
     noAccess: "不需要任何访问权限",

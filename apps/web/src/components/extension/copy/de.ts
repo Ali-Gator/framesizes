@@ -107,6 +107,7 @@ export const de = {
     faqButton:
       "Opera legt neue Erweiterungen hinter die Würfel-Schaltfläche. Pinnen Sie sie einmal an, dann bleibt sie in der Symbolleiste.",
   },
+  updated: "Aktualisiert am {date}",
   chrome: {
     extensions: "Erweiterungen",
     noAccess: "Kein Zugriff erforderlich",

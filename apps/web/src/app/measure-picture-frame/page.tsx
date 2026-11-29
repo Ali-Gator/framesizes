@@ -9,6 +9,7 @@ import {
 import type { ReactNode } from "react";
 
 import { RelatedTools } from "@/components/frame-chart/related-tools";
+import { UpdatedLine } from "@/components/site/updated-line";
 import { article, writeIn } from "@/components/measure-frame/answer";
 import { Diagram } from "@/components/measure-frame/diagram";
 import { MeasureFrame } from "@/components/measure-frame/measure-frame";
@@ -256,6 +257,7 @@ export default function MeasurePictureFrame() {
       </Section>
 
       <RelatedTools current="F4" outside={["PH1"]} />
+      <UpdatedLine id="F4" />
 
       <script
         type="application/ld+json"

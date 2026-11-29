@@ -107,6 +107,7 @@ export const no = {
     faqButton:
       "Opera legger nye utvidelser bak kubeknappen. Fest den én gang, så blir den værende i verktøylinjen.",
   },
+  updated: "Oppdatert {date}",
   chrome: {
     extensions: "Utvidelser",
     noAccess: "Ingen tilgang trengs",

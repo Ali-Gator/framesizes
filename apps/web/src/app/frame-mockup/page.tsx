@@ -16,6 +16,7 @@ import {
 import type { ReactNode } from "react";
 
 import { RelatedTools } from "@/components/frame-chart/related-tools";
+import { UpdatedLine } from "@/components/site/updated-line";
 import { dims, len, pngSize } from "@/components/frame-mockup/copy";
 import { FrameMockup } from "@/components/frame-mockup/frame-mockup";
 import { MockupPicture } from "@/components/frame-mockup/mockup-picture";
@@ -334,6 +335,7 @@ export default function FrameMockupPage() {
       </Section>
 
       <RelatedTools current="F7" outside={["P1", "G1"]} />
+      <UpdatedLine id="F7" />
 
       <script
         type="application/ld+json"

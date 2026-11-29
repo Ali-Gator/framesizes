@@ -171,7 +171,7 @@ export default function TermsOfUsePage() {
     },
   ];
   return (
-    <CompanyPage id="A4" updated>
+    <CompanyPage id="A4">
       {sections.map((s, i) => (
         <Section key={s.title} title={`${i + 1}. ${s.title}`}>
           {s.body}

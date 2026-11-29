@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 
 import { ExtensionSection } from "@/components/extension/extension-section";
 import { RelatedTools } from "@/components/frame-chart/related-tools";
+import { UpdatedLine } from "@/components/site/updated-line";
 import { outsideSize } from "@/components/frames-on-wall/display";
 import { FramesOnWall } from "@/components/frames-on-wall/frames-on-wall";
 import { IfLive, PageLink } from "@/components/site/page-link";
@@ -307,6 +308,7 @@ export default function FrameSizesOnWall() {
       </Section>
 
       <RelatedTools current="F2" outside={["C1", "G1"]} />
+      <UpdatedLine id="F2" />
 
       <script
         type="application/ld+json"

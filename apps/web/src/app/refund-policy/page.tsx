@@ -15,7 +15,6 @@ export default function RefundPolicyPage() {
   return (
     <CompanyPage
       id="A5"
-      updated
       lead={
         <p className="max-w-prose md:body-lg">
           Frame Sizes and the Gallery Wall Layout Generator extension are free. We charge nothing,

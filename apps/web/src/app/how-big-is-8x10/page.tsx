@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 
 import { ActualSizeViewer } from "@/components/actual-size/actual-size";
 import { RelatedTools } from "@/components/frame-chart/related-tools";
+import { UpdatedLine } from "@/components/site/updated-line";
 import { PageLink } from "@/components/site/page-link";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { FAQ } from "@/components/ui/faq";
@@ -295,6 +296,7 @@ export default function HowBigIs8x10() {
       </Section>
 
       <RelatedTools current="F3" outside={["PH1", "Q2", "G1"]} />
+      <UpdatedLine id="F3" />
 
       <script
         type="application/ld+json"
