@@ -107,6 +107,7 @@ export const id = {
     faqButton:
       "Opera menaruh ekstensi baru di balik tombol kubus. Sematkan sekali dan tombolnya akan tetap di toolbar.",
   },
+  updated: "Diperbarui {date}",
   chrome: {
     extensions: "Ekstensi",
     noAccess: "Tidak perlu akses",

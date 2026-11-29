@@ -107,6 +107,7 @@ export const sv = {
     faqButton:
       "Opera lägger nya tillägg bakom kubknappen. Fäst den en gång så ligger den kvar i verktygsfältet.",
   },
+  updated: "Uppdaterad {date}",
   chrome: {
     extensions: "Tillägg",
     noAccess: "Ingen åtkomst krävs",

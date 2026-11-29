@@ -107,6 +107,7 @@ export const vi = {
     faqButton:
       "Opera để các tiện ích mới phía sau nút hình khối lập phương. Ghim một lần và nút sẽ luôn nằm trên thanh công cụ.",
   },
+  updated: "Cập nhật ngày {date}",
   chrome: {
     extensions: "Tiện ích",
     noAccess: "Không có quyền truy cập cần thiết",

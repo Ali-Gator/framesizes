@@ -27,7 +27,6 @@ function companyLinks(pages = PAGES): { href: string; name: string }[]; // live 
 function CompanyPage(props: {
   id: PageId;
   schema?: "AboutPage" | "ContactPage";
-  updated?: boolean;
   lead?;
   children;
 }): JSX.Element;
@@ -41,7 +40,7 @@ Routes: `apps/web/src/app/{about,contact,privacy-policy,terms-of-use,refund-poli
 
 The five pages are site map entries with no `hub`, so every hub-derived list (header, hub nav, Related tools, the footer's hub groups) leaves them out, while `livePages`, `sitemapEntries` and `checkSiteMap` include them. `breadcrumbTrail` gives Home › page. The footer's company row renders `companyLinks()`.
 
-`CompanyPage` renders breadcrumbs, the `h1`, "Last updated" with the site map content date (policies only, `updated`), the lead, the sections and one JSON-LD script: `companyPageJsonLd` for About and Contact, `breadcrumbJsonLd` otherwise. No client JavaScript. Links between company pages and to tools use `PageLink`, so a page that is not live is never linked.
+`CompanyPage` renders breadcrumbs, the `h1`, the lead, the sections, the shared `UpdatedLine` (seo-base) and one JSON-LD script: `companyPageJsonLd` for About and Contact, `breadcrumbJsonLd` otherwise. No client JavaScript. Links between company pages and to tools use `PageLink`, so a page that is not live is never linked.
 
 The Privacy Policy's data table and extension section describe only what the code does (archived change `2026-11-21-t26-company-pages`, design decision 8). Analytics settings the policy depends on are pinned in `instrumentation-client.ts` (no autocapture, recording, heatmaps, dead clicks, exceptions, surveys or scroll depth), so the PostHog dashboard cannot widen collection. The data table scrolls sideways in a focusable region on a phone.
 
@@ -80,12 +79,12 @@ The site SHALL serve About at `/about`, Contact at `/contact`, Privacy Policy at
 
 ### Requirement: The policies show when they last changed
 
-The Privacy Policy, Terms of Use and Refund Policy SHALL show "Last updated" followed by the content date from the page's site map entry, below the `h1`, in a `time` element whose `datetime` is that date.
+The Privacy Policy, Terms of Use and Refund Policy SHALL show their content date only on the "Updated" line that ends every live page (seo-base, "Every live page shows when it last changed"). They SHALL NOT show a second date under the `h1`.
 
 #### Scenario: The Privacy Policy's date
 
 - **WHEN** `/privacy-policy` is requested
-- **THEN** the HTML holds a `time` element whose `datetime` equals the page's site map content date, after the text "Last updated"
+- **THEN** `main` holds exactly one `time` element, whose `datetime` equals the page's site map content date, after the text "Updated" at the end of the page, and no text in it reads "Last updated"
 
 ### Requirement: The Contact page gives the email and the postal address
 

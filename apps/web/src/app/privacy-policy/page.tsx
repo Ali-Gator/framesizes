@@ -79,7 +79,6 @@ export default function PrivacyPolicyPage() {
   return (
     <CompanyPage
       id="A3"
-      updated
       lead={
         <p className="max-w-prose md:body-lg">
           We collect as little as we can. The site sets no cookies, your wall photos never leave
@@ -255,8 +254,8 @@ export default function PrivacyPolicyPage() {
 
       <Section title="Changes to this policy">
         <p>
-          When we change what we collect, we update this page and the date at the top. If we add ads
-          or affiliate links, this policy will say so before they appear.
+          When we change what we collect, we update this page and the date at the end of it. If we
+          add ads or affiliate links, this policy will say so before they appear.
         </p>
       </Section>
 

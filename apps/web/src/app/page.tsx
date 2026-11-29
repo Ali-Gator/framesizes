@@ -7,6 +7,7 @@ import { EXAMPLE_FRAME, EXAMPLE_IMAGE, FrameAnatomy } from "@/components/frame-c
 import { FrameChart } from "@/components/frame-chart/frame-chart";
 import { Questions } from "@/components/frame-chart/questions";
 import { RelatedTools } from "@/components/frame-chart/related-tools";
+import { UpdatedLine } from "@/components/site/updated-line";
 import { IfLive, PageLink } from "@/components/site/page-link";
 import { jsonLdScript, pageMetadata, siteJsonLd } from "@/lib/seo";
 import { livePage } from "@/lib/site-map";
@@ -157,6 +158,7 @@ export default function Home() {
       </Section>
 
       <RelatedTools />
+      <UpdatedLine id="F1" />
 
       <script
         type="application/ld+json"

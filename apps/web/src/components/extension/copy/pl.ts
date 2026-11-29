@@ -107,6 +107,7 @@ export const pl = {
     faqButton:
       "Opera chowa nowe rozszerzenia za przyciskiem z kostką. Przypnij je raz, a przycisk zostanie na pasku narzędzi.",
   },
+  updated: "Zaktualizowano {date}",
   chrome: {
     extensions: "Rozszerzenia",
     noAccess: "Nie potrzebują dostępu",

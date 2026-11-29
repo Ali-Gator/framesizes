@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-147**
+_Next id:_ **BL-152**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -48,6 +48,16 @@ when to add and when to fold items in.
 
 ## Site
 
+- **[BL-150] F5 comparison table for the 11x14 and 16x20 cases** — replace each card's two prose
+  lines with a table comparing a pre-cut mat with a 2 in mat cut to order (frame, mat border, mat),
+  one-line conclusion above it; the diploma case stays. Approved canvas in CLAUDE.md "Design source".
+  Ask the owner before scoping the conclusion to "For both prints…".
+  _Refs:_ `openspec/specs/frame-mat-calculator/spec.md` (common-prints requirement), `apps/web/src/app/frame-mat-calculator/page.tsx` · _Status:_ open
+- **[BL-151] F3 8x10 / Letter / A4 table** — replaces the Letter and A4 cards in "How big is 8x10 next
+  to things you know"; the credit card becomes one sentence; adds that Letter does not fit an 8x10
+  frame and takes an 8.5x11 frame. The size label follows the in/cm switch. Approved canvas in
+  CLAUDE.md "Design source"; existing card tests likely change (owner's approval).
+  _Refs:_ `openspec/specs/actual-size/spec.md`, `apps/web/src/app/how-big-is-8x10/page.tsx` · _Status:_ open
 - **[BL-87] Write the company-page widget exemption into CLAUDE.md** — CLAUDE.md says every page
   carries its own widget; A1–A5 carry none by design (t26 proposal and design). Add the exemption
   to its Conventions so a later review does not flag it.

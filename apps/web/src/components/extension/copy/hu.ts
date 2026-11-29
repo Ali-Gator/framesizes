@@ -107,6 +107,7 @@ export const hu = {
     faqButton:
       "Az Opera az új bővítményeket a kocka gomb mögé teszi. Tűzze ki egyszer, és az eszköztáron marad.",
   },
+  updated: "Frissítve: {date}",
   chrome: {
     extensions: "Bővítmények",
     noAccess: "Nincs szükség hozzáférésre",

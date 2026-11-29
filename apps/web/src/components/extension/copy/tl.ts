@@ -108,6 +108,7 @@ export const tl = {
     faqButton:
       "Inilalagay ng Opera ang mga bagong extension sa likod ng button na cube. I-pin ito nang isang beses at mananatili ito sa toolbar.",
   },
+  updated: "Na-update noong {date}",
   chrome: {
     extensions: "Mga Extension",
     noAccess: "Hindi nangangailangan ng access",

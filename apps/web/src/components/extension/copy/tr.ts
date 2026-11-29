@@ -107,6 +107,7 @@ export const tr = {
     faqButton:
       "Opera yeni uzantıları küp düğmesinin arkasına koyar. Bir kez sabitleyin, araç çubuğunda kalsın.",
   },
+  updated: "Güncellendi: {date}",
   chrome: {
     extensions: "Uzantılar",
     noAccess: "Erişim gerekmiyor",

@@ -107,6 +107,7 @@ export const it = {
     faqButton:
       "Opera mette le nuove estensioni dietro il pulsante del cubo. Fissala una volta e resterà nella barra degli strumenti.",
   },
+  updated: "Aggiornato il {date}",
   chrome: {
     extensions: "Estensioni",
     noAccess: "Nessun accesso necessario",

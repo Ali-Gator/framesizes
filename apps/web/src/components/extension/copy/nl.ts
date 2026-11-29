@@ -107,6 +107,7 @@ export const nl = {
     faqButton:
       "Opera zet nieuwe extensies achter de kubusknop. Zet hem één keer vast en hij blijft in de werkbalk.",
   },
+  updated: "Bijgewerkt op {date}",
   chrome: {
     extensions: "Extensies",
     noAccess: "Geen toegang vereist",

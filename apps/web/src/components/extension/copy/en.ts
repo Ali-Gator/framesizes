@@ -136,6 +136,8 @@ export const en = {
     faqButton:
       "Opera puts new extensions behind the cube button. Pin it once and it stays in the toolbar.",
   },
+  /** The page's last line; `{date}` is the long date in the language. */
+  updated: "Updated {date}",
   chrome: {
     extensions: "Extensions",
     noAccess: "No access needed",

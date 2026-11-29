@@ -17,6 +17,7 @@ import {
 import type { ReactNode } from "react";
 
 import { RelatedTools } from "@/components/frame-chart/related-tools";
+import { UpdatedLine } from "@/components/site/updated-line";
 import { article } from "@/components/measure-frame/answer";
 import { len, pair as pairOf, size } from "@/components/poster-frames/answer";
 import { PosterFrames as Widget } from "@/components/poster-frames/poster-frames";
@@ -522,6 +523,7 @@ export default function PosterFrameSizes() {
       </Section>
 
       <RelatedTools current="F6" outside={["P1"]} />
+      <UpdatedLine id="F6" />
 
       <script
         type="application/ld+json"

@@ -2,6 +2,7 @@ import { DOOR, toWholeCm } from "@framesizes/sizes";
 import type { CSSProperties, ReactNode } from "react";
 
 import { RelatedTools } from "@/components/frame-chart/related-tools";
+import { UpdatedLine } from "@/components/site/updated-line";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { FAQ } from "@/components/ui/faq";
 import { U } from "@/components/ui/u";
@@ -233,6 +234,9 @@ export function ExtensionHowTo({ copy, locale }: { copy: ExtensionCopy; locale: 
         {/* {@link openspec/specs/extension-site/spec.md#requirement-a-translated-version-leaves-out-related-tools} */}
         {locale === DEFAULT_LOCALE && <RelatedTools current="X1" outside={["F2"]} />}
       </div>
+
+      {/* After both modes, so pin mode shows it too. */}
+      <UpdatedLine id="X1" locale={locale} template={copy.updated} />
 
       <script
         type="application/ld+json"

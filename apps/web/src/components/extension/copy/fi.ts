@@ -107,6 +107,7 @@ export const fi = {
     faqButton:
       "Opera laittaa uudet laajennukset kuution painikkeen taakse. Kiinnitä se kerran, niin se pysyy työkalupalkissa.",
   },
+  updated: "Päivitetty {date}",
   chrome: {
     extensions: "Laajennukset",
     noAccess: "Käyttöoikeutta ei tarvita",

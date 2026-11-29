@@ -392,15 +392,6 @@ The formula section SHALL give the three rules (from a print, from a frame, the 
 - **WHEN** `/frame-mat-calculator` is requested
 - **THEN** the diploma case names an 11x14 frame with a mat cut for an 8.5x11 diploma, 1½ in at the sides and 1¾ in at the top and bottom, and a 12x16 frame with a pre-cut 8.5x11 mat, 2 in at the sides and 2¾ in at the top and bottom; no text on the page says "Unverified"
 
-### Requirement: The questions answer in the server HTML
-
-The page SHALL answer seven questions in its server HTML, the first open, with every size in both units from the engine.
-
-#### Scenario: The seven questions
-
-- **WHEN** `/frame-mat-calculator` is requested
-- **THEN** the questions are "What size frame for 11x14 print do I need?", "What size frame for diploma certificates?", "How much bigger than the print is the frame?", "Why is the mat opening smaller than the print?", "How wide is a pre-cut mat?", "Does the frame cover part of the mat?" and "Can I use centimetres?", and the first answer is visible without a click
-
 ### Requirement: The shop block stays out until affiliate links are wired
 
 The page SHALL hold no affiliate link and no "Where to buy" heading until T21 wires them.
@@ -442,3 +433,12 @@ The page SHALL take its title, `h1`, description and content date from its site 
 
 - **WHEN** `/frame-mat-calculator` is requested
 - **THEN** the breadcrumb `nav` holds "Home" linking to `/` and "Frame and mat calculator" as the current page, and the HTML holds one `BreadcrumbList` with the same two items and no `FAQPage` or `HowTo`
+
+### Requirement: The page answers five questions in the server HTML
+
+The page SHALL answer five questions in its server HTML, the first open, with every size in both units from the engine. No question SHALL repeat a case the "Frame sizes for common prints" section answers.
+
+#### Scenario: The five questions
+
+- **WHEN** `/frame-mat-calculator` is requested
+- **THEN** the questions are "How much bigger than the print is the frame?", "Why is the mat opening smaller than the print?", "How wide is a pre-cut mat?", "Does the frame cover part of the mat?" and "Can I use centimetres?", and the first answer is visible without a click

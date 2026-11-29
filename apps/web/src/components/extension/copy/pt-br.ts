@@ -108,6 +108,7 @@ export const ptBr = {
     faqButton:
       "O Opera coloca as extensões novas atrás do botão de cubo. Fixe uma vez e ela fica na barra de ferramentas.",
   },
+  updated: "Atualizado em {date}",
   chrome: {
     extensions: "Extensões",
     noAccess: "Nenhum acesso necessário",

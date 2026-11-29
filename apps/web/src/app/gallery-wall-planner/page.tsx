@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 
 import { ExtensionSection } from "@/components/extension/extension-section";
 import { RelatedTools } from "@/components/frame-chart/related-tools";
+import { UpdatedLine } from "@/components/site/updated-line";
 import { writeNumber } from "@/components/frames-on-wall/display";
 import { TEMPLATE_FRAMES } from "@/components/gallery-wall/copy";
 import { Dims } from "@/components/gallery-wall/dims";
@@ -274,6 +275,7 @@ export default function GalleryWallPlanner() {
       </Section>
 
       <RelatedTools current="G1" outside={["F1", "F2"]} />
+      <UpdatedLine id="G1" />
 
       <script
         type="application/ld+json"

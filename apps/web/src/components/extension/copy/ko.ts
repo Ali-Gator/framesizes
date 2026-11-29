@@ -107,6 +107,7 @@ export const ko = {
     faqButton:
       "Opera는 새 확장 프로그램을 큐브 버튼 뒤에 둡니다. 한 번 고정하면 툴바에 계속 표시됩니다.",
   },
+  updated: "업데이트: {date}",
   chrome: {
     extensions: "확장 프로그램",
     noAccess: "필요한 액세스 권한 없음",

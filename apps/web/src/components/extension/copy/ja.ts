@@ -107,6 +107,7 @@ export const ja = {
     faqButton:
       "Opera は新しい拡張機能をキューブのボタンの奥に入れます。一度固定すれば、ツールバーに表示されたままになります。",
   },
+  updated: "更新日：{date}",
   chrome: {
     extensions: "拡張機能",
     noAccess: "アクセス不要",

@@ -68,6 +68,7 @@ async function serverHtml(page: Page) {
       jsonLd: [...doc.querySelectorAll('script[type="application/ld+json"]')].map(
         (s) => s.textContent ?? "",
       ),
+      stepHeadings: [".mf-enter h3", ".mf-side h3"].map((q) => text(main?.querySelector(q))),
       imageAlt: meta("og:image:alt"),
       image: meta("og:image"),
     };
@@ -212,4 +213,13 @@ test.describe("on a small phone", () => {
       expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(740);
     }
   });
+});
+
+/** {@link openspec/specs/measure-frame/spec.md#scenario-the-step-2-and-step-3-headings} */
+test("the step 2 and step 3 headings read as words", async ({ page }) => {
+  const { stepHeadings } = await serverHtml(page);
+  expect(stepHeadings).toEqual([
+    "2. Enter the sizes Measure the inside at the back",
+    "3. Your answer Your frame",
+  ]);
 });

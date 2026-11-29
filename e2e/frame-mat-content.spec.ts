@@ -200,12 +200,10 @@ test("the diploma case, and nothing unverified", async ({ page }) => {
   expect(text).not.toContain("Unverified");
 });
 
-/** {@link openspec/specs/frame-mat-calculator/spec.md#scenario-the-seven-questions} */
-test("seven questions, each answered in the HTML, the first open", async ({ page }) => {
+/** {@link openspec/specs/frame-mat-calculator/spec.md#scenario-the-five-questions} */
+test("five questions, each answered in the HTML, the first open", async ({ page }) => {
   const { questions } = await serverHtml(page);
   expect(questions.map((q) => q.q)).toEqual([
-    "What size frame for 11x14 print do I need?",
-    "What size frame for diploma certificates?",
     "How much bigger than the print is the frame?",
     "Why is the mat opening smaller than the print?",
     "How wide is a pre-cut mat?",
@@ -213,7 +211,7 @@ test("seven questions, each answered in the HTML, the first open", async ({ page
     "Can I use centimetres?",
   ]);
   for (const q of questions) expect(q.a?.length ?? 0).toBeGreaterThan(40);
-  expect(questions.map((q) => q.open)).toEqual([true, false, false, false, false, false, false]);
+  expect(questions.map((q) => q.open)).toEqual([true, false, false, false, false]);
 });
 
 /** {@link openspec/specs/frame-mat-calculator/spec.md#scenario-no-affiliate-links} */
