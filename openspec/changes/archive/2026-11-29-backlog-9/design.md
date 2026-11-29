@@ -86,3 +86,12 @@ The date comes from `Intl.DateTimeFormat(hreflang, { dateStyle: "long", calendar
 - F1 shows two dates: "last checked" (the size data) in the widget and "Updated" (the page) at the end. They mean different things, so both stay.
 - A page date that nobody moves goes stale. Nothing forces `lastModified` to move when a page changes; that holds for the sitemap already, and the line makes it visible.
 - The 27 templates were written in triage, not by a translator. They are short, and each sits next to a date written by `Intl`.
+
+## Review notes (apply, 2026-11-29)
+
+The phase review found what the plan missed, and these shipped with the batch:
+
+- **Content dates.** "No `lastModified` changes" held for adding the line only. BL-148 changes F5's FAQ, and the review rewording below changes the Privacy Policy and Terms of Use, so F5, A3 and A4 move to 2026-11-29 (`site-map.ts`: the date changes in the PR that changes the page's content).
+- **Policy wording.** The Terms said "The date at the top shows the latest version" and the Privacy Policy "the date at the top". Both now point at the date on the Updated line at the end of the page.
+- **`UpdatedLine` takes a `template`** (default "Updated {date}"). X1 passes `copy.updated`, so the shared component no longer imports X1's copy.
+- **F5 keywords.** "what size frame for 11x14 print" and "what size frame for diploma" keep their h3s, "What size frame for an 11x14 print?" and "What size frame for a diploma?". The On-page SEO guide puts secondary keywords in headings "in natural form", so the dropped FAQ questions carried no keyword the page loses.
