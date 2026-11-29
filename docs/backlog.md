@@ -52,22 +52,12 @@ when to add and when to fold items in.
   lines with a table comparing a pre-cut mat with a 2 in mat cut to order (frame, mat border, mat),
   one-line conclusion above it; the diploma case stays. Approved canvas in CLAUDE.md "Design source".
   Ask the owner before scoping the conclusion to "For both prints…".
-  _Refs:_ `openspec/specs/frame-mat-calculator/spec.md` (common-prints requirement), `apps/web/src/app/frame-mat-calculator/page.tsx` · _Status:_ gated — backlog-9 ships first
+  _Refs:_ `openspec/specs/frame-mat-calculator/spec.md` (common-prints requirement), `apps/web/src/app/frame-mat-calculator/page.tsx` · _Status:_ open
 - **[BL-151] F3 8x10 / Letter / A4 table** — replaces the Letter and A4 cards in "How big is 8x10 next
   to things you know"; the credit card becomes one sentence; adds that Letter does not fit an 8x10
   frame and takes an 8.5x11 frame. The size label follows the in/cm switch. Approved canvas in
   CLAUDE.md "Design source"; existing card tests likely change (owner's approval).
-  _Refs:_ `openspec/specs/actual-size/spec.md`, `apps/web/src/app/how-big-is-8x10/page.tsx` · _Status:_ gated — backlog-9 ships first
-- **[BL-147] Visible "Updated" line on every live page** — only F1 shows a date ("last checked",
-  the size data's `CHECK.date`). Show "Updated <Month D, YYYY>" from the page's
-  `seo.lastModified` (the sitemap's date, so it moves only on a real change) on every live page
-  with head values. From the tool-page blocks doc (owner, 2026-11-29).
-  _Refs:_ `apps/web/src/lib/site-map.ts`, `openspec/specs/seo-base/spec.md` · _Status:_ open
-- **[BL-148] F5 FAQ repeats the "Frame sizes for common prints" cases** — "What size frame for
-  11x14 print do I need?" and "What size frame for diploma certificates?" repeat the section's
-  11x14 and diploma h3s with the same answers, and make seven questions (the doc's range is 4–6).
-  Drop the two; the section keeps both secondary keys. The spec says "seven questions".
-  _Refs:_ `apps/web/src/app/frame-mat-calculator/page.tsx` (`QUESTIONS`), `openspec/specs/frame-mat-calculator/spec.md` · _Status:_ open
+  _Refs:_ `openspec/specs/actual-size/spec.md`, `apps/web/src/app/how-big-is-8x10/page.tsx` · _Status:_ open
 - **[BL-87] Write the company-page widget exemption into CLAUDE.md** — CLAUDE.md says every page
   carries its own widget; A1–A5 carry none by design (t26 proposal and design). Add the exemption
   to its Conventions so a later review does not flag it.
@@ -194,11 +184,6 @@ when to add and when to fold items in.
 
 ## Widgets
 
-- **[BL-149] F4 step headings run two titles together in the server HTML** — the "2. Enter the
-  sizes" and "3. Your answer" `h3`s hold a desktop and a phone span with no space, so the HTML
-  reads "2. Enter the sizesMeasure the inside at the back". Give the heading one text, or at
-  least separate the spans.
-  _Refs:_ `apps/web/src/components/measure-frame/measure-frame.tsx` · _Status:_ open
 - **[BL-136] F5 reverse card can show a border smaller than the one typed** — the ⅟₁₆ in slack
   (backlog-8, BL-120) lets the matched print be a hair bigger than the largest print, and the card
   shows the border for that print: 20.3 × 25.4 cm with 4.5 cm names the 5x7 with "Mat border
