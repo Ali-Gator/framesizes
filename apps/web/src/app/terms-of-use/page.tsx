@@ -155,8 +155,8 @@ export default function TermsOfUsePage() {
       title: "Changes to these terms",
       body: (
         <p>
-          We may update these terms. The date at the top shows the latest version, and using the
-          service after a change means you accept it.
+          We may update these terms. The date on the Updated line at the end of this page shows the
+          latest version, and using the service after a change means you accept it.
         </p>
       ),
     },

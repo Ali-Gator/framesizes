@@ -98,7 +98,9 @@ test("the three policies show their date once, on the Updated line at the end", 
     expect(html.times[0]?.before, path).toMatch(/^Updated /);
     expect(html.mainText, path).not.toContain("Last updated");
     // The JSON-LD script follows the line, so the text ends with it once the script is dropped.
-    const prose = html.mainText.slice(0, html.mainText.lastIndexOf('{"@context"')).trim();
+    const jsonLd = html.mainText.lastIndexOf('{"@context"');
+    expect(jsonLd, path).toBeGreaterThan(-1);
+    const prose = html.mainText.slice(0, jsonLd).trim();
     expect(prose.endsWith(html.times[0]?.before ?? "-"), path).toBe(true);
   }
 });

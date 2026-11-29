@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+import { COPY } from "@/components/extension/copy";
+
 import { UpdatedLine } from "../updated-line";
 
 // A fixed content date, so a page's next edit does not move this test.
@@ -22,14 +24,19 @@ describe("UpdatedLine", () => {
 
   /** {@link openspec/specs/seo-base/spec.md#scenario-a-translated-versions-date} */
   it("gives Thai the Gregorian year", () => {
-    const date = text(renderToStaticMarkup(<UpdatedLine id="X1" locale="th" />));
+    const date = text(
+      renderToStaticMarkup(<UpdatedLine id="X1" locale="th" template={COPY.th?.updated} />),
+    );
     expect(date).toContain("2026");
     expect(date).not.toContain("2569");
+    expect(date).toMatch(/^อัปเดตเมื่อ /);
   });
 
   /** {@link openspec/specs/seo-base/spec.md#scenario-a-translated-versions-date} */
   it("gives Arabic the digits 0–9 only", () => {
-    const html = renderToStaticMarkup(<UpdatedLine id="X1" locale="ar" />);
+    const html = renderToStaticMarkup(
+      <UpdatedLine id="X1" locale="ar" template={COPY.ar?.updated} />,
+    );
     const date = html.match(/<time[^>]*>([^<]*)<\/time>/)?.[1] ?? "";
     expect(date).toContain("2026");
     expect(date).not.toMatch(/[٠-٩۰-۹]/);

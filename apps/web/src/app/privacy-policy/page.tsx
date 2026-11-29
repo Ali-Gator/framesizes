@@ -254,8 +254,8 @@ export default function PrivacyPolicyPage() {
 
       <Section title="Changes to this policy">
         <p>
-          When we change what we collect, we update this page and the date at the top. If we add ads
-          or affiliate links, this policy will say so before they appear.
+          When we change what we collect, we update this page and the date at the end of it. If we
+          add ads or affiliate links, this policy will say so before they appear.
         </p>
       </Section>
 

@@ -107,7 +107,7 @@ const PAGE_LIST = [
       h1: "Frame and Mat Size Calculator",
       description:
         "Enter your print size and mat width to get the frame size and mat opening. Works in reverse too: start from a frame and find the print that fits.",
-      lastModified: "2026-11-23",
+      lastModified: "2026-11-29",
     },
   },
   {
@@ -297,7 +297,7 @@ const PAGE_LIST = [
       h1: "Privacy Policy",
       description:
         "What Frame Sizes and its extension collect: cookieless visit counts and server logs. Wall photos and saved walls stay on your device, never with us.",
-      lastModified: "2026-11-28",
+      lastModified: "2026-11-29",
     },
   },
   {
@@ -310,7 +310,7 @@ const PAGE_LIST = [
       h1: "Terms of Use",
       description:
         "The rules for using Frame Sizes and the Gallery Wall Layout Generator extension: free use, nominal sizes you should measure, liability and Hong Kong law.",
-      lastModified: "2026-11-28",
+      lastModified: "2026-11-29",
     },
   },
   {

@@ -236,7 +236,7 @@ export function ExtensionHowTo({ copy, locale }: { copy: ExtensionCopy; locale: 
       </div>
 
       {/* After both modes, so pin mode shows it too. */}
-      <UpdatedLine id="X1" locale={locale} />
+      <UpdatedLine id="X1" locale={locale} template={copy.updated} />
 
       <script
         type="application/ld+json"

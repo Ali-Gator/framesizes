@@ -46,7 +46,12 @@ for (const entry of sitemapEntries()) {
     const html = await updatedLine(page, path);
     expect(html.times).toHaveLength(1);
     expect(html.times[0]?.datetime).toBe(entry.lastModified);
-    if (!/^\/[a-z-]+\/extensions\//.test(path)) expect(html.times[0]?.line).toMatch(/^Updated /);
+    const line = html.times[0]?.line ?? "";
+    // A translated X1 writes the line in its language, with the year in digits 0–9.
+    if (/^\/[a-z-]+\/extensions\//.test(path)) {
+      expect(line).not.toMatch(/^Updated /);
+      expect(line).toContain(String(entry.lastModified).slice(0, 4));
+    } else expect(line).toMatch(/^Updated /);
   });
 }
 
