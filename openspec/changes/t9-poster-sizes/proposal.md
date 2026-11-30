@@ -78,7 +78,7 @@ Off-canvas items, for the owner before commit:
   - `e2e/poster-sizes.spec.ts` and `e2e/poster-sizes-content.spec.ts`.
 - Changed:
   - `apps/web/src/lib/site-map.ts` (P1 live);
-  - `apps/web/src/components/ui/scale-preview.tsx` (exports its reference silhouettes for P1's drawing; drops the unused `unit` prop, BL-74).
+  - `apps/web/src/components/ui/scale-preview.tsx` (exports its reference silhouettes for P1's drawing; drops the unused `unit` prop, BL-74) and its F1 caller `apps/web/src/components/frame-chart/frame-chart.tsx`.
   - Nothing in `packages/sizes`.
 - **Existing tests to edit (needs the owner's approval).** Each change only adds P1 or swaps P1 out as the example of a page that is not live:
   - `e2e/frame-chart-content.spec.ts`: the outline's group headings become Frames, Posters, Gallery wall;

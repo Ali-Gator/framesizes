@@ -13,18 +13,18 @@ Branch `t9-poster-sizes`, cut from `main` after the engine PR (#54) merged. In e
 
 - [ ] 2.1 Write `state.test.ts` for the reducer and the poster selector:
   - the initial state (18x24 and 24x36, portrait, sofa, no note);
-  - adding a pick, taking one off, a fourth tap with the picks made in the order 11x17, 18x24, 24x36 (11x17 off, the replaced note), and a tap on the last pick (kept, the last note);
+  - adding a pick, taking one off, 11x17 then 36x48 from the default state (18x24 off as the oldest, the replaced note), and a tap on the last pick (kept, the last note);
   - every other action clears the note;
   - landscape turns every pick, keeps `id` and `use`, and A2 stays A2.
 
   Implement `state.ts` (design decision 1). Verify the tests pass.
 
-- [ ] 2.2 Write `answer.test.ts`, pinning every sentence in the spec's chip, pick, landscape, drawing, list, comparison and unit scenarios, in both units: chip labels (18×24 / 46×61 cm, A2 / 420×594 mm, landscape 24×18 / 61×46 cm and A2 / 594×420 mm); the comparison lines for 18x24 and 24x36 (in and cm), 11x17, 18x24 and 24x36, 18x24 and A2 (in and cm), 8.5x11 and A4; the wall lines for the default state with sofa, person and door, one pick, 36x48 and A0, and landscape; the three captions; the drawing labels; the list rows for 18x24 and A2; the two notes. Implement `answer.ts` (design decision 2) on the engine's writers. Verify the tests pass.
+- [ ] 2.2 Write `answer.test.ts`, pinning every sentence in the spec's chip, pick, landscape, drawing, list, comparison and unit scenarios, in both units: chip labels (18×24 / 46×61 cm, A2 / 420×594 mm, landscape 24×18 / 61×46 cm and A2 / 594×420 mm); the comparison lines for 18x24 and 24x36 (in with no "about", cm with "about"), 11x17, 18x24 and 24x36, 18x24 and A2 (in and cm), 8.5x11 and A4; the wall lines for the default state with sofa, person and door, one pick, 36x48 and A0, and landscape; the three captions; the drawing labels; the list rows for 18x24 and A2; the two notes. Implement `answer.ts` (design decision 2) on the engine's writers. Verify the tests pass.
 
 ## 3. Widget UI
 
-- [ ] 3.1 In `components/ui/scale-preview.tsx`, export the reference silhouettes as `ReferenceSilhouette` and drop the unused `unit` prop (BL-74; the approved test edit removes `unit` from its unit test's calls and from `frame-chart.tsx`). Verify F1's unit tests and `e2e/frame-chart*.spec.ts` pass unchanged otherwise.
-- [ ] 3.2 Write a markup test (`renderToStaticMarkup`) of `PosterWall`: 18x24 and 24x36 above the sofa (two rects, the 24x36 one first, its outline repeated on top, labels "24×36" above "18×24", the `aria-label`), person and door (the centre tick), 8.5x11 and A4 (labels at least 16 px apart at a 358 px width), and the 4:3 crop below 520 px. Build `poster-wall.tsx` (design decision 3). Verify the test passes.
+- [ ] 3.1 In `components/ui/scale-preview.tsx`, export the reference silhouettes as `ReferenceSilhouette` and drop the unused `unit` prop (BL-74). Its only other caller is `frame-chart/frame-chart.tsx`; the approved test edit removes `unit` from the four calls in `ui/__tests__/scale-preview.test.tsx`. Verify F1's unit tests and `e2e/frame-chart*.spec.ts` pass unchanged otherwise.
+- [ ] 3.2 Write a markup test (`renderToStaticMarkup`) of `PosterWall`: 18x24 and 24x36 above the sofa (two rects, the 24x36 one first, its outline repeated on top, labels "24×36" above "18×24", the `aria-label`), person and door (the centre tick), 8.5x11 and A4 (labels at least 26 stage units apart), and the 4:3 crop below 520 px. Build `poster-wall.tsx` (design decision 3). Verify the test passes.
 - [ ] 3.3 Write a markup test of the widget's server render: the title "Compare poster sizes at true scale", sixteen chips with only "18×24" and "24×36" pressed, "2 of 3 picked", the hint, "Portrait" and "Sofa" chosen, the drawing, the two list rows, the comparison line, the wall line and the 150 DPI sentence. Build `poster-sizes.tsx` and its chips (design decision 4). Verify the test passes.
 - [ ] 3.4 Verify with DOM tests:
   - the note region is `aria-live="polite"`;

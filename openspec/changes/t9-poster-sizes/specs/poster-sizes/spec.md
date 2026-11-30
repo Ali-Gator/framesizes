@@ -22,7 +22,7 @@ The paragraph under the `h1` SHALL answer "poster sizes" with the common US size
 #### Scenario: The answer in the server HTML
 
 - **WHEN** `/poster-sizes` is requested
-- **THEN** the paragraph after the `h1` starts with "poster sizes" in its first sentence and names 11x17 (small), 18x24 (medium), 24x36 (large), 27x40 for movie posters, and A2 (420 × 594 mm) and A1 (594 × 841 mm) outside the US
+- **THEN** the first sentence of the paragraph after the `h1` contains "poster sizes", and the paragraph names 11x17 (small), 18x24 (medium), 24x36 (large), 27x40 for movie posters, and A2 (420 × 594 mm) and A1 (594 × 841 mm) outside the US
 
 #### Scenario: The first screen on a small phone
 
@@ -58,8 +58,8 @@ Tapping a size that is not picked SHALL add it while fewer than three are picked
 
 #### Scenario: A fourth tap
 
-- **WHEN** the picks were made in the order 11x17, 18x24, 24x36 and the visitor taps 36x48
-- **THEN** 11x17 comes off, 18x24, 24x36 and 36x48 are pressed, and the note reads "Compare up to three sizes. 11x17 came off to make room for 36x48."
+- **WHEN** the visitor taps 11x17 and then 36x48 from the default state
+- **THEN** 18x24, the oldest pick, comes off, 11x17, 24x36 and 36x48 are pressed, and the note reads "Compare up to three sizes. 18x24 came off to make room for 36x48."
 
 #### Scenario: Taking a pick off
 
@@ -132,10 +132,10 @@ Under the list, each pick after the smallest SHALL get one line: its area as a m
 - **WHEN** 8.5x11 and A4 are picked
 - **THEN** the line reads "A4 is almost the same area as 8.5x11: about ¼ in narrower, ¾ in taller."
 
-#### Scenario: Exact sizes in centimetres
+#### Scenario: Rounded differences in centimetres
 
 - **WHEN** 18x24 and 24x36 are picked with the unit set to cm
-- **THEN** the line reads "24x36 is 2 times the area of 18x24: 15.2 cm wider, 30.5 cm taller."
+- **THEN** the line reads "24x36 is 2 times the area of 18x24: about 15.2 cm wider, 30.5 cm taller.", while in inches it reads "24x36 is 2 times the area of 18x24: 6 in wider, 12 in taller." with no "about"
 
 ### Requirement: The widget follows the site's unit
 
@@ -203,7 +203,7 @@ The page SHALL answer five questions in its server HTML, the first open, with ev
 
 ### Requirement: The page links only to live pages
 
-Related tools SHALL list the live Posters pages other than P1, then the live pages among F1, F6, F7 and Q2, grouped by hub, and SHALL be left out, heading included, while none is live. Copy that sends the visitor to poster frame sizes SHALL link `/poster-frame-sizes`; copy that sends the visitor to the DPI checker SHALL appear only while that page is live.
+Related tools SHALL list the live Posters pages other than P1 and the live pages among F1, F6, F7 and Q2, grouped by hub in header order, and SHALL be left out, heading included, while none is live. Copy that sends the visitor to poster frame sizes SHALL link `/poster-frame-sizes`; copy that sends the visitor to the DPI checker SHALL appear only while that page is live.
 
 #### Scenario: F1 to F7, P1 and G1 are live
 

@@ -58,13 +58,13 @@ Every sentence the widget shows, built for both units at once (`{ in, cm }`), so
 - **Wall line.** From `posterScene`: above the sofa, "every bottom edge is 42 in from the floor", then "Tops: …" largest first (or "The top is at …" for one pick); beside a person or a door, "Every centre is 57 in from the floor." then "X runs from a to b" for each. Lengths to one decimal, a trailing .0 dropped; cm with `toCm`.
 - **Caption.** "Bottom edges 8 in above a sofa 84 in wide." / "Centred 57 in from the floor, next to a person 5 ft 9 in tall." / "… a door 6 ft 8 in tall.", then "Wall 96 in (8 ft) high. Posters drawn without frames." Lengths from the engine constants (`ABOVE_SOFA`, `SOFA.width`, `CENTRE_LINE`, `PERSON_HEIGHT`, `DOOR.height`) with `feetAndInches` and `toWholeCm`, the same values `referenceSentence` prints for F1.
 - **Drawing label.** Names smallest first, "18x24 and 24x36 posters at true scale above a three-seat sofa" (one pick: "24x36 poster at …"; person and door: "next to a person", "next to a door").
-- **Notes.** "Compare up to three sizes. 11x17 came off to make room for 36x48." and "One size always stays on the wall. Pick another size first, then take 24x36 off."
+- **Notes.** "Compare up to three sizes. 18x24 came off to make room for 36x48." and "One size always stays on the wall. Pick another size first, then take 24x36 off."
 
 ### 3. The drawing: `components/poster-sizes/poster-wall.tsx`, an SVG on ScalePreview's stage
 
 - `scale-preview.tsx` exports its silhouettes as `ReferenceSilhouette({ reference })` and keeps `STAGE` exported. P1 draws on the same 720 × 384 viewBox at 3.5 units per inch, so a poster on P1 is the same size as on F1.
 - Each poster is a `rect` from its `posterScene` rect, drawn largest first: fills by rank (smallest `--tape`, then `--tape-soft`, then `--paper`), then every outline again on top, by rank solid, dashed, dotted. A swatch in "Your sizes" repeats the rank's fill and outline, so a size is told apart by shape, not hue alone.
-- Labels are SVG `text` right of the stack at each top edge, at least 16 px apart on screen (spaced in stage units by the rendered scale), as the canvas places them. Beside a person or a door a short dashed tick marks the 57 in centre line.
+- Labels are SVG `text` right of the stack at each top edge, stepped at least 26 stage units apart. That is a fixed gap, so the server render is final (no measuring, no shift after hydration): on the narrowest stage, the phone's 512-unit crop at 322 px, 26 units is 16 px, the canvas's minimum. Beside a person or a door a short dashed tick marks the 57 in centre line.
 - Below 520 px the SVG shows the middle 512 units in a 4:3 box (the viewBox crops the empty wall at the sides), as the canvas's Wall component does.
 - The SVG is `role="img"` with the drawing label from `answer.ts` as `aria-label`.
 - BL-74: while the file is open, `ScalePreview` drops its unused `unit` prop and its unit test's call sites drop it (an approved test edit).
