@@ -143,3 +143,14 @@ export { mockupView, type View as MockupView } from "./mockup";
 export { EXPORT_LONG_SIDE, exportSize } from "./mockup";
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-key-press-moves-a-mockup-artwork-by-a-fixed-step} */
 export { focusStep, KEY_STEP } from "./mockup";
+
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-poster-size-chart-lists-us-and-a-series-poster-sizes} */
+export { type ChartPoster, POSTER_CHART } from "./poster-sizes";
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-poster-size-chart-says-when-and-against-what-it-was-checked} */
+export { POSTER_CHECK } from "./poster-sizes";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-size-at-a-print-resolution-gives-its-pixel-size} */
+export { pixelSize } from "./poster-sizes";
+/** {@link openspec/specs/size-engine/spec.md#requirement-one-to-three-posters-hang-together-on-the-wall-scene} */
+export { type Hung, posterScene } from "./poster-sizes";
+/** {@link openspec/specs/size-engine/spec.md#requirement-compared-posters-say-how-much-bigger-each-one-is} */
+export { type Compared, comparePosters } from "./poster-sizes";
