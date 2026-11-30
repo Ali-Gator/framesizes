@@ -4,7 +4,7 @@
 
 Tracker row T9 is the P1 page, "Poster size chart (US + A-series), compare overlay" (`/poster-sizes`), the Posters hub head. "poster sizes" is the site's biggest head keyword (22,200 / KD 43; 30 keys, about 105,000 searches a month). The research names the widget: "Poster chart (US + A-series) with true-scale preview and compare overlay", unique by its poster presets and "compare 2–3 sizes overlay". "poster sizes on wall" (1,000 / KD 9) was moved to P1 for that overlay (SERP overlap 4 with "poster sizes").
 
-P1 has no approved design yet, so T9 ships in two phases, as CLAUDE.md's "A page with no approved design yet" sets out (T4 to T8 ran the same way):
+P1 had no approved design when T9 started, so it ships in two phases, as CLAUDE.md's "A page with no approved design yet" sets out (T4 to T8 ran the same way):
 
 1. This one, `t9-poster-sizes-engine`: P1's size list, pixel sizes, a check record, a multi-poster wall scene and the comparison numbers in the size engine, with no UI and no page.
 2. A page change, `t9-poster-sizes`, proposed once the canvas is approved and this change is applied. It covers the widget, the copy, the SEO head values and P1 going live.
@@ -23,8 +23,8 @@ Some of it exists: F6's `POSTERS` holds ten poster sizes, `fromMm` stores A-seri
   - The SEO guide's description names "11x17, 18x24, 24x36, 27x40 and A-series" and calls the list a draft. This change checks it against US print retailers and ISO 216 (`verification.md`); a size that fails is dropped with `/opsx:update`.
 - **Pixels.** A size at a print resolution gives its pixel width and height, each rounded to the nearest whole pixel: 24x36 at 300 DPI is 7200 × 10800 px; A3 is 3508 × 4961 px; A1 is 7016 × 9933 px. The function is generic (any size, any positive DPI), so Q1 and Q2 can reuse it. Which resolutions the page shows is a canvas question (recommended: 300 DPI, with 150 DPI for the large sizes in copy).
 - **Check record.** The date P1's sizes were checked and the sources, as `CHECK` does for the frame catalog, so the page can show a "last checked" line, as the SEO guide asks.
-- **Posters on a wall.** A new scene hangs two or three posters at true scale, unframed, beside the sofa, the person or the door, by `wallScene`'s rule: above the sofa each bottom edge is 8 in above its back; beside a person or a door each centre is 57 in above the floor; every poster centred on one line. Largest first, so the page can draw it behind. `wallScene` and its tests do not change. Every P1 size, in either orientation, fits the 96 in wall (A0 above the sofa tops out at 88.8 in).
-- **How two sizes differ.** For the posters being compared, smallest area first, each one's area as a multiple of the smallest (one decimal) and its extra width and height: 24x36 is 2 times the area of 18x24, 6 in wider and 12 in taller; 24x36 is 4.6 times 11x17.
+- **Posters on a wall.** A new scene hangs one to three posters at true scale, unframed, beside the sofa, the person or the door, by `wallScene`'s rule: above the sofa each bottom edge is 8 in above its back; beside a person or a door each centre is 57 in above the floor; every poster centred on one line. Largest first, so the page can draw it behind. `wallScene` and its tests do not change. Every P1 size, in either orientation, fits the 96 in wall (A0 above the sofa tops out at 88.8 in).
+- **How two sizes differ.** For the posters being compared (all facing the same way), smallest area first, each one's area as a multiple of the smallest (one decimal) and its extra width and height: 24x36 is 2 times the area of 18x24, 6 in wider and 12 in taller; 24x36 is 4.6 times 11x17.
 - **Not a positive size.** The pixel call and the comparison give no answer for a size or a DPI that is not a positive number.
 
 Backlog: read 2026-11-29. Two items wait for "the next size data check", and this change runs one, so both are folded into its check, recorded only:
@@ -46,7 +46,7 @@ None.
   - the chart's poster sizes, US then A-series, each with a use;
   - a size at a print resolution gives its pixel size;
   - the chart's sizes say when and against what they were checked;
-  - two or three posters hang together on the wall scene;
+  - one to three posters hang together on the wall scene;
   - compared posters say how much bigger each one is;
   - a size or resolution that is not a positive number gets no pixel or comparison answer.
 

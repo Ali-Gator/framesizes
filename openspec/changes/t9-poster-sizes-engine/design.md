@@ -81,7 +81,7 @@ function comparePosters<T extends Size>(posters: readonly T[]): Compared<T>[] | 
 
 ### 6. Comparison numbers
 
-Sort by area, smallest first; `times = round1(area / smallest area)`; `wider = w − smallest.w`, `taller = h − smallest.h`, unrounded (the page writes them with `inEighths` or `toCm`). The smallest one is in the list at 1 times, so the page can draw a row for each poster from one array.
+Refuse a portrait size mixed with a landscape one (a square goes with either): the page turns every pick together (Q8 A), and a mixed pair would read as the same poster "wider" and "shorter". Sort by area, smallest first; `times = round1(area / smallest area)`; `wider = w − smallest.w`, `taller = h − smallest.h`, unrounded (the page writes them with `inEighths` or `toCm`). The smallest one is in the list at 1 times, so the page can draw a row for each poster from one array.
 
 - Alternative: compare each to the largest ("18x24 is half of 24x36"). Rejected: "how big is a poster" visitors start from a small size they know; "2 times 18x24" reads as a step up. The canvas can still word it either way from these numbers.
 

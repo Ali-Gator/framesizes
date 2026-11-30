@@ -39,7 +39,7 @@ The engine SHALL list the poster size chart's sizes, upright, each with a short 
 #### Scenario: The other lists do not change
 
 - **WHEN** the poster frame picker's sizes and the frame catalog are read after the chart's list is added
-- **THEN** the picker still offers its ten sizes and the catalog still lists its sizes, both unchanged
+- **THEN** the picker still offers its ten sizes and the catalog its nineteen sizes, each with the same id, width and height in the same order
 
 ### Requirement: A size at a print resolution gives its pixel size
 
@@ -74,7 +74,7 @@ The engine SHALL expose the date the chart's poster sizes were last checked and 
 - **WHEN** the chart's check record is read
 - **THEN** it holds a calendar date that is not in the future and at least two named sources with a URL, one of them for the A-series sizes
 
-### Requirement: Two or three posters hang together on the wall scene
+### Requirement: One to three posters hang together on the wall scene
 
 The engine SHALL describe, in inches, one to three posters hung unframed at true scale beside one wall scene reference, each by the wall scene's rule (above the sofa, bottom edge 8 inches above its back; beside a person or a door, centre 57 inches above the floor), all centred on the wall scene frame's vertical line, largest area first. The existing wall scene SHALL NOT change.
 
@@ -105,7 +105,7 @@ The engine SHALL describe, in inches, one to three posters hung unframed at true
 
 ### Requirement: Compared posters say how much bigger each one is
 
-The engine SHALL compare two or three poster sizes in the same orientation: smallest area first, each with its area as a multiple of the smallest one's, rounded to one decimal, and its width and height minus the smallest one's, in inches (negative when it is narrower or shorter).
+The engine SHALL compare two or three poster sizes that all face the same way (none landscape, or none portrait; a square size goes with either): smallest area first, each with its area as a multiple of the smallest one's, rounded to one decimal, and its width and height minus the smallest one's, in inches (negative when it is narrower or shorter).
 
 #### Scenario: 18x24 and 24x36
 
@@ -129,7 +129,7 @@ The engine SHALL compare two or three poster sizes in the same orientation: smal
 
 ### Requirement: A size or resolution that is not a positive number gets no pixel or comparison answer
 
-The engine SHALL give no pixel size for a size or a resolution that is not a positive number, SHALL give no wall scene for none or more than three posters or for a poster size that is not positive, and SHALL give no comparison for fewer than two or more than three sizes or for a size that is not positive.
+The engine SHALL give no pixel size for a size or a resolution that is not a positive number, SHALL give no wall scene for none or more than three posters or for a poster size that is not positive, and SHALL give no comparison for fewer than two or more than three sizes, for a size that is not positive, or for a portrait size with a landscape one.
 
 #### Scenario: No pixel size
 
@@ -143,5 +143,5 @@ The engine SHALL give no pixel size for a size or a resolution that is not a pos
 
 #### Scenario: No comparison
 
-- **WHEN** one size, four sizes, or 24x36 and a size with a `NaN` height are compared
+- **WHEN** one size, four sizes, 24x36 and a size with a `NaN` height, or 18x24 and 24x18 are compared
 - **THEN** there is no comparison

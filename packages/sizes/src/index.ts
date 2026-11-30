@@ -150,7 +150,7 @@ export { type ChartPoster, POSTER_CHART } from "./poster-sizes";
 export { POSTER_CHECK } from "./poster-sizes";
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-size-at-a-print-resolution-gives-its-pixel-size} */
 export { pixelSize } from "./poster-sizes";
-/** {@link openspec/specs/size-engine/spec.md#requirement-two-or-three-posters-hang-together-on-the-wall-scene} */
+/** {@link openspec/specs/size-engine/spec.md#requirement-one-to-three-posters-hang-together-on-the-wall-scene} */
 export { type Hung, posterScene } from "./poster-sizes";
 /** {@link openspec/specs/size-engine/spec.md#requirement-compared-posters-say-how-much-bigger-each-one-is} */
 export { type Compared, comparePosters } from "./poster-sizes";

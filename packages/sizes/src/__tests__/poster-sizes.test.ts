@@ -137,8 +137,42 @@ describe("the poster size chart", () => {
 
   /** {@link openspec/specs/size-engine/spec.md#scenario-the-other-lists-do-not-change} */
   it("leaves the poster frame picker and the catalog as they are", () => {
-    expect(POSTERS).toHaveLength(10);
-    expect(CATALOG).toHaveLength(19);
+    const sizes = (list: readonly (Size & { id: string })[]) =>
+      list.map((p) => `${p.id} ${p.w.toFixed(3)} ${p.h.toFixed(3)}`);
+    expect(sizes(POSTERS)).toEqual([
+      "11x17 11.000 17.000",
+      "12x18 12.000 18.000",
+      "16x20 16.000 20.000",
+      "18x24 18.000 24.000",
+      "20x30 20.000 30.000",
+      "24x36 24.000 36.000",
+      "27x40 27.000 40.000",
+      "A3 11.693 16.535",
+      "A2 16.535 23.386",
+      "A1 23.386 33.110",
+    ]);
+    expect(sizes(CATALOG).map((line) => line.split(" ")[0])).toEqual([
+      "4x6",
+      "5x7",
+      "8x10",
+      "8.5x11",
+      "11x14",
+      "11x17",
+      "12x16",
+      "12x18",
+      "16x20",
+      "18x24",
+      "20x24",
+      "20x30",
+      "24x36",
+      "27x40",
+      "8x8",
+      "10x10",
+      "12x12",
+      "16x16",
+      "20x20",
+    ]);
+    for (const f of CATALOG) expect(f.id, f.id).toBe(`${f.w}x${f.h}`);
   });
 });
 
@@ -232,7 +266,10 @@ describe("posters on the wall", () => {
   it("hangs three posters beside the door, largest first", () => {
     const scene = hang(["11x17", "18x24", "24x36"], "door");
     expect(scene.map((p) => p.id)).toEqual(["24x36", "18x24", "11x17"]);
-    for (const p of scene) expect(p.rect.y + p.rect.h / 2).toBe(57);
+    for (const p of scene) {
+      expect(p.rect.y + p.rect.h / 2).toBe(57);
+      expect(p.rect.x + p.rect.w / 2).toBe(14);
+    }
   });
 
   /** {@link openspec/specs/size-engine/spec.md#scenario-every-chart-size-fits-the-wall} */
@@ -313,9 +350,11 @@ describe("compared posters", () => {
   });
 
   /** {@link openspec/specs/size-engine/spec.md#scenario-no-comparison} */
-  it("gives no comparison for one, four, or a size that is not positive", () => {
+  it("gives no comparison for one, four, a size that is not positive, or mixed orientations", () => {
     expect(comparePosters([chart("24x36")])).toBeUndefined();
     expect(comparePosters(["8.5x11", "11x17", "18x24", "24x36"].map(chart))).toBeUndefined();
     expect(comparePosters([chart("24x36"), { w: 18, h: Number.NaN }])).toBeUndefined();
+    expect(comparePosters([chart("18x24"), turn(chart("18x24"))])).toBeUndefined();
+    expect(comparePosters([{ w: 12, h: 12 }, turn(chart("18x24"))])).toHaveLength(2);
   });
 });

@@ -83,16 +83,29 @@ export const POSTER_CHECK = {
       name: "Zazzle",
       url: "https://www.zazzle.com/hc/article/poster_and_print_sizes_explained-219869607",
     },
+    { name: "Overnight Prints", url: "https://overnightprints.com/posters" },
+    { name: "Mpix", url: "https://www.mpix.com/wall-art/custom-poster-prints" },
+    {
+      name: "Walgreens",
+      url: "https://developer.walgreens.com/sites/default/files/QuickPrints_Poster_v1.1_20150529.pdf",
+    },
+    { name: "Walmart Photo", url: "https://photos3.walmart.com/about/posters" },
+    { name: "Canvas On Demand", url: "https://canvasondemand.com/sizes/poster-24x30" },
+    { name: "Printful", url: "https://www.printful.com/custom-posters" },
+    {
+      name: "Posterprintshop",
+      url: "https://posterprintshop.com/guide/custom-size-movie-posters/",
+    },
     { name: "ISO 216 (A-series)", url: "https://www.iso.org/standard/36631.html" },
   ],
 } as const;
 
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-size-or-resolution-that-is-not-a-positive-number-gets-no-pixel-or-comparison-answer} */
 const positive = (n: number) => Number.isFinite(n) && n > 0;
 const positiveSize = ({ w, h }: Size) => positive(w) && positive(h);
 
 /**
- * A size at a print resolution in whole pixels, each side rounded half up; `undefined` for a size
- * or resolution that is not positive.
+ * A size at a print resolution in whole pixels, each side rounded half up.
  * {@link openspec/specs/size-engine/spec.md#requirement-a-size-at-a-print-resolution-gives-its-pixel-size}
  */
 export function pixelSize(size: Size, dpi: number): Size | undefined {
@@ -106,9 +119,8 @@ export type Hung<T extends Size> = T & { rect: Rect };
 const area = ({ w, h }: Size) => w * h;
 
 /**
- * One to three posters hung unframed beside a reference by the wall scene's rule, largest first;
- * `undefined` for none, more than three, or a size that is not positive.
- * {@link openspec/specs/size-engine/spec.md#requirement-two-or-three-posters-hang-together-on-the-wall-scene}
+ * One to three posters hung unframed beside a reference by the wall scene's rule, largest first.
+ * {@link openspec/specs/size-engine/spec.md#requirement-one-to-three-posters-hang-together-on-the-wall-scene}
  */
 export function posterScene<T extends Size>(
   posters: readonly T[],
@@ -133,12 +145,12 @@ export function posterScene<T extends Size>(
 export type Compared<T extends Size> = T & { times: number; wider: number; taller: number };
 
 /**
- * Two or three posters, smallest area first, each against the smallest; `undefined` for fewer than
- * two, more than three, or a size that is not positive.
+ * Two or three posters facing the same way, smallest area first, each against the smallest.
  * {@link openspec/specs/size-engine/spec.md#requirement-compared-posters-say-how-much-bigger-each-one-is}
  */
 export function comparePosters<T extends Size>(posters: readonly T[]): Compared<T>[] | undefined {
   if (posters.length < 2 || posters.length > 3 || !posters.every(positiveSize)) return undefined;
+  if (posters.some((p) => p.w > p.h) && posters.some((p) => p.w < p.h)) return undefined;
   const sorted = [...posters].sort((p, q) => area(p) - area(q));
   const base = sorted[0] as T;
   return sorted.map((p) => ({
