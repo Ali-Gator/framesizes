@@ -4,17 +4,17 @@
 
 ### Requirement: The poster size chart lists US and A-series poster sizes
 
-The engine SHALL list the poster size chart's sizes, upright, each with a short use: nine US sizes from 8.5x11 to 36x48, then A4 to A0 from their millimetre sizes (ISO 216). A size the engine already holds elsewhere SHALL have the same width and height here, and the poster frame picker's sizes and the frame catalog SHALL NOT change.
+The engine SHALL list the poster size chart's sizes, upright, each with a short use: eleven US sizes from 8.5x11 to 36x48, then A4 to A0 from their millimetre sizes (ISO 216). A size the engine already holds elsewhere SHALL have the same width and height here, and the poster frame picker's sizes and the frame catalog SHALL NOT change.
 
 #### Scenario: The chart's poster list
 
 - **WHEN** the chart's poster sizes are read
-- **THEN** they are 8.5x11, 11x17, 12x18, 16x20, 18x24, 20x30, 24x36, 27x40, 36x48, A4, A3, A2, A1 and A0 in that order, the first nine in the US group and the last five in the A-series group, each with a use
+- **THEN** they are 8.5x11, 11x17, 12x18, 16x20, 18x24, 20x30, 24x30, 24x36, 27x40, 30x40, 36x48, A4, A3, A2, A1 and A0 in that order, the first eleven in the US group and the last five in the A-series group, each with a use
 
 #### Scenario: The chart's use lines
 
 - **WHEN** the chart's poster sizes' uses are read
-- **THEN** they are, in order: "Flyers and letter-size prints", "Event posters and tabloid prints", "Small wall posters", "Art and photo posters", "Medium wall posters", "Large photo posters", "The standard large poster", "Movie theater posters", "Trade show and research posters", "Flyers and small metric prints", "Metric event posters", "Medium metric wall posters", "Large metric wall posters" and "Metric research and display posters"
+- **THEN** they are, in order: "Flyers and letter-size prints", "Event posters and tabloid prints", "Small wall posters", "Art and photo posters", "Medium wall posters", "Large photo posters", "Large art posters", "The standard large poster", "Movie theater posters", "Extra-large wall posters", "Trade show and research posters", "Flyers and small metric prints", "Metric event posters", "Medium metric wall posters", "Large metric wall posters" and "Metric research and display posters"
 
 #### Scenario: The chart's use lines are its own
 
@@ -28,13 +28,13 @@ The engine SHALL list the poster size chart's sizes, upright, each with a short 
 
 #### Scenario: The A-series sizes from their millimetre sizes
 
-- **WHEN** A4, A3, A2, A1 and A0 are written in centimetres as the actual size viewer writes them
-- **THEN** they are 21.0 × 29.7 cm, 29.7 × 42.0 cm, 42.0 × 59.4 cm, 59.4 × 84.1 cm and 84.1 × 118.9 cm
+- **WHEN** A4, A3, A2, A1 and A0 are written in the centimetre form, and in inches as the actual size viewer writes them
+- **THEN** they are 21 × 29.7 cm, 29.7 × 42 cm, 42 × 59.4 cm, 59.4 × 84.1 cm and 84.1 × 118.9 cm, and 8.3 × 11.7 in, 11.7 × 16.5 in, 16.5 × 23.4 in, 23.4 × 33.1 in and 33.1 × 46.8 in
 
 #### Scenario: The sizes past the catalog
 
-- **WHEN** 36x48 is written in the inch and centimetre forms
-- **THEN** the results are `36 × 48 in` and `91.4 × 121.9 cm`, and 36x48 is not a catalog frame size
+- **WHEN** 24x30, 30x40 and 36x48 are written in the inch and centimetre forms
+- **THEN** the results are `24 × 30 in` and `61 × 76.2 cm`, `30 × 40 in` and `76.2 × 101.6 cm`, `36 × 48 in` and `91.4 × 121.9 cm`, and none of the three is a catalog frame size
 
 #### Scenario: The other lists do not change
 
@@ -47,8 +47,8 @@ The engine SHALL give the pixel width and height of a size in inches at a resolu
 
 #### Scenario: US poster sizes at 300 DPI
 
-- **WHEN** 11x17, 18x24, 24x36 and 36x48 are given at 300 DPI
-- **THEN** their pixel sizes are 3300 × 5100, 5400 × 7200, 7200 × 10800 and 10800 × 14400
+- **WHEN** 11x17, 18x24, 24x30, 24x36, 30x40 and 36x48 are given at 300 DPI
+- **THEN** their pixel sizes are 3300 × 5100, 5400 × 7200, 7200 × 9000, 7200 × 10800, 9000 × 12000 and 10800 × 14400
 
 #### Scenario: A-series sizes at 300 DPI
 

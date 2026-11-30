@@ -17,15 +17,15 @@ See `proposal.md` for the motivation and the two-change split. What this change 
 
 - Every number P1's widget and its chart table print (inches, cm, pixels, how much bigger) comes from the engine, tested in Node.
 - A size held in two places has one value: P1's list is built from the records that already hold its sizes.
-- The wall option the canvas may pick is ready: two or three posters on the wall scene at true scale.
+- The canvas's wall view (Q2 A) has its numbers: one to three posters on the wall scene at true scale.
 
 **Non-Goals:**
 
 - Changing F6's `POSTERS`, `CATALOG`, `METRIC_FRAMES` or `wallScene`. Each would edit existing tests or change F1, F2, F4, F5 or F6.
 - Frames for posters. That is F6; P1's table never maps a poster to a frame.
 - Poster board and tri-fold sizes (P2, T10), canvas sizes (C1, T20), DPI checking of an upload (Q2, T18).
-- The widget's selection rules (at most three picks, what a fourth tap does, the default picks). Those are page state in `apps/web`, as F6's `state.ts` holds its own; the canvas settles them.
-- A custom size field. Recommended against on the canvas (Q6); if the canvas adds one, `readLength` and the calls below already take any positive size.
+- The widget's selection rules (at most three picks, what a fourth tap does, the default picks). Those are page state in `apps/web`, as F6's `state.ts` holds its own; the canvas settled them (see "Canvas answers").
+- A custom size field. The canvas has none (Q6 A).
 
 ## Decisions
 
@@ -65,7 +65,7 @@ function comparePosters<T extends Size>(posters: readonly T[]): Compared<T>[] | 
 
 - 8.5x11 to 27x40 come from `findFrame`, so their width and height are the catalog's. Only the use line is P1's.
 - A4 and A3 come from `ACTUAL_SIZES`, A2 and A1 from `A_FRAMES`. A0 is `fromMm("A0", 841, 1189)`.
-- 36x48 is the one literal size; the spec says it is not a catalog size, so a later catalog change shows up as a failing test, not a silent second value.
+- 24x30, 30x40 and 36x48 are the literal sizes; the spec says none is a catalog size, so a later catalog change (BL-119) shows up as a failing test, not a silent second value.
 - Each lookup throws at import when a size is missing, as `poster.ts` does, so a catalog edit cannot leave the chart short.
 
 ### 4. Pixels: round half up, per side
@@ -89,26 +89,37 @@ Sort by area, smallest first; `times = round1(area / smallest area)`; `wider = w
 
 `POSTER_CHECK` mirrors `CHECK` in `frames.ts`: the date of this change's `verification.md` check and its sources (two or more US poster print retailers, and ISO 216 for the A-series). A separate record because the chart's list is checked on its own date, against poster printers rather than frame shops.
 
-## Questions for the canvas
+## Canvas answers
 
-These go into the designer prompt with the recommendation first. Answers that change the engine are folded in with `/opsx:update` before apply.
+The P1 canvas (https://claude.ai/artifact/EeYoemHAbPaJicwhoVj7gC, version 1796062247-b830) was approved on 2026-11-30.
 
-- Q1. The size list. A: the 14 sizes above (8.5x11 to 36x48, A4 to A0). B: F6's ten. C: A, plus 24x30 and 30x40.
-- Q2. The compare overlay. A: on a wall at true scale beside the sofa, the person or the door, all picks hung by one rule, outlines on top of each other (uses `posterScene`; serves "poster sizes on wall"). B: nested from one bottom-left corner with no wall, as F1's "All sizes" (no engine code). C: both, with a switch, as F1 has.
-- Q3. How many picks and what a fourth tap does. A: one to three picks; a fourth replaces the oldest; the last pick cannot be removed. B: a fourth tap is refused with a short note.
-- Q4. Default state (answers "poster default size"). A: 18x24 and 24x36 picked, portrait, above the sofa. B: 24x36 alone. C: 11x17, 18x24 and 24x36.
-- Q5. Pixels. A: one column at 300 DPI in the table and the answer, with a sentence that large posters seen from a distance print well at 150 DPI, linking to the DPI checker once it is live. B: 300 and 150 DPI columns.
-- Q6. A custom size. A: none; P1 is the standard sizes, and F6 takes a typed size. B: a "Custom size" field as on F6.
-- Q7. The chart table. A: one table, one row per size: size, inches, cm, pixels at 300 DPI, use. US rows then A-series rows, A-series leading with mm. B: two tables, US and A-series.
-- Q8. Orientation. A: portrait by default with a portrait / landscape switch that turns every pick. B: portrait only.
-- Q9. How the comparison is said. A: one line per pick under the drawing: "24x36 is 2 times the area of 18x24: 6 in wider, 12 in taller". B: area multiples only.
-- Q10. Use lines. A: the spec's draft lines, edited on the canvas. B: no use column.
+- Q1 C: 16 sizes, the 14 drafted plus 24x30 ("Large art posters") and 30x40 ("Extra-large wall posters"). Both are literal sizes (decision 3). 30x40 above the sofa tops out at 82 in; the fit numbers in decision 5 do not change.
+- Q2 A: one wall at true scale beside a sofa, a person or a door, every pick on one centre line, outlines on top of each other (`posterScene`).
+- Q3 A: one to three picks; a fourth tap takes off the oldest pick and says so; the last pick stays and says why. Page state.
+- Q4 A: opens on 18x24 and 24x36, portrait, above the sofa. Page state.
+- Q5 A: one pixel column at 300 DPI, plus one sentence on 150 DPI.
+- Q6 A: no custom size.
+- Q7 A: one table, US rows then A-series: size, inches, cm, pixels at 300 DPI, use.
+- Q8 A: portrait by default; a switch turns every pick. A-series keep their names and swap the mm.
+- Q9 A: one line per pick under the drawing, with area, width and height.
+- Q10 A: the draft use lines, as drawn.
+- Centimetres drop a trailing .0, as on F6: A4 is 21 × 29.7 cm. The engine's centimetre form (`writeSize`) already writes it so; the spec now pins that form for the A-series, and inches as `writeActual` writes them (8.3 × 11.7 in).
+
+For the page change (wording the canvas settled; the engine gives the numbers, the page words them):
+
+- Comparison base is the smallest pick by area. The multiple is written to one decimal with a trailing .0 dropped ("2 times"); a multiple that rounds to 1 says "almost the same area as" (8.5x11 and A4).
+- Width and height differences are written to ⅛ in (`inEighths`) or 0.1 cm. A negative one says "narrower" or "shorter"; zero says "the same width" or "the same height". "about" leads the pair when either side was rounded (A2: "about 1½ in wider, ⅝ in taller"; 18x24 and 24x36: no "about").
+- Wall line under the comparison, largest first, one decimal: above the sofa "every bottom edge is 42 in from the floor. Tops: 24x36 at 78 in, 18x24 at 66 in"; beside a person or a door "every centre is 57 in from the floor. 24x36 runs from 39 in to 75 in, …".
+- Pick order is kept for the fourth-tap rule; the list and the drawing sort by area. The drawing fills by size rank (smallest tape, then tape-soft, then paper) and outlines by rank (solid, dashed, dotted), every outline drawn again on top so near twins stay visible; labels sit right of the stack at each top edge, at least 16 px apart.
+- Reference positions copy `ScalePreview` (1 in = 3.5 units, floor at 352); below 520 px the stage is 4:3 and crops the empty wall at the sides.
+- Chips show the size name with whole cm (or mm for A-series) under it, US first; on a phone they scroll in one row.
+- The chart keeps both an Inches and a Centimetres column whatever the switch shows. Source line: common US poster printers, ISO 216 for A-series, last checked (from `POSTER_CHECK`).
+- Poster board sizes and the DPI checker links stay hidden until those pages are live.
 
 ## Risks / Trade-offs
 
-- [The draft list fails the retail check (36x48 or A0 rarely sold as posters)] → `verification.md` decides before any code; a failing size is dropped with `/opsx:update`, and the description's named sizes (11x17, 18x24, 24x36, 27x40, A-series) are all catalog or ISO sizes already.
+- [The draft list fails the retail check (24x30, 30x40, 36x48 or A0 rarely sold as posters)] → `verification.md` decides before any code; a failing size is dropped with `/opsx:update`, and the description's named sizes (11x17, 18x24, 24x36, 27x40, A-series) are all catalog or ISO sizes already.
 - [Two lists of poster sizes (F6's and P1's) drift] → shared sizes are built from one record (decision 3) and a scenario pins them; the use lines differ on purpose (no repeated table text between siblings).
-- [The canvas picks option B for the overlay and `posterScene` goes unused] → it is a small, tested function; if the canvas drops the wall view, `/opsx:update` removes its requirement before apply, so no dead code ships.
 - [Pixels shown as print-ready to a visitor who has a smaller file] → the page's copy links to the DPI checker (Q2) once it is live; the engine only converts.
 
 ## Migration Plan
