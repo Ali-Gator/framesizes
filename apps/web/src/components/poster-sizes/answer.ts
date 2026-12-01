@@ -107,7 +107,7 @@ export function comparison(posters: readonly ChartPoster[], unit: Unit): string[
     const h = diff(p.taller, unit);
     const ws = w.zero ? "the same width" : `${w.text} ${p.wider > 0 ? "wider" : "narrower"}`;
     const hs = h.zero ? "the same height" : `${h.text} ${p.taller > 0 ? "taller" : "shorter"}`;
-    const about = (!w.zero && w.rounded) || (!h.zero && h.rounded) ? "about " : "";
+    const about = w.rounded || h.rounded ? "about " : "";
     const head =
       p.times === 1
         ? `${posterName(p)} is almost the same area as ${posterName(base)}`
@@ -129,7 +129,9 @@ export function wallLine(posters: readonly ChartPoster[], reference: ReferenceId
     const spans = hung.map(
       (p) => `${posterName(p)} runs from ${L(p.rect.y)} to ${L(p.rect.y + p.rect.h)}`,
     );
-    return `Every centre is ${L(CENTRE_LINE)} from the floor. ${spans.join(", ")}.`;
+    // The centre height as the caption writes it: whole cm.
+    const centre = unit === "cm" ? `${toWholeCm(CENTRE_LINE)} cm` : L(CENTRE_LINE);
+    return `Every centre is ${centre} from the floor. ${spans.join(", ")}.`;
   }
   const bottom = `Above the sofa, every bottom edge is ${L(hung[0]?.rect.y ?? 0)} from the floor.`;
   const top = (p: (typeof hung)[number]) => L(p.rect.y + p.rect.h);

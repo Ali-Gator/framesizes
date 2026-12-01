@@ -79,7 +79,7 @@ describe("comparison lines", () => {
     ]);
   });
 
-  /** {@link openspec/specs/poster-sizes/spec.md#requirement-each-pick-after-the-smallest-says-how-much-bigger-it-is} */
+  /** {@link openspec/specs/poster-sizes/spec.md#scenario-a-us-size-compared-with-an-a-series-size} */
   it("18x24 and A2, A2 the base", () => {
     const ps = pick(["18x24", "A2"]);
     expect(comparison(ps, "in")).toEqual([
@@ -94,6 +94,15 @@ describe("comparison lines", () => {
   it("near twins: almost the same area, narrower", () => {
     expect(comparison(pick(["8.5x11", "A4"]), "in")).toEqual([
       "A4 is almost the same area as 8.5x11: about ¼ in narrower, ¾ in taller.",
+    ]);
+  });
+
+  /** {@link openspec/specs/poster-sizes/spec.md#requirement-each-pick-after-the-smallest-says-how-much-bigger-it-is} */
+  it("leads with about when a side rounds to the same width", () => {
+    const base = chartPoster("18x24");
+    const near = { ...base, id: "near", w: 18.03, h: 26 };
+    expect(comparison([base, near], "in")).toEqual([
+      "18.03x26 is 1.1 times the area of 18x24: about the same width, 2 in taller.",
     ]);
   });
 
@@ -125,6 +134,10 @@ describe("wall lines", () => {
       "Every centre is 57 in from the floor. 24x36 runs from 39 in to 75 in, 18x24 runs from 45 in to 69 in.";
     expect(wallLine(pick(["18x24", "24x36"]), "person", "in")).toBe(line);
     expect(wallLine(pick(["18x24", "24x36"]), "door", "in")).toBe(line);
+    // The centre height in cm matches the caption's whole cm.
+    expect(wallLine(pick(["18x24", "24x36"]), "person", "cm")).toBe(
+      "Every centre is 145 cm from the floor. 24x36 runs from 99.1 cm to 190.5 cm, 18x24 runs from 114.3 cm to 175.3 cm.",
+    );
   });
 
   /** {@link openspec/specs/poster-sizes/spec.md#scenario-one-pick} */

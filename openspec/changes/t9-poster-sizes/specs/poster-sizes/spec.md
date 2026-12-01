@@ -122,7 +122,7 @@ The drawing SHALL show every pick unframed at one fixed scale on a 96 in (8 ft) 
 
 Under the list, each pick after the smallest SHALL get one line: its area as a multiple of the smallest's, to one decimal with a trailing .0 dropped, then its width and height difference to ⅛ in or 0.1 cm. A multiple that rounds to 1 SHALL read "almost the same area as". A negative difference SHALL read "narrower" or "shorter", a zero one "the same width" or "the same height", and "about" SHALL lead the pair when either side was rounded.
 
-#### Scenario: A US size and an A-series size
+#### Scenario: A US size compared with an A-series size
 
 - **WHEN** 18x24 and A2 are picked
 - **THEN** the line reads "18x24 is 1.1 times the area of A2: about 1½ in wider, ⅝ in taller."

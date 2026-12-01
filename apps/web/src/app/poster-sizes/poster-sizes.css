@@ -36,8 +36,8 @@
   .ps-chips {
     flex-wrap: nowrap;
     overflow-x: auto;
-    margin: 0 -16px;
-    padding: 2px 16px 8px;
+    margin: -2px -16px 0;
+    padding: 4px 16px 8px;
     scrollbar-width: thin;
   }
   .ps-chips .pf-chip {

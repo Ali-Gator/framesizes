@@ -21,8 +21,8 @@ export const STAGE = { width: 720, height: 384, floor: 352, perInch: 3.5 } as co
 const MID = STAGE.width / 2;
 
 /** Inches (x from the centre line, y above the floor) to stage units. */
-const sx = (x: number) => MID + x * STAGE.perInch;
-const sy = (y: number) => STAGE.floor - y * STAGE.perInch;
+export const sx = (x: number) => MID + x * STAGE.perInch;
+export const sy = (y: number) => STAGE.floor - y * STAGE.perInch;
 const su = (n: number) => n * STAGE.perInch;
 
 /** A rect given in inches by its left edge, its top above the floor, width and height. */
@@ -104,7 +104,7 @@ export function ReferenceSilhouette({ reference }: { reference: ReferenceId }) {
 }
 
 /** Stage units of an inches rect. */
-const box = (r: Rect) => ({ x: sx(r.x), y: sy(r.y + r.h), width: su(r.w), height: su(r.h) });
+export const box = (r: Rect) => ({ x: sx(r.x), y: sy(r.y + r.h), width: su(r.w), height: su(r.h) });
 
 /**
  * The size, its unit close to the number, the other unit apart. Carries `u-in` / `u-cm` itself:

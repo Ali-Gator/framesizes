@@ -4,24 +4,14 @@ import {
   posterScene,
   REFERENCES,
   type ReferenceId,
-  type Rect,
 } from "@framesizes/sizes";
 
-import { ReferenceSilhouette, STAGE } from "@/components/ui/scale-preview";
+import { box, ReferenceSilhouette, STAGE, sy } from "@/components/ui/scale-preview";
 
 import { bySize, chipText, drawingLabel } from "./answer";
 
 /** The least gap between two labels, in stage units: 16 px on the phone's 512-unit crop at 322 px. */
 export const LABEL_GAP = 26;
-
-const sx = (x: number) => STAGE.width / 2 + x * STAGE.perInch;
-const sy = (y: number) => STAGE.floor - y * STAGE.perInch;
-const box = (r: Rect) => ({
-  x: sx(r.x),
-  y: sy(r.y + r.h),
-  width: r.w * STAGE.perInch,
-  height: r.h * STAGE.perInch,
-});
 
 /** Fill and outline by size rank, smallest first: told apart by shape, not hue alone. */
 export const RANK = ["r1", "r2", "r3"] as const;
