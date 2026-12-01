@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-153**
+_Next id:_ **BL-155**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -93,6 +93,12 @@ when to add and when to fold items in.
 - **[BL-134] URL Inspection for F7** — after launch, check `/frame-mockup` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
   _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (backlog-8 triage, 2026-11-26)
+- **[BL-153] Preview card for P1** — once `/poster-sizes` is deployed, paste `https://framesizes.app/poster-sizes`
+  into a chat app or a preview tool and check the card shows the 18x24 and 24x36 posters at one scale (guide checklist 7).
+  _Refs:_ `apps/web/src/app/poster-sizes/opengraph-image.tsx`, pre-publish checklist 7 · _Status:_ gated — the page's deploy (t9-poster-sizes, 2026-12-01)
+- **[BL-154] Rich Results Test for P1** — run the live P1 URL through the Rich Results Test and confirm
+  its `BreadcrumbList` validates (guide checklist 15).
+  _Refs:_ `apps/web/src/lib/seo.ts` (`breadcrumbJsonLd`), pre-publish checklist 15 · _Status:_ gated — the page's deploy (t9-poster-sizes, 2026-12-01)
 - **[BL-152] URL Inspection for P1** — after launch, check `/poster-sizes` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
   _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (t9-poster-sizes, 2026-12-01)

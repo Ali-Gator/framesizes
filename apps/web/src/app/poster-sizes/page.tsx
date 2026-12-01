@@ -251,8 +251,9 @@ export default function PosterSizesPage() {
       {/* {@link openspec/specs/poster-sizes/spec.md#requirement-the-chart-lists-every-size-in-inches-cm-and-pixels} */}
       <Section title="Standard poster sizes chart">
         <p className="max-w-prose">
-          Pixels are for printing at 300 DPI. Large posters seen from a few feet away also print
-          well at 150 DPI, half these numbers.
+          Every size on this page, US sizes first, then A-series. Pixels are for printing at 300
+          DPI. Large posters seen from a few feet away also print well at 150 DPI, half these
+          numbers.
         </p>
         <div className="ps-chart">
           <SizeTable

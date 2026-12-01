@@ -4,7 +4,7 @@ Branch `t9-poster-sizes`, cut from `main` after the engine PR (#54) merged. In e
 
 ## 1. Set-up
 
-- [x] 1.1 Get the owner's approval for these, and record the date here. Approved 2026-12-01: version `1796065053-dc2b`, the listed test edits, and the off-canvas items; also two more unit-test edits once P1 went live (site-map.test.ts live hubs, seo.test.ts breadcrumb example P2 to PH2). Before any edit, verify `pnpm test` is green on the branch.
+- [x] 1.1 Get the owner's approval for these, and record the date here. Approved 2026-12-01: version `1796065053-dc2b`, then `1796141608-f1f8` (the later save the page copy came from), the listed test edits, and the off-canvas items; also two more unit-test edits once P1 went live (site-map.test.ts live hubs, seo.test.ts breadcrumb example P2 to PH2). Before any edit, verify `pnpm test` is green on the branch.
   - Which canvas version is approved: `1796062247-b830` (recorded) or `1796065053-dc2b` (served when this change was written). If the later one, update the CLAUDE.md "Design source" line for P1 to name it.
   - Editing the existing tests named in the proposal's Impact (only those may change): `e2e/frame-chart-content.spec.ts`, `e2e/poster-frames-content.spec.ts`, `e2e/frame-mockup-content.spec.ts`, `e2e/seo-home.spec.ts`, `apps/web/src/lib/__tests__/site-map.test.ts`, and the `ScalePreview` unit test's call sites (BL-74). Any other test that fails when P1 goes live goes to the owner before it is edited.
   - The off-canvas items: the Related tools order (F1, F6, F7), the social image and its alt.
@@ -72,8 +72,8 @@ Branch `t9-poster-sizes`, cut from `main` after the engine PR (#54) merged. In e
 
 ## 6. Gate
 
-- [ ] 6.1 Run `pnpm fix`, `pnpm test`, `pnpm build` and `openspec validate --all --no-interactive`. Verify each is green.
-- [ ] 6.2 Run the SEO guide's pre-publish checklist for P1 on the checks that can run before go-live (1–14 on the built HTML). Log the ones that need the live URL (preview card, Rich Results Test, URL Inspection) as backlog items gated on DNS, as BL-123 to BL-125 did for F6.
+- [x] 6.1 Run `pnpm fix`, `pnpm test`, `pnpm build` and `openspec validate --all --no-interactive`. Verify each is green.
+- [x] 6.2 Run the SEO guide's pre-publish checklist for P1 on the checks that can run before go-live (1–14 on the built HTML). Log the ones that need the live URL (preview card, Rich Results Test, URL Inspection) as backlog items gated on DNS, as BL-123 to BL-125 did for F6.
 
 ## Workflow follow-up
 
