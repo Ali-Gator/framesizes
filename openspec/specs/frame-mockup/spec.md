@@ -440,6 +440,11 @@ Related tools SHALL list the live Frames pages other than F7, then P1 and G1 whe
 - **WHEN** `/frame-mockup` is requested while only F1, F2, F3, F4, F5, F6, F7, G1 and the company pages are live
 - **THEN** Related tools holds seven cards, linking to `/`, `/frame-sizes-on-wall`, `/how-big-is-8x10`, `/measure-picture-frame`, `/frame-mat-calculator`, `/poster-frame-sizes` and `/gallery-wall-planner` in that order; no link points to `/poster-sizes`; and no `href` starts with `#`
 
+#### Scenario: F1 to F7, P1 and G1 are live
+
+- **WHEN** `/frame-mockup` is requested while only F1 to F7, P1, G1 and the company pages are live
+- **THEN** Related tools holds eight cards: the Frames group linking to `/`, `/frame-sizes-on-wall`, `/how-big-is-8x10`, `/measure-picture-frame`, `/frame-mat-calculator` and `/poster-frame-sizes`, the Posters group linking to `/poster-sizes`, and the Gallery wall group linking to `/gallery-wall-planner`, in that order; and no `href` starts with `#`
+
 ### Requirement: The page carries its head values and breadcrumbs
 
 The page SHALL take its title, `h1`, description and content date from its site map entry, carry breadcrumbs Home › Poster and frame mockup with a matching `BreadcrumbList`, and send its own 1200 × 630 social image with the alt "The sample artwork in a 24x36 black frame above a sofa".
