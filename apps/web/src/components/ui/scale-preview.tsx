@@ -21,8 +21,8 @@ export const STAGE = { width: 720, height: 384, floor: 352, perInch: 3.5 } as co
 const MID = STAGE.width / 2;
 
 /** Inches (x from the centre line, y above the floor) to stage units. */
-const sx = (x: number) => MID + x * STAGE.perInch;
-const sy = (y: number) => STAGE.floor - y * STAGE.perInch;
+export const sx = (x: number) => MID + x * STAGE.perInch;
+export const sy = (y: number) => STAGE.floor - y * STAGE.perInch;
 const su = (n: number) => n * STAGE.perInch;
 
 /** A rect given in inches by its left edge, its top above the floor, width and height. */
@@ -95,8 +95,16 @@ const SILHOUETTES: Record<ReferenceId, ReactNode> = {
   })(),
 };
 
+/**
+ * A reference silhouette on the stage, for drawings that share ScalePreview's geometry (P1).
+ * {@link openspec/specs/poster-sizes/spec.md#requirement-the-picks-hang-on-one-wall-at-true-scale}
+ */
+export function ReferenceSilhouette({ reference }: { reference: ReferenceId }) {
+  return SILHOUETTES[reference];
+}
+
 /** Stage units of an inches rect. */
-const box = (r: Rect) => ({ x: sx(r.x), y: sy(r.y + r.h), width: su(r.w), height: su(r.h) });
+export const box = (r: Rect) => ({ x: sx(r.x), y: sy(r.y + r.h), width: su(r.w), height: su(r.h) });
 
 /**
  * The size, its unit close to the number, the other unit apart. Carries `u-in` / `u-cm` itself:
@@ -118,7 +126,7 @@ function SizeLegend({ size, unit }: { size: Size; unit: Unit }) {
  * Design system ScalePreview: one frame on an 8 ft wall at true scale beside a reference, the
  * next size up as a dashed outline. Geometry comes from the size engine's `wallScene`.
  * Every length is in the HTML in both units; `<html data-unit>` (globals.css) shows one before
- * the scripts run, so `unit` no longer picks the text.
+ * the scripts run.
  * {@link openspec/specs/frame-size-chart/spec.md#requirement-the-wall-view-shows-the-size-beside-a-reference-with-the-next-size-up}
  */
 export function ScalePreview({
@@ -129,7 +137,6 @@ export function ScalePreview({
   frame: Size;
   ghost?: Size | null;
   reference: ReferenceId;
-  unit: Unit;
 }) {
   const scene = wallScene({ frame, ghost, reference });
   const outside = box(scene.frame.outside);

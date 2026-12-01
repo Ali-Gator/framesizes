@@ -49,6 +49,10 @@ async function serverHtml(page: Page) {
         answer: text(d.querySelector("summary + *")),
       })),
       widgetFooter: text(doc.querySelector(".fs-widget-foot")),
+      large: text(
+        [...(main?.querySelectorAll("h3") ?? [])].find((h) => text(h) === "Large frame sizes")
+          ?.parentElement,
+      ),
       hrefs: [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href") ?? ""),
       links: [...doc.querySelectorAll("a")].map(text),
       related: [
@@ -61,7 +65,7 @@ async function serverHtml(page: Page) {
   }, source);
 }
 
-/** {@link openspec/specs/frame-size-chart/spec.md#scenario-the-outline-with-f2-and-g1-live} */
+/** {@link openspec/specs/frame-size-chart/spec.md#scenario-the-outline-with-p1-and-g1-live} */
 test("the server HTML follows the approved outline", async ({ page }) => {
   const { headings, details } = await serverHtml(page);
   expect(headings.filter((h) => h.startsWith("h1") || h.startsWith("h2"))).toEqual([
@@ -80,9 +84,9 @@ test("the server HTML follows the approved outline", async ({ page }) => {
     "Square frame sizes",
     "Horizontal frame sizes",
   ]);
-  expect(h3s).toHaveLength(3 + 3 + details.length + 2);
-  expect(h3s.slice(6, -2)).toEqual(details.map((d) => d.question));
-  expect(h3s.slice(-2)).toEqual(["Frames", "Gallery wall"]);
+  expect(h3s).toHaveLength(3 + 3 + details.length + 3);
+  expect(h3s.slice(6, -3)).toEqual(details.map((d) => d.question));
+  expect(h3s.slice(-3)).toEqual(["Frames", "Posters", "Gallery wall"]);
 });
 
 /** {@link openspec/specs/frame-size-chart/spec.md#scenario-the-answer-in-the-server-html} */
@@ -148,9 +152,11 @@ test("the widget footer says where the sizes come from", async ({ page }) => {
   expect(widgetFooter).toContain(`last checked ${checked}`);
 });
 
-/** {@link openspec/specs/frame-size-chart/spec.md#scenario-f2-f3-f4-f5-f6-f7-and-g1-are-live-besides-the-home-page} */
-test("links to F2, F3, F4, F5, F6, F7 and G1 and to no page that is not live", async ({ page }) => {
-  const { headings, hrefs, links, related } = await serverHtml(page);
+/** {@link openspec/specs/frame-size-chart/spec.md#scenario-f2-to-f7-p1-and-g1-are-live-besides-the-home-page} */
+test("links to F2 to F7, P1 and G1 and to no page that is not live", async ({ page }) => {
+  const { headings, hrefs, links, related, large } = await serverHtml(page);
+  expect(large?.endsWith("See all poster sizes.")).toBe(true);
+  expect(large?.match(/See all/g)).toHaveLength(1);
   expect(headings).toContain("h2 Related tools");
   expect(links).toContain("See it on my wall");
   expect(links).toContain("frame sizes on your wall");
@@ -162,7 +168,9 @@ test("links to F2, F3, F4, F5, F6, F7 and G1 and to no page that is not live", a
     "/frame-mat-calculator",
     "/poster-frame-sizes",
     "/frame-mockup",
+    "/poster-sizes",
     "/gallery-wall-planner",
   ]);
+  expect(links).toContain("poster sizes");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });

@@ -110,12 +110,7 @@ export function FrameChart({ footer }: { footer: ReactNode }) {
         <div className="fc-grid">
           <div className="fc-preview">
             {state.view === "wall" ? (
-              <ScalePreview
-                frame={frame}
-                ghost={nextSizeUp(frame)}
-                reference={state.ref}
-                unit={unit}
-              />
+              <ScalePreview frame={frame} ghost={nextSizeUp(frame)} reference={state.ref} />
             ) : (
               <SizeCompare
                 sizes={framesFor(frame.orientation)}

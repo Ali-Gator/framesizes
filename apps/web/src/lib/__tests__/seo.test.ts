@@ -215,9 +215,9 @@ describe("breadcrumbTrail", () => {
 
   /** {@link openspec/specs/seo-base/spec.md#requirement-pages-below-the-home-page-carry-breadcrumbs} */
   it("leaves out a hub head that is not live, so no crumb links to a missing page", () => {
-    expect(breadcrumbTrail(page("P2"))).toEqual([
+    expect(breadcrumbTrail(page("PH2"))).toEqual([
       { name: "Home", path: "/" },
-      { name: "Poster board sizes", path: "/poster-board-sizes" },
+      { name: "Art print sizes", path: "/art-print-sizes" },
     ]);
   });
 });

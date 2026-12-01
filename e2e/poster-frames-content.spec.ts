@@ -66,6 +66,10 @@ async function serverHtml(page: Page) {
         in: inches(li.querySelector("p")),
         cm: cms(li.querySelector("p")),
       })),
+      stepLinks: [...(howTo?.querySelectorAll("ol > li:first-child a") ?? [])].map((a) => [
+        text(a),
+        a.getAttribute("href"),
+      ]),
       intro: text(intro),
       widget: {
         chips: [...(widget?.querySelectorAll('[aria-label="Poster size"] button') ?? [])].map(
@@ -266,15 +270,15 @@ test("the painting section", async ({ page }) => {
   );
 });
 
-/** {@link openspec/specs/poster-frame-sizes/spec.md#scenario-p1-not-live} */
-test("step 1 has no link to poster sizes, step 2 the border range in both units", async ({
-  page,
-}) => {
-  const { steps, hrefs } = await serverHtml(page);
-  expect(steps[0]?.in).toBe("Width first, edge to edge. Most posters come in a standard size.");
+/** {@link openspec/specs/poster-frame-sizes/spec.md#scenario-p1-live} */
+test("step 1 links to poster sizes, step 2 the border range in both units", async ({ page }) => {
+  const { steps, stepLinks } = await serverHtml(page);
+  expect(steps[0]?.in).toBe(
+    "Width first, edge to edge. Most posters come in a standard size. The poster sizes page lists them.",
+  );
+  expect(stepLinks).toEqual([["poster sizes", "/poster-sizes"]]);
   expect(steps[1]?.in).toContain("usually 1 to 4 in,");
   expect(steps[1]?.cm).toContain("usually 2.5 to 10.2 cm,");
-  expect(hrefs).not.toContain("/poster-sizes");
 });
 
 /** {@link openspec/specs/poster-frame-sizes/spec.md#scenario-the-six-questions} */
@@ -292,7 +296,7 @@ test("six questions, each answered in the HTML, the first open", async ({ page }
   expect(questions.map((q) => q.open)).toEqual([true, false, false, false, false, false]);
 });
 
-/** {@link openspec/specs/poster-frame-sizes/spec.md#scenario-f1-f2-f3-f4-f5-f6-f7-and-g1-are-live} */
+/** {@link openspec/specs/poster-frame-sizes/spec.md#scenario-f1-to-f7-p1-and-g1-are-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, hrefs } = await serverHtml(page);
   expect(related).toEqual([
@@ -302,8 +306,8 @@ test("links only to live pages", async ({ page }) => {
     "/measure-picture-frame",
     "/frame-mat-calculator",
     "/frame-mockup",
+    "/poster-sizes",
   ]);
-  expect(hrefs).not.toContain("/poster-sizes");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });
 
