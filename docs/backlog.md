@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-152**
+_Next id:_ **BL-153**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -93,6 +93,9 @@ when to add and when to fold items in.
 - **[BL-134] URL Inspection for F7** — after launch, check `/frame-mockup` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
   _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (backlog-8 triage, 2026-11-26)
+- **[BL-152] URL Inspection for P1** — after launch, check `/poster-sizes` in Search Console's URL
+  Inspection: indexed, and Google chose the page's own canonical.
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (t9-poster-sizes, 2026-12-01)
 - **[BL-135] F7 PNG download on an iPhone** — CI's Playwright runs Chromium only. On iOS Safari, save the
   whole wall and a close-up after an upload and check the PNG opens, is 2,400 px on its longer side and
   shows the artwork (an SVG room drawn into a canvas, then `toBlob`).
@@ -208,7 +211,8 @@ when to add and when to fold items in.
 - **[BL-128] E2e guard: no size-table cell spills into the next column** — F6's chart shipped with
   matted cells (up to 328 px in cm) in the shared 146 px `num` column, so text overlapped the next
   column and the table scrolled sideways at 1280. Add a scenario and one e2e that checks every
-  `.fs-table` cell's `scrollWidth <= clientWidth` on each live page in both units at 1280.
+  `.fs-table` cell's `scrollWidth <= clientWidth` on each live page in both units at 1280. P1
+  (`/poster-sizes`) has its own scenario and e2e (t9-poster-sizes); the other pages still need it.
   _Refs:_ `apps/web/src/app/poster-frame-sizes/poster-frames.css`, `apps/web/src/components/ui/size-table.tsx` · _Status:_ open — F6 chart fix, 2026-11-24
 
 - **[BL-98] F3 chips a small screen cannot use** — on a 7 in tablet in the phone layout (Fire 7,
@@ -221,10 +225,6 @@ when to add and when to fold items in.
   button's "Use N in" changes, and that change is not announced. Add a polite note beside the field,
   in space kept for it so nothing moves (t3 phase review).
   _Refs:_ `apps/web/src/components/actual-size/check.tsx` (`Diagonals`) · _Status:_ open
-- **[BL-74] `ScalePreview` keeps an unused `unit` prop** — since BL-61 the preview holds both units
-  and the `data-unit` CSS picks one, so the prop is never read; drop it from the type and from
-  `frame-chart.tsx` and the unit test's call sites (an existing-test edit).
-  _Refs:_ `apps/web/src/components/ui/scale-preview.tsx` · _Status:_ open — backlog-5 review, 2026-11-20
 - **[BL-45] F2 drag should pass the wall to `snapFrame`** — F2's drag handler still snaps without
   the wall and clamps afterwards, so a snap that would leave the bounds is dropped instead of the
   nearest in-bounds one winning. Pass the wall when the F2 drag code is next touched.

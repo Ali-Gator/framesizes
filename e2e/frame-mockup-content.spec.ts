@@ -210,8 +210,8 @@ test("answers six questions, the first open", async ({ page }) => {
   expect(questions[4]?.a).toContain("the 5 square sizes, 8x8 to 20x20");
 });
 
-/** {@link openspec/specs/frame-mockup/spec.md#scenario-f1-f2-f3-f4-f5-f6-f7-and-g1-are-live} */
-test("Related tools lists the live tools in order, no poster sizes, no # links", async ({
+/** {@link openspec/specs/frame-mockup/spec.md#scenario-f1-to-f7-p1-and-g1-are-live} */
+test("Related tools lists the live tools in order, poster sizes among them, no # links", async ({
   page,
 }) => {
   const { related, hrefs } = await serverHtml(page);
@@ -222,9 +222,9 @@ test("Related tools lists the live tools in order, no poster sizes, no # links",
     "/measure-picture-frame",
     "/frame-mat-calculator",
     "/poster-frame-sizes",
+    "/poster-sizes",
     "/gallery-wall-planner",
   ]);
-  expect(hrefs).not.toContain("/poster-sizes");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });
 

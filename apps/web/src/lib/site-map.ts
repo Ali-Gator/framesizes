@@ -146,7 +146,14 @@ const PAGE_LIST = [
     hub: "posters",
     name: "Poster sizes",
     card: { question: "What are the standard poster sizes?", ratio: [2, 3] },
-    live: false,
+    live: true,
+    seo: {
+      title: "Poster Sizes: Standard Dimensions Chart",
+      h1: "Standard Poster Sizes and Dimensions",
+      description:
+        "Standard poster sizes and dimensions in inches, cm and pixels: 11x17, 18x24, 24x36, 27x40 and A-series. Compare two or three sizes at true scale.",
+      lastModified: "2026-12-01",
+    },
   },
   {
     id: "P2",

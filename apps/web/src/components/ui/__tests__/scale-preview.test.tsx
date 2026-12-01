@@ -22,9 +22,7 @@ describe("ScalePreview", () => {
   it("names the drawing by the size and the reference", () => {
     const names = (["sofa", "person", "door"] as const).map((reference) => {
       const doc = parse(
-        renderToStaticMarkup(
-          <ScalePreview frame={frame("16x20")} reference={reference} unit="in" />,
-        ),
+        renderToStaticMarkup(<ScalePreview frame={frame("16x20")} reference={reference} />),
       );
       return doc.querySelector('[role="img"]')?.getAttribute("aria-label");
     });
@@ -40,9 +38,7 @@ describe("ScalePreview", () => {
     const labels = (unit: "in" | "cm") =>
       [
         ...parse(
-          renderToStaticMarkup(
-            <ScalePreview frame={frame("16x20")} reference="sofa" unit={unit} />,
-          ),
+          renderToStaticMarkup(<ScalePreview frame={frame("16x20")} reference="sofa" />),
         ).querySelectorAll(`.dim-text .u-${unit}`),
       ].map((t) => t.textContent);
     expect(labels("in")).toEqual(["16 in", "20 in"]);
@@ -53,7 +49,7 @@ describe("ScalePreview", () => {
   it("draws and names the next size up", () => {
     const doc = parse(
       renderToStaticMarkup(
-        <ScalePreview frame={frame("16x20")} ghost={frame("18x24")} reference="sofa" unit="in" />,
+        <ScalePreview frame={frame("16x20")} ghost={frame("18x24")} reference="sofa" />,
       ),
     );
     expect(doc.querySelectorAll("rect.ghost")).toHaveLength(1);
@@ -65,7 +61,7 @@ describe("ScalePreview", () => {
   /** {@link openspec/specs/frame-size-chart/spec.md#scenario-the-largest-size-is-selected} */
   it("draws no ghost when none is passed", () => {
     const doc = parse(
-      renderToStaticMarkup(<ScalePreview frame={frame("27x40")} reference="sofa" unit="in" />),
+      renderToStaticMarkup(<ScalePreview frame={frame("27x40")} reference="sofa" />),
     );
     expect(doc.querySelector("rect.ghost")).toBeNull();
     expect(doc.body.textContent).not.toContain("Next size up");
