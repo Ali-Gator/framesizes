@@ -9,24 +9,24 @@ P2 has no approved design yet, so it ships in two phases, as CLAUDE.md's "A page
 1. This one, `t10-poster-board-engine`: P2's board list, tri-fold panels, the layout grid and its print scale in the size engine, with no UI and no page.
 2. A page change, `t10-poster-board-sizes`, proposed once the canvas is approved and this change is applied. It covers the widget, the copy, the SEO head values and P2 going live.
 
-The designer prompt for the canvas is `designer-prompt.md` in this change. The canvas is drawn in a design session from that prompt alone, then checked against this change and sent to the user for approval. Its engine answers are folded in with `/opsx:update` before apply.
+The designer prompt for the canvas is `designer-prompt.md` in this change. The P2 canvas (https://claude.ai/artifact/CHwzjrBeyr26dA71DUvomz), drawn in a design session from that prompt alone, was approved on 2026-12-01 before this change was applied: option C on Q1 (16x20 and 24x36 foam board added, eight boards), option B on Q3 (tri-folds named width first, 48x36 and 40x28) and option A on the rest. Its engine answers are folded in here (`design.md`, "Canvas answers").
 
-Some of it exists: `findFrame` holds 20x30, P1's `POSTER_CHART` holds 30x40, `toCm` and `writeSize` write sizes, and `pixelSize` gives a size in pixels at any DPI. Nothing in the engine knows poster board, foam board or a tri-fold's three panels, and nothing lays sheets out on a board or scales a board to a printed page.
+Some of it exists: `findFrame` holds 16x20, 20x30 and 24x36, P1's `POSTER_CHART` holds 30x40, `toCm` and `writeSize` write sizes, and `pixelSize` gives a size in pixels at any DPI. Nothing in the engine knows poster board, foam board or a tri-fold's three panels, and nothing lays sheets out on a board or scales a board to a printed page.
 
 ## What Changes
 
 - New module `packages/sizes/src/poster-board.ts` in the size engine. Lengths are in inches.
-- **P2's boards.** A list of six boards in three kinds, each with its own use line (draft lines; the canvas settles them):
+- **P2's boards.** A list of eight boards in three kinds, each with its own use line:
   - Poster board: 22x28 (the standard size), 14x22 (half size).
-  - Foam board: 20x30, 30x40.
-  - Tri-fold board: 36x48 (the standard size), 28x40.
-  - A size the engine already holds is built from that record (20x30 from `findFrame`, 30x40 from `POSTER_CHART`), so one size never has two values. 22x28, 14x22 and both tri-folds are new; none joins the frame catalog or the poster chart.
-  - Flat boards are stored upright (22 wide, 28 tall). A tri-fold is stored open, as it stands on a table: 36x48 is 48 in wide and 36 in tall. Its id is the name it is sold and searched by (`36x48`), height first; how a page writes it is canvas question Q3.
+  - Foam board: 16x20, 20x30, 24x36, 30x40.
+  - Tri-fold board: 48x36 (the standard size), 40x28.
+  - A size the engine already holds is built from that record (16x20, 20x30 and 24x36 from `findFrame`, 30x40 from `POSTER_CHART`), so one size never has two values. 22x28, 14x22 and both tri-folds are new; none joins the frame catalog or the poster chart.
+  - Flat boards are stored upright (22 wide, 28 tall). A tri-fold is stored open, as it stands on a table: 48x36 is 48 in wide and 36 in tall. Its id is width first like every other size (`48x36`), as `writeSize` writes it (canvas Q3 B); stores often list it height first, as 36 x 48, and the page says so once.
   - The guide calls "22 x 28 inch poster board" a draft. This change checks every board at US retailers (`verification.md`); a board that fails is dropped with `/opsx:update`.
-- **Tri-fold panels.** A tri-fold opens into a quarter, a half and a quarter of its width and folds to half its width: 36x48 is 12 · 24 · 12 in and folds to 24 × 36 in; 28x40 is 10 · 20 · 10 in and folds to 20 × 28 in. Brands differ by up to about an inch (Flipside sells 12¾ · 22½ · 12¾ in on 36x48); `verification.md` records the spread and the page names it in one sentence. A board sold as a "24 x 36 tri-fold" is the 36x48 board folded, not its own size.
-- **Layout grid.** For a board and a sheet size (Letter, 8.5 × 11 in, by default), the engine places as many sheets as fit on each panel: a ½ in margin from every board edge and fold line, ½ in between sheets, a 4 in title strip across the top of the centre panel (the whole top of a flat board), each panel's sheets portrait or landscape, whichever fits more (portrait on a tie), the block centred across the panel and starting under the title strip. 36x48 holds 3 · 6 · 3 = 12 Letter sheets, 28x40 holds 2 · 4 · 2 = 8, 22x28 holds 4, 20x30 holds 4, 30x40 holds 9, 14x22 holds 1.
-- **Print scale.** A board's layout prints on one Letter page with a ½ in page margin, turned to whichever way fits, at the smallest whole-number scale 1:n that fits: 36x48 at 1:5 (9.6 × 7.2 in on the page), 28x40 at 1:4, 30x40 at 1:4, 22x28, 20x30 and 14x22 at 1:3.
-- **Pixels.** No new code: `pixelSize` gives a board's print file size (22x28 at 300 DPI is 6600 × 8400 px). Where the page shows it is canvas question Q8.
+- **Tri-fold panels.** A tri-fold opens into a quarter, a half and a quarter of its width and folds to half its width: 48x36 is 12 · 24 · 12 in and folds to 24 × 36 in; 40x28 is 10 · 20 · 10 in and folds to 20 × 28 in. Brands differ by up to about an inch (Flipside sells 12¾ · 22½ · 12¾ in on 48x36); `verification.md` records the spread and the page names it in one sentence. A board sold as a "24 x 36 tri-fold" is the 48x36 board folded, not its own size (and not the 24x36 foam board).
+- **Layout grid.** For a board and a sheet size (Letter, 8.5 × 11 in, by default), the engine places as many sheets as fit on each panel: a ½ in margin from every board edge and fold line, ½ in between sheets, a 4 in title strip across the top of the centre panel (the whole top of a flat board), each panel's sheets portrait or landscape, whichever fits more (portrait on a tie), the block centred across the panel and starting under the title strip. 48x36 holds 3 · 6 · 3 = 12 Letter sheets, 40x28 holds 2 · 4 · 2 = 8, 22x28 holds 4, 14x22 holds 1, 16x20 holds 1, 20x30 holds 4, 24x36 holds 6 (landscape), 30x40 holds 9.
+- **Print scale.** A board's layout prints on one Letter page with a ½ in page margin, turned to whichever way fits, at the smallest whole-number scale 1:n that fits: 48x36 at 1:5 (9.6 × 7.2 in on the page), 40x28, 30x40 and 24x36 at 1:4, 22x28, 20x30, 16x20 and 14x22 at 1:3.
+- **Pixels.** No new code: `pixelSize` gives a board's print file size (22x28 at 300 DPI is 6600 × 8400 px). The page shows it in one sentence (canvas Q8 A).
 - **Check record.** The date P2's boards were checked and the sources, as `POSTER_CHECK` does for P1, so the page can show a "last checked" line.
 - **Not a positive size.** The layout and the print scale give no answer for a board, sheet, margin or gap that is not a positive number (a 0 title strip is allowed). A sheet that fits nowhere on a panel leaves that panel empty; it is not an error.
 
@@ -74,5 +74,5 @@ None.
   - Page type Chart: h1 → answer paragraph → widget → h2 chart table → h2 per board group → h2 how to choose → h2 Questions → h2 Related tools.
   - Links: P2 must link Q1 (pixels to inches) once Q1 is live; Related tools carry its hub sibling P1. Breadcrumb Home › Poster sizes › Poster board sizes. The anchor "poster sizes" always means `/poster-sizes`.
   - Sibling headings: P1 and F6 already have small, large and A-series group h2s; P2's headings use other words.
-  - The description promises "printable": the widget must print the layout grid. If the canvas drops printing, the SEO guide's description changes first (T27 Q3 is the precedent).
-  - Alt formulas: "Poster board sizes chart from 14x22 to 36x48 inches" (chart), "36x48 tri-fold board layout with 12 Letter sheets" (widget canvas, `role="img"` with an `aria-label` that follows the state).
+  - The description promises "printable": the widget must print the layout grid. The canvas keeps it: a "Print layout" button prints one Letter page at 1:n (Q7 A).
+  - Alt formulas: "Poster board sizes chart from 14x22 to 48x36 inches" (chart), "48x36 tri-fold board layout with 12 Letter sheets" (widget canvas, `role="img"` with an `aria-label` that follows the state).
