@@ -29,7 +29,7 @@ The P2 canvas (https://claude.ai/artifact/CHwzjrBeyr26dA71DUvomz) was approved 2
 ## 6. Exports and gate
 
 - [x] 6.1 Export `POSTER_BOARDS`, `BOARD_CHECK`, `boardPanels`, `foldedSize`, `LAYOUT_DEFAULTS`, `boardLayout`, `printScale` and the `Board`, `BoardKind`, `Panel`, `Sheet` and `LayoutOptions` types from `packages/sizes/src/index.ts`, with a requirement citation on each export. Verify `pnpm typecheck` and `pnpm test:unit` (including the citation gate) pass, and that every new requirement is cited by at least one test.
-- [ ] 6.2 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green, and that `git diff --stat main` touches nothing under `apps/web` and no existing test file.
+- [x] 6.2 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green, and that `git diff --stat main` touches nothing under `apps/web` and no existing test file.
 
 ## Workflow follow-up
 
