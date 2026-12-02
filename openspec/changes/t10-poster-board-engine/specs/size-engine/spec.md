@@ -11,7 +11,7 @@ The engine SHALL list the poster board chart's boards, each with a kind and a sh
 - **WHEN** the chart's boards are read
 - **THEN** they are 22x28 and 14x22 of kind poster board, 16x20, 20x30, 24x36 and 30x40 of kind foam board, and 48x36 and 40x28 of kind tri-fold board, in that order, each with a use
 
-#### Scenario: The chart's use lines
+#### Scenario: The board chart's use lines
 
 - **WHEN** the chart's boards' uses are read
 - **THEN** they are, in order: "The standard poster board for school and event posters", "Half-size poster board for signs and small charts", "Small foam board for signs and photo mounts", "Foam board for signs and mounted prints", "Foam board for mounted posters", "Large foam board for signs and displays", "The standard tri-fold for science fairs" and "Smaller tri-fold for classroom projects"
@@ -21,12 +21,12 @@ The engine SHALL list the poster board chart's boards, each with a kind and a sh
 - **WHEN** the boards are written in the inch and centimetre forms
 - **THEN** 22x28 is `22 × 28 in` and `55.9 × 71.1 cm`, 14x22 is `14 × 22 in` and `35.6 × 55.9 cm`, 16x20 is `16 × 20 in` and `40.6 × 50.8 cm`, 20x30 is `20 × 30 in` and `50.8 × 76.2 cm`, 24x36 is `24 × 36 in` and `61 × 91.4 cm`, 30x40 is `30 × 40 in` and `76.2 × 101.6 cm`, 48x36 is `48 × 36 in` and `121.9 × 91.4 cm`, and 40x28 is `40 × 28 in` and `101.6 × 71.1 cm`
 
-#### Scenario: Shared sizes have one value
+#### Scenario: Boards held in other lists have one value
 
 - **WHEN** 16x20, 20x30 and 24x36 are looked up in the frame catalog and 30x40 in the poster size chart
 - **THEN** each is found at the same width and height as in the board list
 
-#### Scenario: The other lists do not change
+#### Scenario: The frame catalog and the poster chart do not change
 
 - **WHEN** the frame catalog and the poster size chart are read after the board list is added
 - **THEN** the catalog still holds its nineteen sizes and the chart its sixteen, each with the same id, width and height in the same order, and neither holds 22x28 or 14x22
@@ -102,7 +102,7 @@ The engine SHALL give the scale a board's layout prints at on one Letter page wi
 
 The engine SHALL expose the date the chart's boards were last checked and the sources they were checked against, so a page can show both.
 
-#### Scenario: The chart's check record
+#### Scenario: The board chart's check record
 
 - **WHEN** the chart's check record is read
 - **THEN** it holds a calendar date that is not in the future and at least two named US retail sources with a URL

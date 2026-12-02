@@ -6,8 +6,8 @@ The P2 canvas (https://claude.ai/artifact/CHwzjrBeyr26dA71DUvomz) was approved 2
 
 ## 1. Set-up and data check
 
-- [ ] 1.1 Run `pnpm test` on the branch and verify it is green before any edit.
-- [ ] 1.2 Check the boards and write `verification.md` in this change: each board (22x28 and 14x22 poster board, 16x20, 20x30, 24x36 and 30x40 foam board, 48x36 and 40x28 tri-fold) sold at two or more US retailers (Staples, Walmart, Target, Office Depot, Michaels, Dick Blick), with URLs and today's date; for each tri-fold, the panel widths and folded width each listing states, so the spread is on record; and the "24 x 36 tri-fold" naming (the 48x36 board folded). Verify every board in the spec's list has a line, and drop (with an `/opsx:update`) any board that fails.
+- [x] 1.1 Run `pnpm test` on the branch and verify it is green before any edit.
+- [x] 1.2 Check the boards and write `verification.md` in this change: each board (22x28 and 14x22 poster board, 16x20, 20x30, 24x36 and 30x40 foam board, 48x36 and 40x28 tri-fold) sold at two or more US retailers (Staples, Walmart, Target, Office Depot, Michaels, Dick Blick), with URLs and today's date; for each tri-fold, the panel widths and folded width each listing states, so the spread is on record; and the "24 x 36 tri-fold" naming (the 48x36 board folded). Verify every board in the spec's list has a line, and drop (with an `/opsx:update`) any board that fails.
 
 ## 2. Boards and check record (`packages/sizes/src/poster-board.ts`)
 
