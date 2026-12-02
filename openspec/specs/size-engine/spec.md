@@ -349,6 +349,43 @@ function posterScene<T extends Size>(
 ): Hung<T>[] | undefined; // 1–3, largest first
 type Compared<T extends Size> = T & { times: number; wider: number; taller: number };
 function comparePosters<T extends Size>(posters: readonly T[]): Compared<T>[] | undefined; // 2–3, smallest first
+
+// poster-board.ts (P2); inches, rectangles from the board's top-left, y down
+type BoardKind = "poster" | "foam" | "tri-fold";
+interface Board extends Size {
+  id: string; // "22x28"; a tri-fold open, width first: "48x36"
+  kind: BoardKind;
+  use: string; // "The standard tri-fold for science fairs"
+}
+const POSTER_BOARDS: readonly Board[]; // 22x28, 14x22, 16x20, 20x30, 24x36, 30x40, 48x36, 40x28
+const BOARD_CHECK: { date: string; sources: readonly { name: string; url: string }[] };
+interface Panel {
+  x: number; // from the board's left edge; fold lines are panels[1].x and panels[2].x
+  w: number;
+  h: number;
+}
+function boardPanels(board: Size & { kind?: BoardKind }): Panel[]; // 3 for a tri-fold, else 1
+function foldedSize(board: Board): Size | undefined; // tri-fold only
+interface Sheet {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+interface LayoutOptions {
+  sheet?: Size; // either way round
+  margin?: number;
+  gap?: number;
+  title?: number; // 0 allowed
+}
+const LAYOUT_DEFAULTS: { sheet: { w: 8.5; h: 11 }; margin: 0.5; gap: 0.5; title: 4 };
+function boardLayout(
+  board: Size & { kind?: BoardKind },
+  options?: LayoutOptions,
+): { panels: { panel: Panel; sheets: Sheet[] }[]; count: number } | undefined;
+function printScale(
+  board: Size,
+): { n: number; page: "portrait" | "landscape"; drawn: Size } | undefined; // drawn in page inches
 ```
 
 `apps/web` depends on it with `workspace:*` and lists it in `transpilePackages`. There is no build step.
@@ -374,6 +411,8 @@ The poster engine (`poster.ts`, F6) works in inches. `bare` is `identifyFrame` o
 The mockup engine (`mockup.ts`, F7) takes an artwork in pixels and gives lengths in inches. Art whose shorter side is at least √(20/24) ≈ 91.3% of its longer counts as square and gets `framesFor("square")`, since from there a square frame cuts less than 20x24, the squarest catalog rectangle; otherwise it gets `framesFor` of its orientation followed by the A-series `POSTERS`, turned, with no mat. The opening is the frame without a mat; with one it is the pre-cut mat less two `MAT_OVERLAP`s, else the frame less two `MAT_WIDTH`s. The cut is 1 − min(ra / ro, ro / ra) of the art and opening ratios, the share of the art outside `visiblePart`. `mockupDefault` takes the least cut, treats every cut within `TIE` of it as tied, and picks the largest frame area among them (first on an exact area tie). `visiblePart` is the largest rect of the opening's ratio inside the art, in fractional pixels; on the cut axis it sits at the clamped focus × slack, and a slack under half a pixel counts as no cut. `focusStep` is the step over the slack in inches; the page adds it to the focus and clamps the stored focus to 0..1. The cut axis is the one where the visible part is shorter than the art. `hangMockup` shifts `wallScene`'s sofa placement by half of `DEMO_ROOM`'s wall width, or centres the outside on `CENTRE_LINE`. The close-up widens the outside by a quarter of its longer side; every offered size fits the wall by either rule, so nothing is clamped. `exportSize` scales the view's longer side to `EXPORT_LONG_SIDE` and rounds.
 
 The poster size chart (`poster-sizes.ts`, P1) works in inches. `POSTER_CHART` takes 8.5x11 to 27x40 from `findFrame`, A4 and A3 from `ACTUAL_SIZES`, A2 and A1 from `A_FRAMES`, and holds 24x30, 30x40, 36x48 and A0 (`fromMm`) itself; a missing record throws at import. Its use lines are its own (none is F6's or the catalog's). `pixelSize` is `Math.round` of each side times the DPI. `posterScene` hangs each poster by `wallScene`'s rule with no moulding: `x` centred on the reference's `frameX`, `y` at `SOFA.back + ABOVE_SOFA` above the sofa or centred on `CENTRE_LINE` otherwise; sorted by area, largest first. `comparePosters` sorts by area, smallest first; `times` is the area over the smallest's, to one decimal; `wider` and `taller` are unrounded differences, so the page writes them with `inEighths` or `toCm`. The sizes' sources, and the BL-17 and BL-119 rechecks, are in `openspec/changes/archive/2026-11-30-t9-poster-sizes-engine/verification.md`.
+
+The poster board chart (`poster-board.ts`, P2) works in inches with y down from the board's top edge, the way a page draws a board (unlike `scene.ts`, whose y runs up from the floor). `POSTER_BOARDS` takes 16x20, 20x30 and 24x36 from `findFrame` and 30x40 from `POSTER_CHART`, and holds 22x28, 14x22 and the two tri-folds itself; a missing record throws at import. `kind` decides the panels, not the id: a tri-fold splits at `w/4` and `3w/4` and folds to `w/2 × h`; a flat board is one panel. `boardLayout` gives each panel an area inset by the margin on every side, its top at `title + margin` on the centre panel (`panels[floor(n/2)]`, a flat board's only panel) and at `margin` elsewhere. It counts columns and rows as `floor((room + gap) / (sheet + gap))` for the sheet portrait and landscape, rounded to 9 decimals before the floor, and keeps landscape only when it holds strictly more. The block is centred across the area and starts at its top, and the sheets are listed row by row. An option passed as `undefined` takes its default. `printScale` uses a Letter page with a ½ in margin (7.5 × 10 in printable). For each way of the page it takes `ceil` of the larger side ratio, rounded to 9 decimals, and at least 1. It keeps the smaller n, portrait on a tie. Pixel sizes come from `pixelSize`. The boards' retail sources, the tri-fold panel spread (centre panels 22½ to 24 in on 48x36, 19 to 20 in on 40x28) and the "24 x 36 tri-fold" naming (the 48x36 folded) are in `openspec/changes/archive/2026-12-02-t10-poster-board-engine/verification.md`.
 
 ## Edge Cases
 
@@ -415,6 +454,11 @@ The poster size chart (`poster-sizes.ts`, P1) works in inches. `POSTER_CHART` ta
 - Duplicates are not refused: the same poster twice hangs as two equal rects, and compares at 1 times.
 - 8.5x11 and A4 compare at 1 times (A4 is 1.03 × the area): the page words a multiple of 1 as "almost the same area".
 - 24x30, 30x40 and 36x48 are poster sizes, not catalog frames; `findFrame` does not know them (BL-119).
+- `boardLayout` returns `undefined` for a board or sheet side, margin or gap that is 0, negative or not finite, and for a negative or non-finite title strip; `printScale` for such a board side. A 0 title strip is allowed.
+- A sheet that fits nowhere on a panel leaves that panel's `sheets` empty (a 10 × 10 in sheet on 40x28's side panels); it is not an error.
+- Ties: 14x22 and 16x20 hold one sheet either way and print at 1:3 either way, so both stay portrait.
+- `foldedSize` takes a `Board`, so its `kind` is known; `boardPanels` and `boardLayout` treat a size with no `kind` as flat.
+- 22x28 and 14x22 are boards only: `findFrame` and `POSTER_CHART` do not know them.
 
 ## Requirements
 
@@ -2137,3 +2181,127 @@ The engine SHALL give no pixel size for a size or a resolution that is not a pos
 
 - **WHEN** one size, four sizes, 24x36 and a size with a `NaN` height, or 18x24 and 24x18 are compared
 - **THEN** there is no comparison
+
+### Requirement: The poster board chart lists poster, foam and tri-fold boards
+
+The engine SHALL list the poster board chart's boards, each with a kind and a short use: poster board 22x28 and 14x22, foam board 16x20, 20x30, 24x36 and 30x40, tri-fold board 48x36 and 40x28, in that order. A flat board SHALL be stored upright; a tri-fold SHALL be stored open and named width first, its width the open width. A size the engine already holds elsewhere SHALL have the same width and height here, and the frame catalog and the poster size chart SHALL NOT change.
+
+#### Scenario: The chart's board list
+
+- **WHEN** the chart's boards are read
+- **THEN** they are 22x28 and 14x22 of kind poster board, 16x20, 20x30, 24x36 and 30x40 of kind foam board, and 48x36 and 40x28 of kind tri-fold board, in that order, each with a use
+
+#### Scenario: The board chart's use lines
+
+- **WHEN** the chart's boards' uses are read
+- **THEN** they are, in order: "The standard poster board for school and event posters", "Half-size poster board for signs and small charts", "Small foam board for signs and photo mounts", "Foam board for signs and mounted prints", "Foam board for mounted posters", "Large foam board for signs and displays", "The standard tri-fold for science fairs" and "Smaller tri-fold for classroom projects"
+
+#### Scenario: Flat boards upright, tri-folds open
+
+- **WHEN** the boards are written in the inch and centimetre forms
+- **THEN** 22x28 is `22 × 28 in` and `55.9 × 71.1 cm`, 14x22 is `14 × 22 in` and `35.6 × 55.9 cm`, 16x20 is `16 × 20 in` and `40.6 × 50.8 cm`, 20x30 is `20 × 30 in` and `50.8 × 76.2 cm`, 24x36 is `24 × 36 in` and `61 × 91.4 cm`, 30x40 is `30 × 40 in` and `76.2 × 101.6 cm`, 48x36 is `48 × 36 in` and `121.9 × 91.4 cm`, and 40x28 is `40 × 28 in` and `101.6 × 71.1 cm`
+
+#### Scenario: Boards held in other lists have one value
+
+- **WHEN** 16x20, 20x30 and 24x36 are looked up in the frame catalog and 30x40 in the poster size chart
+- **THEN** each is found at the same width and height as in the board list
+
+#### Scenario: The frame catalog and the poster chart do not change
+
+- **WHEN** the frame catalog and the poster size chart are read after the board list is added
+- **THEN** the catalog still holds its nineteen sizes and the chart its sixteen, each with the same id, width and height in the same order, and neither holds 22x28 or 14x22
+
+### Requirement: A tri-fold board has three panels and folds to half its width
+
+The engine SHALL give a tri-fold board's three panel widths, left to right, as a quarter, a half and a quarter of its open width, each the board's full height, and its folded size as half its open width by its height. A flat board SHALL have one panel, the whole board, and no folded size.
+
+#### Scenario: The standard tri-fold
+
+- **WHEN** the 48x36 tri-fold's panels and folded size are read
+- **THEN** its panels are 12, 24 and 12 in wide and 36 in tall, its fold lines are 12 and 36 in from its left edge, and it folds to 24 × 36 in
+
+#### Scenario: The smaller tri-fold
+
+- **WHEN** the 40x28 tri-fold's panels and folded size are read
+- **THEN** its panels are 10, 20 and 10 in wide and 28 in tall, its fold lines are 10 and 30 in from its left edge, and it folds to 20 × 28 in
+
+#### Scenario: A flat board
+
+- **WHEN** the 22x28 poster board's panels and folded size are read
+- **THEN** it has one panel, 22 × 28 in, no fold lines and no folded size
+
+### Requirement: A board's layout grid places sheets on each panel
+
+The engine SHALL lay sheets out panel by panel, in inches from the board's top-left corner, with a margin from every edge and fold, a gap between sheets, and a title strip atop the centre panel. Each panel SHALL hold as many sheets as fit, all portrait or all landscape, whichever holds more (portrait on a tie), centred across the panel from the top of its area. Defaults: Letter sheets, ½ in margin and gap, 4 in title strip.
+
+#### Scenario: Letter sheets on the standard tri-fold
+
+- **WHEN** the 48x36 tri-fold is laid out with the defaults
+- **THEN** its panels hold 3, 6 and 3 sheets, 12 in all: the side panels one portrait column of three, the centre panel two landscape columns of three
+
+#### Scenario: Sheet positions on the standard tri-fold
+
+- **WHEN** the 48x36 tri-fold's left and centre panels are laid out with the defaults
+- **THEN** the left panel's sheets are 8.5 × 11 in at x 1.75 in and y 0.5, 12 and 23.5 in, and the centre panel's first row is 11 × 8.5 in at x 12.75 and 24.25 in and y 4.5 in, its rows at y 4.5, 13.5 and 22.5 in
+
+#### Scenario: Letter sheets on the smaller tri-fold
+
+- **WHEN** the 40x28 tri-fold is laid out with the defaults
+- **THEN** its panels hold 2, 4 and 2 sheets, 8 in all, every one portrait
+
+#### Scenario: Letter sheets on the flat boards
+
+- **WHEN** 22x28, 14x22, 16x20, 20x30, 24x36 and 30x40 are laid out with the defaults
+- **THEN** they hold 4, 1, 1, 4, 6 and 9 sheets, every one portrait except 24x36's, which are landscape in two columns of three
+
+#### Scenario: No title strip
+
+- **WHEN** the 22x28 poster board is laid out with no title strip
+- **THEN** it holds 4 portrait sheets in two columns and two rows, the first at x 2.25 in and y 0.5 in
+
+#### Scenario: A sheet that fits nowhere
+
+- **WHEN** a 10x10 in sheet is laid out on the 40x28 tri-fold with the default margin
+- **THEN** each side panel holds no sheet and the board does not fail
+
+### Requirement: A board's layout prints on one Letter page at a whole-number scale
+
+The engine SHALL give the scale a board's layout prints at on one Letter page with a ½ in page margin: the smallest whole number n such that the board, drawn at 1:n, fits the page's printable area in portrait or in landscape (portrait when both give the same n), with the page's orientation and the drawn size in inches.
+
+#### Scenario: The standard tri-fold on one page
+
+- **WHEN** the 48x36 tri-fold's print scale is read
+- **THEN** it is 1:5 on a landscape page, drawn 9.6 × 7.2 in
+
+#### Scenario: The other boards on one page
+
+- **WHEN** the print scales of 40x28, 30x40, 24x36, 22x28, 20x30, 16x20 and 14x22 are read
+- **THEN** they are 1:4 landscape, 1:4 portrait, 1:4 portrait, then 1:3 portrait for the last four
+
+### Requirement: The poster board chart says when and against what it was checked
+
+The engine SHALL expose the date the chart's boards were last checked and the sources they were checked against, so a page can show both.
+
+#### Scenario: The board chart's check record
+
+- **WHEN** the chart's check record is read
+- **THEN** it holds a calendar date that is not in the future and at least two named US retail sources with a URL
+
+### Requirement: A board or sheet that is not a positive size gets no layout or print answer
+
+The engine SHALL give no layout for a board, a sheet, a margin or a gap whose length is 0, negative or not a finite number, or for a negative title strip, and no print scale for such a board. A title strip of 0 SHALL be allowed.
+
+#### Scenario: A sheet with no width
+
+- **WHEN** the 22x28 poster board is laid out with a sheet 0 by 11 in
+- **THEN** there is no layout
+
+#### Scenario: A negative margin or title strip
+
+- **WHEN** the 22x28 poster board is laid out with a margin of -1 in, or with a title strip of -4 in
+- **THEN** there is no layout
+
+#### Scenario: A board that is not a number
+
+- **WHEN** a board whose height is `NaN` is laid out or given a print scale
+- **THEN** there is no layout and no print scale
