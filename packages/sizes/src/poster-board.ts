@@ -18,10 +18,10 @@ export interface Board extends Size {
   use: string;
 }
 
-function held(id: string, use: string): Board {
+function held(kind: BoardKind, id: string, use: string): Board {
   const size = findFrame(id) ?? POSTER_CHART.find((p) => p.id === id);
   if (!size) throw new Error(`${id} is not a size the engine holds`);
-  return { id, kind: "foam", use, w: size.w, h: size.h };
+  return { id, kind, use, w: size.w, h: size.h };
 }
 
 const literal = (kind: BoardKind, w: number, h: number, use: string): Board => ({
@@ -39,10 +39,10 @@ const literal = (kind: BoardKind, w: number, h: number, use: string): Board => (
 export const POSTER_BOARDS: readonly Board[] = [
   literal("poster", 22, 28, "The standard poster board for school and event posters"),
   literal("poster", 14, 22, "Half-size poster board for signs and small charts"),
-  held("16x20", "Small foam board for signs and photo mounts"),
-  held("20x30", "Foam board for signs and mounted prints"),
-  held("24x36", "Foam board for mounted posters"),
-  held("30x40", "Large foam board for signs and displays"),
+  held("foam", "16x20", "Small foam board for signs and photo mounts"),
+  held("foam", "20x30", "Foam board for signs and mounted prints"),
+  held("foam", "24x36", "Foam board for mounted posters"),
+  held("foam", "30x40", "Large foam board for signs and displays"),
   literal("tri-fold", 48, 36, "The standard tri-fold for science fairs"),
   literal("tri-fold", 40, 28, "Smaller tri-fold for classroom projects"),
 ];
@@ -83,8 +83,7 @@ export interface Panel {
 }
 
 /**
- * A tri-fold's three panels (a quarter, a half and a quarter of its width), else the whole board.
- * Fold lines are the second and third panels' `x`.
+ * A tri-fold's three panels, else the whole board. Fold lines are the second and third panels' `x`.
  * {@link openspec/specs/size-engine/spec.md#requirement-a-tri-fold-board-has-three-panels-and-folds-to-half-its-width}
  */
 export function boardPanels({ w, h, kind }: Size & { kind?: BoardKind }): Panel[] {
@@ -97,7 +96,7 @@ export function boardPanels({ w, h, kind }: Size & { kind?: BoardKind }): Panel[
 }
 
 /**
- * A tri-fold folded: half its open width by its height. A flat board has none.
+ * A tri-fold's folded size; a flat board has none.
  * {@link openspec/specs/size-engine/spec.md#requirement-a-tri-fold-board-has-three-panels-and-folds-to-half-its-width}
  */
 export function foldedSize(board: Board): Size | undefined {
@@ -120,7 +119,7 @@ export interface LayoutOptions {
 }
 
 /**
- * Letter sheets, ½ in from every edge and fold and from each other, under a 4 in title strip.
+ * The layout's default sheet, margin, gap and title strip.
  * {@link openspec/specs/size-engine/spec.md#requirement-a-boards-layout-grid-places-sheets-on-each-panel}
  */
 export const LAYOUT_DEFAULTS = {
@@ -134,19 +133,24 @@ export const LAYOUT_DEFAULTS = {
 const positive = (n: number) => Number.isFinite(n) && n > 0;
 const positiveSize = ({ w, h }: Size) => positive(w) && positive(h);
 
+/** Rounded to 9 decimals first, so a ratio that is a whole number in decimals stays one. */
+const clean = (n: number) => Math.round(n * 1e9) / 1e9;
+
 const fit = (room: number, sheet: number, gap: number) =>
-  Math.max(0, Math.floor((room + gap) / (sheet + gap)));
+  Math.max(0, Math.floor(clean((room + gap) / (sheet + gap))));
 
 /**
- * Sheets laid out panel by panel: as many as fit, all portrait or all landscape (portrait on a
- * tie), centred across the panel, from the top of its area; row by row, left to right.
+ * Sheets laid out panel by panel, in inches from the board's top-left; row by row, left to right.
  * {@link openspec/specs/size-engine/spec.md#requirement-a-boards-layout-grid-places-sheets-on-each-panel}
  */
 export function boardLayout(
   board: Size & { kind?: BoardKind },
   options: LayoutOptions = {},
 ): { panels: { panel: Panel; sheets: Sheet[] }[]; count: number } | undefined {
-  const { sheet, margin, gap, title } = { ...LAYOUT_DEFAULTS, ...options };
+  const sheet = options.sheet ?? LAYOUT_DEFAULTS.sheet;
+  const margin = options.margin ?? LAYOUT_DEFAULTS.margin;
+  const gap = options.gap ?? LAYOUT_DEFAULTS.gap;
+  const title = options.title ?? LAYOUT_DEFAULTS.title;
   if (!positiveSize(board) || !positiveSize(sheet) || !positive(margin) || !positive(gap)) {
     return undefined;
   }
@@ -184,7 +188,7 @@ export function boardLayout(
 const PAGE = { w: 7.5, h: 10 } as const;
 
 /**
- * The smallest whole-number scale 1:n at which the board fits one Letter page, portrait on a tie.
+ * The scale 1:n a board's layout prints at on one Letter page, the page's way and the drawn size.
  * {@link openspec/specs/size-engine/spec.md#requirement-a-boards-layout-prints-on-one-letter-page-at-a-whole-number-scale}
  */
 export function printScale(
@@ -192,7 +196,7 @@ export function printScale(
 ): { n: number; page: "portrait" | "landscape"; drawn: Size } | undefined {
   if (!positiveSize(board)) return undefined;
   const scale = (pw: number, ph: number) =>
-    Math.ceil(Math.round(Math.max(board.w / pw, board.h / ph) * 1e9) / 1e9);
+    Math.max(1, Math.ceil(clean(Math.max(board.w / pw, board.h / ph))));
   const portrait = scale(PAGE.w, PAGE.h);
   const landscape = scale(PAGE.h, PAGE.w);
   const n = Math.min(portrait, landscape);

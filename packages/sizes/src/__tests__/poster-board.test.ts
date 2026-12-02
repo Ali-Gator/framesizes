@@ -143,7 +143,11 @@ describe("the poster board chart", () => {
   /** {@link openspec/specs/size-engine/spec.md#scenario-the-board-charts-check-record} */
   it("holds a past date and two or more named retail sources", () => {
     expect(BOARD_CHECK.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(new Date(BOARD_CHECK.date).getTime()).toBeLessThanOrEqual(Date.now());
+    const today = new Date();
+    const local = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
+      .map((n) => String(n).padStart(2, "0"))
+      .join("-");
+    expect(BOARD_CHECK.date <= local).toBe(true);
     expect(BOARD_CHECK.sources.length).toBeGreaterThanOrEqual(2);
     for (const s of BOARD_CHECK.sources) {
       expect(s.name).not.toBe("");
@@ -179,6 +183,7 @@ describe("tri-fold panels", () => {
 });
 
 describe("the layout grid", () => {
+  /** {@link openspec/specs/size-engine/spec.md#requirement-a-boards-layout-grid-places-sheets-on-each-panel} */
   it("defaults to Letter sheets, ½ in margin and gap, 4 in title strip", () => {
     expect(LAYOUT_DEFAULTS).toEqual({ sheet: { w: 8.5, h: 11 }, margin: 0.5, gap: 0.5, title: 4 });
   });
@@ -255,6 +260,7 @@ describe("the layout grid", () => {
     expect(panels[2]?.sheets).toEqual([]);
   });
 
+  /** {@link openspec/specs/size-engine/spec.md#requirement-a-boards-layout-grid-places-sheets-on-each-panel} */
   it("keeps every sheet inside its panel's margins and below the title strip", () => {
     for (const b of POSTER_BOARDS) {
       const { panels } = layout(b.id);
@@ -320,5 +326,28 @@ describe("sizes that are not positive", () => {
     expect(boardLayout(board("22x28"), { margin: Number.POSITIVE_INFINITY })).toBeUndefined();
     expect(boardLayout(board("22x28"), { title: Number.NaN })).toBeUndefined();
     expect(printScale({ w: 0, h: 28 })).toBeUndefined();
+  });
+
+  /** {@link openspec/specs/size-engine/spec.md#requirement-a-boards-layout-prints-on-one-letter-page-at-a-whole-number-scale} */
+  it("never scales a tiny board below 1:1", () => {
+    expect(printScale({ w: 1e-10, h: 1e-10 })?.n).toBe(1);
+    expect(printScale({ w: 7.5, h: 10 })).toEqual({
+      n: 1,
+      page: "portrait",
+      drawn: { w: 7.5, h: 10 },
+    });
+  });
+
+  /** {@link openspec/specs/size-engine/spec.md#requirement-a-boards-layout-grid-places-sheets-on-each-panel} */
+  it("uses the default for an option passed as undefined", () => {
+    expect(layout("48x36", { title: undefined, sheet: undefined }).count).toBe(12);
+  });
+
+  /** {@link openspec/specs/size-engine/spec.md#requirement-a-boards-layout-grid-places-sheets-on-each-panel} */
+  it("fits a row that fills its panel exactly despite decimal error", () => {
+    // 3 sheets of 1 in with 0.1 in gaps fill 3.2 in exactly; (3.2 + 0.1) / 1.1 is 2.9999… in floating point.
+    const flat = { w: 3.2 + 0.6, h: 2 };
+    const found = boardLayout(flat, { sheet: { w: 1, h: 1 }, margin: 0.3, gap: 0.1, title: 0 });
+    expect(found?.panels[0]?.sheets.filter((s) => s.y === 0.3)).toHaveLength(3);
   });
 });

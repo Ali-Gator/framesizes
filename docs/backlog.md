@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-155**
+_Next id:_ **BL-156**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -26,6 +26,12 @@ and defects or gaps found along the way that are worth fixing later. CLAUDE.md (
 when to add and when to fold items in.
 
 ## Tooling
+
+- **[BL-155] Time-zone-safe check date in the P1 test** — `poster-sizes.test.ts` compares
+  `new Date(POSTER_CHECK.date)` (UTC midnight) with `Date.now()`, so a recheck dated to local today
+  east of UTC fails the pre-commit gate until UTC catches up. Compare ISO date strings, as
+  `poster-board.test.ts` does (edits an existing test).
+  _Refs:_ `packages/sizes/src/__tests__/poster-sizes.test.ts` · _Status:_ open — t10-poster-board-engine review, 2026-12-02
 
 - **[BL-110] One eighths split in the size engine** — F4's `toEighths` in `state.ts` repeats the
   nearest-eighth rounding of `inEighths`; export the whole-and-eighths split from `units.ts` and use
