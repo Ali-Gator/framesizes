@@ -154,3 +154,14 @@ export { pixelSize } from "./poster-sizes";
 export { type Hung, posterScene } from "./poster-sizes";
 /** {@link openspec/specs/size-engine/spec.md#requirement-compared-posters-say-how-much-bigger-each-one-is} */
 export { type Compared, comparePosters } from "./poster-sizes";
+
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-poster-board-chart-lists-poster-foam-and-tri-fold-boards} */
+export { type Board, type BoardKind, POSTER_BOARDS } from "./poster-board";
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-poster-board-chart-says-when-and-against-what-it-was-checked} */
+export { BOARD_CHECK } from "./poster-board";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-tri-fold-board-has-three-panels-and-folds-to-half-its-width} */
+export { boardPanels, foldedSize, type Panel } from "./poster-board";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-boards-layout-grid-places-sheets-on-each-panel} */
+export { boardLayout, LAYOUT_DEFAULTS, type LayoutOptions, type Sheet } from "./poster-board";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-boards-layout-prints-on-one-letter-page-at-a-whole-number-scale} */
+export { printScale } from "./poster-board";

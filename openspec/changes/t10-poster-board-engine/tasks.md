@@ -11,24 +11,24 @@ The P2 canvas (https://claude.ai/artifact/CHwzjrBeyr26dA71DUvomz) was approved 2
 
 ## 2. Boards and check record (`packages/sizes/src/poster-board.ts`)
 
-- [ ] 2.1 Write `packages/sizes/src/__tests__/poster-board.test.ts` for the list: the eight boards in order and kind, each with a use; the use lines verbatim; the inch and centimetre forms; 16x20, 20x30 and 24x36 equal to `findFrame` and 30x40 to `POSTER_CHART`'s entry; `CATALOG` still nineteen and `POSTER_CHART` sixteen, neither holding 22x28 or 14x22. Implement `Board`, `BoardKind` and `POSTER_BOARDS` (design decisions 2 and 3). The use lines are visitor-facing: take them verbatim from the spec (as the canvas settled them) and run `humanizer:humanizer` over them before the commit that adds them; a rewording goes to the user first. Verify the tests pass.
-- [ ] 2.2 Add the check record test (a date not in the future, two or more named retail sources with URLs). Implement `BOARD_CHECK` from `verification.md` (decision 7). Verify the test passes.
+- [x] 2.1 Write `packages/sizes/src/__tests__/poster-board.test.ts` for the list: the eight boards in order and kind, each with a use; the use lines verbatim; the inch and centimetre forms; 16x20, 20x30 and 24x36 equal to `findFrame` and 30x40 to `POSTER_CHART`'s entry; `CATALOG` still nineteen and `POSTER_CHART` sixteen, neither holding 22x28 or 14x22. Implement `Board`, `BoardKind` and `POSTER_BOARDS` (design decisions 2 and 3). The use lines are visitor-facing: take them verbatim from the spec (as the canvas settled them) and run `humanizer:humanizer` over them before the commit that adds them; a rewording goes to the user first. Verify the tests pass.
+- [x] 2.2 Add the check record test (a date not in the future, two or more named retail sources with URLs). Implement `BOARD_CHECK` from `verification.md` (decision 7). Verify the test passes.
 
 ## 3. Panels and folds
 
-- [ ] 3.1 Add tests for 48x36 (12 · 24 · 12, folds at 12 and 36, folded 24 × 36), 40x28 (10 · 20 · 10, folds at 10 and 30, folded 20 × 28) and 22x28 (one panel, no folded size). Implement `boardPanels` and `foldedSize` (decision 4). Verify the tests pass.
+- [x] 3.1 Add tests for 48x36 (12 · 24 · 12, folds at 12 and 36, folded 24 × 36), 40x28 (10 · 20 · 10, folds at 10 and 30, folded 20 × 28) and 22x28 (one panel, no folded size). Implement `boardPanels` and `foldedSize` (decision 4). Verify the tests pass.
 
 ## 4. Layout grid
 
-- [ ] 4.1 Add tests for the defaults on every board (12, 8, 4, 1, 1, 4, 6 and 9 sheets, with each panel's count and orientation; 24x36 landscape), the 48x36 left and centre panel positions, 22x28 with no title strip, a 10 × 10 in sheet on 40x28, and no layout for a 0 sheet width, a -1 margin, a -4 title strip and a `NaN` board height. Implement `LAYOUT_DEFAULTS` and `boardLayout` (decisions 5 and 8). Verify the tests pass.
+- [x] 4.1 Add tests for the defaults on every board (12, 8, 4, 1, 1, 4, 6 and 9 sheets, with each panel's count and orientation; 24x36 landscape), the 48x36 left and centre panel positions, 22x28 with no title strip, a 10 × 10 in sheet on 40x28, and no layout for a 0 sheet width, a -1 margin, a -4 title strip and a `NaN` board height. Implement `LAYOUT_DEFAULTS` and `boardLayout` (decisions 5 and 8). Verify the tests pass.
 
 ## 5. Print scale
 
-- [ ] 5.1 Add tests for 48x36 (1:5 landscape, 9.6 × 7.2 in), 40x28 (1:4 landscape), 30x40 and 24x36 (1:4 portrait), 22x28, 20x30, 16x20 and 14x22 (1:3 portrait), and no scale for a `NaN` height. Implement `printScale` (decision 6). Verify the tests pass.
+- [x] 5.1 Add tests for 48x36 (1:5 landscape, 9.6 × 7.2 in), 40x28 (1:4 landscape), 30x40 and 24x36 (1:4 portrait), 22x28, 20x30, 16x20 and 14x22 (1:3 portrait), and no scale for a `NaN` height. Implement `printScale` (decision 6). Verify the tests pass.
 
 ## 6. Exports and gate
 
-- [ ] 6.1 Export `POSTER_BOARDS`, `BOARD_CHECK`, `boardPanels`, `foldedSize`, `LAYOUT_DEFAULTS`, `boardLayout`, `printScale` and the `Board`, `BoardKind`, `Panel`, `Sheet` and `LayoutOptions` types from `packages/sizes/src/index.ts`, with a requirement citation on each export. Verify `pnpm typecheck` and `pnpm test:unit` (including the citation gate) pass, and that every new requirement is cited by at least one test.
+- [x] 6.1 Export `POSTER_BOARDS`, `BOARD_CHECK`, `boardPanels`, `foldedSize`, `LAYOUT_DEFAULTS`, `boardLayout`, `printScale` and the `Board`, `BoardKind`, `Panel`, `Sheet` and `LayoutOptions` types from `packages/sizes/src/index.ts`, with a requirement citation on each export. Verify `pnpm typecheck` and `pnpm test:unit` (including the citation gate) pass, and that every new requirement is cited by at least one test.
 - [ ] 6.2 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green, and that `git diff --stat main` touches nothing under `apps/web` and no existing test file.
 
 ## Workflow follow-up
