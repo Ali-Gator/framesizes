@@ -174,5 +174,22 @@ for (const viewport of [
       await expect(calc(page).locator(".mc-fig")).toContainText(/11 × 14 in/);
       expect(await labelInside(page)).toBe(true);
     });
+
+    /** {@link openspec/specs/frame-mat-calculator/spec.md#requirement-the-answer-is-announced-and-drawn} */
+    test("the Print label shows in an opening about 46 px wide", async ({ page }) => {
+      // A 5 × 7 in frame with the border that draws its opening mid-way between "Print" and "Poster".
+      const border = viewport.width === 1280 ? "1.875" : "1.5";
+      await open(page);
+      await press(page, "Reverse: start from a frame");
+      await field(page, "Frame width").fill("5");
+      await field(page, "Frame height").fill("7");
+      await field(page, "Mat border").fill(border);
+      await press(page, "Find the print that fits");
+      await expect(field(page, "Mat border")).not.toHaveAttribute("aria-invalid", "true");
+      const w = (await box(page, ".mt-open")).width;
+      expect(w).toBeGreaterThan(40);
+      expect(w).toBeLessThan(51);
+      expect(await labelInside(page)).toBe(true);
+    });
   });
 }

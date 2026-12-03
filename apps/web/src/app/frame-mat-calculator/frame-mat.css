@@ -491,9 +491,15 @@
   font-weight: 600;
   color: var(--on-tape);
 }
-/* No room for "Poster" (about 46px) or its 16px line: drop the label, as F1 does. */
-@container (max-width: 51px) or (max-height: 17px) {
+/* No room for the label or its 16px line: drop it, as F1 does. "Print" measures 30px on macOS;
+   the 36px cutoff leaves 6px for Linux's wider sans. F6's "Poster" (about 46px) keeps 51px. */
+@container (max-width: 36px) or (max-height: 17px) {
   .mt-art {
+    display: none;
+  }
+}
+@container (max-width: 51px) {
+  .pf .mt-art {
     display: none;
   }
 }
