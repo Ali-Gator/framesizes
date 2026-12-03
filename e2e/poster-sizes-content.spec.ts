@@ -278,16 +278,16 @@ test("five questions, each answered in the HTML, the first open", async ({ page 
   expect(questions.map((q) => q.open)).toEqual([true, false, false, false, false]);
 });
 
-/** {@link openspec/specs/poster-sizes/spec.md#scenario-f1-to-f7-p1-and-g1-are-live} */
+/** {@link openspec/specs/poster-sizes/spec.md#scenario-f1-to-f7-p1-p2-and-g1-are-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, steps, commonLinks, hrefs } = await serverHtml(page);
   expect(related).toEqual([
     { group: "Frames", links: ["/", "/poster-frame-sizes", "/frame-mockup"] },
+    { group: "Posters", links: ["/poster-board-sizes"] },
   ]);
   expect(commonLinks).toEqual([["poster frame sizes", "/poster-frame-sizes"]]);
   expect(steps[0]?.links).toEqual([["poster frame sizes", "/poster-frame-sizes"]]);
   expect(hrefs).not.toContain("/dpi-checker");
-  expect(hrefs).not.toContain("/poster-board-sizes");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });
 

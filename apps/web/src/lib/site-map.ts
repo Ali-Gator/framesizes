@@ -161,7 +161,14 @@ const PAGE_LIST = [
     hub: "posters",
     name: "Poster board sizes",
     card: { question: "What size is a poster board or tri-fold?", ratio: [3, 2] },
-    live: false,
+    live: true,
+    seo: {
+      title: "Poster Board Sizes & Dimensions Chart",
+      h1: "Poster Board Sizes and Dimensions",
+      description:
+        "Standard poster board is 22 x 28 inches. See every poster board size, tri-fold panel dimensions and a printable layout grid for your project.",
+      lastModified: "2026-12-03",
+    },
   },
   {
     id: "PH1",

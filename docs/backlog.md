@@ -108,6 +108,15 @@ when to add and when to fold items in.
 - **[BL-152] URL Inspection for P1** — after launch, check `/poster-sizes` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
   _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (t9-poster-sizes, 2026-12-01)
+- **[BL-157] Preview card for P2** — once `/poster-board-sizes` is deployed, paste `https://framesizes.app/poster-board-sizes`
+  into a chat app or a preview tool and check the card shows the eight board outlines at one scale (guide checklist 7).
+  _Refs:_ `apps/web/src/app/poster-board-sizes/opengraph-image.tsx`, pre-publish checklist 7 · _Status:_ gated — the page's deploy (t10-poster-board-sizes, 2026-12-03)
+- **[BL-158] Rich Results Test for P2** — run the live P2 URL through the Rich Results Test and confirm
+  its `BreadcrumbList` (Home › Posters › Poster board sizes) validates (guide checklist 15).
+  _Refs:_ `apps/web/src/lib/seo.ts` (`breadcrumbJsonLd`), pre-publish checklist 15 · _Status:_ gated — the page's deploy (t10-poster-board-sizes, 2026-12-03)
+- **[BL-159] URL Inspection for P2** — after launch, check `/poster-board-sizes` in Search Console's URL
+  Inspection: indexed, and Google chose the page's own canonical.
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (t10-poster-board-sizes, 2026-12-03)
 - **[BL-135] F7 PNG download on an iPhone** — CI's Playwright runs Chromium only. On iOS Safari, save the
   whole wall and a close-up after an upload and check the PNG opens, is 2,400 px on its longer side and
   shows the artwork (an SVG room drawn into a canvas, then `toBlob`).

@@ -1,0 +1,388 @@
+/* P2: the poster board layout grid, its drawing, its printout and the page's parts, from the approved canvas's p2.css. Builds on F5's frame-mat.css, F6's poster-frames.css and P1's poster-sizes.css. */
+
+/* drawing: one SVG in stage units; type sizes are in stage units too, larger on a phone, where the stage is scaled down */
+.pb-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.pb-stage {
+  background: var(--stage);
+  border-radius: var(--radius-lg);
+  padding: 20px 12px;
+  display: flex;
+  justify-content: center;
+}
+.pb-draw {
+  display: block;
+  width: 100%;
+  max-width: 556px;
+  height: auto;
+  overflow: visible;
+}
+.pb-draw.is-folded {
+  width: 110px;
+  flex: none;
+}
+.pb-board {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.pb-fold {
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.pb-strip {
+  fill: var(--tape);
+}
+.pb-page {
+  fill: var(--tape-soft);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.pb-num,
+.pb-strip-t,
+.pb-lb {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  fill: var(--ink);
+}
+.pb-strip-t {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  fill: var(--on-tape);
+}
+.pb-dim {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+}
+.pb-draw.is-folded .pb-lb {
+  font-size: 15px;
+}
+@media (width < 48rem) {
+  .pb-num,
+  .pb-strip-t,
+  .pb-lb {
+    font-size: 20px;
+  }
+}
+
+.pb-fig figcaption {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.pb-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.pb-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pb-sw {
+  display: inline-block;
+  width: 18px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 2px;
+}
+.pb-sw.is-strip {
+  background: var(--tape);
+}
+.pb-sw.is-page {
+  background: var(--tape-soft);
+  border: 1.5px solid var(--ink);
+}
+.pb-sw.is-fold {
+  width: 2px;
+  height: 16px;
+  border-radius: 0;
+  border-left: 2px dashed var(--ink-muted);
+}
+
+/* "Your board" */
+.pb-res {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pb-name {
+  margin: 0;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.pb-size {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+  padding-bottom: 6px;
+  border-bottom: 3px solid var(--tape);
+}
+@media (width >= 48rem) {
+  .pb-size {
+    font-size: 28px;
+    line-height: 34px;
+  }
+}
+.pb-use,
+.pb-print p,
+.pb-folded p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.pb-folded p {
+  color: var(--ink);
+}
+.pb-facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.pb-facts > div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pb-facts dt {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.pb-facts dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 20px;
+}
+.pb-facts dd small {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.pb-folded {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--wall);
+  border: 1px solid var(--line);
+}
+.pb-print {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pb-print .fs-btn {
+  align-self: stretch;
+}
+.pb-print .fs-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (width >= 48rem) {
+  .pb-print .fs-btn {
+    align-self: flex-start;
+  }
+}
+
+/* print preview: paper, always light */
+.pb-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px 24px;
+}
+@media (width >= 48rem) {
+  .pb-preview {
+    padding: 0 24px 24px;
+  }
+}
+.pb-pp {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pb-sheet {
+  display: block;
+  width: 100%;
+  max-width: 660px;
+  height: auto;
+  box-shadow: var(--shadow-frame);
+}
+.pb-pp figcaption {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.pb-sheet,
+.pb-printsheet {
+  --paper: #ffffff;
+  --ink: #14181c;
+  --ink-muted: #14181c;
+  --tape: #ffc21a;
+  --tape-soft: #fff3cc;
+  --on-tape: #14181c;
+}
+.pb-paper {
+  fill: #ffffff;
+  stroke: #c9ccc4;
+}
+.pb-margin {
+  fill: none;
+  stroke: #d9dbd4;
+  stroke-dasharray: 3 3;
+}
+.pb-ph,
+.pb-pn,
+.pb-tk {
+  font-family: var(--font-sans);
+  font-size: 8px;
+  fill: #14181c;
+}
+.pb-ph {
+  font-weight: 600;
+  font-size: 9px;
+}
+.pb-ph.is-r,
+.pb-tk {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.pb-seg {
+  fill: #ffffff;
+  stroke: #14181c;
+  stroke-width: 0.75;
+}
+.pb-seg.is-k {
+  fill: #14181c;
+}
+.pb-shapes.is-print .pb-board {
+  stroke-width: 1;
+}
+.pb-shapes.is-print .pb-fold {
+  stroke-width: 0.75;
+  stroke-dasharray: 4 3;
+}
+.pb-shapes.is-print .pb-page {
+  stroke-width: 0.75;
+}
+.pb-shapes.is-print .pb-num,
+.pb-shapes.is-print .pb-strip-t,
+.pb-shapes.is-print .pb-lb {
+  font-size: 8px;
+}
+.pb-shapes.is-print .pb-lb {
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/*
+ * Printing: only a print started by "Print layout" sets `data-print-layout` on <html> (the widget adds
+ * the `@page` rule for that print). The printer copy, portalled into <body>, is then the only thing
+ * printed: one upright Letter page. Any other print prints the page as usual.
+ */
+.pb-printcopy {
+  display: none;
+}
+@media print {
+  html[data-print-layout],
+  html[data-print-layout] body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+  html[data-print-layout] body > :not(.pb-printcopy) {
+    display: none !important;
+  }
+  html[data-print-layout] body > .pb-printcopy {
+    display: block;
+    overflow: hidden;
+    width: 8.5in;
+    height: calc(11in - 2px);
+  }
+  html[data-print-layout] .pb-printsheet {
+    display: block;
+    width: 8.5in;
+    height: calc(11in - 2px);
+  }
+}
+
+/* chart: the columns fit "121.9 × 91.4 cm open" and "25.4 · 50.8 · 25.4 cm" at 1280 (BL-128 for P2); a narrower box scrolls sideways */
+.pb-chart .fs-table {
+  min-width: 1048px;
+}
+.pb-chart .fs-table col:nth-child(1),
+.pb-chart .fs-table col:nth-child(2) {
+  width: 112px;
+}
+.pb-chart .fs-table col:nth-child(3) {
+  width: 150px;
+}
+.pb-chart .fs-table col:nth-child(4) {
+  width: 192px;
+}
+.pb-chart .fs-table col:nth-child(5) {
+  width: 200px;
+}
+.pb-chart .fs-table col:nth-child(6) {
+  width: 142px;
+}
+.pb-chart .fs-table col:nth-child(7) {
+  width: 140px;
+}
+.pb-chart .fs-table td,
+.pb-chart .fs-table tbody th {
+  white-space: nowrap;
+}
+
+/* page parts */
+.pb-tri .f5-case-v {
+  font-size: 20px;
+  line-height: 26px;
+}
+.pb-kv {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 22px;
+}
