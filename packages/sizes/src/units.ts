@@ -36,13 +36,22 @@ export function writeSize({ w, h }: Size, form: SizeForm): string {
 const EIGHTHS = ["", "⅛", "¼", "⅜", "½", "⅝", "¾", "⅞"] as const;
 
 /**
+ * A length in inches to the nearest eighth as whole inches and eighths (0 to 7): 16.378 is 16 and 3.
+ * {@link openspec/specs/size-engine/spec.md#requirement-an-inch-length-is-written-to-the-nearest-eighth}
+ */
+export function eighthsOf(inches: number): { whole: number; eighths: number } {
+  const eighths = Math.round(inches * 8);
+  const whole = Math.floor(eighths / 8);
+  return { whole, eighths: eighths - whole * 8 };
+}
+
+/**
  * A length in inches to the nearest eighth: `7½`, `¼`, `10`.
  * {@link openspec/specs/size-engine/spec.md#requirement-an-inch-length-is-written-to-the-nearest-eighth}
  */
 export function inEighths(inches: number): string {
-  const eighths = Math.round(inches * 8);
-  const whole = Math.floor(eighths / 8);
-  const glyph = EIGHTHS[eighths - whole * 8];
+  const { whole, eighths } = eighthsOf(inches);
+  const glyph = EIGHTHS[eighths];
   return whole && glyph ? `${whole}${glyph}` : glyph || String(whole);
 }
 

@@ -1,5 +1,6 @@
 import {
   CM_PER_INCH,
+  eighthsOf,
   type Identified,
   identifyFrame,
   inEighths,
@@ -70,9 +71,8 @@ export const fieldsOf = (kind: Kind): readonly Field[] =>
 
 /** A length in inches as a whole number and eighths, the way a field holds it. */
 function toEighths(inches: number): FieldState {
-  const eighths = Math.round(inches * 8);
-  const whole = Math.floor(eighths / 8);
-  return { text: String(whole), eighths: eighths - whole * 8 };
+  const { whole, eighths } = eighthsOf(inches);
+  return { text: String(whole), eighths };
 }
 
 type Read = { empty: true } | { bad: true } | { inches: number };
@@ -154,13 +154,21 @@ export function outcome(state: State, unit: Unit): Outcome {
   return state.kind === "outside" ? { answer, measured, face: f } : { answer, measured };
 }
 
-/** The state with `next` in a field, which drops the length a unit switch kept for it. */
-function setField({ exact, ...state }: State, field: Field, next: Partial<FieldState>): State {
+/**
+ * The state with `next` in a field, which drops the length a unit switch kept for it. A `next` that
+ * changes nothing, such as the lit eighth pressed again, is no edit: the state, kept length included,
+ * stays as it was.
+ * {@link openspec/specs/measure-frame/spec.md#requirement-switching-the-unit-converts-the-numbers-already-typed}
+ */
+function setField(state: State, field: Field, next: Partial<FieldState>): State {
+  const current = state.fields[field];
+  if (Object.entries(next).every(([k, v]) => current[k as keyof FieldState] === v)) return state;
+  const { exact, ...rest } = state;
   const left = Object.entries(exact ?? {}).filter(([f]) => f !== field);
   return {
-    ...state,
+    ...rest,
     ...(left.length ? { exact: Object.fromEntries(left) } : {}),
-    fields: { ...state.fields, [field]: { ...state.fields[field], ...next } },
+    fields: { ...state.fields, [field]: { ...current, ...next } },
   };
 }
 

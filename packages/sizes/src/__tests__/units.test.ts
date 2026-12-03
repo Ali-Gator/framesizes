@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { feetAndInches, inEighths, readLength, toCm, writeEighths, writeSize } from "../units";
+import {
+  eighthsOf,
+  feetAndInches,
+  inEighths,
+  readLength,
+  toCm,
+  writeEighths,
+  writeSize,
+} from "../units";
 
 describe("units", () => {
   /** {@link openspec/specs/size-engine/spec.md#scenario-common-sizes-in-centimetres} */
@@ -30,6 +38,18 @@ describe("units", () => {
 });
 
 describe("eighths of an inch", () => {
+  /** {@link openspec/specs/size-engine/spec.md#scenario-a-length-as-whole-inches-and-eighths} */
+  it("splits a length into whole inches and eighths, the way it is written", () => {
+    const lengths = [16.378, 8.9375, 0.0625, 10];
+    expect(lengths.map(eighthsOf)).toEqual([
+      { whole: 16, eighths: 3 },
+      { whole: 9, eighths: 0 },
+      { whole: 0, eighths: 1 },
+      { whole: 10, eighths: 0 },
+    ]);
+    expect(lengths.map(inEighths)).toEqual(["16⅜", "9", "⅛", "10"]);
+  });
+
   /** {@link openspec/specs/size-engine/spec.md#scenario-lengths-in-eighths} */
   it("writes a length to the nearest eighth", () => {
     expect([7.5, 0.25, 8.125, 1.25, 10, 8.04].map(inEighths)).toEqual([

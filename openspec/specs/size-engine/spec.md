@@ -18,6 +18,7 @@ function toCm(inches: number): number; // one decimal
 function toWholeCm(inches: number): number;
 function writeSize(size: Size, form: SizeForm): string;
 function feetAndInches(inches: number): string; // "5 ft 9 in"
+function eighthsOf(inches: number): { whole: number; eighths: number }; // nearest eighth: 16.378 → 16, 3
 function inEighths(inches: number): string; // nearest eighth: "7½", "¼", "10"
 function writeEighths(size: Size): string; // "7½ × 9½ in"
 function readLength(text: string): number | undefined; // "8", "8.125", "8,5", "3/4", "8 1/8", "8-1/8", "8⅛"

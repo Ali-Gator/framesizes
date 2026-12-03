@@ -229,4 +229,18 @@ describe("a unit switch keeps the typed length", () => {
     const o = outcome(cm, "cm");
     expect("answer" in o && o.answer).toMatchObject({ kind: "standard", frame: { id: "16x20" } });
   });
+
+  /** {@link openspec/specs/measure-frame/spec.md#scenario-pressing-the-lit-eighth-keeps-the-kept-length} */
+  it("keeps 41.6 × 50.8 cm custom when the lit ⅜ is pressed after a switch to in", () => {
+    const switched = run({ type: "enter" }, ...typed("41.6", "50.8"), {
+      type: "unit",
+      from: "cm",
+      to: "in",
+    });
+    expect(switched.fields.w).toEqual({ text: "16", eighths: 3 });
+    expect(outcome(switched, "in")).toMatchObject({ answer: { kind: "custom" } });
+    const pressed = reducer(switched, { type: "eighth", eighths: 3 });
+    expect(pressed.fields.w).toEqual({ text: "16", eighths: 3 });
+    expect(outcome(pressed, "in")).toMatchObject({ answer: { kind: "custom" } });
+  });
 });
