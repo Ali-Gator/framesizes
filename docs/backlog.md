@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-156**
+_Next id:_ **BL-162**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -27,11 +27,11 @@ when to add and when to fold items in.
 
 ## Tooling
 
-- **[BL-155] Time-zone-safe check date in the P1 test** — `poster-sizes.test.ts` compares
-  `new Date(POSTER_CHECK.date)` (UTC midnight) with `Date.now()`, so a recheck dated to local today
-  east of UTC fails the pre-commit gate until UTC catches up. Compare ISO date strings, as
-  `poster-board.test.ts` does (edits an existing test).
-  _Refs:_ `packages/sizes/src/__tests__/poster-sizes.test.ts` · _Status:_ open — t10-poster-board-engine review, 2026-12-02
+- **[BL-155] Time-zone-safe check dates in the P1 and catalog tests** — `poster-sizes.test.ts` compares
+  `new Date(POSTER_CHECK.date)` (UTC midnight) with `Date.now()`, and `frames.test.ts` does the same
+  with `CHECK.date`, so a recheck dated to local today east of UTC fails the gate until UTC catches up.
+  Compare ISO date strings, as `poster-board.test.ts` does (edits existing tests).
+  _Refs:_ `packages/sizes/src/__tests__/poster-sizes.test.ts`, `packages/sizes/src/__tests__/frames.test.ts` · _Status:_ open — t10-poster-board-engine review, 2026-12-02
 
 - **[BL-110] One eighths split in the size engine** — F4's `toEighths` in `state.ts` repeats the
   nearest-eighth rounding of `inEighths`; export the whole-and-eighths split from `units.ts` and use
@@ -88,17 +88,17 @@ when to add and when to fold items in.
   _Refs:_ `apps/web/src/app/opengraph-image.tsx` · _Status:_ deferred — the image becomes dynamic
 - **[BL-109] URL Inspection for F4** — after launch, check `/measure-picture-frame` in Search Console's
   URL Inspection: indexed, with its own canonical (guide, after launch).
-  _Refs:_ `apps/web/src/app/measure-picture-frame/page.tsx`, pre-publish checklist · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (backlog-8 triage, 2026-11-26)
+  _Refs:_ `apps/web/src/app/measure-picture-frame/page.tsx`, pre-publish checklist · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
 
 - **[BL-114] URL Inspection for F5** — after launch, check `/frame-mat-calculator` in Search Console's
   URL Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (backlog-8 triage, 2026-11-26)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
 - **[BL-125] URL Inspection for F6** — after launch, check `/poster-frame-sizes` in Search Console's
   URL Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (backlog-8 triage, 2026-11-26)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
 - **[BL-134] URL Inspection for F7** — after launch, check `/frame-mockup` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (backlog-8 triage, 2026-11-26)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
 - **[BL-153] Preview card for P1** — once `/poster-sizes` is deployed, paste `https://framesizes.app/poster-sizes`
   into a chat app or a preview tool and check the card shows the 18x24 and 24x36 posters at one scale (guide checklist 7).
   _Refs:_ `apps/web/src/app/poster-sizes/opengraph-image.tsx`, pre-publish checklist 7 · _Status:_ gated — the page's deploy (t9-poster-sizes, 2026-12-01)
@@ -107,7 +107,7 @@ when to add and when to fold items in.
   _Refs:_ `apps/web/src/lib/seo.ts` (`breadcrumbJsonLd`), pre-publish checklist 15 · _Status:_ gated — the page's deploy (t9-poster-sizes, 2026-12-01)
 - **[BL-152] URL Inspection for P1** — after launch, check `/poster-sizes` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (t9-poster-sizes, 2026-12-01)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
 - **[BL-157] Preview card for P2** — once `/poster-board-sizes` is deployed, paste `https://framesizes.app/poster-board-sizes`
   into a chat app or a preview tool and check the card shows the eight board outlines at one scale (guide checklist 7).
   _Refs:_ `apps/web/src/app/poster-board-sizes/opengraph-image.tsx`, pre-publish checklist 7 · _Status:_ gated — the page's deploy (t10-poster-board-sizes, 2026-12-03)
@@ -116,7 +116,7 @@ when to add and when to fold items in.
   _Refs:_ `apps/web/src/lib/seo.ts` (`breadcrumbJsonLd`), pre-publish checklist 15 · _Status:_ gated — the page's deploy (t10-poster-board-sizes, 2026-12-03)
 - **[BL-159] URL Inspection for P2** — after launch, check `/poster-board-sizes` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (t10-poster-board-sizes, 2026-12-03)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
 - **[BL-160] P2 title strip drawn 3½ in under a "4 in" label** — the drawing and the printout draw the
   strip from ½ in to 4 in (the spec's scenario and the canvas), while the readout and the print note say
   "Title strip 4 in". Someone measuring the 22x28 printout at 1:3 finds 3½ in. Owner's call: draw the
