@@ -8,7 +8,7 @@ export { CM_PER_INCH, feetAndInches, toCm, toWholeCm, writeSize } from "./units"
 /** {@link openspec/specs/size-engine/spec.md#requirement-inches-convert-to-centimetres-at-one-decimal} */
 export type { Size, SizeForm, Unit } from "./units";
 /** {@link openspec/specs/size-engine/spec.md#requirement-an-inch-length-is-written-to-the-nearest-eighth} */
-export { inEighths, writeEighths } from "./units";
+export { eighthsOf, inEighths, writeEighths } from "./units";
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-typed-length-is-read-with-fractions} */
 export { readLength } from "./units";
 

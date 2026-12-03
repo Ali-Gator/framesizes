@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-156**
+_Next id:_ **BL-165**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -27,16 +27,10 @@ when to add and when to fold items in.
 
 ## Tooling
 
-- **[BL-155] Time-zone-safe check date in the P1 test** — `poster-sizes.test.ts` compares
-  `new Date(POSTER_CHECK.date)` (UTC midnight) with `Date.now()`, so a recheck dated to local today
-  east of UTC fails the pre-commit gate until UTC catches up. Compare ISO date strings, as
-  `poster-board.test.ts` does (edits an existing test).
-  _Refs:_ `packages/sizes/src/__tests__/poster-sizes.test.ts` · _Status:_ open — t10-poster-board-engine review, 2026-12-02
-
-- **[BL-110] One eighths split in the size engine** — F4's `toEighths` in `state.ts` repeats the
-  nearest-eighth rounding of `inEighths`; export the whole-and-eighths split from `units.ts` and use
-  it in both, so a field and its written length can never round apart.
-  _Refs:_ `apps/web/src/components/measure-frame/state.ts`, `packages/sizes/src/units.ts` · _Status:_ open — t4-measure-picture-frame review, 2026-11-22
+- **[BL-162] One local-today helper for the check-date tests** — `frames.test.ts`, `poster-sizes.test.ts`
+  and `poster-board.test.ts` each build local today as `YYYY-MM-DD` with the same five lines. Move
+  them to one test helper (edits existing tests).
+  _Refs:_ `packages/sizes/src/__tests__/` · _Status:_ open — backlog-10 review, 2026-12-03
 
 - **[BL-75] One shared IndexedDB reader for the extension e2e** — `storedKeys`, `storedPrints` and the
   copies in `extension.spec.ts` and `extension-races.spec.ts` each open `gallery-wall` v1 with no
@@ -54,16 +48,6 @@ when to add and when to fold items in.
 
 ## Site
 
-- **[BL-150] F5 comparison table for the 11x14 and 16x20 cases** — replace each card's two prose
-  lines with a table comparing a pre-cut mat with a 2 in mat cut to order (frame, mat border, mat),
-  one-line conclusion above it; the diploma case stays. Approved canvas in CLAUDE.md "Design source".
-  Ask the owner before scoping the conclusion to "For both prints…".
-  _Refs:_ `openspec/specs/frame-mat-calculator/spec.md` (common-prints requirement), `apps/web/src/app/frame-mat-calculator/page.tsx` · _Status:_ open
-- **[BL-151] F3 8x10 / Letter / A4 table** — replaces the Letter and A4 cards in "How big is 8x10 next
-  to things you know"; the credit card becomes one sentence; adds that Letter does not fit an 8x10
-  frame and takes an 8.5x11 frame. The size label follows the in/cm switch. Approved canvas in
-  CLAUDE.md "Design source"; existing card tests likely change (owner's approval).
-  _Refs:_ `openspec/specs/actual-size/spec.md`, `apps/web/src/app/how-big-is-8x10/page.tsx` · _Status:_ open
 - **[BL-87] Write the company-page widget exemption into CLAUDE.md** — CLAUDE.md says every page
   carries its own widget; A1–A5 carry none by design (t26 proposal and design). Add the exemption
   to its Conventions so a later review does not flag it.
@@ -88,44 +72,27 @@ when to add and when to fold items in.
   _Refs:_ `apps/web/src/app/opengraph-image.tsx` · _Status:_ deferred — the image becomes dynamic
 - **[BL-109] URL Inspection for F4** — after launch, check `/measure-picture-frame` in Search Console's
   URL Inspection: indexed, with its own canonical (guide, after launch).
-  _Refs:_ `apps/web/src/app/measure-picture-frame/page.tsx`, pre-publish checklist · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (backlog-8 triage, 2026-11-26)
+  _Refs:_ `apps/web/src/app/measure-picture-frame/page.tsx`, pre-publish checklist · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
 
 - **[BL-114] URL Inspection for F5** — after launch, check `/frame-mat-calculator` in Search Console's
   URL Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (backlog-8 triage, 2026-11-26)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
 - **[BL-125] URL Inspection for F6** — after launch, check `/poster-frame-sizes` in Search Console's
   URL Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (backlog-8 triage, 2026-11-26)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
 - **[BL-134] URL Inspection for F7** — after launch, check `/frame-mockup` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (backlog-8 triage, 2026-11-26)
-- **[BL-153] Preview card for P1** — once `/poster-sizes` is deployed, paste `https://framesizes.app/poster-sizes`
-  into a chat app or a preview tool and check the card shows the 18x24 and 24x36 posters at one scale (guide checklist 7).
-  _Refs:_ `apps/web/src/app/poster-sizes/opengraph-image.tsx`, pre-publish checklist 7 · _Status:_ gated — the page's deploy (t9-poster-sizes, 2026-12-01)
-- **[BL-154] Rich Results Test for P1** — run the live P1 URL through the Rich Results Test and confirm
-  its `BreadcrumbList` validates (guide checklist 15).
-  _Refs:_ `apps/web/src/lib/seo.ts` (`breadcrumbJsonLd`), pre-publish checklist 15 · _Status:_ gated — the page's deploy (t9-poster-sizes, 2026-12-01)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
 - **[BL-152] URL Inspection for P1** — after launch, check `/poster-sizes` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (t9-poster-sizes, 2026-12-01)
-- **[BL-157] Preview card for P2** — once `/poster-board-sizes` is deployed, paste `https://framesizes.app/poster-board-sizes`
-  into a chat app or a preview tool and check the card shows the eight board outlines at one scale (guide checklist 7).
-  _Refs:_ `apps/web/src/app/poster-board-sizes/opengraph-image.tsx`, pre-publish checklist 7 · _Status:_ gated — the page's deploy (t10-poster-board-sizes, 2026-12-03)
-- **[BL-158] Rich Results Test for P2** — run the live P2 URL through the Rich Results Test and confirm
-  its `BreadcrumbList` (Home › Posters › Poster board sizes) validates (guide checklist 15).
-  _Refs:_ `apps/web/src/lib/seo.ts` (`breadcrumbJsonLd`), pre-publish checklist 15 · _Status:_ gated — the page's deploy (t10-poster-board-sizes, 2026-12-03)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
 - **[BL-159] URL Inspection for P2** — after launch, check `/poster-board-sizes` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (t10-poster-board-sizes, 2026-12-03)
-- **[BL-160] P2 title strip drawn 3½ in under a "4 in" label** — the drawing and the printout draw the
-  strip from ½ in to 4 in (the spec's scenario and the canvas), while the readout and the print note say
-  "Title strip 4 in". Someone measuring the 22x28 printout at 1:3 finds 3½ in. Owner's call: draw the
-  full 4 in band, or word the label as "top 4 in".
-  _Refs:_ `apps/web/src/components/poster-board-sizes/board-drawing.tsx` (`stripH`), `answer.ts` (`stripText`) · _Status:_ open — needs the owner's decision (t10 phase review, 2026-12-03)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
 - **[BL-161] P2 "Print layout" on Safari and iOS** — CI prints in Chromium only. On macOS Safari and an
   iPhone, press Print layout and check one Letter page with the board prints, then print from the browser's
   menu and check the whole page prints with its margins (the `afterprint` and print-media fallback).
-  _Refs:_ `apps/web/src/components/poster-board-sizes/poster-board-sizes.tsx` (`print`) · _Status:_ open — manual device check (t10 phase review, 2026-12-03)
+  _Refs:_ `apps/web/src/components/poster-board-sizes/poster-board-sizes.tsx` (`print`) · _Status:_ gated — a run on macOS Safari and an iPhone: Print layout, then the browser's own print (backlog-10 triage, 2026-12-03)
 - **[BL-135] F7 PNG download on an iPhone** — CI's Playwright runs Chromium only. On iOS Safari, save the
   whole wall and a close-up after an upload and check the PNG opens, is 2,400 px on its longer side and
   shows the artwork (an SVG room drawn into a canvas, then `toBlob`).
@@ -165,10 +132,6 @@ when to add and when to fold items in.
   unpinned: the tab opens `?pinned=0`; pin it and the page switches to usage mode within 2 s with
   `pinned` gone from the address. The published extension talks only to `https://framesizes.app/*`.
   _Refs:_ `openspec/changes/archive/2026-11-22-t24-go-live/tasks.md` (After deploy) · _Status:_ gated — a person installs 0.1.1 from the store in desktop Chrome, unpinned, then pins it (backlog-8 triage, 2026-11-26)
-- **[BL-101] Check G1's extension section on production** — with the extension installed, G1 reads
-  "You have it…" at the same height as with it disabled; on a 390 px touch phone it shows "Chrome on
-  phones doesn't run extensions…" and no "Add to Chrome".
-  _Refs:_ `apps/web/src/components/extension/` · _Status:_ gated — a person with the store extension in desktop Chrome, and a 390 px touch phone (backlog-8 triage, 2026-11-26)
 - **[BL-102] Check the install tab in Chrome's language** — upload 0.1.1
   (`pnpm --filter extension zip`); once the store passes it, a first install in Chrome set to
   Russian opens `/ru/…`, and in Filipino `/tl/…`.
@@ -217,26 +180,17 @@ when to add and when to fold items in.
 
 ## Widgets
 
-- **[BL-136] F5 reverse card can show a border smaller than the one typed** — the ⅟₁₆ in slack
-  (backlog-8, BL-120) lets the matched print be a hair bigger than the largest print, and the card
-  shows the border for that print: 20.3 × 25.4 cm with 4.5 cm names the 5x7 with "Mat border
-  4.4 cm all round". Decide whether the card shows the typed border or the matched print's.
-  _Refs:_ `packages/sizes/src/measure.ts` (`PRINT_SLACK`), `apps/web/src/components/frame-mat/answer.ts` · _Status:_ gated — product decision on which border the card shows (backlog-8 review, 2026-11-27)
-
-- **[BL-137] F5 swap with a carried cm size answers from rounded text** — after a reverse answer in
-  cm, `swap` writes the carried print as one-decimal cm and clears `exact`, so the next find can
-  name a different frame near the ⅜ in edge. Keep `carry.w`/`carry.h` in `exact` after the swap.
-  _Refs:_ `apps/web/src/components/frame-mat/state.ts` (`swap`) · _Status:_ open — BL-126 sibling, backlog-8 review, 2026-11-27
-
-- **[BL-138] F4 pressing the lit eighth drops the kept length** — `setField` clears `exact` even when
-  the value does not change, so pressing the already-lit ⅜ after a unit switch re-answers from
-  16.375 instead of 16.378. Keep `exact` when the new value equals the current one.
-  _Refs:_ `apps/web/src/components/measure-frame/state.ts` (`setField`, `eighth`) · _Status:_ open — backlog-8 review, 2026-11-27
-
-- **[BL-139] F5 hides "Print" in openings that have room for it** — the shared `.mt-open`
-  container query hides `.mt-art` below about 51 px, sized for F6's "Poster"; F5's "Print" needs
-  about 33 px, so a 35–51 px opening loses a label that would fit. Give F5 its own threshold.
-  _Refs:_ `apps/web/src/app/frame-mat-calculator/frame-mat.css` · _Status:_ open — polish, backlog-8 review, 2026-11-27
+- **[BL-163] F5 case tables: tie each cell to its row label** — each of Frame, Mat border and Mat is
+  a `<th scope="rowgroup">` label row above its value row, and VoiceOver may not read the label with
+  each cell. Give each label an `id` and point both cells at it with `headers`. F3's table has the
+  same unchecked phone layout: test both with VoiceOver.
+  _Refs:_ `apps/web/src/app/frame-mat-calculator/page.tsx` (common prints), `apps/web/src/app/how-big-is-8x10/page.tsx` · _Status:_ open — backlog-10 review, 2026-12-03
+- **[BL-164] One wide/phone text switch and one muted label class** — `.f3-wide`/`.f3-phone` and
+  `.f5-cmp-wide` repeat the same 48rem show/hide, and the uppercase muted label style is declared
+  again in `.f5-cmp caption`, `.f3-sheets-tag` and F3's phone row labels. Move both to
+  `globals.css`. Also: F5's "Print" cutoff is 36 px, but the e2e covers only 40–51 px openings; add
+  a 37–39 px case.
+  _Refs:_ `apps/web/src/app/frame-mat-calculator/frame-mat.css`, `apps/web/src/app/how-big-is-8x10/actual-size.css` · _Status:_ open — backlog-10 review, 2026-12-03
 
 - **[BL-128] E2e guard: no size-table cell spills into the next column** — F6's chart shipped with
   matted cells (up to 328 px in cm) in the shared 146 px `num` column, so text overlapped the next

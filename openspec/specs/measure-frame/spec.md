@@ -170,7 +170,7 @@ For "Outside, edge to edge" step 2 SHALL add a third field, "Moulding width", wi
 
 ### Requirement: Switching the unit converts the numbers already typed
 
-The wizard SHALL have an in/cm toggle that sets the same unit as the site header's toggle. Switching SHALL convert every field: inches to centimetres at one decimal, centimetres to inches at the nearest eighth. Until the visitor edits a converted field, the answer SHALL use the length the field held before the switch, so a switch alone never changes the answer.
+The wizard SHALL have an in/cm toggle that sets the same unit as the site header's toggle. Switching SHALL convert every field: inches to centimetres at one decimal, centimetres to inches at the nearest eighth. Until the visitor edits a converted field, the answer SHALL use the length the field held before the switch, so a switch alone never changes the answer. Setting a field to the value it already shows, such as pressing the eighth that is already lit, SHALL NOT count as an edit.
 
 #### Scenario: Inches to centimetres and back
 
@@ -186,6 +186,11 @@ The wizard SHALL have an in/cm toggle that sets the same unit as the site header
 
 - **WHEN** the inside measurement is 16⅜ × 20 in, which names the 16x20 frame, and the visitor switches to cm
 - **THEN** Width reads 41.6 cm and the answer still names the 16x20 frame
+
+#### Scenario: Pressing the lit eighth keeps the kept length
+
+- **WHEN** the inside measurement is 41.6 × 50.8 cm, which names no standard frame, the visitor switches to in, and then presses the lit ⅜ for Width
+- **THEN** Width reads 16⅜ in after the switch and after the press, and the answer still names no standard frame, not the 16x20
 
 ### Requirement: A phone shows one step per screen
 

@@ -190,8 +190,8 @@ export function drawingLabel(b: Board): string {
 }
 export const foldedLabel = (b: Board) => `${boardName(b)} folded, drawn to scale`;
 
-/** The title strip's height and where it runs. */
-export const stripText = (unit: Unit) => len(LAYOUT_DEFAULTS.title, unit);
+/** The top band kept for the title, inside which the strip is drawn. */
+export const stripText = (unit: Unit) => `Top ${len(LAYOUT_DEFAULTS.title, unit)}`;
 export const stripNote = (b: Board) =>
   tri(b) ? "Across the top of the centre panel" : "Across the top of the board";
 
@@ -240,7 +240,7 @@ export function printText(b: Board) {
     marks: { in: ["0", `${n} in`, `${2 * n} in`], cm: ["0", `${2 * n} cm`, `${4 * n} cm`] },
     grid: both(
       (u) =>
-        `Pages ${writeSize(sheet, u)} · ${len(gap, u)} gaps and edges · title strip ${len(title, u)}`,
+        `Pages ${writeSize(sheet, u)} · ${len(gap, u)} gaps and edges · title in the top ${len(title, u)}`,
     ),
     caption: both(
       (u) =>

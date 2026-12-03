@@ -145,7 +145,7 @@ test.describe("printing", () => {
     await expect(preview).toContainText("1 cm on this page = 5 cm on the board");
     await expect(preview.locator(".pb-bar.u-cm .pb-tk")).toHaveText(["0", "10 cm", "20 cm"]);
     await expect(preview.locator(".pb-pn.u-cm")).toHaveText(
-      "Pages 21.6 × 27.9 cm · 1.3 cm gaps and edges · title strip 10.2 cm",
+      "Pages 21.6 × 27.9 cm · 1.3 cm gaps and edges · title in the top 10.2 cm",
     );
     await expect(preview.locator("figcaption .u-cm")).toHaveText(
       "Sideways Letter page at 1:5. The board prints 24.4 × 18.3 cm inside the 1.3 cm margin.",

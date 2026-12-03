@@ -379,3 +379,49 @@ test.describe("at 1280", () => {
     }
   });
 });
+
+/** {@link openspec/specs/poster-board-sizes/spec.md#scenario-no-4-in-title-strip} */
+test("the copy keeps the top 4 in for the title, never a 4 in title strip", async ({ page }) => {
+  const response = await page.request.get(PATH);
+  expect(response.status()).toBe(200);
+  const copy = await page.evaluate(
+    async (html) => {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const main = doc.querySelector("main");
+      /** The text one unit's visitor reads: the other unit's spans removed. */
+      const read = (el: Element | null | undefined, hide: string) => {
+        const c = el?.cloneNode(true) as Element | undefined;
+        c?.querySelectorAll(hide).forEach((n) => n.remove());
+        return c?.textContent?.replace(/\s+/g, " ").trim() ?? "";
+      };
+      const both = (el: Element | null | undefined) => ({
+        in: read(el, ".u-cm"),
+        cm: read(el, ".u-in"),
+      });
+      const chart = [...(main?.querySelectorAll("h2") ?? [])]
+        .find((h) => h.textContent?.trim() === "Poster board sizes chart")
+        ?.closest("section");
+      const answer = (q: string) =>
+        [...(main?.querySelectorAll("details") ?? [])]
+          .find((d) => d.querySelector("summary h3")?.textContent?.trim() === q)
+          ?.querySelector(".fs-faq-a");
+      return {
+        main: both(main),
+        sentences: [
+          chart?.querySelector("p"),
+          answer("How big is half a poster board?"),
+          answer("How many pages fit on a tri-fold board?"),
+        ].map(both),
+      };
+    },
+    await response.text(),
+  );
+  expect(copy.main.in).not.toContain("4 in title strip");
+  expect(copy.main.cm).not.toContain("10.2 cm title strip");
+  expect(copy.sentences).toHaveLength(3);
+  for (const s of copy.sentences) {
+    expect(s.in).toContain("the top 4 in");
+    expect(s.in).toContain("for the title");
+    expect(s.cm).toContain("the top 10.2 cm");
+  }
+});

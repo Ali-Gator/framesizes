@@ -30,8 +30,8 @@ describe("PrintSheet", () => {
     ]);
     expect(texts(doc, ".pb-bar.u-in .pb-tk")).toEqual(["0", "5 in", "10 in"]);
     expect(texts(doc, ".pb-pn")).toEqual([
-      "Pages 8.5 × 11 in · ½ in gaps and edges · title strip 4 in",
-      "Pages 21.6 × 27.9 cm · 1.3 cm gaps and edges · title strip 10.2 cm",
+      "Pages 8.5 × 11 in · ½ in gaps and edges · title in the top 4 in",
+      "Pages 21.6 × 27.9 cm · 1.3 cm gaps and edges · title in the top 10.2 cm",
     ]);
     expect(doc.querySelectorAll(".pb-page")).toHaveLength(12);
     expect(doc.querySelectorAll(".pb-fold")).toHaveLength(2);

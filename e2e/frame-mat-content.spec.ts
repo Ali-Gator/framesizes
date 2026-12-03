@@ -68,13 +68,35 @@ async function serverHtml(page: Page) {
       formulaCm: cms(formula),
       tableTitle: text(main?.querySelector("caption .fs-table-title")),
       rows: Object.fromEntries(
-        [...(main?.querySelectorAll("tbody tr") ?? [])].map((tr) => [
+        [...(formula?.querySelectorAll("tbody tr") ?? [])].map((tr) => [
           text(tr.children[0]),
           [...tr.children].slice(1).map(inches),
         ]),
       ),
       underTable: text(formula?.querySelector(".fs-table-wrap ~ p")),
       cases: [...(cases?.querySelectorAll("article") ?? [])].map(inches),
+      caseLine: inches(cases?.querySelector("h2 ~ p")),
+      /** Each case's comparison table, as an inch visitor on a computer reads it. */
+      caseTables: [...(cases?.querySelectorAll("article") ?? [])].map((article) => {
+        const table = article.querySelector("table");
+        /** A cell as its main line and, if it has one, its muted sub-line. */
+        const cell = (td: Element) => {
+          const sub = td.querySelector(".f5-cmp-sub");
+          const copy = td.cloneNode(true) as Element;
+          copy.querySelector(".f5-cmp-sub")?.remove();
+          return sub ? [inches(copy), inches(sub)] : [inches(copy)];
+        };
+        return {
+          caption: text(table?.querySelector("caption")),
+          columns: [...(table?.querySelectorAll("thead th") ?? [])].map((th) => inches(th)),
+          rows: Object.fromEntries(
+            [...(table?.querySelectorAll("tbody") ?? [])].map((group) => [
+              text(group.querySelector("th")),
+              [...group.querySelectorAll("td")].map(cell),
+            ]),
+          ),
+        };
+      }),
       page: text(main),
       questions: [...(faq?.querySelectorAll("details") ?? [])].map((d) => ({
         q: text(d.querySelector("summary h3")),
@@ -178,12 +200,53 @@ test("the mat board sizes table", async ({ page }) => {
   expect(underTable).toContain("Usually sold without a mat: 4x6, 8.5x11, 20x30 and 27x40 frames.");
 });
 
+/** {@link openspec/specs/frame-mat-calculator/spec.md#scenario-the-sections-line} */
+test("the common prints section's line", async ({ page }) => {
+  const { caseLine } = await serverHtml(page);
+  expect(caseLine).toBe(
+    "A pre-cut mat comes with a standard frame. A 2 in mat cut to order needs a custom one.",
+  );
+});
+
+const COLUMNS = ["Pre-cut mat", "Mat cut to order, 2 in"];
+
 /** {@link openspec/specs/frame-mat-calculator/spec.md#scenario-an-11x14-print} */
 test("the 11x14 case", async ({ page }) => {
-  const { cases } = await serverHtml(page);
+  const { cases, caseTables } = await serverHtml(page);
   expect(cases[0]).toContain("16x20 frame");
-  expect(cases[0]).toContain("2¾ in at the sides, 3¼ in at the top and bottom");
-  expect(cases[0]).toContain("14½ × 17½ in, between 12x16 and 16x20");
+  expect(caseTables[0]).toEqual({
+    caption: "11x14 print: two ways to mat it",
+    columns: COLUMNS,
+    rows: {
+      Frame: [
+        ["16x20", "Standard size"],
+        ["14½ × 17½ in", "Custom, between 12x16 and 16x20"],
+      ],
+      "Mat border": [["2¾ in at the sides, 3¼ in at the top and bottom"], ["2 in all round"]],
+      Mat: [["Sold with the frame"], ["Cut to order"]],
+    },
+  });
+});
+
+/** {@link openspec/specs/frame-mat-calculator/spec.md#scenario-a-16x20-print} */
+test("the 16x20 case", async ({ page }) => {
+  const { cases, caseTables } = await serverHtml(page);
+  expect(cases[1]).toContain("18x24 or 20x24 frame");
+  expect(caseTables[1]).toEqual({
+    caption: "16x20 print: two ways to mat it",
+    columns: COLUMNS,
+    rows: {
+      Frame: [
+        ["18x24 or 20x24", "Standard sizes"],
+        ["19½ × 23½ in", "Custom, between 16x20 and 20x24"],
+      ],
+      "Mat border": [
+        ["18x24: 1¼ in at the sides, 2¼ in at the top and bottom. 20x24: 2¼ in all round"],
+        ["2 in all round"],
+      ],
+      Mat: [["Sold with the frame"], ["Cut to order"]],
+    },
+  });
 });
 
 /** {@link openspec/specs/frame-mat-calculator/spec.md#scenario-a-diploma} */
@@ -282,5 +345,30 @@ test.describe("on a small phone", () => {
       expect(box).not.toBeNull();
       expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(740);
     }
+  });
+});
+
+test.describe("on a 390 px phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  /** {@link openspec/specs/frame-mat-calculator/spec.md#scenario-the-tables-on-a-phone} */
+  test('both case tables fit and read "Cut to order, 2 in"', async ({ page }) => {
+    await page.goto(PATH);
+    const tables = page
+      .locator("section", {
+        has: page.getByRole("heading", { name: "Frame sizes for common prints", level: 2 }),
+      })
+      .locator("table");
+    await expect(tables).toHaveCount(2);
+    for (const table of await tables.all()) {
+      await expect(table.locator("thead th").nth(1)).toHaveText("Cut to order, 2 in", {
+        useInnerText: true,
+      });
+      const right = await table.evaluate((t) => t.getBoundingClientRect().right);
+      expect(right).toBeLessThanOrEqual(390);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      390,
+    );
   });
 });

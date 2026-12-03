@@ -295,6 +295,14 @@ group("a reverse answer", () => {
     const a = say("frame", "10", "15", "0.7", "cm");
     expect(JSON.stringify(a)).not.toContain("A 4x6 print fits.");
   });
+
+  /** {@link openspec/specs/frame-mat-calculator/spec.md#scenario-a-print-a-hair-bigger-shows-its-own-mats-border} */
+  it("shows the 5x7 mat's own 4.4 cm border for a 20.3 × 25.4 cm frame with 4.5 cm typed", () => {
+    const a = say("frame", "20.3", "25.4", "4.5", "cm");
+    expect(a.head).toBe("A 5x7 print fits.");
+    expect(a.cards[0]?.rows[0]?.border).toBe("Mat border 4.4 cm all round.");
+    expect(a.cards[0]?.text).toBe("An 8x10 frame is sold with this mat pre-cut.");
+  });
 });
 
 group("the drawing", () => {

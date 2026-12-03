@@ -342,6 +342,10 @@ export default function FrameMatCalculator() {
 
       {/* {@link openspec/specs/frame-mat-calculator/spec.md#requirement-the-common-prints-section-answers-three-frame-questions} */}
       <Section title="Frame sizes for common prints">
+        <p className="f5-cases-line">
+          A pre-cut mat comes with a standard frame. A <L inches={MAT_WIDTH} /> mat cut to order
+          needs a custom one.
+        </p>
         <div className="f5-cases">
           {[
             { print: P11, a: CASE_11 },
@@ -351,6 +355,43 @@ export default function FrameMatCalculator() {
             const frames = a.preCut;
             if (frames.length < 1 || frames.length > 2)
               throw new Error(`${pid}: expected one or two pre-cut frames`);
+            const two = frames.length === 2;
+            const groups: [string, ReactNode, ReactNode][] = [
+              [
+                "Frame",
+                <>
+                  <span className="f5-cmp-main">
+                    {frames.map((f, i) => (
+                      <span key={f.id}>
+                        {i > 0 && " or "}
+                        <span className="font-mono">{f.id}</span>
+                      </span>
+                    ))}
+                  </span>
+                  <span className="f5-cmp-sub">Standard size{two && "s"}</span>
+                </>,
+                <>
+                  <span className="f5-cmp-main">
+                    <S size={a.frame} />
+                  </span>
+                  <span className="f5-cmp-sub">Custom, between {between(a)}</span>
+                </>,
+              ],
+              [
+                "Mat border",
+                frames.map((f, i) => (
+                  <span key={f.id}>
+                    {i > 0 && ". "}
+                    {two && `${f.id}: `}
+                    <Borders frame={f} print={print} />
+                  </span>
+                )),
+                <>
+                  <L inches={MAT_WIDTH} /> all round
+                </>,
+              ],
+              ["Mat", "Sold with the frame", "Cut to order"],
+            ];
             return (
               <article key={pid} className="f5-case">
                 <h3 className="f5-case-t">
@@ -359,20 +400,31 @@ export default function FrameMatCalculator() {
                 <span className="f5-case-v font-mono">
                   {frames.map((f) => f.id).join(" or ")} frame
                 </span>
-                <p>
-                  {frames.length === 1 ? "It is" : "Both are"} sold with a pre-cut mat for {pid}.
-                  {frames.map((f) => (
-                    <span key={f.id}>
-                      {" "}
-                      {frames.length === 1 ? "The border is" : `The ${f.id} gives`}{" "}
-                      <Borders frame={f} print={print} />.
-                    </span>
+                <table className="f5-cmp">
+                  <caption>{pid} print: two ways to mat it</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Pre-cut mat</th>
+                      <th scope="col">
+                        <span className="f5-cmp-wide">Mat </span>
+                        <span className="f5-cmp-cut">cut</span> to order, <L inches={MAT_WIDTH} />
+                      </th>
+                    </tr>
+                  </thead>
+                  {groups.map(([label, pre, cut]) => (
+                    <tbody key={label}>
+                      <tr className="f5-cmp-k">
+                        <th scope="rowgroup" colSpan={2}>
+                          {label}
+                        </th>
+                      </tr>
+                      <tr>
+                        <td>{pre}</td>
+                        <td>{cut}</td>
+                      </tr>
+                    </tbody>
                   ))}
-                </p>
-                <p className="f5-case-m">
-                  With a <L inches={MAT_WIDTH} /> mat cut to order: <S size={a.frame} />, between{" "}
-                  {between(a)}.
-                </p>
+                </table>
               </article>
             );
           })}

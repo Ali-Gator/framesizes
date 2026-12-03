@@ -2,6 +2,7 @@ import {
   ACTUAL_SIZES,
   CHECK_OBJECTS,
   CM_PER_INCH,
+  findFrame,
   oneDecimal,
   writeActual,
 } from "@framesizes/sizes";
@@ -61,32 +62,69 @@ const A4_SHEET = { w: CHECK_OBJECTS.a4.short, h: CHECK_OBJECTS.a4.long };
 const CARD = { w: CHECK_OBJECTS.card.long, h: CHECK_OBJECTS.card.short };
 const CARDS = Math.round(AREA / (CARD.w * CARD.h));
 
-const THINGS = [
-  {
-    name: "Letter sheet",
-    size: LETTER,
-    text: (
-      <>
-        An 8x10 is <Len inches={LETTER.w - EIGHT_TEN.w} /> narrower and{" "}
-        <Len inches={LETTER.h - EIGHT_TEN.h} /> shorter than printer paper.
-      </>
+/** A catalog frame's id, or a throw if the catalog lost it. */
+const frameId = (id: string) => {
+  const found = findFrame(id);
+  if (!found) throw new Error(`no catalog frame ${id}`);
+  return found.id;
+};
+
+/** A size's numbers, with its unit dropped on a phone, where the row label names the unit. */
+const Bare = ({ text }: { text: string }) => {
+  const cut = text.lastIndexOf(" ");
+  return (
+    <>
+      {text.slice(0, cut)}
+      <span className="f3-wide">{text.slice(cut)}</span>
+    </>
+  );
+};
+
+/** How much longer a sheet's edge is than 8x10's. */
+const Longer = ({ inches, word }: { inches: number; word: string }) =>
+  // Under half a tenth reads as 0.0 in or 0.0 cm, so it is the same edge.
+  Math.abs(inches) < 0.05 / 2.54 ? (
+    "Same"
+  ) : (
+    <>
+      <Len inches={inches} /> {word}
+    </>
+  );
+
+/**
+ * 8x10, a Letter sheet and an A4 sheet side by side, 8x10 highlighted.
+ * {@link openspec/specs/actual-size/spec.md#requirement-8x10-is-compared-with-letter-and-a4-paper-in-one-table}
+ */
+const SHEETS = [
+  { name: "8x10", wide: "", size: EIGHT_TEN, frame: frameId("8x10") },
+  { name: "Letter", wide: " sheet", size: LETTER, frame: frameId("8.5x11") },
+  { name: "A4", wide: " sheet", size: A4_SHEET, frame: A4.id },
+].map((s) => ({ ...s, cur: s.size === EIGHT_TEN }));
+
+const SHEET_ROWS: [ReactNode, (s: (typeof SHEETS)[number]) => ReactNode][] = [
+  [
+    <>
+      Size
+      <span className="f3-phone">
+        , <U in="inches" cm="centimetres" />
+      </span>
+    </>,
+    ({ size }) => (
+      <span className="font-mono">
+        <U
+          in={<Bare text={writeActual(size, "in")} />}
+          cm={<Bare text={writeActual(size, "cm")} />}
+        />
+      </span>
     ),
-  },
-  {
-    name: "A4 sheet",
-    size: A4_SHEET,
-    text: (
-      <>
-        A little wider than an 8x10 and <Len inches={A4_SHEET.h - EIGHT_TEN.h} /> longer, so an A4
-        print does not fit an 8x10 frame.
-      </>
-    ),
-  },
-  {
-    name: "Credit card",
-    size: CARD,
-    text: <>About {CARDS} cards laid flat cover one 8x10.</>,
-  },
+  ],
+  ["Width next to 8x10", ({ size }) => <Longer inches={size.w - EIGHT_TEN.w} word="wider" />],
+  ["Height next to 8x10", ({ size }) => <Longer inches={size.h - EIGHT_TEN.h} word="longer" />],
+  [
+    "Fits an 8x10 frame",
+    ({ size }) => (size.w <= EIGHT_TEN.w && size.h <= EIGHT_TEN.h ? "Yes" : "No"),
+  ],
+  ["Frame it takes", ({ frame }) => <span className="font-mono">{frame}</span>],
 ];
 
 /** The drawing's scale, px per inch, and its shared bottom-left corner. */
@@ -240,17 +278,60 @@ export default function HowBigIs8x10() {
       </Section>
 
       <Section title="How big is 8x10 next to things you know">
-        <div className="f3-things">
-          {THINGS.map((t) => (
-            <div key={t.name} className="f3-thing">
-              <span className="label text-ink-muted">{t.name}</span>
-              <span className="f3-thing-v">
-                <Both {...t.size} />
+        <p className="f3-sheets-line">
+          Letter and A4 paper are both bigger than 8x10 each way, so neither fits an 8x10 frame.
+        </p>
+        <div className="f3-sheets-box">
+          <table className="f3-sheets" role="table" aria-labelledby="f3-sheets-title">
+            <caption className="fs-table-cap">
+              <span className="fs-table-cap-in">
+                <span className="fs-table-title" id="f3-sheets-title">
+                  8x10 next to Letter and A4 paper
+                </span>
+                <span className="f3-sheets-tag f3-wide" aria-hidden="true">
+                  Sheet sizes
+                </span>
               </span>
-              <p>{t.text}</p>
-            </div>
-          ))}
+            </caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <td role="cell" className="f3-sheets-corner" />
+                {SHEETS.map((s) => (
+                  <th
+                    key={s.name}
+                    scope="col"
+                    role="columnheader"
+                    className={s.cur ? "is-cur" : undefined}
+                  >
+                    {s.name}
+                    {s.wide && <span className="f3-wide">{s.wide}</span>}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {SHEET_ROWS.map(([label, cell], i) => (
+                <tr key={i} role="row">
+                  <th scope="row" role="rowheader">
+                    {label}
+                  </th>
+                  {SHEETS.map((s) => (
+                    <td key={s.name} role="cell" className={s.cur ? "is-cur" : undefined}>
+                      {cell(s)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+        <p className="max-w-prose">
+          A credit card is{" "}
+          <span className="font-mono">
+            <Both {...CARD} />
+          </span>
+          . About {CARDS} cards laid flat cover one 8x10.
+        </p>
       </Section>
 
       <Section title="8x10 picture frame sizes compared">

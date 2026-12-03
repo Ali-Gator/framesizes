@@ -491,9 +491,16 @@
   font-weight: 600;
   color: var(--on-tape);
 }
-/* No room for "Poster" (about 46px) or its 16px line: drop the label, as F1 does. */
-@container (max-width: 51px) or (max-height: 17px) {
+/* No room for the label or its 16px line: drop it, as F1 does. "Print" measures 30px in the
+   self-hosted Schibsted Grotesk; the 36px cutoff leaves 6px for a fallback sans before the font
+   swaps in. F6's "Poster" (about 41px) keeps 51px. */
+@container (max-width: 36px) or (max-height: 17px) {
   .mt-art {
+    display: none;
+  }
+}
+@container (max-width: 51px) {
+  .pf .mt-art {
     display: none;
   }
 }
@@ -610,4 +617,78 @@
   color: var(--ink-muted);
   font-size: 14px;
   line-height: 20px;
+}
+.f5-cases-line {
+  margin: 0;
+  max-width: 680px;
+  font-weight: 600;
+}
+
+/* A common print's two ways to mat it: pre-cut (tinted) and cut to order, a label row per group */
+.f5-cmp {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+  line-height: 20px;
+}
+.f5-cmp caption,
+.f5-cmp-k th {
+  text-align: left;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.f5-cmp caption {
+  padding-bottom: 6px;
+}
+.f5-cmp th,
+.f5-cmp td {
+  text-align: left;
+  vertical-align: top;
+  padding: 2px 8px 10px;
+}
+.f5-cmp thead th {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  font-weight: 700;
+  border-bottom: 1.5px solid var(--line-strong);
+}
+.f5-cmp thead th:first-child,
+.f5-cmp td:first-child {
+  background: var(--tape-soft);
+}
+.f5-cmp .f5-cmp-k th {
+  padding-top: 10px;
+}
+.f5-cmp tbody + tbody .f5-cmp-k th {
+  border-top: 1px solid var(--line);
+}
+.f5-cmp-sub {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-muted);
+}
+/* One text for crawlers ("Mat cut to order"); a phone drops "Mat " and capitalises "cut". */
+@media (width < 48rem) {
+  .f5-cmp-wide {
+    display: none;
+  }
+  .f5-cmp-cut {
+    display: inline-block;
+  }
+  .f5-cmp-cut::first-letter {
+    text-transform: uppercase;
+  }
+}
+@media (width >= 48rem) {
+  .f5-cmp th,
+  .f5-cmp td {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
 }

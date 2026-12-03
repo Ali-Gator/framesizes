@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { describe as say } from "../answer";
 import { type Action, type From, INITIAL, outcome, reducer, type State } from "../state";
 
 type Unit = "in" | "cm";
@@ -19,6 +20,11 @@ const answer = (s: State, unit: Unit = "in") => {
   const o = outcome(s, unit);
   if (!("answer" in o)) throw new Error(JSON.stringify(o.errors));
   return o.answer;
+};
+const head = (s: State, unit: Unit) => {
+  const o = outcome(s, unit);
+  if (!("answer" in o)) throw new Error(JSON.stringify(o.errors));
+  return say(o, s.from, unit).head;
 };
 
 describe("the initial state", () => {
@@ -87,6 +93,24 @@ describe("Reverse", () => {
   it("writes the carried size in centimetres", () => {
     const s = run([{ type: "swap", carry: { w: 11.5, h: 13.5 }, unit: "cm" }], typed("", ""));
     expect([s.fields.w, s.fields.h]).toEqual(["29.2", "34.3"]);
+  });
+
+  /** {@link openspec/specs/frame-mat-calculator/spec.md#scenario-reverse-keeps-the-carried-size-exact} */
+  it("answers from the carried print, not the rounded text, in cm", () => {
+    const start = typed("27.9", "34.6", "5", "frame");
+    const back = run([{ type: "swap", carry: answer(start, "cm").print, unit: "cm" }], start);
+    expect([back.fields.w, back.fields.h]).toEqual(["19.2", "25.9"]);
+    expect(head(back, "cm")).toContain("Not a standard size.");
+    expect(head(back, "cm")).not.toBe("Use an 11x14 frame.");
+  });
+
+  /** {@link openspec/specs/frame-mat-calculator/spec.md#scenario-reverse-keeps-the-carried-size-exact} */
+  it("answers from the carried print, not the rounded text, in inches", () => {
+    const start = typed("11.38", "14", "2", "frame");
+    const back = run([{ type: "swap", carry: answer(start).print, unit: "in" }], start);
+    expect([back.fields.w, back.fields.h]).toEqual(["7⅞", "10½"]);
+    expect(head(back, "in")).toContain("Not a standard size.");
+    expect(head(back, "in")).not.toBe("Use an 11x14 frame.");
   });
 });
 

@@ -24,7 +24,7 @@ async function serverHtml(page: Page) {
     const h1 = main?.querySelector("h1");
     let answer = h1?.nextElementSibling;
     while (answer && answer.tagName !== "P") answer = answer.nextElementSibling;
-    const table = main?.querySelector("table");
+    const table = section("8x10 picture frame sizes compared")?.querySelector("table");
     const crumbs = doc.querySelector('nav[aria-label="Breadcrumb"]');
     return {
       title: doc.title,
@@ -105,6 +105,91 @@ test("the comparison table lists the seven sizes by area", async ({ page }) => {
   ]);
 });
 
+const THINGS = "How big is 8x10 next to things you know";
+
+/**
+ * The section "How big is 8x10 next to things you know" in the server HTML, as a visitor reads it
+ * on a computer in `unit`: the other unit's text and the phone-only words dropped.
+ */
+async function sheetSection(page: Page, unit: "in" | "cm") {
+  const response = await page.request.get(PATH);
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  return page.evaluate(
+    ({ html, unit, title }) => {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const section = [...doc.querySelectorAll("main h2")]
+        .find((h) => h.textContent?.replace(/\s+/g, " ").trim() === title)
+        ?.closest("section");
+      const read = (el: Element | null | undefined) => {
+        const copy = el?.cloneNode(true) as Element | undefined;
+        copy
+          ?.querySelectorAll(`${unit === "in" ? ".u-cm" : ".u-in"}, .f3-phone`)
+          .forEach((n) => n.remove());
+        return copy?.textContent?.replace(/\s+/g, " ").trim();
+      };
+      const paragraphs = [...(section?.querySelectorAll(":scope > p") ?? [])];
+      const table = section?.querySelector("table");
+      return {
+        line: read(paragraphs[0]),
+        under: read(paragraphs.at(-1)),
+        paragraphs: paragraphs.length,
+        caption: read(table?.querySelector("caption .fs-table-title")),
+        columns: [...(table?.querySelectorAll("thead th") ?? [])].map(read),
+        rows: Object.fromEntries(
+          [...(table?.querySelectorAll("tbody tr") ?? [])].map((tr) => [
+            read(tr.querySelector("th")),
+            [...tr.querySelectorAll("td")].map(read),
+          ]),
+        ),
+      };
+    },
+    { html, unit, title: THINGS },
+  );
+}
+
+const SHEET_LINE =
+  "Letter and A4 paper are both bigger than 8x10 each way, so neither fits an 8x10 frame.";
+const SHEET_COLUMNS = ["8x10", "Letter sheet", "A4 sheet"];
+
+/** {@link openspec/specs/actual-size/spec.md#scenario-the-sheet-table-in-the-server-html} */
+test("8x10 next to Letter and A4 paper, in one table", async ({ page }) => {
+  const sheet = await sheetSection(page, "in");
+  expect(sheet).toEqual({
+    line: SHEET_LINE,
+    under: "A credit card is 3.4 × 2.1 in. About 11 cards laid flat cover one 8x10.",
+    paragraphs: 2,
+    caption: "8x10 next to Letter and A4 paper",
+    columns: SHEET_COLUMNS,
+    rows: {
+      Size: ["8 × 10 in", "8.5 × 11 in", "8.3 × 11.7 in"],
+      "Width next to 8x10": ["Same", "0.5 in wider", "0.3 in wider"],
+      "Height next to 8x10": ["Same", "1 in longer", "1.7 in longer"],
+      "Fits an 8x10 frame": ["Yes", "No", "No"],
+      "Frame it takes": ["8x10", "8.5x11", "A4"],
+    },
+  });
+});
+
+/** {@link openspec/specs/actual-size/spec.md#scenario-the-sheet-table-in-centimetres} */
+test("the Letter and A4 table in centimetres", async ({ page }) => {
+  const sheet = await sheetSection(page, "cm");
+  expect(sheet).toEqual({
+    line: SHEET_LINE,
+    under: "A credit card is 8.6 × 5.4 cm. About 11 cards laid flat cover one 8x10.",
+    paragraphs: 2,
+    caption: "8x10 next to Letter and A4 paper",
+    columns: SHEET_COLUMNS,
+    rows: {
+      Size: ["20.3 × 25.4 cm", "21.6 × 27.9 cm", "21.0 × 29.7 cm"],
+      "Width next to 8x10": ["Same", "1.3 cm wider", "0.7 cm wider"],
+      "Height next to 8x10": ["Same", "2.5 cm longer", "4.3 cm longer"],
+      "Fits an 8x10 frame": ["Yes", "No", "No"],
+      "Frame it takes": ["8x10", "8.5x11", "A4"],
+    },
+  });
+});
+
 /** {@link openspec/specs/actual-size/spec.md#scenario-no-affiliate-links} */
 test("no affiliate links", async ({ page }) => {
   const { sponsored, headings } = await serverHtml(page);
@@ -176,4 +261,26 @@ test.describe("on a small phone", () => {
       expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(740);
     }
   });
+});
+
+test.describe("on a 390 px phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  for (const unit of ["in", "cm"] as const) {
+    /** {@link openspec/specs/actual-size/spec.md#requirement-8x10-is-compared-with-letter-and-a4-paper-in-one-table} */
+    test(`the Letter and A4 table fits with no sideways scroll, in ${unit}`, async ({ page }) => {
+      await page.addInitScript((u) => localStorage.setItem("unit", u), unit);
+      await page.goto(PATH);
+      await expect(page.locator("html")).toHaveAttribute("data-unit", unit);
+      const table = page
+        .locator("section", { has: page.getByRole("heading", { name: THINGS, level: 2 }) })
+        .locator("table");
+      await expect(table).toHaveCount(1);
+      const right = await table.evaluate((t) => t.getBoundingClientRect().right);
+      expect(right).toBeLessThanOrEqual(390);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        390,
+      );
+    });
+  }
 });
