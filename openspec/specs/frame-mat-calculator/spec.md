@@ -25,7 +25,7 @@ interface State {
   from: From;
   fields: Record<Field, string>; // as typed, in the visitor's unit
   submitted: boolean; // find pressed: errors show, the answer follows every edit
-  exact?: Partial<Record<Field, number>>; // inches kept by a unit switch until the field changes
+  exact?: Partial<Record<Field, number>>; // inches kept by a unit switch or a Reverse carry until the field changes
 }
 type Action =
   | { type: "type"; field: Field; text: string }
@@ -96,9 +96,9 @@ One render serves both layouts: below 48rem one column in DOM order (fields, but
 
 ## Edge Cases
 
-- From a frame, a standard print up to ⅟₁₆ in bigger than the largest print still fits, so its card can show a border up to ⅟₃₂ in narrower than the one typed (BL-136).
+- From a frame, a standard print up to ⅟₁₆ in bigger than the largest print still fits, so its card can show a border up to ⅟₃₂ in narrower than the one typed.
 - Reverse after an answer carries the exact frame or print, not the matched standard, so Reverse twice returns the numbers typed.
-- Switching in to cm and back rewrites the text rounded (cm to one decimal, in to the nearest eighth), but the answer keeps the typed length (`exact`) until the field is edited, a chip is pressed, Reverse or Start over.
+- Switching in to cm and back rewrites the text rounded (cm to one decimal, in to the nearest eighth), but the answer keeps the typed length (`exact`) until the field is edited, a chip is pressed or Start over.
 - An empty or unreadable field is left as it is on a unit switch; "-10" reads as "above 0", "abc" as "Use a number".
 - An 8.5x11 print with a 1½ in border gives a custom 11 × 13½ in frame (a uniform border cannot reach 14 in); with 1⅝ in it matches the 11x14.
 

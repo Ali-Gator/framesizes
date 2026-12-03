@@ -27,7 +27,10 @@ export interface State {
   fields: Record<Field, string>;
   /** The find button was pressed: errors show, and the answer follows every edit. */
   submitted: boolean;
-  /** A field's length in inches as a unit switch read it, kept until the field changes. */
+  /**
+   * A field's length in inches as a unit switch read it or Reverse carried it, kept until the
+   * field changes.
+   */
   exact?: Partial<Record<Field, number>>;
 }
 
@@ -152,13 +155,14 @@ export function reducer(state: State, action: Action): State {
     case "swap": {
       const from = state.from === "print" ? "frame" : "print";
       const { carry, unit } = action;
-      return carry
-        ? {
-            ...forget(state, ["w", "h"]),
-            from,
-            fields: { ...state.fields, w: write(carry.w, unit), h: write(carry.h, unit) },
-          }
-        : { ...state, from };
+      if (!carry) return { ...state, from };
+      // The carry is kept exact: the field text is rounded, the answer must not be.
+      return {
+        ...state,
+        from,
+        fields: { ...state.fields, w: write(carry.w, unit), h: write(carry.h, unit) },
+        exact: { ...state.exact, w: carry.w, h: carry.h },
+      };
     }
     case "find":
       return { ...state, submitted: true };
