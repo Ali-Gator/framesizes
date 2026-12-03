@@ -25,7 +25,7 @@
 - [x] 2.13 BL-110 — `packages/sizes/src/units.ts` (`eighthsOf`, used by `inEighths`), `packages/sizes/src/index.ts` export, `apps/web/src/components/measure-frame/state.ts` `toEighths` built on it; add `eighthsOf` to the permanent `size-engine` Public Interface. Done when 2.12 passes and every existing units and F4 test passes unedited
 - [x] 2.14 BL-151 — approved test edit (Decision 4): `e2e/actual-size-content.spec.ts` `serverHtml` (`:27`) reads the table in the section "8x10 picture frame sizes compared" ({@link openspec/specs/actual-size/spec.md#scenario-the-table-in-the-server-html}). New tests: the 8x10 / Letter / A4 table, its line and the credit-card sentence in inches ({@link openspec/specs/actual-size/spec.md#scenario-the-sheet-table-in-the-server-html}) and in cm ({@link openspec/specs/actual-size/spec.md#scenario-the-sheet-table-in-centimetres}), and the table fits 390 px. Verify they fail
 - [x] 2.15 BL-151 — `apps/web/src/app/how-big-is-8x10/page.tsx:59-90, 242-254`, `actual-size.css` (drop `.f3-thing*`, add the table): from the approved canvas (F3 desktop / phone boards); run `humanizer:humanizer` over the new text. Done when 2.14 passes
-- [ ] 2.16 BL-155 — approved test edits (Decision 5): `packages/sizes/src/__tests__/poster-sizes.test.ts:183` and `frames.test.ts:200` compare the check date as `YYYY-MM-DD` strings with local today, as `poster-board.test.ts:146-150` does. Done when both pass
+- [x] 2.16 BL-155 — approved test edits (Decision 5): `packages/sizes/src/__tests__/poster-sizes.test.ts:183` and `frames.test.ts:200` compare the check date as `YYYY-MM-DD` strings with local today, as `poster-board.test.ts:146-150` does. Done when both pass
 
 ## 3. Verify, delete, review, archive, ship
 

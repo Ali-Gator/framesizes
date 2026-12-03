@@ -197,7 +197,11 @@ describe("check record", () => {
   /** {@link openspec/specs/size-engine/spec.md#scenario-the-check-record} */
   it("holds a past date and a named source with a URL", () => {
     expect(CHECK.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(new Date(`${CHECK.date}T00:00:00Z`).getTime()).toBeLessThanOrEqual(Date.now());
+    const today = new Date();
+    const local = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
+      .map((n) => String(n).padStart(2, "0"))
+      .join("-");
+    expect(CHECK.date <= local).toBe(true);
     expect(CHECK.sources.length).toBeGreaterThan(0);
     for (const source of CHECK.sources) {
       expect(source.name).not.toBe("");
