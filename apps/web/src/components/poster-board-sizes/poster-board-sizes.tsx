@@ -56,14 +56,21 @@ export function PosterBoardSizes() {
     style.textContent = PAGE_RULE;
     document.head.append(style);
     root.setAttribute(PRINTING, "");
+    // Browsers that fire `afterprint` late or never still leave print media, so either ends it.
+    const media = window.matchMedia?.("print");
+    const left = (e: MediaQueryListEvent) => {
+      if (!e.matches) done();
+    };
     const done = () => {
       root.removeAttribute(PRINTING);
       style.remove();
       window.removeEventListener("afterprint", done);
+      media?.removeEventListener("change", left);
       cleanup.current = undefined;
     };
     cleanup.current = done;
     window.addEventListener("afterprint", done);
+    media?.addEventListener("change", left);
     window.print();
   }
 

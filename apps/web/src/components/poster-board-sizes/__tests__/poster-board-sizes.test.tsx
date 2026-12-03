@@ -201,4 +201,20 @@ describe("Print layout", () => {
       [...document.head.querySelectorAll("style")].some((s) => s.textContent?.includes("@page")),
     ).toBe(false);
   });
+
+  /** {@link openspec/specs/poster-board-sizes/spec.md#scenario-printing-again} */
+  it("ends the print when the browser leaves print media without an afterprint", () => {
+    let onChange: ((e: { matches: boolean }) => void) | undefined;
+    vi.spyOn(window, "print").mockImplementation(() => undefined);
+    window.matchMedia = vi.fn(() => ({
+      addEventListener: (_: string, f: (e: { matches: boolean }) => void) => (onChange = f),
+      removeEventListener: () => (onChange = undefined),
+    })) as unknown as typeof window.matchMedia;
+    mount();
+    act(() => printButton()?.click());
+    expect(document.documentElement.hasAttribute("data-print-layout")).toBe(true);
+    act(() => onChange?.({ matches: false }));
+    expect(document.documentElement.hasAttribute("data-print-layout")).toBe(false);
+    expect(onChange).toBeUndefined();
+  });
 });

@@ -79,6 +79,19 @@ function px(b: Board) {
   return `${p.w} × ${p.h}`;
 }
 const count = (id: string) => layout(B(id)).count;
+const perPanel = (id: string) =>
+  layout(B(id))
+    .panels.map((p) => p.sheets.length)
+    .join(" ");
+// The copy pairs boards and words the tri-fold panels; fail the build if the engine stops matching it.
+if (
+  count("16x20") !== count("14x22") ||
+  count("20x30") !== count("22x28") ||
+  perPanel("48x36") !== "3 6 3" ||
+  perPanel("40x28") !== "2 4 2"
+) {
+  throw new Error("P2 copy no longer matches the layout engine's page counts");
+}
 // The panel widths some brands use for the standard tri-fold (the engine change's verification.md).
 const BRAND_PANELS = [12.75, 22.5, 12.75];
 
