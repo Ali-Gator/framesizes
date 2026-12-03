@@ -188,12 +188,12 @@ The widget SHALL draw the picked board to fit its box at one scale: the board, a
 
 ### Requirement: The readout describes the picked board
 
-Under "Your board" the widget SHALL show the board's name, size (tri-folds marked "open"), use line, and the facts Panels, Folded, Letter pages, Title strip and Print, each from the engine. A tri-fold SHALL also show a small drawing of it folded with one sentence. The readout SHALL be announced politely when the board changes.
+Under "Your board" the widget SHALL show the board's name, size (tri-folds marked "open"), use line, and the facts Panels, Folded, Letter pages, Title strip and Print, each from the engine. The Title strip fact SHALL name the top band kept for the title as "Top" and its height, since the strip is drawn inside that band. A tri-fold SHALL also show a small drawing of it folded with one sentence. The readout SHALL be announced politely when the board changes.
 
 #### Scenario: A flat board's readout
 
 - **WHEN** 22x28 is picked
-- **THEN** the readout reads "22x28 poster board", "22 × 28 in", "The standard poster board for school and event posters", Panels "One flat panel", Folded "Does not fold", Letter pages "4 upright" with "Two rows of two", Title strip "4 in" with "Across the top of the board", and Print "1:3" with "Upright Letter page"
+- **THEN** the readout reads "22x28 poster board", "22 × 28 in", "The standard poster board for school and event posters", Panels "One flat panel", Folded "Does not fold", Letter pages "4 upright" with "Two rows of two", Title strip "Top 4 in" with "Across the top of the board", and Print "1:3" with "Upright Letter page"
 
 #### Scenario: A tri-fold's readout
 
@@ -217,7 +217,7 @@ Every length in the widget, its drawing and its printout SHALL follow the header
 #### Scenario: Centimetres
 
 - **WHEN** the site's unit is cm and 48x36 is picked
-- **THEN** the readout reads "121.9 × 91.4 cm open", Panels "30.5 · 61 · 30.5 cm", Folded "61 × 91.4 cm", Title strip "10.2 cm", the drawing's labels read "121.9 cm", "91.4 cm" and "30.5 cm", "61 cm", "30.5 cm", the caption reads "Drawn to scale. Letter pages are 21.6 × 27.9 cm, 1.3 cm apart and 1.3 cm from every edge and fold line.", and the chips, "3 · 6 · 3 = 12" and "1:5" are unchanged
+- **THEN** the readout reads "121.9 × 91.4 cm open", Panels "30.5 · 61 · 30.5 cm", Folded "61 × 91.4 cm", Title strip "Top 10.2 cm", the drawing's labels read "121.9 cm", "91.4 cm" and "30.5 cm", "61 cm", "30.5 cm", the caption reads "Drawn to scale. Letter pages are 21.6 × 27.9 cm, 1.3 cm apart and 1.3 cm from every edge and fold line.", and the chips, "3 · 6 · 3 = 12" and "1:5" are unchanged
 
 ### Requirement: The layout prints on one Letter page
 
@@ -226,7 +226,7 @@ A "Print layout" button SHALL show a print preview under the widget and open the
 #### Scenario: The 48x36 tri-fold printout
 
 - **WHEN** 48x36 is picked and the visitor presses "Print layout"
-- **THEN** the print preview shows a sideways Letter page with "framesizes.app · 48x36 tri-fold board, open", "1 in on this page = 5 in on the board", a scale bar marked "0", "5 in" and "10 in", the note "Pages 8.5 × 11 in · ½ in gaps and edges · title strip 4 in", and the caption "Sideways Letter page at 1:5. The board prints 9.6 × 7.2 in inside the ½ in margin."; the print dialog is opened once
+- **THEN** the print preview shows a sideways Letter page with "framesizes.app · 48x36 tri-fold board, open", "1 in on this page = 5 in on the board", a scale bar marked "0", "5 in" and "10 in", the note "Pages 8.5 × 11 in · ½ in gaps and edges · title in the top 4 in", and the caption "Sideways Letter page at 1:5. The board prints 9.6 × 7.2 in inside the ½ in margin."; the print dialog is opened once
 
 #### Scenario: The 22x28 printout
 
@@ -236,7 +236,7 @@ A "Print layout" button SHALL show a print preview under the widget and open the
 #### Scenario: The printout in centimetres
 
 - **WHEN** the site's unit is cm, 48x36 is picked and the visitor presses "Print layout"
-- **THEN** the preview reads "1 cm on this page = 5 cm on the board", the scale bar is marked "0", "10 cm" and "20 cm", the note reads "Pages 21.6 × 27.9 cm · 1.3 cm gaps and edges · title strip 10.2 cm", and the caption ends "The board prints 24.4 × 18.3 cm inside the 1.3 cm margin."
+- **THEN** the preview reads "1 cm on this page = 5 cm on the board", the scale bar is marked "0", "10 cm" and "20 cm", the note reads "Pages 21.6 × 27.9 cm · 1.3 cm gaps and edges · title in the top 10.2 cm", and the caption ends "The board prints 24.4 × 18.3 cm inside the 1.3 cm margin."
 
 #### Scenario: Only the Letter page prints
 
@@ -350,3 +350,12 @@ The page SHALL take its title, `h1`, description and content date from its site 
 
 - **WHEN** `/poster-board-sizes` is requested
 - **THEN** the header's "Posters" link points to `/poster-sizes` and carries `aria-current="page"`
+
+### Requirement: The page copy keeps the top 4 in for the title
+
+Where the page's copy places Letter pages under the title, it SHALL say the pages sit below the top 4 in (10.2 cm) kept for the title, never that the title strip is 4 in.
+
+#### Scenario: No "4 in title strip"
+
+- **WHEN** `/poster-board-sizes` is requested
+- **THEN** the server HTML holds no "4 in title strip" and no "10.2 cm title strip", and the chart's intro and the answers to "How big is half a poster board?" and "How many pages fit on a tri-fold board?" place the pages below "the top 4 in" ("the top 10.2 cm"), kept for the title
