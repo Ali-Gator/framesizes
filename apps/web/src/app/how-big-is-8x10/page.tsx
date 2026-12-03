@@ -82,7 +82,8 @@ const Bare = ({ text }: { text: string }) => {
 
 /** How much longer a sheet's edge is than 8x10's. */
 const Longer = ({ inches, word }: { inches: number; word: string }) =>
-  inches === 0 ? (
+  // Under half a tenth reads as 0.0 in or 0.0 cm, so it is the same edge.
+  Math.abs(inches) < 0.05 / 2.54 ? (
     "Same"
   ) : (
     <>
@@ -281,16 +282,20 @@ export default function HowBigIs8x10() {
           Letter and A4 paper are both bigger than 8x10 each way, so neither fits an 8x10 frame.
         </p>
         <div className="f3-sheets-box">
-          <table className="f3-sheets" role="table">
+          <table className="f3-sheets" role="table" aria-labelledby="f3-sheets-title">
             <caption className="fs-table-cap">
               <span className="fs-table-cap-in">
-                <span className="fs-table-title">8x10 next to Letter and A4 paper</span>
-                <span className="f3-sheets-tag f3-wide">Sheet sizes</span>
+                <span className="fs-table-title" id="f3-sheets-title">
+                  8x10 next to Letter and A4 paper
+                </span>
+                <span className="f3-sheets-tag f3-wide" aria-hidden="true">
+                  Sheet sizes
+                </span>
               </span>
             </caption>
-            <thead>
+            <thead role="rowgroup">
               <tr role="row">
-                <td className="f3-sheets-corner" />
+                <td role="cell" className="f3-sheets-corner" />
                 {SHEETS.map((s) => (
                   <th
                     key={s.name}
@@ -304,7 +309,7 @@ export default function HowBigIs8x10() {
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {SHEET_ROWS.map(([label, cell], i) => (
                 <tr key={i} role="row">
                   <th scope="row" role="rowheader">

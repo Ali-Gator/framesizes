@@ -491,8 +491,9 @@
   font-weight: 600;
   color: var(--on-tape);
 }
-/* No room for the label or its 16px line: drop it, as F1 does. "Print" measures 30px on macOS;
-   the 36px cutoff leaves 6px for Linux's wider sans. F6's "Poster" (about 46px) keeps 51px. */
+/* No room for the label or its 16px line: drop it, as F1 does. "Print" measures 30px in the
+   self-hosted Schibsted Grotesk; the 36px cutoff leaves 6px for a fallback sans before the font
+   swaps in. F6's "Poster" (about 41px) keeps 51px. */
 @container (max-width: 36px) or (max-height: 17px) {
   .mt-art {
     display: none;
@@ -672,15 +673,16 @@
   line-height: 18px;
   color: var(--ink-muted);
 }
-.f5-cmp-phone {
-  display: none;
-}
+/* One text for crawlers ("Mat cut to order"); a phone drops "Mat " and capitalises "cut". */
 @media (width < 48rem) {
   .f5-cmp-wide {
     display: none;
   }
-  .f5-cmp-phone {
-    display: inline;
+  .f5-cmp-cut {
+    display: inline-block;
+  }
+  .f5-cmp-cut::first-letter {
+    text-transform: uppercase;
   }
 }
 @media (width >= 48rem) {

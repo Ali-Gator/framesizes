@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-162**
+_Next id:_ **BL-165**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -26,6 +26,11 @@ and defects or gaps found along the way that are worth fixing later. CLAUDE.md (
 when to add and when to fold items in.
 
 ## Tooling
+
+- **[BL-162] One local-today helper for the check-date tests** — `frames.test.ts`, `poster-sizes.test.ts`
+  and `poster-board.test.ts` each build local today as `YYYY-MM-DD` with the same five lines. Move
+  them to one test helper (edits existing tests).
+  _Refs:_ `packages/sizes/src/__tests__/` · _Status:_ open — backlog-10 review, 2026-12-03
 
 - **[BL-75] One shared IndexedDB reader for the extension e2e** — `storedKeys`, `storedPrints` and the
   copies in `extension.spec.ts` and `extension-races.spec.ts` each open `gallery-wall` v1 with no
@@ -174,6 +179,18 @@ when to add and when to fold items in.
   _Refs:_ `apps/web/src/app/[locale]/extensions/gallery-wall-layout-generator/opengraph-image.tsx` · _Status:_ deferred — whole-site translation
 
 ## Widgets
+
+- **[BL-163] F5 case tables: tie each cell to its row label** — each of Frame, Mat border and Mat is
+  a `<th scope="rowgroup">` label row above its value row, and VoiceOver may not read the label with
+  each cell. Give each label an `id` and point both cells at it with `headers`. F3's table has the
+  same unchecked phone layout: test both with VoiceOver.
+  _Refs:_ `apps/web/src/app/frame-mat-calculator/page.tsx` (common prints), `apps/web/src/app/how-big-is-8x10/page.tsx` · _Status:_ open — backlog-10 review, 2026-12-03
+- **[BL-164] One wide/phone text switch and one muted label class** — `.f3-wide`/`.f3-phone` and
+  `.f5-cmp-wide` repeat the same 48rem show/hide, and the uppercase muted label style is declared
+  again in `.f5-cmp caption`, `.f3-sheets-tag` and F3's phone row labels. Move both to
+  `globals.css`. Also: F5's "Print" cutoff is 36 px, but the e2e covers only 40–51 px openings; add
+  a 37–39 px case.
+  _Refs:_ `apps/web/src/app/frame-mat-calculator/frame-mat.css`, `apps/web/src/app/how-big-is-8x10/actual-size.css` · _Status:_ open — backlog-10 review, 2026-12-03
 
 - **[BL-128] E2e guard: no size-table cell spills into the next column** — F6's chart shipped with
   matted cells (up to 328 px in cm) in the shared 146 px `num` column, so text overlapped the next

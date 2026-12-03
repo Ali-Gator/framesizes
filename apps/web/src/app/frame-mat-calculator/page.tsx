@@ -406,8 +406,8 @@ export default function FrameMatCalculator() {
                     <tr>
                       <th scope="col">Pre-cut mat</th>
                       <th scope="col">
-                        <span className="f5-cmp-wide">Mat cut</span>
-                        <span className="f5-cmp-phone">Cut</span> to order, <L inches={MAT_WIDTH} />
+                        <span className="f5-cmp-wide">Mat </span>
+                        <span className="f5-cmp-cut">cut</span> to order, <L inches={MAT_WIDTH} />
                       </th>
                     </tr>
                   </thead>

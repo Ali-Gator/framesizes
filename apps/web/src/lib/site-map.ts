@@ -77,7 +77,7 @@ const PAGE_LIST = [
       h1: "How Big Is 8x10?",
       description:
         "An 8x10 is 8 by 10 inches (20.3 x 25.4 cm). See it at actual size on your screen, then compare it with 11x14, 16x20, A4 and A3 frames.",
-      lastModified: "2026-11-21",
+      lastModified: "2026-12-03",
     },
   },
   {
@@ -107,7 +107,7 @@ const PAGE_LIST = [
       h1: "Frame and Mat Size Calculator",
       description:
         "Enter your print size and mat width to get the frame size and mat opening. Works in reverse too: start from a frame and find the print that fits.",
-      lastModified: "2026-11-29",
+      lastModified: "2026-12-03",
     },
   },
   {

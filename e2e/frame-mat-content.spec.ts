@@ -79,11 +79,6 @@ async function serverHtml(page: Page) {
       /** Each case's comparison table, as an inch visitor on a computer reads it. */
       caseTables: [...(cases?.querySelectorAll("article") ?? [])].map((article) => {
         const table = article.querySelector("table");
-        const wide = (el: Element | null | undefined) => {
-          const copy = el?.cloneNode(true) as Element | undefined;
-          copy?.querySelectorAll(".f5-cmp-phone").forEach((n) => n.remove());
-          return inches(copy);
-        };
         /** A cell as its main line and, if it has one, its muted sub-line. */
         const cell = (td: Element) => {
           const sub = td.querySelector(".f5-cmp-sub");
@@ -93,7 +88,7 @@ async function serverHtml(page: Page) {
         };
         return {
           caption: text(table?.querySelector("caption")),
-          columns: [...(table?.querySelectorAll("thead th") ?? [])].map(wide),
+          columns: [...(table?.querySelectorAll("thead th") ?? [])].map((th) => inches(th)),
           rows: Object.fromEntries(
             [...(table?.querySelectorAll("tbody") ?? [])].map((group) => [
               text(group.querySelector("th")),

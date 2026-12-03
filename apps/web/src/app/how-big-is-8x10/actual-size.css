@@ -593,9 +593,17 @@
   display: none;
 }
 @media (width < 48rem) {
-  .f3-wide,
-  .f3-sheets-corner {
+  .f3-wide {
     display: none;
+  }
+  /* Out of sight but kept in the table, so each row's cells stay under their own headers. */
+  .f3-sheets-corner {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .f3-phone {
     display: inline;

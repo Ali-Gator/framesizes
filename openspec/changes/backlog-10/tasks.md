@@ -31,5 +31,5 @@
 
 - [x] 3.1 pnpm fix, pnpm test
 - [x] 3.2 delete shipped bullets BL-160, BL-136, BL-137, BL-139, BL-150, BL-138, BL-110, BL-151, BL-155 and the passed checks BL-153, BL-154, BL-157, BL-158, BL-101 from docs/backlog.md
-- [ ] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
-- [ ] 3.4 archive (/opsx:archive flow, no Tracker); then check the permanent specs' Public Interface and Edge Cases edits from 2.2, 2.3, 2.5 and 2.13 survived; preflight, push, PR, auto-merge
+- [x] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
+- [x] 3.4 archive (/opsx:archive flow, no Tracker); then check the permanent specs' Public Interface and Edge Cases edits from 2.2, 2.3, 2.5 and 2.13 survived; preflight, push, PR, auto-merge
