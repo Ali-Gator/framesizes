@@ -110,7 +110,7 @@ The page's chart, cards, how-to steps and questions read the engine at build tim
 
 - A flat board has one panel and no fold; its readout says "One flat panel" and "Does not fold", the chart "One" and "—".
 - Tri-folds are named width first everywhere (48x36, 40x28); one sentence says stores list 36 x 48.
-- The title strip is drawn from ½ in to 4 in under a "4 in" label (BL-160).
+- The title strip is drawn from ½ in to 4 in, inside the top 4 in that the readout and the printout name.
 - The printer copy is portrait even for a landscape layout, so one `@page` rule serves every board.
 - Printing twice keeps one printer copy and one `@page` rule: each press cleans up the last one first.
 

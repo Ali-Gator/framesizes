@@ -86,7 +86,7 @@ describe("the widget in the server HTML", () => {
     );
     expect(factParts(server, "Panels")).toEqual(["One flat panel", ""]);
     expect(factParts(server, "Folded")).toEqual(["Does not fold", ""]);
-    expect(factParts(server, "Title strip")).toEqual(["4 in", "Across the top of the board"]);
+    expect(factParts(server, "Title strip")).toEqual(["Top 4 in", "Across the top of the board"]);
     expect(factParts(server, "Print")).toEqual(["1:3", "Upright Letter page"]);
     expect(server.querySelector(".pb-folded")).toBeNull();
     expect(unitText(server.querySelector(".pb-print p"))).toBe(
@@ -144,7 +144,10 @@ describe("picking", () => {
       "3 · 6 · 3 = 12",
       "Upright on the side panels, sideways in the centre",
     ]);
-    expect(factParts(doc(), "Title strip")).toEqual(["4 in", "Across the top of the centre panel"]);
+    expect(factParts(doc(), "Title strip")).toEqual([
+      "Top 4 in",
+      "Across the top of the centre panel",
+    ]);
     expect(factParts(doc(), "Print")).toEqual(["1:5", "Sideways Letter page"]);
     expect(doc().querySelector(".pb-folded svg")?.getAttribute("aria-label")).toBe(
       "48x36 tri-fold board folded, drawn to scale",

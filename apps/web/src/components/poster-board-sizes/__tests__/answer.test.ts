@@ -193,7 +193,7 @@ describe("readout", () => {
       folded: { in: "Does not fold", cm: "Does not fold" },
       pages: "4 upright",
       pagesNote: "Two rows of two",
-      strip: { in: "4 in", cm: "10.2 cm" },
+      strip: { in: "Top 4 in", cm: "Top 10.2 cm" },
       stripNote: "Across the top of the board",
       print: "1:3",
       printNote: "Upright Letter page",
@@ -202,6 +202,7 @@ describe("readout", () => {
   });
 
   /** {@link openspec/specs/poster-board-sizes/spec.md#scenario-a-tri-folds-readout} */
+  /** {@link openspec/specs/poster-board-sizes/spec.md#scenario-centimetres} */
   it("describes 48x36 in both units", () => {
     expect(readout(B("48x36"))).toMatchObject({
       name: "48x36 tri-fold board",
@@ -211,7 +212,7 @@ describe("readout", () => {
       folded: { in: "24 × 36 in", cm: "61 × 91.4 cm" },
       pages: "3 · 6 · 3 = 12",
       pagesNote: "Upright on the side panels, sideways in the centre",
-      strip: { in: "4 in", cm: "10.2 cm" },
+      strip: { in: "Top 4 in", cm: "Top 10.2 cm" },
       stripNote: "Across the top of the centre panel",
       print: "1:5",
       printNote: "Sideways Letter page",
@@ -249,7 +250,7 @@ describe("print", () => {
     expect(p.title).toBe("framesizes.app · 48x36 tri-fold board, open");
     expect(p.header.in).toBe("1 in on this page = 5 in on the board");
     expect(p.marks.in).toEqual(["0", "5 in", "10 in"]);
-    expect(p.grid.in).toBe("Pages 8.5 × 11 in · ½ in gaps and edges · title strip 4 in");
+    expect(p.grid.in).toBe("Pages 8.5 × 11 in · ½ in gaps and edges · title in the top 4 in");
     expect(p.caption.in).toBe(
       "Sideways Letter page at 1:5. The board prints 9.6 × 7.2 in inside the ½ in margin.",
     );
@@ -264,7 +265,9 @@ describe("print", () => {
     );
     expect(p.header.cm).toBe("1 cm on this page = 5 cm on the board");
     expect(p.marks.cm).toEqual(["0", "10 cm", "20 cm"]);
-    expect(p.grid.cm).toBe("Pages 21.6 × 27.9 cm · 1.3 cm gaps and edges · title strip 10.2 cm");
+    expect(p.grid.cm).toBe(
+      "Pages 21.6 × 27.9 cm · 1.3 cm gaps and edges · title in the top 10.2 cm",
+    );
     expect(p.caption.cm).toBe(
       "Sideways Letter page at 1:5. The board prints 24.4 × 18.3 cm inside the 1.3 cm margin.",
     );

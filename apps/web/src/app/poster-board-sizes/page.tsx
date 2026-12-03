@@ -202,7 +202,7 @@ const QUESTIONS = [
     a: (
       <p>
         Half poster board is 14x22, <Sz s={HALF} />. That is a 22x28 sheet cut in half. One Letter
-        page fits on it under a <Len inches={STRIP} /> title strip.
+        page fits on it, below the top <Len inches={STRIP} /> kept for the title.
       </p>
     ),
   },
@@ -222,9 +222,9 @@ const QUESTIONS = [
     a: (
       <p>
         A 48x36 tri-fold holds {count("48x36")} Letter pages with <Len inches={GAP} /> gaps: three
-        on each side panel and six turned sideways in the centre, under a <Len inches={STRIP} />{" "}
-        title strip. A 40x28 tri-fold holds {count("40x28")}: two on each side and four in the
-        centre.
+        on each side panel and six turned sideways in the centre, all below the top{" "}
+        <Len inches={STRIP} /> kept for the title. A 40x28 tri-fold holds {count("40x28")}: two on
+        each side and four in the centre.
       </p>
     ),
   },
@@ -266,7 +266,7 @@ export default function PosterBoardSizesPage() {
         <p className="max-w-prose">
           The table lists every board on this page, flat boards first. A tri-fold is measured open,
           width first. Letter pages count the 8.5x11 sheets that fit with <Len inches={GAP} />{" "}
-          between them, under a <Len inches={STRIP} /> title strip.
+          between them, below the top <Len inches={STRIP} /> kept for the title.
         </p>
         <div className="pb-chart">
           <SizeTable
