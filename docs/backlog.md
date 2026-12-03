@@ -108,6 +108,24 @@ when to add and when to fold items in.
 - **[BL-152] URL Inspection for P1** — after launch, check `/poster-sizes` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
   _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (t9-poster-sizes, 2026-12-01)
+- **[BL-157] Preview card for P2** — once `/poster-board-sizes` is deployed, paste `https://framesizes.app/poster-board-sizes`
+  into a chat app or a preview tool and check the card shows the eight board outlines at one scale (guide checklist 7).
+  _Refs:_ `apps/web/src/app/poster-board-sizes/opengraph-image.tsx`, pre-publish checklist 7 · _Status:_ gated — the page's deploy (t10-poster-board-sizes, 2026-12-03)
+- **[BL-158] Rich Results Test for P2** — run the live P2 URL through the Rich Results Test and confirm
+  its `BreadcrumbList` (Home › Posters › Poster board sizes) validates (guide checklist 15).
+  _Refs:_ `apps/web/src/lib/seo.ts` (`breadcrumbJsonLd`), pre-publish checklist 15 · _Status:_ gated — the page's deploy (t10-poster-board-sizes, 2026-12-03)
+- **[BL-159] URL Inspection for P2** — after launch, check `/poster-board-sizes` in Search Console's URL
+  Inspection: indexed, and Google chose the page's own canonical.
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — the owner runs URL Inspection in Search Console once Google has crawled the page (t10-poster-board-sizes, 2026-12-03)
+- **[BL-160] P2 title strip drawn 3½ in under a "4 in" label** — the drawing and the printout draw the
+  strip from ½ in to 4 in (the spec's scenario and the canvas), while the readout and the print note say
+  "Title strip 4 in". Someone measuring the 22x28 printout at 1:3 finds 3½ in. Owner's call: draw the
+  full 4 in band, or word the label as "top 4 in".
+  _Refs:_ `apps/web/src/components/poster-board-sizes/board-drawing.tsx` (`stripH`), `answer.ts` (`stripText`) · _Status:_ open — needs the owner's decision (t10 phase review, 2026-12-03)
+- **[BL-161] P2 "Print layout" on Safari and iOS** — CI prints in Chromium only. On macOS Safari and an
+  iPhone, press Print layout and check one Letter page with the board prints, then print from the browser's
+  menu and check the whole page prints with its margins (the `afterprint` and print-media fallback).
+  _Refs:_ `apps/web/src/components/poster-board-sizes/poster-board-sizes.tsx` (`print`) · _Status:_ open — manual device check (t10 phase review, 2026-12-03)
 - **[BL-135] F7 PNG download on an iPhone** — CI's Playwright runs Chromium only. On iOS Safari, save the
   whole wall and a close-up after an upload and check the PNG opens, is 2,400 px on its longer side and
   shows the artwork (an SVG room drawn into a canvas, then `toBlob`).
@@ -224,7 +242,8 @@ when to add and when to fold items in.
   matted cells (up to 328 px in cm) in the shared 146 px `num` column, so text overlapped the next
   column and the table scrolled sideways at 1280. Add a scenario and one e2e that checks every
   `.fs-table` cell's `scrollWidth <= clientWidth` on each live page in both units at 1280. P1
-  (`/poster-sizes`) has its own scenario and e2e (t9-poster-sizes); the other pages still need it.
+  (`/poster-sizes`, t9-poster-sizes) and P2 (`/poster-board-sizes`, t10-poster-board-sizes) have their own
+  scenario and e2e; the other pages still need it.
   _Refs:_ `apps/web/src/app/poster-frame-sizes/poster-frames.css`, `apps/web/src/components/ui/size-table.tsx` · _Status:_ open — F6 chart fix, 2026-11-24
 
 - **[BL-98] F3 chips a small screen cannot use** — on a 7 in tablet in the phone layout (Fire 7,

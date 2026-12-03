@@ -137,14 +137,14 @@ test("robots.txt allows everything and names the sitemap", async ({ request }) =
   expect(body).toContain("Sitemap: https://framesizes.app/sitemap.xml");
 });
 
-/** {@link openspec/specs/seo-base/spec.md#scenario-the-live-tools-with-f3-f4-f5-f6-f7-p1-and-the-company-pages} */
-test("sitemap.xml lists the home page, F2, F3, F4, F5, F6, F7, P1, G1, X1 with its translations and the company pages", async ({
+/** {@link openspec/specs/seo-base/spec.md#scenario-the-live-tools-with-f3-f4-f5-f6-f7-p1-p2-and-the-company-pages} */
+test("sitemap.xml lists the home page, F2, F3, F4, F5, F6, F7, P1, P2, G1, X1 with its translations and the company pages", async ({
   request,
 }) => {
   const response = await request.get("/sitemap.xml");
   expect(response.status()).toBe(200);
   const body = await response.text();
-  expect(body.match(/<url>/g)).toHaveLength(42);
+  expect(body.match(/<url>/g)).toHaveLength(43);
   const x1 = livePage("X1");
   for (const prefix of ["", "/ru"]) {
     expect(body).toContain(
@@ -173,6 +173,8 @@ test("sitemap.xml lists the home page, F2, F3, F4, F5, F6, F7, P1, G1, X1 with i
   expect(body).toContain(`<lastmod>${livePage("F7").seo.lastModified}</lastmod>`);
   expect(body).toContain(`<loc>${CANONICAL}/poster-sizes</loc>`);
   expect(body).toContain(`<lastmod>${livePage("P1").seo.lastModified}</lastmod>`);
+  expect(body).toContain(`<loc>${CANONICAL}/poster-board-sizes</loc>`);
+  expect(body).toContain(`<lastmod>${livePage("P2").seo.lastModified}</lastmod>`);
   expect(body).toContain(`<loc>${CANONICAL}/gallery-wall-planner</loc>`);
   expect(body).toContain(`<lastmod>${livePage("G1").seo.lastModified}</lastmod>`);
   expect(body).not.toMatch(/<priority>|<changefreq>/);
