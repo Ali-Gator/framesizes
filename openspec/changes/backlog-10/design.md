@@ -131,7 +131,7 @@ The options were:
 
 In the example the card names the 8x10's own pre-cut 5x7 mat, which really is 1¾ in (4.4 cm). With (b) the card would call it 4.5 cm. The gap is at most ⅟₃₂ in and only shows in cm. Recommendation: (a).
 
-**Answer:** (a), keep the matched mat's border (user, 2026-12-03). The scenario "A print bigger than the frame is not named" changes "shows no border below the one typed" to "shows no border below 0.7 cm", which is what that case checks. A new scenario pins the 4.5 cm case. No code change.
+**Answer:** (a), keep the matched mat's border (user, 2026-12-03). The scenario "A print bigger than the frame is not named" drops "and shows no border below the one typed", which read as a general rule; its test checks only that the 4x6 is not named. A new scenario pins the 4.5 cm case. No code change.
 
 ### 3. BL-150: existing test edits
 

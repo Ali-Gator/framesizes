@@ -46,7 +46,7 @@ From a frame, the answer SHALL give the largest print, the mat opening and how t
 #### Scenario: A print bigger than the frame is not named
 
 - **WHEN** the visitor enters a 10 × 15 cm frame with a 0.7 cm border, from a frame
-- **THEN** the answer does not read "A 4x6 print fits." and shows no border below 0.7 cm
+- **THEN** the answer does not read "A 4x6 print fits."
 
 #### Scenario: A print a hair bigger shows its own mat's border
 
