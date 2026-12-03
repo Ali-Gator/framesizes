@@ -539,35 +539,104 @@
 }
 
 /* Page parts */
-.f3-things {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-  max-width: 900px;
-}
-.f3-thing {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 16px 20px;
-  border-radius: var(--radius-md);
-  background: var(--paper);
-  border: 1px solid var(--line);
-}
-.f3-thing p {
+/* 8x10 next to Letter and A4 paper: rows of checks, 8x10's column on tape; a phone stacks each label over its values */
+.f3-sheets-line {
   margin: 0;
-  font-size: 15px;
-  line-height: 22px;
+  max-width: 680px;
+  font-weight: 600;
 }
-.f3-thing-v {
-  font-family: var(--font-mono);
-  font-size: 20px;
-  line-height: 26px;
-  font-weight: 500;
-  padding-bottom: 6px;
-  border-bottom: 3px solid var(--tape);
-  align-self: flex-start;
+.f3-sheets-box {
+  max-width: 900px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
 }
+.f3-sheets {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+.f3-sheets-tag {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.f3-sheets th,
+.f3-sheets td {
+  text-align: left;
+  vertical-align: top;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+.f3-sheets thead > tr > * {
+  border-top: 0;
+  border-bottom: 1.5px solid var(--line-strong);
+  font-weight: 700;
+}
+.f3-sheets tbody th {
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.f3-sheets .is-cur {
+  background: var(--tape-soft);
+}
+.f3-sheets thead .is-cur {
+  box-shadow: inset 0 3px 0 var(--tape);
+}
+.f3-phone {
+  display: none;
+}
+@media (width < 48rem) {
+  .f3-wide,
+  .f3-sheets-corner {
+    display: none;
+  }
+  .f3-phone {
+    display: inline;
+  }
+  /* Blocks and grids, so the label row spans all three columns; the roles keep the table's meaning. */
+  .f3-sheets,
+  .f3-sheets caption,
+  .f3-sheets thead,
+  .f3-sheets tbody {
+    display: block;
+  }
+  .f3-sheets tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .f3-sheets th,
+  .f3-sheets td {
+    padding: 2px 8px 10px;
+    border-top: 0;
+  }
+  .f3-sheets thead th {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .f3-sheets tbody th {
+    grid-column: 1 / -1;
+    padding-top: 10px;
+    font-size: 13px;
+    line-height: 16px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: var(--paper);
+  }
+  .f3-sheets tbody tr + tr th {
+    border-top: 1px solid var(--line);
+  }
+  .f3-sheets .fs-table-cap {
+    padding: 12px;
+  }
+}
+
 .f3-cmp {
   display: flex;
   flex-wrap: wrap;
