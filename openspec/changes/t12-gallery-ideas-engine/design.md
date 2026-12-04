@@ -23,7 +23,8 @@ See `proposal.md` for the motivation and the two-change split. What this change 
 
 - Drawing. Sofa, bed, TV and stair silhouettes, the room picture and the idea cards are UI in the page change. The engine gives rectangles and lines in inches.
 - Changing G1. `TEMPLATES`, `layoutTemplate`, G1's state and its tests stay as they are. G1 writing the two-thirds rule twice becomes a backlog item (task 6.3).
-- Dragging, nail marks and a photo of the visitor's wall in G2. G1 does those; the canvas decides whether G2 hands an idea over to G1 (designer prompt, Q4).
+- Dragging, nail marks and a photo of the visitor's wall in G2. G1 does those.
+- Opening an idea in G1. The canvas chose Q4 A, an "Open in the planner" link. G1 needs bed, TV and stair scenes, a Grid of six, the climbing templates, and reading `room`, `size` and `layout` from its address before every idea opens there. That is page-change scope (`t12-gallery-ideas`). The engine only fixes the ids.
 - Rooms beyond the four the SEO description names. Dining room, hallway and kitchen are a canvas question (Q1); adding one later is a list entry.
 - Round mirrors and other non-rectangular pieces ("mirror gallery wall" is a copy question, Q8).
 
@@ -36,15 +37,14 @@ See `proposal.md` for the motivation and the two-change split. What this change 
 ### 2. The shapes
 
 ```ts
-type RoomId = "living-room" | "bedroom" | "tv-wall" | "staircase";
+type RoomId = "living" | "bedroom" | "tv" | "stairs";
 interface RoomSize {
-  id: string; // "loveseat", "sofa", "large-sofa", "full", "queen", "king", "55", "65", "75", "12", "14", "16"
+  id: string; // "loveseat", "sofa", "large", "full", "queen", "king", "tv55", "tv65", "tv75", "s12", "s14", "s16"
   name: string; // "Loveseat", "Queen bed", "65 in TV", "14 steps"
   value: number; // inches wide (sofa, bed), inches diagonal (TV), steps (staircase)
 }
 interface IdeaTemplate {
-  id: string; // "row-of-three", "grid-of-six", "one-big-two-each-side", "grid-of-nine",
-  //             "tv-two-each-side", "tv-row-above", "climbing-row-of-four", "climbing-row-of-five", "climbing-pairs"
+  id: string; // "row3", "grid6", "big", "grid9", "sides", "above", "climb4", "climb5", "pairs"
   name: string;
   steps: readonly Stack[]; // smallest first
 }
@@ -69,13 +69,29 @@ interface RoomIdeas {
   piece: Rect | null; // sofa, bed (to the headboard's top) or TV; null on stairs
   stairs: { steps: number; rise: number; run: number } | null;
   ideas: Idea[]; // offered templates only, in the room's order
+  notOffered: NotOffered[]; // the rest, in the room's order
+}
+type Miss = "under-half" | "over-three-quarters" | "ceiling";
+interface StepMiss {
+  step: number;
+  reason: Miss; // the first that applies, in this order
+  width: number;
+  share: number;
+  top: number | null; // null on stairs
+}
+interface NotOffered {
+  template: string;
+  name: string;
+  steps: StepMiss[]; // every step, smallest first
 }
 function tvSize(diagonal: number): Size;
 function roomIdeas(room: string, size: string): RoomIdeas | null;
 const IDEAS_CHECK: { date: string; sources: readonly { name: string; url: string }[] };
 ```
 
-`roomIdeas` takes plain strings, so a URL value goes straight in and an unknown one gives `null` (spec: "An unknown room or size gives no ideas").
+`roomIdeas` takes plain strings, so a URL value goes straight in and an unknown one gives `null` (spec: "An unknown room or size gives no ideas"). The ids are the ones the approved canvas draws in its hand-off address, `?room=living&size=sofa&layout=row3`, so the page and a later G1 hand-off read them with no mapping.
+
+`notOffered` is for the canvas's Q7 A line under the idea cards. The engine gives every step's reason; the page picks which to say (the step that hits the ceiling margin, the one over three-quarters, or the widest under half).
 
 ### 3. Steps are whole stacks, not a size ladder
 
@@ -91,7 +107,7 @@ const TV_CENTRE = 42;
 const STAIR = { rise: 7, run: 11 } as const;
 ```
 
-`fitStep(steps, width, bottom | null)` measures each step and keeps those inside `[min, max] × width`. When `bottom` is given it also keeps only those with `bottom + h ≤ WALL_HEIGHT − CEILING_CLEAR`. It returns the step closest to `target × width`, the narrower on a tie, or `null`. Comparisons use the engine's `EPSILON`.
+`fitStep(steps, width, bottom | null)` measures each step and keeps those inside `[min, max] × width`. When `bottom` is given it also keeps only those with `bottom + h ≤ WALL_HEIGHT − CEILING_CLEAR`. It returns the step closest to `target × width`, the narrower on a tie. With no step left it returns each step's reason instead, checked in the canvas engine's order: under half, then over three-quarters, then the ceiling. A step that is both under half and too tall reports "under half". Comparisons use the engine's `EPSILON`.
 
 - Alternative: pick the step closest to two-thirds first, then reject it if it falls outside the band. Rejected. Over the 55 in TV it rejects the row above outright (36 in is just over three-quarters of 47.94), although the 27 in step fits.
 - The band and the 6 in ceiling clearance are new numbers. G1 has no ceiling margin: it only warns once a frame passes the ceiling. Six inches keeps a 47 in grid of six over the 84 in sofa (top at 89 in) and drops a grid of nine over a bed (top at 98 in). Both are stated in the spec, so a canvas change is an `/opsx:update`.
@@ -130,6 +146,16 @@ The idea's `box` is the box around all frames. Nothing in `gallery.ts` is export
 
 Room, size and template names reach the page, so they get the humanizer pass when the code that adds them is committed. A rewording that changes the spec's strings goes to the user first.
 
+### 9. Canvas answers
+
+The G2 canvas (https://claude.ai/artifact/E3H9bkv5aFoW4hvWrTQrJQ, version 1796382632-2445) was approved on 2026-12-04, with option A on Q1–Q11. Its own engine copy uses this change's rules unchanged, and its note says "No rule changes". Three answers reach the engine:
+
+- Q7 A: a template that does not fit is hidden with one line saying why, which gives `notOffered` and its per-step reasons (spec: "A template that does not fit says why, step by step"). The canvas counts five cases, not three. The king bed also loses the Grid of six: 11x14 tops out at 91 in, and 16x20 is 79%.
+- Q4 A: the hand-off address fixes the room, size and template ids (decision 2).
+- Q11 A: the fit line uses the share, which is absent beside a TV and taken against the run on stairs. That is already in the spec.
+
+The other answers are page work: four rooms, three sizes each, the 48 in headboard, the widget after the answer, one room at true scale with idea cards, copy for family photo and mirror walls, the living room default, and the drawn v2 room. They go into the page change.
+
 ## Risks / Trade-offs
 
 - [Headboard heights vary, from about 40 to 60 in.] → One 48 in value, checked at retail and asked on the canvas (Q5). A taller headboard only makes fewer tall templates fit.
@@ -144,4 +170,4 @@ None. Nothing on the site uses the new exports until the page change.
 
 ## Open Questions
 
-None that change this change. The canvas questions are in `designer-prompt.md`. The answers that change an engine number are folded in with `/opsx:update` before `/opsx:apply`.
+None. The canvas answered the designer prompt's questions (decision 9), and its engine answers are folded in.

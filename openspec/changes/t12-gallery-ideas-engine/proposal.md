@@ -9,7 +9,7 @@ G2 has no approved design yet, so it ships in two phases, as CLAUDE.md's "A page
 1. This one, `t12-gallery-ideas-engine`: G2's rooms, their furniture sizes and the fitted templates in the size engine, with no UI and no page.
 2. A page change, `t12-gallery-ideas`, proposed once the canvas is approved and this change is applied. It covers the widget, the copy, the SEO head values and G2 going live.
 
-The designer prompt for the canvas is `designer-prompt.md` in this change. The canvas's answers that touch the engine are folded in here with `/opsx:update` before `/opsx:apply`.
+The designer prompt for the canvas is `designer-prompt.md` in this change. The G2 canvas (https://claude.ai/artifact/E3H9bkv5aFoW4hvWrTQrJQ, version 1796382632-2445), drawn from that prompt alone, was approved on 2026-12-04 with option A on Q1–Q11. It changes no engine rule. Two answers are folded in here (`design.md`, "Canvas answers"): Q7 A, where a template that does not fit is hidden with a line saying why, so the engine gives each step's reason; and Q4 A, where the hand-off address `?room=living&size=sofa&layout=row3` fixes the room, size and template ids.
 
 Some of it exists. `gallery.ts` (T11) holds the `Stack` shape and `layoutTemplate`, which lays a template out with one gap and hangs it `ABOVE_SOFA` (8 in) over furniture. `scene.ts` holds `SOFA` (84 × 34 in), `CENTRE_LINE` (57 in) and `WALL_HEIGHT` (96 in). The wall tool's bed default is 60 in (a queen), and `findFrame` holds every frame size used below. Nothing in the engine knows a room, a bed's headboard, a TV, a staircase, or which size of a template fits a given piece of furniture.
 
@@ -28,6 +28,8 @@ Some of it exists. `gallery.ts` (T11) holds the `Stack` shape and `layoutTemplat
 - **The fit rule.** Over a sofa, a bed or a TV, a template uses the step whose width is closest to two-thirds of the piece's width. The step must be between half and three-quarters of that width, and the group's top must stay at least 6 in below the 96 in ceiling. On a tie the narrower step wins. If no step passes, the room does not offer that template. On stairs the piece's width is the flight's run (steps × 11 in), with no ceiling check. Over the 84 in sofa this gives a row of three 16x20 (60 in, 71%), a grid of six 16x20 (60 × 47 in) and one 24x36 with two 11x14 on each side (58 × 38 in). The grid of nine does not fit.
 - **Where a group hangs.** Over a sofa or a bed it hangs 8 in above the back or headboard (`ABOVE_SOFA`), centred on it. Beside a TV, a column of two frames stands on each side, 3 in from it, centred on the TV's centre. The step is the column whose height is closest to the TV's height. On stairs, each frame or pair's centre is 57 in above the stair's nosing line, measured straight up. The group follows the slope and is centred on the flight.
 - **Check record.** The date the furniture, TV and stair sizes were checked and the sources, as `BOARD_CHECK` does for P2. `verification.md` records it. A size that fails the check is changed with `/opsx:update`.
+- **Why a template is missing.** For a template a room does not offer, the engine gives each step's reason: under half, over three-quarters, or past the ceiling margin. The page says it in one line (canvas Q7 A).
+- **Ids.** Rooms, sizes and templates carry the short ids from the canvas's hand-off address: `living`, `sofa`, `row3` and so on.
 - **Unknown input.** An unknown room or size gives no ideas.
 
 Backlog: read 2026-12-04.
@@ -52,6 +54,7 @@ None. The G2 page's own capability comes with the page change.
   - where each room's piece sits on the wall;
   - each room's templates in size steps;
   - the fit rule over a sofa, a bed or a TV;
+  - why a template that does not fit is missing;
   - frames on both sides of a TV;
   - a group that climbs a staircase;
   - the check record;
@@ -78,6 +81,7 @@ None. The G2 page's own capability comes with the page change.
   - Description "Gallery wall ideas for the living room, bedroom, staircase and TV wall. Pick a room and a furniture size to get layout templates that fit."
   - Secondary keywords: gallery wall layout ideas (1,600) · living room gallery wall (1,600) · family photo gallery wall (1,300) · bedroom gallery wall (1,000) · staircase gallery wall (480) · gallery wall above bed (390). From the research's Keywords tab, also G2's: mirror gallery wall (720) · stairway gallery wall (480) · kitchen gallery wall (390) · tv gallery wall (390) · dining room gallery wall (320) · gallery wall for dining room (320) · gallery wall for hallway (320).
   - Page type "Ideas and guide": h1 → answer paragraph → h2 per room → embedded mini planner → h2 Questions → h2 Related tools. The checklist also wants the widget's top on a phone's first screen, so the canvas settles where the widget sits.
+  - Hand-off (canvas Q4 A, flagged on the canvas): each idea's "Open in the planner" link needs G1 work, namely bed, TV and stair scenes, a Grid of six, the climbing templates, and reading `room`, `size` and `layout` from its address. Without that work, only the living-room ideas G1 already draws open in the planner, and the rest link to the planner's start. The page change's proposal decides which.
   - Links: G2 must link F1 (frame size chart). Related tools carry its hub siblings G1 and, once live, G3 and G4. Breadcrumb Home › Gallery wall › Gallery wall ideas.
   - Distinct content: G1 already answers spacing (2–3 in), hanging height (57 in, 8–10 in above furniture) and group width (two-thirds). G2 does not repeat G1's questions or headings. It links to G1 for them.
   - Alt formulas: "Row of three 16x20 frames above an 84 in sofa" (an idea picture), and the widget canvas as `role="img"` with an `aria-label` that follows the state.

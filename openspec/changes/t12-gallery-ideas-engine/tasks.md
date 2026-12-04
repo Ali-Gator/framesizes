@@ -2,7 +2,7 @@
 
 Branch `t12-gallery-ideas-engine`, cut from `main` after PR 58. Order inside every group: tests first, then code. Each test cites its scenario as `{@link openspec/specs/size-engine/spec.md#<anchor>}`. Until archive, the anchors resolve against this change's delta: the citation gate reads the ADDED headings of unarchived changes.
 
-Before `/opsx:apply`, the G2 canvas is approved, its link goes under "Design source" in CLAUDE.md, and its engine answers are folded in here with `/opsx:update`.
+The G2 canvas (https://claude.ai/artifact/E3H9bkv5aFoW4hvWrTQrJQ, version 1796382632-2445) was approved on 2026-12-04 with option A on Q1–Q11. Its link is under "Design source" in CLAUDE.md, and its engine answers are folded in: the not-offered reasons (Q7) and the canvas ids (Q4), as in design.md, decision 9.
 
 ## 1. Set-up and data check
 
@@ -21,6 +21,7 @@ Before `/opsx:apply`, the G2 canvas is approved, its link goes under "Design sou
 
 - [ ] 2.1 Write `packages/sizes/src/__tests__/gallery-ideas.test.ts` for:
   - the rooms in order, with each size's name and value and the defaults;
+  - the room and size ids (`living`, `bedroom`, `tv`, `stairs`; `loveseat` … `s16`);
   - the three-seat sofa equal to `SOFA.width` and the queen equal to the bed known thing's default.
 
   Implement `RoomId`, `RoomSize`, `Room` and the room and size part of `ROOMS` (design decision 2). The room, size and template names are visitor-facing: take them verbatim from the spec, as the canvas settled them, and run `humanizer:humanizer` over them before the commit that adds them. A rewording goes to the user first. Verify the tests pass.
@@ -34,7 +35,7 @@ Before `/opsx:apply`, the G2 canvas is approved, its link goes under "Design sou
 ## 4. Templates and the fit rule
 
 - [ ] 4.1 Add tests:
-  - every template step's outside size, as listed in the spec;
+  - every template's id (`row3` … `pairs`) and every step's outside size, as listed in the spec;
   - every frame in every step found by `findFrame`;
   - `TEMPLATES` still the five G1 templates, unchanged.
 
@@ -64,13 +65,14 @@ Before `/opsx:apply`, the G2 canvas is approved, its link goes under "Design sou
 
   Implement the stair layout (decision 6). Verify the tests pass.
 
-- [ ] 5.3 Add tests for no answer: a 70 in sofa, a room named "kitchen". Verify `roomIdeas` returns `null` for both.
+- [ ] 5.3 Add tests for the not-offered reasons, the canvas's five cases. Over the 84 in sofa, the grid of nine: 5x7 and 8x10 under half, 11x14 top at 96. Over the 96 in sofa: all under half, 11x14 at 47%. Over the queen: 5x7 under half, 8x10 top at 98, 11x14 top at 110. Over the king, the grid of nine: 5x7 and 8x10 under half, 11x14 top at 110. Over the king, the grid of six: 5x7 and 8x10 under half, 11x14 top at 91, 16x20 over three-quarters at 79%. Also check that an offered template is never in `notOffered`. Implement the reasons in the fit step choice (design decision 4). Verify the tests pass.
+- [ ] 5.4 Add tests for no answer: `living` with `sofa70`, and a room `kitchen`. Verify `roomIdeas` returns `null` for both.
 
 ## 6. Exports and gate
 
 - [ ] 6.1 Export from `packages/sizes/src/index.ts`, with a requirement citation on each export:
   - `ROOMS`, `IDEAS_CHECK`, `tvSize`, `roomIdeas`, `FIT`, `CEILING_CLEAR`, `HEADBOARD`, `TV_CENTRE`, `STAIR`;
-  - the types `RoomId`, `RoomSize`, `Room`, `IdeaTemplate`, `Idea` and `RoomIdeas`.
+  - the types `RoomId`, `RoomSize`, `Room`, `IdeaTemplate`, `Idea`, `RoomIdeas`, `Miss`, `StepMiss` and `NotOffered`.
 
   Verify `pnpm typecheck` and `pnpm test:unit` (including the citation gate) pass, and that every new requirement is cited by at least one test.
 

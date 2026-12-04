@@ -4,12 +4,17 @@
 
 ### Requirement: Gallery wall ideas offer four rooms, each with three sizes
 
-The engine SHALL offer gallery wall ideas for four rooms, in this order: the living room (a sofa's width), the bedroom (a bed's width), the TV wall (a TV's diagonal) and the staircase (a flight's steps), each with three named sizes and a default. The three-seat sofa SHALL be the wall scene's sofa and the queen bed the wall tool's bed default.
+The engine SHALL offer gallery wall ideas for four rooms, in this order: the living room (a sofa's width), the bedroom (a bed's width), the TV wall (a TV's diagonal) and the staircase (a flight's steps), each with three named sizes and a default. The three-seat sofa SHALL be the wall scene's sofa and the queen bed the wall tool's bed default. Each room and size SHALL have a short id that a page address can carry.
 
 #### Scenario: The rooms and their sizes
 
 - **WHEN** the ideas' rooms are read
 - **THEN** they are the living room with "Loveseat" (60 in), "Three-seat sofa" (84 in) and "Large sofa" (96 in); the bedroom with "Full bed" (54 in), "Queen bed" (60 in) and "King bed" (76 in), each the mattress's width; the TV wall with "55 in TV", "65 in TV" and "75 in TV" (diagonals); and the staircase with "12 steps", "14 steps" and "16 steps"; in that order, with the 84 in sofa, the 60 in bed, the 65 in TV and 14 steps as the defaults
+
+#### Scenario: The rooms' and sizes' ids
+
+- **WHEN** the rooms' and sizes' ids are read
+- **THEN** the rooms are `living`, `bedroom`, `tv` and `stairs`, and their sizes are `loveseat`, `sofa` and `large`; `full`, `queen` and `king`; `tv55`, `tv65` and `tv75`; and `s12`, `s14` and `s16`
 
 #### Scenario: Sizes held elsewhere have one value
 
@@ -41,7 +46,12 @@ The engine SHALL place each room's piece on a wall 96 in high, heights above the
 
 ### Requirement: Each room offers its idea templates in size steps
 
-The engine SHALL hold each idea template as one shape in size steps from the smallest, every frame a frame-catalog size, laid out with the 3 in gap. The living room and the bedroom SHALL offer "Row of three", "Grid of six", "One big, two on each side" and "Grid of nine"; the TV wall "Two on each side" and "Row of three above"; the staircase "Climbing row of four", "Climbing row of five" and "Climbing pairs"; in that order.
+The engine SHALL hold each idea template as one shape in size steps from the smallest, every frame a frame-catalog size, laid out with the 3 in gap, and each with a short id that a page address can carry. The living room and the bedroom SHALL offer "Row of three", "Grid of six", "One big, two on each side" and "Grid of nine"; the TV wall "Two on each side" and "Row of three above"; the staircase "Climbing row of four", "Climbing row of five" and "Climbing pairs"; in that order.
+
+#### Scenario: The templates' ids
+
+- **WHEN** the templates' ids are read
+- **THEN** they are `row3` (Row of three), `grid6` (Grid of six), `big` (One big, two on each side), `grid9` (Grid of nine), `sides` (Two on each side), `above` (Row of three above), `climb4` (Climbing row of four), `climb5` (Climbing row of five) and `pairs` (Climbing pairs)
 
 #### Scenario: The steps' frames
 
@@ -87,6 +97,35 @@ Over a sofa, a bed or (the row above) a TV, the engine SHALL centre a template o
 - **WHEN** the row of three above the 65 in and the 55 in TVs is read
 - **THEN** above the 65 in TV it is 8x10 (36 × 12 in), its bottom edge at 65.93 in, and above the 55 in TV it is 5x7 (27 × 9 in, 56% of the TV's width)
 
+### Requirement: A template that does not fit says why, step by step
+
+For each template a room does not offer, the engine SHALL give every step's reason, checked in this order: under half the width, over three-quarters of the width, or, where the ceiling limit applies, its top past 6 in below the ceiling. Each reason SHALL carry the step's width, its share of the width and its top. The not-offered templates SHALL keep the room's order.
+
+#### Scenario: The grid of nine over the 84 in sofa
+
+- **WHEN** the reasons for the grid of nine over the 84 in sofa are read
+- **THEN** 5x7 (27 in, 32%) and 8x10 (36 in, 43%) are under half, and 11x14 (45 in, 54%) has its top at 96 in, past the 90 in limit
+
+#### Scenario: The grid of nine over the 96 in sofa
+
+- **WHEN** the reasons for the grid of nine over the 96 in sofa are read
+- **THEN** every step is under half, the widest, 11x14, at 45 in and 47%
+
+#### Scenario: The grid of nine over the queen bed
+
+- **WHEN** the reasons for the grid of nine over the 60 in queen bed are read
+- **THEN** 5x7 (27 in, 45%) is under half, 8x10 (36 in) has its top at 98 in and 11x14 (45 in, 75%) at 110 in
+
+#### Scenario: The grid of nine over the king bed
+
+- **WHEN** the reasons for the grid of nine over the 76 in king bed are read
+- **THEN** 5x7 (27 in, 36%) and 8x10 (36 in, 47%) are under half, and 11x14 (45 in) has its top at 110 in
+
+#### Scenario: The grid of six over the king bed
+
+- **WHEN** the reasons for the grid of six over the 76 in king bed are read
+- **THEN** 5x7 and 8x10 are under half, 11x14 (45 in) has its top at 91 in, 1 in past the limit, and 16x20 (60 in, 79%) is over three-quarters
+
 ### Requirement: Frames stand on both sides of a TV, matched to its height
 
 For "Two on each side", the engine SHALL stand a column of two frames on each side of the TV, 3 in from it, each column centred on the TV's centre height. It SHALL use the step whose column height is closest to the TV's height; on a tie the shorter step wins. The idea's share SHALL be absent.
@@ -130,5 +169,5 @@ The engine SHALL give no ideas for a room or a size it does not hold.
 
 #### Scenario: An unknown size
 
-- **WHEN** ideas are asked for the living room with a 70 in sofa, or for a room named "kitchen"
+- **WHEN** ideas are asked for `living` with a size `sofa70`, or for a room `kitchen`
 - **THEN** there is no answer
