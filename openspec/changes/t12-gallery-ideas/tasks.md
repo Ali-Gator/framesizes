@@ -4,7 +4,7 @@ Branch `t12-gallery-ideas`, cut from `main` after the engine PR (#59) merged. In
 
 ## 1. Set-up
 
-- [ ] 1.1 Get the owner's approval for these, and record the date here. Before any edit, verify `pnpm test` is green on the branch.
+- [ ] 1.1 Get the owner's approval for these, and record the date here. Approved 2026-12-04, all items: the planner link wording, the two test edits, Related tools, cm without a trailing .0, the picture labels, the widget after the answer with a guide note, the placeholders, the social image and its alt. Before any edit, verify `pnpm test` is green on the branch.
   - The planner link's wording: "Plan your own in the planner" and the hint "Start from a template, move the frames, try your own wall photo and get the nail marks." (proposal, "Hand-off"). If it changes, update the spec's planner-link scenario with it.
   - Editing the existing tests named in the proposal's Impact (only those may change): `e2e/gallery-wall-content.spec.ts` ("links only to live pages") and `e2e/seo-home.spec.ts` (44 URLs). Any other test that fails when G2 goes live goes to the owner before it is edited.
   - The off-canvas items: Related tools (Frames: F1, then Gallery wall: G1 and the extension page), cm without a trailing .0, the picture labels, the widget right after the answer with a G2 note in the SEO guide's outline, the placeholders, the social image and its alt.
