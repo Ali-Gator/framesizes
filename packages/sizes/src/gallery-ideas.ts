@@ -1,5 +1,5 @@
 import { GALLERY_GAP, layoutTemplate, type Layout, type Stack } from "./gallery";
-import { ABOVE_SOFA, CENTRE_LINE, type Rect, SOFA, WALL_HEIGHT } from "./scene";
+import { CENTRE_LINE, type Rect, SOFA, WALL_HEIGHT } from "./scene";
 import type { Size } from "./units";
 import { defaultLength, EPSILON, type Wall } from "./wall";
 
@@ -283,7 +283,7 @@ function boxOf(rects: readonly Rect[]): Rect {
 function fitStep(
   layouts: readonly Layout[],
   width: number,
-  bottom: number | null,
+  ceiling: boolean,
 ): { step: number; layout: Layout } | StepMiss[] {
   const limit = WALL_HEIGHT - CEILING_CLEAR;
   const target = FIT.target * width;
@@ -291,7 +291,7 @@ function fitStep(
   const misses: StepMiss[] = [];
   for (const [step, layout] of layouts.entries()) {
     const { w, h } = layout.box;
-    const top = bottom === null ? null : bottom + h;
+    const top = ceiling ? layout.box.y + h : null;
     const reason: Miss | null =
       w < FIT.min * width - EPSILON
         ? "under-half"
@@ -318,7 +318,7 @@ function over(t: IdeaTemplate, piece: Rect): Outcome {
   const fit = fitStep(
     t.steps.map((s) => lay(s, piece)),
     piece.w,
-    piece.y + piece.h + ABOVE_SOFA,
+    true,
   );
   if (Array.isArray(fit)) return { template: t.id, name: t.name, steps: fit };
   const { step, layout } = fit;
@@ -355,21 +355,25 @@ function tvPiece(diagonal: number): Rect {
   return { x: -tv.w / 2, y: TV_CENTRE - tv.h / 2, ...tv };
 }
 
-/** The nosing line's height `x` in from the foot of the flight. */
-const nosing = (x: number) => STAIR.rise + (STAIR.rise * x) / STAIR.run;
+/**
+ * The nosing line's height `x` in from the foot of the flight: the first step's nosing at the
+ * foot, rising `STAIR.rise` per `STAIR.run` across.
+ * {@link openspec/specs/size-engine/spec.md#requirement-each-rooms-piece-sits-at-a-fixed-place-on-the-wall}
+ */
+export const nosing = (x: number) => STAIR.rise + (STAIR.rise * x) / STAIR.run;
 
 /** A row whose items each hang `CENTRE_LINE` above the nosing line, centred on the run. */
 function climb(t: IdeaTemplate, run: number): Outcome {
   const fit = fitStep(
     t.steps.map((s) => lay(s, null)),
     run,
-    null,
+    false,
   );
   if (Array.isArray(fit)) return { template: t.id, name: t.name, steps: fit };
   const stack = t.steps[fit.step];
   if (!stack) throw new Error(`${t.id} has no step ${fit.step}`);
   const items = stack.items.map((i) => lay(typeof i === "string" ? row(i) : i, null));
-  const width = items.reduce((s, l) => s + l.box.w, 0) + GALLERY_GAP * (items.length - 1);
+  const width = fit.layout.box.w;
   let x = run / 2 - width / 2;
   const frames: Idea["frames"] = [];
   for (const l of items) {

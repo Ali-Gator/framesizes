@@ -7,6 +7,7 @@ import {
   FIT,
   type Idea,
   IDEAS_CHECK,
+  nosing,
   type NotOffered,
   ROOMS,
   roomIdeas,
@@ -144,8 +145,6 @@ describe("TV sizes and pieces", () => {
   it("gives the 14-step flight its run and a 7/11 nosing line", () => {
     const stairs = ideasFor("stairs", "s14").stairs;
     expect(stairs).toEqual({ steps: 14, rise: 98, run: 154 });
-    // The nosing line runs from the first step's nosing at the foot, 7 in per 11 in across.
-    const nosing = (x: number) => STAIR.rise + (STAIR.rise * x) / STAIR.run;
     expect([0, 77, 154].map(nosing)).toEqual([7, 56, 105]);
     expect(nosing(stairs?.run ?? 0)).toBe((stairs?.rise ?? 0) + STAIR.rise);
   });
@@ -287,6 +286,13 @@ describe("the fit rule over a sofa, a bed or a TV", () => {
     expect([frameIds(tv55), tv55.box.w, tv55.box.h, pct(tv55.share)]).toEqual(["5x7", 27, 9, 56]);
   });
 
+  /** {@link openspec/specs/size-engine/spec.md#requirement-a-template-fits-over-a-sofa-a-bed-or-a-tv-at-two-thirds-of-its-width} */
+  it("offers a step at exactly half the width", () => {
+    const grid9 = idea("bedroom", "full", "grid9");
+    expect([grid9.step, grid9.box.w, grid9.share]).toEqual([0, 27, 0.5]);
+  });
+
+  /** {@link openspec/specs/size-engine/spec.md#requirement-a-template-fits-over-a-sofa-a-bed-or-a-tv-at-two-thirds-of-its-width} */
   it("keeps every idea over a piece inside the band and under the ceiling margin", () => {
     for (const r of ROOMS.filter((x) => x.id !== "stairs")) {
       for (const s of r.sizes) {
@@ -408,6 +414,7 @@ describe("why a template is missing", () => {
     ]);
   });
 
+  /** {@link openspec/specs/size-engine/spec.md#requirement-a-template-that-does-not-fit-says-why-step-by-step} */
   it("never lists an offered template as missing, and keeps the room's order", () => {
     for (const r of ROOMS) {
       for (const s of r.sizes) {

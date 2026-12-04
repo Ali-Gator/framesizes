@@ -175,7 +175,7 @@ export { IDEAS_CHECK } from "./gallery-ideas";
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-tvs-width-and-height-come-from-its-diagonal} */
 export { tvSize } from "./gallery-ideas";
 /** {@link openspec/specs/size-engine/spec.md#requirement-each-rooms-piece-sits-at-a-fixed-place-on-the-wall} */
-export { HEADBOARD, roomIdeas, type RoomIdeas, STAIR, TV_CENTRE } from "./gallery-ideas";
+export { HEADBOARD, nosing, roomIdeas, type RoomIdeas, STAIR, TV_CENTRE } from "./gallery-ideas";
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-template-fits-over-a-sofa-a-bed-or-a-tv-at-two-thirds-of-its-width} */
 export { CEILING_CLEAR, FIT, type Idea } from "./gallery-ideas";
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-template-that-does-not-fit-says-why-step-by-step} */

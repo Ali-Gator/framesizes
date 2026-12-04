@@ -85,6 +85,7 @@ interface NotOffered {
   steps: StepMiss[]; // every step, smallest first
 }
 function tvSize(diagonal: number): Size;
+function nosing(x: number): number; // the stair nosing line's height x in from the foot
 function roomIdeas(room: string, size: string): RoomIdeas | null;
 const IDEAS_CHECK: { date: string; sources: readonly { name: string; url: string }[] };
 ```

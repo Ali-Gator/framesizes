@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-166**
+_Next id:_ **BL-167**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -52,6 +52,10 @@ when to add and when to fold items in.
   and `fits: box.w * 1.5` in `gallery-wall/state.ts` both restate the rule the engine now holds as
   `FIT.target`. Use the engine's value in both so a rule change lands once.
   _Refs:_ `packages/sizes/src/gallery-ideas.ts` (`FIT`), t12-gallery-ideas-engine · _Status:_ open
+- **[BL-166] G2's tie rules have no test** — the fit step's "narrower wins" and the TV side
+  column's "shorter wins" are never reached by a current size, so flipping either `<` to `<=`
+  passes every test. Add a case when a size reaches a tie, or export the step choice to test it.
+  _Refs:_ `packages/sizes/src/gallery-ideas.ts` (`fitStep`, `beside`) · _Status:_ deferred — a room size that ties, t12 review 2026-12-04
 - **[BL-87] Write the company-page widget exemption into CLAUDE.md** — CLAUDE.md says every page
   carries its own widget; A1–A5 carry none by design (t26 proposal and design). Add the exemption
   to its Conventions so a later review does not flag it.

@@ -71,7 +71,7 @@ The G2 canvas (https://claude.ai/artifact/E3H9bkv5aFoW4hvWrTQrJQ, version 179638
 ## 6. Exports and gate
 
 - [x] 6.1 Export from `packages/sizes/src/index.ts`, with a requirement citation on each export:
-  - `ROOMS`, `IDEAS_CHECK`, `tvSize`, `roomIdeas`, `FIT`, `CEILING_CLEAR`, `HEADBOARD`, `TV_CENTRE`, `STAIR`;
+  - `ROOMS`, `IDEAS_CHECK`, `tvSize`, `roomIdeas`, `nosing` (added at review, so the page draws the nosing line from the engine), `FIT`, `CEILING_CLEAR`, `HEADBOARD`, `TV_CENTRE`, `STAIR`;
   - the types `RoomId`, `RoomSize`, `Room`, `IdeaTemplate`, `Idea`, `RoomIdeas`, `Miss`, `StepMiss` and `NotOffered`.
 
   Verify `pnpm typecheck` and `pnpm test:unit` (including the citation gate) pass, and that every new requirement is cited by at least one test.
