@@ -32,9 +32,9 @@ The engine SHALL place each room's piece on a wall 96 in high, heights above the
 #### Scenario: The default pieces
 
 - **WHEN** the default living room, bedroom and TV wall are read
-- **THEN** the sofa spans −42 to 42 in across and 0 to 34 in up, the bed spans −30 to 30 in across and 0 to 48 in up, and the 65 in TV spans −28.33 to 28.33 in across and 26.06 to 57.94 in up, each to 0.01 in
+- **THEN** the sofa spans −42 to 42 in across and 0 to 34 in up, the bed spans −30 to 30 in across and 0 to 48 in up, and the 65 in TV spans −28.33 to 28.33 in across and 26.07 to 57.93 in up, each to 0.01 in
 
-#### Scenario: The default staircase
+#### Scenario: The 14-step flight's nosing line
 
 - **WHEN** the 14-step staircase is read
 - **THEN** its run is 154 in and its nosing line is 7 in high at the foot, 56 in high 77 in across, and 105 in high at 154 in across
@@ -85,7 +85,7 @@ Over a sofa, a bed or (the row above) a TV, the engine SHALL centre a template o
 #### Scenario: A row of three above a TV
 
 - **WHEN** the row of three above the 65 in and the 55 in TVs is read
-- **THEN** above the 65 in TV it is 8x10 (36 × 12 in), its bottom edge at 65.94 in, and above the 55 in TV it is 5x7 (27 × 9 in, 56% of the TV's width)
+- **THEN** above the 65 in TV it is 8x10 (36 × 12 in), its bottom edge at 65.93 in, and above the 55 in TV it is 5x7 (27 × 9 in, 56% of the TV's width)
 
 ### Requirement: Frames stand on both sides of a TV, matched to its height
 

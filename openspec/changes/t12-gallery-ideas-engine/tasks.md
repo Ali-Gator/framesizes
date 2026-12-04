@@ -29,7 +29,7 @@ Before `/opsx:apply`, the G2 canvas is approved, its link goes under "Design sou
 
 ## 3. TV size and the pieces
 
-- [ ] 3.1 Add tests for `tvSize` on 55, 65 and 75 in (to 0.01 in), and for the default pieces: the sofa (−42 to 42, 0 to 34), the bed (−30 to 30, 0 to 48), the 65 in TV (−28.33 to 28.33, 26.06 to 57.94) and the 14-step nosing line (7, 56 and 105 in at 0, 77 and 154 in across). Implement `tvSize` and the piece and stair part of `roomIdeas` (decision 5). Verify the tests pass.
+- [ ] 3.1 Add tests for `tvSize` on 55, 65 and 75 in (to 0.01 in), and for the default pieces: the sofa (−42 to 42, 0 to 34), the bed (−30 to 30, 0 to 48), the 65 in TV (−28.33 to 28.33, 26.07 to 57.93) and the 14-step nosing line (7, 56 and 105 in at 0, 77 and 154 in across). Implement `tvSize` and the piece and stair part of `roomIdeas` (decision 5). Verify the tests pass.
 
 ## 4. Templates and the fit rule
 
@@ -45,7 +45,7 @@ Before `/opsx:apply`, the G2 canvas is approved, its link goes under "Design sou
   - the loveseat against the queen: the grid of nine only over the loveseat, at 36 × 42;
   - the loveseat's one big tie, going to 12x16 with 5x7;
   - the king: row of three 11x14, one big 18x24 with 8x10, no grid of six or nine;
-  - the row of three above the 65 in TV (8x10, bottom at 65.94) and above the 55 in TV (5x7);
+  - the row of three above the 65 in TV (8x10, bottom at 65.93) and above the 55 in TV (5x7);
   - each idea's share.
 
   Implement `FIT`, `CEILING_CLEAR`, `HEADBOARD`, the fit step choice and the sofa, bed and row-above ideas (decision 4). Verify the tests pass.
