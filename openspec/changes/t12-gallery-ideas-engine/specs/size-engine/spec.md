@@ -82,9 +82,9 @@ Over a sofa, a bed or (the row above) a TV, the engine SHALL centre a template o
 - **WHEN** the ideas for the 60 in loveseat and the 60 in queen bed are read
 - **THEN** both offer the row of three in 8x10 (36 in, 60%) and the grid of six in 8x10, but only the loveseat offers the grid of nine, in 8x10 (36 × 42 in, its top at 84 in); over the bed its top would be at 98 in, and its 5x7 step is under half the bed's width
 
-#### Scenario: A tie goes to the narrower step
+#### Scenario: The band is checked before the nearest step
 
-- **WHEN** one big, two on each side is fitted over the 60 in loveseat, where the 34 and 46 in steps are each 6 in from 40 in
+- **WHEN** one big, two on each side is fitted over the 60 in loveseat, where the 34 and 46 in steps are each 6 in from 40 in and the 46 in step is past three-quarters (45 in)
 - **THEN** it is the 34 in step, 12x16 with 5x7
 
 #### Scenario: A king bed

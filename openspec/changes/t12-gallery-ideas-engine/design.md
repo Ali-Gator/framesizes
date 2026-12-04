@@ -67,7 +67,7 @@ interface Idea {
 }
 interface RoomIdeas {
   piece: Rect | null; // sofa, bed (to the headboard's top) or TV; null on stairs
-  stairs: { steps: number; rise: number; run: number } | null;
+  stairs: { steps: number; rise: number; run: number } | null; // totals: rise = steps × 7, run = steps × 11
   ideas: Idea[]; // offered templates only, in the room's order
   notOffered: NotOffered[]; // the rest, in the room's order
 }
