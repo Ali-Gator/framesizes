@@ -44,19 +44,19 @@ Every string the widget, the room sections, the bed table and the labels show, b
 
 - **Lengths.** Inches to one decimal with a trailing .0 dropped (`60 in`, `88.7 in`, `13.4 in`); cm with `toCm` (`152.4 cm`, `66 cm`). Sizes `60 × 22 in`, `56.7 × 31.9 in`.
 - **Frames.** The idea's frame ids counted and ordered by count, fewest first: `3 × 16x20`, `24x36 + 4 × 11x14`. The step's label lists the same ids without counts: `16x20`, `24x36 + 11x14`.
-- **Chips.** Rooms from `Room.name`. Sizes: sofa and bed `<value> in` over the size's name; TV `<value> in` over "TV, diagonal" (the diagonal is a product name, so it stays in inches in cm mode); stairs `<n> steps` over `Run <n × 11>`. The size group's label: "Sofa width", "Bed (mattress width)", "TV size", "Steps in the flight".
+- **Chips.** Rooms from `Room.name`. Sizes: sofa and bed `<value> in` over the size's name; TV `<value>` as a length over "TV, diagonal" ("165.1 cm" in cm mode, as the canvas writes it); stairs `<n> steps` over `Run <n × 11>`. The size group's label: "Sofa width", "Bed (mattress width)", "TV size", "Steps in the flight".
 - **Readout.** Heading `<idea> in <label>`. Fit line: over a piece `<w> wide, about <share>% of the sofa | bed | TV`; beside a TV `<w> wide with the TV, the frames 3 in from its sides`; on stairs `<w> wide, about <share>% of the <run> run`. Shares are whole percent (`Math.round`). Rows:
   - sofa and bed: Frames, Group (`box.w × box.h`), Top edge (`box.y + box.h` from the floor), Above the sofa / Above the headboard (`ABOVE_SOFA`);
   - TV, above: Frames, Group, Bottom edge (`box.y`), Above the TV;
   - TV, beside: Frames, Each column (one side's frames' box), Column centres (`TV_CENTRE`), TV screen (`piece`);
-  - stairs: Frames, Group (`box.w` "along the stairs"), Frame centres (`CENTRE_LINE` "above the steps"), Each next frame or pair (the first two items' left edges apart, and that times `STAIR.rise / STAIR.run` up), Starts (`box.x` "from the foot of the stairs").
+  - stairs: Frames, Group (`box.w` "along the stairs" for a single row; width × one pair's height for pairs), Frame centres (`CENTRE_LINE` "above the steps"), Each next frame or pair (the first two items' left edges apart, and that times `STAIR.rise / STAIR.run` up), Starts (`box.x` "from the foot of the stairs").
 
-  The canvas writes a pair's group as width × the pair's height; a single "along the stairs" line for every stair idea is plainer and the frame size is in Frames, so pairs use it too.
+  Climbing pairs differ, as the canvas writes them: their Group is the group's width × one pair's height (`89 × 55 in` for 18x24), and so are their card and caption.
 
-- **Cards.** Name, label, and `<w × h>, <share>%` (`<w>` alone beside a TV; `<w>, <share>%` on stairs). Radio name `<idea>, <label>`.
+- **Cards.** Name, label, and `<w × h>, <share>%` (`<w>` alone beside a TV; `<w>, <share>%` for a single row on stairs). Radio name `<idea>, <label>`.
 - **Not-fit lines** (spec "A template that does not fit says why"): from `notOffered[].steps`, the first `ceiling` step (`in <step> it would reach <top>, above the ceiling's 6 in margin`), the first `over-three-quarters` step (`in <step> it is <share>% of the <piece>, more than three-quarters`), and, with no such step, the last `under-half` step (`in <step> it is only <share>% …`, prefixed "even" when no ceiling step came first), joined by "; ".
-- **Labels.** `<idea> in <label> frames above a three-seat sofa | queen bed | 65 in TV`, `… beside a 65 in TV`, `… on a 14-step staircase`; the piece is the size's name in lower case ("65 in TV", "14 steps" becomes "14-step staircase"). The widget prefixes "Gallery wall layout: ", the family figure "Family photo gallery wall: ".
-- **Captions and the bed table.** Captions: name, frames, `<w × h>, <share>% of the <piece>` (stairs `<w> wide, <share>% of the run`; beside a TV `<w> wide with the TV`). Bed table cells `<label> · <w × h>` or "Does not fit".
+- **Labels.** They name no length except a TV's size, which is its product name and reads the same in both units. `<idea> in <label> frames above a three-seat sofa | queen bed | 65 in TV`, `… beside a 65 in TV`, `… on a 14-step staircase`; the piece is the size's name in lower case ("65 in TV", "14 steps" becomes "14-step staircase"). The widget prefixes "Gallery wall layout: ", the family figure "Family photo gallery wall: ".
+- **Captions and the bed table.** Captions: name, frames, `<w × h>, <share>% of the <piece>` (a single stair row `<w> wide, <share>% of the run`; beside a TV `<w> wide with the TV`). Bed table cells `<label> · <w × h>` or "Does not fit".
 - **Copy numbers.** The answer, the room paragraphs, the stair sentence, the family photo size, the TV column in the FAQ and the dining room's 60 in come from the same functions over `roomIdeas`, so an engine change changes the copy or fails a test. The mirror's "about 26 in across" (the 24x36 frame's outside width) is `findFrame("24x36").w + 2 × MOULDING`.
 
 ### 3. The drawing: `components/gallery-ideas/room-scene.tsx`

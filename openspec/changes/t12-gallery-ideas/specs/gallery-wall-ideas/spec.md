@@ -103,7 +103,7 @@ Under the drawing the widget SHALL show the idea and its frames as a heading, a 
 #### Scenario: On stairs
 
 - **WHEN** "Climbing row of five" is picked on 14 steps
-- **THEN** the readout reads "102 in wide, about 66% of the 154 in run", Frames "5 × 16x20", Group "102 in along the stairs", Frame centres "57 in above the steps", Each next frame "21 in along, 13.4 in up" and Starts "26 in from the foot of the stairs"; with "Climbing pairs" the item is "Each next pair"
+- **THEN** the readout reads "102 in wide, about 66% of the 154 in run", Frames "5 × 16x20", Group "102 in along the stairs", Frame centres "57 in above the steps", Each next frame "21 in along, 13.4 in up" and Starts "26 in from the foot of the stairs"; with "Climbing pairs" the Group reads "89 × 55 in" and the item is "Each next pair"
 
 #### Scenario: The readout is announced
 
@@ -122,7 +122,7 @@ The widget SHALL list each idea the picked size offers as one radio card in the 
 #### Scenario: Cards beside a TV and on stairs
 
 - **WHEN** the 65 in TV and then 14 steps are picked
-- **THEN** the TV's "Two on each side" card reads "88.7 in wide" with no share, and the stairs' cards give the width and the share of the run, e.g. "102 in, 66%"
+- **THEN** the TV's "Two on each side" card reads "88.7 in wide" with no share, and the stairs' cards give the width and the share of the run, e.g. "102 in, 66%", except Climbing pairs, "89 × 55 in, 58%"
 
 ### Requirement: A template that does not fit says why
 
@@ -145,16 +145,16 @@ The widget SHALL hold one plain link to `/gallery-wall-planner`, with no query, 
 #### Scenario: The planner link
 
 - **WHEN** any room, size and idea are picked
-- **THEN** the widget's link to the planner points to `/gallery-wall-planner` with no query string, and its text and hint are the wording the owner approved in task 1.1
+- **THEN** the widget's link to the planner points to `/gallery-wall-planner` with no query string, and it reads "Plan your own in the planner" with the hint "Start from a template, move the frames, try your own wall photo and get the nail marks."
 
 ### Requirement: The widget follows the site's unit
 
-Every length the widget and the page show SHALL be in the server HTML in inches and in centimetres, the header's unit switch showing one. Centimetres SHALL be inches × 2.54 to one decimal with a trailing .0 dropped. Shares, frame names, step counts and TV sizes SHALL read the same in both units.
+Every length the widget and the page show SHALL be in the server HTML in inches and in centimetres, the header's unit switch showing one. Centimetres SHALL be inches × 2.54 to one decimal with a trailing .0 dropped. Shares, frame names and step counts SHALL read the same in both units.
 
 #### Scenario: The default state in centimetres
 
 - **WHEN** the visitor switches the header to cm
-- **THEN** the readout reads "152.4 cm wide, about 71% of the sofa", Group "152.4 × 55.9 cm", Top edge "162.6 cm from the floor" and Above the sofa "20.3 cm"; the drawing's marks read "152.4 cm" and "20.3 cm"; the size chips read "213.4 cm / Three-seat sofa"; and the foot line reads "Frames drawn at their outside size, with a 2.5 cm moulding and 7.6 cm apart, on a 243.8 cm (8 ft) wall."
+- **THEN** the readout reads "152.4 cm wide, about 71% of the sofa", Group "152.4 × 55.9 cm", Top edge "162.6 cm from the floor" and Above the sofa "20.3 cm"; the drawing's marks read "152.4 cm" and "20.3 cm"; the size chips read "213.4 cm / Three-seat sofa", and with the TV wall picked "165.1 cm / TV, diagonal"; and the foot line reads "Frames drawn at their outside size, with a 2.5 cm moulding and 7.6 cm apart, on a 243.8 cm (8 ft) wall."
 
 #### Scenario: A whole number of centimetres
 
@@ -187,7 +187,7 @@ Each room section SHALL hold a paragraph and one picture per idea the room's def
 #### Scenario: The other rooms' pictures
 
 - **WHEN** `/gallery-wall-ideas` is requested
-- **THEN** "Bedroom gallery wall" holds three pictures over the queen bed (Row of three, Grid of six, One big, two on each side, in 8x10, 8x10 and 12x16 + 5x7); "TV gallery wall" two beside and above the 65 in TV ("88.7 in wide with the TV" and "36 × 12 in, 64% of the TV"); and "Staircase gallery wall" three on 14 steps (Climbing row of four in 18x24, Climbing row of five in 16x20, Climbing pairs in 18x24), each captioned with its width and share of the run
+- **THEN** "Bedroom gallery wall" holds three pictures over the queen bed (Row of three, Grid of six, One big, two on each side, in 8x10, 8x10 and 12x16 + 5x7); "TV gallery wall" two beside and above the 65 in TV ("88.7 in wide with the TV" and "36 × 12 in, 64% of the TV"); and "Staircase gallery wall" three on 14 steps (Climbing row of four in 18x24, Climbing row of five in 16x20, Climbing pairs in 18x24), each captioned with its width and share of the run, the pairs with their width × one pair's height
 
 #### Scenario: The staircase paragraph
 
@@ -196,7 +196,7 @@ Each room section SHALL hold a paragraph and one picture per idea the room's def
 
 ### Requirement: Every picture has its own label
 
-Each idea picture and the widget's drawing SHALL be an image labelled "<idea> in <frames> frames above a <piece>", "beside a <TV>" or "on a <n>-step staircase", naming no length. The widget's label SHALL start with "Gallery wall layout:", and the family photo picture's with "Family photo gallery wall:". No two images on the page SHALL share a label.
+Each idea picture and the widget's drawing SHALL be an image labelled "<idea> in <frames> frames above a <piece>", "beside a <TV>" or "on a <n>-step staircase", naming no length other than a TV's size. The widget's label SHALL start with "Gallery wall layout:", and the family photo picture's with "Family photo gallery wall:". No two images on the page SHALL share a label.
 
 #### Scenario: Labels in the server HTML
 
