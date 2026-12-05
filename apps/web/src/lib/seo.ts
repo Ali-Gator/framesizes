@@ -8,6 +8,7 @@ import {
   translatedPage,
 } from "./locales";
 import { COMPANY } from "./company";
+import { EDGE_EXTENSION_ID, EXTENSION_ID, OPERA, operaId, STORES } from "./extension";
 import {
   BRAND,
   type BuiltPage,
@@ -21,6 +22,9 @@ import {
 } from "./site-map";
 
 export const SITE_URL = "https://framesizes.app";
+
+/** The site's one-line description: the layout's default and the summary of `llms.txt`. */
+export const SITE_DESCRIPTION = "Standard frame sizes, shown at true scale on a real wall.";
 
 /**
  * The one URL builder for canonical, og:url, sitemap and JSON-LD, so they always agree.
@@ -95,8 +99,25 @@ function headTags(
   };
 }
 
+/**
+ * The extension's live store listings, Chrome, Edge then Opera: a store whose id is "" is left out,
+ * so a go-live that sets the id adds the listing.
+ * {@link openspec/specs/seo-base/spec.md#requirement-the-home-page-describes-the-site-in-structured-data}
+ */
+export function storeListings(
+  chrome = EXTENSION_ID,
+  edge = EDGE_EXTENSION_ID,
+  opera = operaId(OPERA),
+): string[] {
+  return [
+    chrome && STORES.chrome.pageUrl(chrome),
+    edge && STORES.edge.pageUrl(edge),
+    opera && STORES.opera.pageUrl(),
+  ].filter((url) => url !== "");
+}
+
 /** The home page's `Organization`; About and Contact extend it (`organizationJsonLd`). */
-function organizationNode() {
+function organizationNode(sameAs = storeListings()) {
   const url = absoluteUrl("/");
   return {
     "@type": "Organization",
@@ -104,17 +125,18 @@ function organizationNode() {
     name: BRAND,
     url,
     logo: absoluteUrl("/brand/logo-mark-512.png"),
+    ...(sameAs.length ? { sameAs } : {}),
   };
 }
 
 /** {@link openspec/specs/seo-base/spec.md#requirement-the-home-page-describes-the-site-in-structured-data} */
-export function siteJsonLd() {
+export function siteJsonLd(sameAs = storeListings()) {
   const url = absoluteUrl("/");
   return {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "WebSite", "@id": `${url}#website`, name: BRAND, url },
-      organizationNode(),
+      organizationNode(sameAs),
     ],
   };
 }
@@ -175,6 +197,32 @@ export function sitemapEntries(pages: readonly SitePage[] = PAGES): MetadataRout
       ),
     ].map((path) => ({ url: absoluteUrl(path), lastModified: p.seo.lastModified })),
   );
+}
+
+/**
+ * `/llms.txt` (llmstxt.org): the site's name and summary, then each live page as a Markdown link
+ * with its SEO description, by hub in header order, then the pages with no hub. English only: the
+ * translated versions repeat X1.
+ * {@link openspec/specs/seo-base/spec.md#requirement-llmstxt-lists-the-live-pages}
+ */
+export function llmsText(pages: readonly SitePage[] = PAGES): string {
+  const live = livePages(pages);
+  const sections = [
+    ...HUBS.map((hub) => ({ name: hub.name, pages: live.filter((p) => p.hub === hub.id) })),
+    { name: "Company", pages: live.filter((p) => !p.hub) },
+  ].filter((s) => s.pages.length);
+  return [
+    `# ${BRAND}`,
+    "",
+    `> ${SITE_DESCRIPTION}`,
+    ...sections.flatMap((s) => [
+      "",
+      `## ${s.name}`,
+      "",
+      ...s.pages.map((p) => `- [${p.name}](${absoluteUrl(p.path)}): ${p.seo.description}`),
+    ]),
+    "",
+  ].join("\n");
 }
 
 export interface Crumb {

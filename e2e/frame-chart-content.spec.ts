@@ -152,8 +152,8 @@ test("the widget footer says where the sizes come from", async ({ page }) => {
   expect(widgetFooter).toContain(`last checked ${checked}`);
 });
 
-/** {@link openspec/specs/frame-size-chart/spec.md#scenario-f2-to-f7-p1-and-g1-are-live-besides-the-home-page} */
-test("links to F2 to F7, P1 and G1 and to no page that is not live", async ({ page }) => {
+/** {@link openspec/specs/frame-size-chart/spec.md#scenario-f2-to-f7-p1-p2-g1-g2-and-x1-are-live-besides-the-home-page} */
+test("links to F2 to F7, P1, P2 and G1 and to no page that is not live", async ({ page }) => {
   const { headings, hrefs, links, related, large } = await serverHtml(page);
   expect(large?.endsWith("See all poster sizes.")).toBe(true);
   expect(large?.match(/See all/g)).toHaveLength(1);
@@ -169,6 +169,7 @@ test("links to F2 to F7, P1 and G1 and to no page that is not live", async ({ pa
     "/poster-frame-sizes",
     "/frame-mockup",
     "/poster-sizes",
+    "/poster-board-sizes",
     "/gallery-wall-planner",
   ]);
   expect(links).toContain("poster sizes");

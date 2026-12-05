@@ -307,7 +307,7 @@ export default function FrameSizesOnWall() {
         <FAQ items={QUESTIONS} />
       </Section>
 
-      <RelatedTools current="F2" outside={["C1", "G1"]} />
+      <RelatedTools current="F2" outside={["C1", "G1", "G2", "X1"]} />
       <UpdatedLine id="F2" />
 
       <script

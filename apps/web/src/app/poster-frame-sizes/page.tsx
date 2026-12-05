@@ -522,7 +522,7 @@ export default function PosterFrameSizes() {
         <FAQ items={QUESTIONS} />
       </Section>
 
-      <RelatedTools current="F6" outside={["P1"]} />
+      <RelatedTools current="F6" outside={["P1", "P2"]} />
       <UpdatedLine id="F6" />
 
       <script

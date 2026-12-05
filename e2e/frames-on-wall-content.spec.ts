@@ -147,7 +147,7 @@ test("the sample room is in the server HTML with the 16x20 selected", async ({ p
   expect(distances).toEqual(["32", "8", "63", "63"]);
 });
 
-/** {@link openspec/specs/frames-on-wall/spec.md#scenario-f1-f2-f3-f4-f5-f6-f7-and-g1-are-live} */
+/** {@link openspec/specs/frames-on-wall/spec.md#scenario-f1-to-f7-p1-p2-g1-g2-and-x1-are-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, relatedGroups, hrefs } = await serverHtml(page);
   expect(relatedGroups).toEqual(["Frames", "Gallery wall"]);
@@ -159,6 +159,8 @@ test("links only to live pages", async ({ page }) => {
     "/poster-frame-sizes",
     "/frame-mockup",
     "/gallery-wall-planner",
+    "/gallery-wall-ideas",
+    "/extensions/gallery-wall-layout-generator",
   ]);
   expect(hrefs).not.toContain("/how-high-to-hang-pictures");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
