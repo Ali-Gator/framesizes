@@ -140,12 +140,12 @@ describe("the Edge gate", () => {
   });
 
   it("knows Chrome's id, then Edge's once it is set", () => {
-    expect(knownIds()).toEqual(
+    expect(knownIds(EXTENSION_ID, EDGE_EXTENSION_ID, "")).toEqual(
       EDGE_EXTENSION_ID ? [EXTENSION_ID, EDGE_EXTENSION_ID] : [EXTENSION_ID],
     );
-    expect(knownIds(EXTENSION_ID, "")).toEqual([EXTENSION_ID]);
-    expect(knownIds(EXTENSION_ID, ID)).toEqual([EXTENSION_ID, ID]);
-    expect(knownIds("", ID)).toEqual([ID]);
+    expect(knownIds(EXTENSION_ID, "", "")).toEqual([EXTENSION_ID]);
+    expect(knownIds(EXTENSION_ID, ID, "")).toEqual([EXTENSION_ID, ID]);
+    expect(knownIds("", ID, "")).toEqual([ID]);
   });
 });
 
@@ -167,7 +167,7 @@ describe("the Opera gate", () => {
   it("knows Chrome's, Edge's and then Opera's id, leaving out an empty one", () => {
     const OPERA = "ponmlkjihgfedcbaponmlkjihgfedcba";
     expect(knownIds(EXTENSION_ID, EDGE_EXTENSION_ID, "")).toEqual(
-      knownIds(EXTENSION_ID, EDGE_EXTENSION_ID),
+      [EXTENSION_ID, EDGE_EXTENSION_ID].filter(Boolean),
     );
     expect(knownIds(EXTENSION_ID, ID, OPERA)).toEqual([EXTENSION_ID, ID, OPERA]);
     expect(knownIds(EXTENSION_ID, "", OPERA)).toEqual([EXTENSION_ID, OPERA]);

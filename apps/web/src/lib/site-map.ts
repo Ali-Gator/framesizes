@@ -265,7 +265,7 @@ const PAGE_LIST = [
     live: false,
   },
   {
-    // The page the extension opens after install, in every store (Chrome, Edge). Live together with the store id
+    // The page the extension opens after install, in every store (Chrome, Edge, Opera). Live together with the store id
     // (lib/extension.ts EXTENSION_ID).
     id: "X1",
     path: "/extensions/gallery-wall-layout-generator",
@@ -292,7 +292,7 @@ const PAGE_LIST = [
       h1: "About Frame Sizes",
       description:
         "Frame Sizes is a free set of true-scale tools for frames, posters and gallery walls, run by Soft Divisions Limited. Who we are and how we check sizes.",
-      lastModified: "2026-11-28",
+      lastModified: "2026-12-05",
     },
   },
   {
@@ -344,7 +344,7 @@ const PAGE_LIST = [
       h1: "Refund Policy",
       description:
         "Frame Sizes and its browser extension are free, so there is nothing to refund. If we add a paid feature, you get a full refund within 14 days, no reason.",
-      lastModified: "2026-11-28",
+      lastModified: "2026-12-05",
     },
   },
 ] as const satisfies readonly SitePage[];
