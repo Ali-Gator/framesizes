@@ -58,7 +58,9 @@ describe("ExtensionSection", () => {
   /** {@link openspec/specs/extension-site/spec.md#scenario-the-section-on-a-phone} */
   it("holds the link and the phone line, and the CSS shows the line on a touch phone", () => {
     const doc = parse(
-      renderToStaticMarkup(<ExtensionSection pages={LIVE} extensionId={ID} edgeId="" />),
+      renderToStaticMarkup(
+        <ExtensionSection pages={LIVE} extensionId={ID} edgeId="" opera={{ id: "", url: "" }} />,
+      ),
     );
     expect(doc.querySelector(".ext-sec-add a")).not.toBeNull();
     expect(text(doc.querySelector(".ext-sec-phone"))).toBe(
@@ -85,7 +87,7 @@ describe("ExtensionSection", () => {
     const host = document.createElement("div");
     document.body.append(host);
     host.innerHTML = renderToStaticMarkup(
-      <ExtensionSection pages={LIVE} extensionId={ID} edgeId="" />,
+      <ExtensionSection pages={LIVE} extensionId={ID} edgeId="" opera={{ id: "", url: "" }} />,
     );
     const before = host.querySelector(".ext-sec-cta");
     expect(before?.children).toHaveLength(2);
@@ -96,7 +98,9 @@ describe("ExtensionSection", () => {
     const created = createRoot(mount);
     root = created;
     await act(async () =>
-      created.render(<ExtensionSection pages={LIVE} extensionId={ID} edgeId="" />),
+      created.render(
+        <ExtensionSection pages={LIVE} extensionId={ID} edgeId="" opera={{ id: "", url: "" }} />,
+      ),
     );
     const cta = mount.querySelector(".ext-sec-cta");
     const [get, have] = [...(cta?.children ?? [])] as HTMLElement[];
@@ -143,7 +147,7 @@ describe("ExtensionSection for Edge", () => {
   /** {@link openspec/specs/extension-site/spec.md#scenario-edge-before-its-id} */
   it("builds no Edge line before Edge's id, leaving Chrome's markup as it was", () => {
     const withoutEdge = renderToStaticMarkup(
-      <ExtensionSection pages={LIVE} extensionId={ID} edgeId="" />,
+      <ExtensionSection pages={LIVE} extensionId={ID} edgeId="" opera={{ id: "", url: "" }} />,
     );
     expect(withoutEdge).not.toContain("st-edge");
     expect(withoutEdge).not.toContain("st-chrome");

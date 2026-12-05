@@ -452,3 +452,26 @@ test.describe("the G1 section in Opera before Opera's values", () => {
     await expect(page.locator('a[href^="https://addons.opera.com"]')).toHaveCount(0);
   });
 });
+
+/** {@link openspec/specs/extension-site/spec.md#scenario-opera-with-its-values} */
+test("with Opera's values, an Opera visitor gets Opera's store link", async ({ page }) => {
+  test.skip(OPERA_STORE_URL === "", "Opera's values are not set");
+  await page.goto(`${PATH}?store=opera`);
+  const link = page.getByRole("link", { name: "Get it from Opera add-ons" });
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("href", OPERA_STORE_URL);
+  await expect(page.locator('a[href^="https://chromewebstore.google.com"]:visible')).toHaveCount(0);
+});
+
+/** {@link openspec/specs/extension-site/spec.md#scenario-the-section-in-opera} */
+test.describe("the G1 section in Opera with Opera's values", () => {
+  test.use({ userAgent: OPERA_UA });
+
+  test("shows Add to Opera, pointing to Opera add-ons", async ({ page }) => {
+    test.skip(OPERA_STORE_URL === "", "Opera's values are not set");
+    await page.goto("/gallery-wall-planner");
+    const add = page.locator(".ext-sec").getByRole("link", { name: "Add to Opera" });
+    await expect(add).toBeVisible();
+    await expect(add).toHaveAttribute("href", OPERA_STORE_URL);
+  });
+});
