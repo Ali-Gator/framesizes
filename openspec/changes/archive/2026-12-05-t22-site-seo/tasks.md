@@ -31,19 +31,19 @@
 
 Claude runs these through Claude in Chrome, in the owner's signed-in sessions. Read-only checks run without asking. A step that changes the owner's account (submitting a sitemap, requesting indexing, adding a site) is asked in chat first, one message naming every item, and runs on the owner's yes. Sign-ins, passwords, verification codes and Google consent screens stay with the owner (section 6).
 
-- [ ] 5.1 Production checks (curl): `/llms.txt` answers 200 `text/plain`, `/<key>.txt` returns the key, `/icon.png` answers 200 `image/png`, and the home page JSON-LD has the three `sameAs` URLs. Verify: the results are in the PR or the Tracker log.
-- [ ] 5.2 Run the IndexNow workflow by hand (`gh workflow run indexnow.yml`). Verify: its log shows a 200 or 202 and a saved cache.
-- [ ] 5.3 Chrome: Rich Results Test (search.google.com/test/rich-results) on `/` and `/poster-sizes`. Verify: `Organization` with `sameAs` and `BreadcrumbList` are detected with no errors, recorded in the PR or the Tracker log.
-- [ ] 5.4 Chrome: PageSpeed Insights (pagespeed.web.dev, mobile) on every live English page. Log each page whose Core Web Vitals or Lighthouse SEO is not green as a backlog item. Verify: the scores are in the PR or the Tracker log.
-- [ ] 5.5 Chrome: isitagentready.com on `https://framesizes.app`. Log any real gap as a backlog item. Verify: the result is in the PR or the Tracker log.
+- [x] 5.1 Production checks (curl): `/llms.txt` answers 200 `text/plain`, `/<key>.txt` returns the key, `/icon.png` answers 200 `image/png`, and the home page JSON-LD has the three `sameAs` URLs. Verify: the results are in the PR or the Tracker log.
+- [x] 5.2 Run the IndexNow workflow by hand (`gh workflow run indexnow.yml`). Verify: its log shows a 200 or 202 and a saved cache.
+- [x] 5.3 Chrome: Rich Results Test (search.google.com/test/rich-results) on `/` and `/poster-sizes`. Verify: `Organization` with `sameAs` and `BreadcrumbList` are detected with no errors, recorded in the PR or the Tracker log.
+- [x] 5.4 Chrome: PageSpeed Insights (pagespeed.web.dev, mobile) on every live English page. Log each page whose Core Web Vitals or Lighthouse SEO is not green as a backlog item. Verify: the scores are in the PR or the Tracker log.
+- [x] 5.5 Chrome: isitagentready.com on `https://framesizes.app`. Log any real gap as a backlog item. Verify: the result is in the PR or the Tracker log.
 - [x] 5.6 Chrome, Search Console, after the owner's yes: submit `https://framesizes.app/sitemap.xml` in Sitemaps. Verify: its status reads "Success" with the URL count.
 - [ ] 5.7 Chrome, Search Console, same yes: run URL Inspection and click "Request indexing" for `/measure-picture-frame`, `/frame-mat-calculator`, `/poster-frame-sizes`, `/frame-mockup`, `/poster-sizes` and `/poster-board-sizes`. Once a page reads "URL is on Google" with its own canonical, delete its item (BL-109, BL-114, BL-125, BL-134, BL-152, BL-159). A page still unknown at archive keeps its item, its status updated with the request date. Verify: each deleted item's page reads "URL is on Google".
-- [ ] 5.8 Chrome, Bing Webmaster Tools, after the owner's yes: if the site exists, submit the sitemap. If it does not, start "Import from Google Search Console" and hand the Google consent screen to the owner (6.1), then submit the sitemap. Check that the IndexNow page shows the 5.2 submissions. Verify: the sitemap reads "Success" in Bing.
+- [x] 5.8 Chrome, Bing Webmaster Tools, after the owner's yes: if the site exists, submit the sitemap. If it does not, start "Import from Google Search Console" and hand the Google consent screen to the owner (6.1), then submit the sitemap. Check that the IndexNow page shows the 5.2 submissions. Verify: the sitemap reads "Success" in Bing.
 
 ## 6. Owner only
 
-- [ ] 6.1 Sign in where Chrome is not signed in (Search Console, Bing Webmaster Tools), and click through the Google consent screen when Bing imports from Search Console. Verify: Claude can open both dashboards in Chrome.
-- [ ] 6.2 Keep every verification record (DNS, meta or file) in place after verifying. Verify: no verification record is removed in this change.
+- [x] 6.1 Sign in where Chrome is not signed in (Search Console, Bing Webmaster Tools), and click through the Google consent screen when Bing imports from Search Console. Verify: Claude can open both dashboards in Chrome.
+- [x] 6.2 Keep every verification record (DNS, meta or file) in place after verifying. Verify: no verification record is removed in this change.
 
 ## Workflow follow-up
 

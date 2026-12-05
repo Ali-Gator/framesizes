@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-173**
+_Next id:_ **BL-175**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -111,6 +111,16 @@ when to add and when to fold items in.
   home page's `Organization`, so `/about` and `/contact` now carry the three store URLs too, which only
   seo-base's home-page requirement covers. Add a company-pages scenario and test.
   _Refs:_ `apps/web/src/lib/seo.ts`, `openspec/specs/company-pages/spec.md` · _Status:_ open — t22 review, 2026-12-05
+- **[BL-173] F3 lab CLS 0.264 on one PageSpeed run** — PageSpeed mobile on `/how-big-is-8x10` read CLS
+  0.264 (poor) and performance 87 on one run, and CLS 0 with 93 on the next (2026-12-05). Every other
+  live page read CLS 0. Find what can shift on first paint (the actual-size box, a late font or the
+  calibration line) with a few throttled traces, and pin it.
+  _Refs:_ `apps/web/src/app/how-big-is-8x10/page.tsx` · _Status:_ open — t22 PageSpeed pass, 2026-12-05
+- **[BL-174] Agent-readiness extras** — isitagentready.com scores the site 25 (Level 1) on 2026-12-05:
+  robots.txt, the sitemap and AI-bot rules pass. Cheap gaps a content site can close: a `Link` header
+  on `/` pointing at `/llms.txt`, `Accept: text/markdown` answered with Markdown, and Content Signals in
+  robots.txt (needs the owner's call on `ai-train`). API, OAuth and MCP checks do not apply.
+  _Refs:_ `apps/web/src/app/robots.ts`, `apps/web/src/app/llms.txt/route.ts` · _Status:_ deferred — after Google indexes F4–F7, P1, P2
 - **[BL-167] Post-launch checks for G2** — once `/gallery-wall-ideas` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
