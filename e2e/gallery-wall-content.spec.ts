@@ -171,20 +171,17 @@ test("the default layout is in the server HTML", async ({ page }) => {
   expect(distances).toEqual(["27", "8", "49", "49"]);
 });
 
-/** {@link openspec/specs/gallery-wall-planner/spec.md#scenario-the-planner-with-f1-f2-and-g1-live} */
+/** {@link openspec/specs/gallery-wall-planner/spec.md#scenario-the-planner-with-f1-f2-g1-and-g2-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, relatedGroups, hrefs } = await serverHtml(page);
   expect(relatedGroups).toEqual(["Frames", "Gallery wall"]);
   expect(related).toEqual([
     "/",
     "/frame-sizes-on-wall",
+    "/gallery-wall-ideas",
     "/extensions/gallery-wall-layout-generator",
   ]);
-  for (const path of [
-    "/how-high-to-hang-pictures",
-    "/gallery-wall-ideas",
-    "/guides/how-to-make-a-gallery-wall",
-  ]) {
+  for (const path of ["/how-high-to-hang-pictures", "/guides/how-to-make-a-gallery-wall"]) {
     expect(hrefs).not.toContain(path);
   }
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);

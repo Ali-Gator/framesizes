@@ -239,7 +239,14 @@ const PAGE_LIST = [
     hub: "gallery",
     name: "Gallery wall ideas",
     card: { question: "What works above a sofa, a bed or stairs?", ratio: [1, 1] },
-    live: false,
+    live: true,
+    seo: {
+      title: "Gallery Wall Ideas by Room: Layouts That Fit",
+      h1: "Gallery Wall Ideas by Room",
+      description:
+        "Gallery wall ideas for the living room, bedroom, staircase and TV wall. Pick a room and a furniture size to get layout templates that fit.",
+      lastModified: "2026-12-05",
+    },
   },
   {
     id: "G3",

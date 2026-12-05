@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-167**
+_Next id:_ **BL-169**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -66,7 +66,7 @@ when to add and when to fold items in.
 - **[BL-51] Richer sample room on F2 and G1** — swap the flat sample room for the drawn v2 room
   (lamp light, baseboard, wood floor, cushioned sofa, plant) at the same 144 × 96 in geometry, so
   F2, G1 and the extension share one room. Adds plant and lamp-light colours to the design system.
-  _Refs:_ T23 canvas https://claude.ai/artifact/WUq26q5aNBxfiKUTYcaCwv (boards "Sample room v2"), `apps/web/src/components/frames-on-wall/` · _Status:_ open — canvas approved 2026-11-17
+  _Refs:_ T23 canvas https://claude.ai/artifact/WUq26q5aNBxfiKUTYcaCwv (boards "Sample room v2"), `apps/web/src/components/frames-on-wall/`, `apps/web/src/components/gallery-ideas/room-scene.tsx` · _Status:_ open — canvas approved 2026-11-17
 
 - **[BL-2] Dark theme** — the site ships light only; `tokens.css` has a dark theme, but no page
   was designed or reviewed in it. Add `[data-theme="dark"]` / `prefers-color-scheme` tokens once
@@ -97,6 +97,10 @@ when to add and when to fold items in.
 - **[BL-159] URL Inspection for P2** — after launch, check `/poster-board-sizes` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
   _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
+- **[BL-167] Post-launch checks for G2** — once `/gallery-wall-ideas` is deployed: the preview card
+  shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
+  URL Inspection shows it indexed with its own canonical.
+  _Refs:_ On-page SEO guide, pre-publish checklist, t12-gallery-ideas · _Status:_ gated — the t12 deploy
 - **[BL-161] P2 "Print layout" on Safari and iOS** — CI prints in Chromium only. On macOS Safari and an
   iPhone, press Print layout and check one Letter page with the board prints, then print from the browser's
   menu and check the whole page prints with its margins (the `afterprint` and print-media fallback).
@@ -200,12 +204,17 @@ when to add and when to fold items in.
   a 37–39 px case.
   _Refs:_ `apps/web/src/app/frame-mat-calculator/frame-mat.css`, `apps/web/src/app/how-big-is-8x10/actual-size.css` · _Status:_ open — backlog-10 review, 2026-12-03
 
+- **[BL-168] G2 spec: which frame sizes in the copy link to `/`** — the requirement says every frame
+  size named in the copy links to `/`, but the page links only the first or main size in a passage
+  (the loveseat's 8x10, the grid's narrow size, the bed FAQ's sizes stay plain text) and the scenarios
+  test only those links. Narrow the requirement to the links the scenarios name, or link every size.
+  _Refs:_ `openspec/specs/gallery-wall-ideas/spec.md` (Related tools and links), `apps/web/src/app/gallery-wall-ideas/page.tsx` · _Status:_ open — t12 review, 2026-12-05
 - **[BL-128] E2e guard: no size-table cell spills into the next column** — F6's chart shipped with
   matted cells (up to 328 px in cm) in the shared 146 px `num` column, so text overlapped the next
   column and the table scrolled sideways at 1280. Add a scenario and one e2e that checks every
   `.fs-table` cell's `scrollWidth <= clientWidth` on each live page in both units at 1280. P1
-  (`/poster-sizes`, t9-poster-sizes) and P2 (`/poster-board-sizes`, t10-poster-board-sizes) have their own
-  scenario and e2e; the other pages still need it.
+  (`/poster-sizes`, t9-poster-sizes), P2 (`/poster-board-sizes`, t10-poster-board-sizes) and G2
+  (`/gallery-wall-ideas`, t12-gallery-ideas) have their own scenario and e2e; the other pages still need it.
   _Refs:_ `apps/web/src/app/poster-frame-sizes/poster-frames.css`, `apps/web/src/components/ui/size-table.tsx` · _Status:_ open — F6 chart fix, 2026-11-24
 
 - **[BL-98] F3 chips a small screen cannot use** — on a 7 in tablet in the phone layout (Fire 7,

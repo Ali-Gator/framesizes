@@ -287,6 +287,11 @@ Related tools SHALL list F1 and F2 under Frames, then the live Gallery wall page
 - **WHEN** `/gallery-wall-planner` is requested while F1, F2, G1 and the extension page X1 are live, and no other Gallery wall page is
 - **THEN** Related tools holds a "Frames" group with two cards linking to `/` and `/frame-sizes-on-wall`, then a "Gallery wall" group with one card linking to `/extensions/gallery-wall-layout-generator`; no link points to `/how-high-to-hang-pictures`, `/gallery-wall-ideas` or `/guides/how-to-make-a-gallery-wall`; and no `href` starts with `#`
 
+#### Scenario: The planner with F1, F2, G1 and G2 live
+
+- **WHEN** `/gallery-wall-planner` is requested while F1, F2, G1, G2 and the extension page X1 are live, and no other Gallery wall page is
+- **THEN** Related tools holds a "Frames" group with two cards linking to `/` and `/frame-sizes-on-wall`, then a "Gallery wall" group with two cards linking to `/gallery-wall-ideas` and `/extensions/gallery-wall-layout-generator` in that order; no link points to `/how-high-to-hang-pictures` or `/guides/how-to-make-a-gallery-wall`; and no `href` starts with `#`
+
 ### Requirement: The planner's description matches the widget
 
 Every verb in the page's meta description (pick a template, set the spacing, nail positions) SHALL name a control or an output the widget has.
