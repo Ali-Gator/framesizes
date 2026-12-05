@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-170**
+_Next id:_ **BL-173**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -31,6 +31,11 @@ when to add and when to fold items in.
   and `poster-board.test.ts` each build local today as `YYYY-MM-DD` with the same five lines. Move
   them to one test helper (edits existing tests).
   _Refs:_ `packages/sizes/src/__tests__/` · _Status:_ open — backlog-10 review, 2026-12-03
+
+- **[BL-172] Related tools unit test uses F2's old list** — `related-tools.test.tsx` renders F2 with
+  `outside={["C1","G1"]}`; the page now passes `["C1","G1","G2","X1"]`, and P2 on F1 and F6 is only
+  checked in e2e. Update the helper and add those cases (edits an existing test).
+  _Refs:_ `apps/web/src/components/frame-chart/__tests__/related-tools.test.tsx` · _Status:_ open — t22 review, 2026-12-05
 
 - **[BL-75] One shared IndexedDB reader for the extension e2e** — `storedKeys`, `storedPrints` and the
   copies in `extension.spec.ts` and `extension-races.spec.ts` each open `gallery-wall` v1 with no
@@ -80,23 +85,32 @@ when to add and when to fold items in.
   _Refs:_ `apps/web/src/app/opengraph-image.tsx` · _Status:_ deferred — the image becomes dynamic
 - **[BL-109] URL Inspection for F4** — after launch, check `/measure-picture-frame` in Search Console's
   URL Inspection: indexed, with its own canonical (guide, after launch).
-  _Refs:_ `apps/web/src/app/measure-picture-frame/page.tsx`, pre-publish checklist · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
+  _Refs:_ `apps/web/src/app/measure-picture-frame/page.tsx`, pre-publish checklist · _Status:_ gated — Google has not crawled it yet: the sitemap was submitted in Search Console on 2026-12-05 (Success, 44 URLs) and "Request indexing" was clicked the same day; recheck until it reads "URL is on Google" (t22-site-seo)
 
 - **[BL-114] URL Inspection for F5** — after launch, check `/frame-mat-calculator` in Search Console's
   URL Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not crawled it yet: the sitemap was submitted in Search Console on 2026-12-05 (Success, 44 URLs) and "Request indexing" was clicked the same day; recheck until it reads "URL is on Google" (t22-site-seo)
 - **[BL-125] URL Inspection for F6** — after launch, check `/poster-frame-sizes` in Search Console's
   URL Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not crawled it yet: the sitemap was submitted in Search Console on 2026-12-05 (Success, 44 URLs) and "Request indexing" was clicked the same day; recheck until it reads "URL is on Google" (t22-site-seo)
 - **[BL-134] URL Inspection for F7** — after launch, check `/frame-mockup` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not crawled it yet: the sitemap was submitted in Search Console on 2026-12-05 (Success, 44 URLs) and "Request indexing" was clicked the same day; recheck until it reads "URL is on Google" (t22-site-seo)
 - **[BL-152] URL Inspection for P1** — after launch, check `/poster-sizes` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not crawled it yet: the sitemap was submitted in Search Console on 2026-12-05 (Success, 44 URLs) and "Request indexing" was clicked the same day; recheck until it reads "URL is on Google" (t22-site-seo)
 - **[BL-159] URL Inspection for P2** — after launch, check `/poster-board-sizes` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not found the page yet: URL Inspection on 2026-12-03 says "URL is unknown to Google", with no referring sitemap or page, and no sitemap is submitted in Search Console (backlog-10 triage, 2026-12-03)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not crawled it yet: the sitemap was submitted in Search Console on 2026-12-05 (Success, 44 URLs) and "Request indexing" was clicked the same day; recheck until it reads "URL is on Google" (t22-site-seo)
+- **[BL-170] llms.txt sections follow HUBS, not the header** — `llmsText` makes a section for every
+  hub with a live page, while the header lists only hubs whose head page is live. The two differ only
+  if a hub's other page goes live before its head; then either follow `liveHubHeads` or reword the
+  spec's "header order".
+  _Refs:_ `apps/web/src/lib/seo.ts` `llmsText`, `openspec/specs/seo-base/spec.md` · _Status:_ open — t22 review, 2026-12-05
+- **[BL-171] About and Contact `sameAs` has no spec or test** — `organizationJsonLd` extends the
+  home page's `Organization`, so `/about` and `/contact` now carry the three store URLs too, which only
+  seo-base's home-page requirement covers. Add a company-pages scenario and test.
+  _Refs:_ `apps/web/src/lib/seo.ts`, `openspec/specs/company-pages/spec.md` · _Status:_ open — t22 review, 2026-12-05
 - **[BL-167] Post-launch checks for G2** — once `/gallery-wall-ideas` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.

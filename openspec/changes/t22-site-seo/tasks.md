@@ -18,13 +18,13 @@
 - [x] 3.1 `seo.ts` `organizationNode()`: `sameAs` from the live store ids (design Decision 1). Verify: 2.1 passes; About and Contact tests still pass.
 - [x] 3.2 `seo.ts` `llmsText()` and `app/llms.txt/route.ts`, static (Decision 2). Verify: 2.2 passes, and `pnpm build` lists `/llms.txt` as static (○).
 - [x] 3.3 A 96 × 96 `app/icon.png` from the brand mark (Decision 3). After `pnpm build`, check that the head of `/` holds both icon links with type and sizes; switch to numbered files if not. Verify: the icon part of 2.4 passes.
-- [x] 3.4 IndexNow (Decision 4): a 32-hex key in `apps/web/public/<key>.txt`, `scripts/indexnow.ts` and `.github/workflows/indexnow.yml` (daily cron + `workflow_dispatch`, cache restore and save). Verify: 2.3 passes. `node scripts/indexnow.ts --dry-run` against production lists every sitemap URL without posting.
+- [x] 3.4 IndexNow (Decision 4): a 32-hex key in `apps/web/public/<key>.txt`, `scripts/indexnow.ts` and `.github/workflows/indexnow.yml` (daily cron + `workflow_dispatch`, cache restore and save). Verify: 2.3 passes. `node scripts/indexnow.ts <snapshot.json> --dry-run` (no snapshot file) against production lists every sitemap URL without posting.
 - [x] 3.5 Related tools: `CROSS_HUB` gets `P2`; F6's `outside` becomes `["P1", "P2"]`; F2's becomes `["C1", "G1", "G2", "X1"]` (Decision 5). Verify: 2.4's inbound check and 2.5 pass.
 
 ## 4. Gate and review
 
-- [ ] 4.1 `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify: all green.
-- [ ] 4.2 Phase review in a fresh `general-purpose` subagent (`phase-review` skill). Fix its findings and log the rest as `BL-nn` in `docs/backlog.md` (next id on its `_Next id:_` line). Verify: the PR names the added ids.
+- [x] 4.1 `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify: all green.
+- [x] 4.2 Phase review in a fresh `general-purpose` subagent (`phase-review` skill). Fix its findings and log the rest as `BL-nn` in `docs/backlog.md` (next id on its `_Next id:_` line). Verify: the PR names the added ids.
 - [ ] 4.3 After archive, re-add Public Interface, Behavior and Edge Cases notes for `llms.txt`, `sameAs` and IndexNow to `openspec/specs/seo-base/spec.md` if the archive drops them. Verify: `openspec validate --all` is green.
 
 ## 5. After deploy (Claude, in the owner's Chrome)
@@ -36,7 +36,7 @@ Claude runs these through Claude in Chrome, in the owner's signed-in sessions. R
 - [ ] 5.3 Chrome: Rich Results Test (search.google.com/test/rich-results) on `/` and `/poster-sizes`. Verify: `Organization` with `sameAs` and `BreadcrumbList` are detected with no errors, recorded in the PR or the Tracker log.
 - [ ] 5.4 Chrome: PageSpeed Insights (pagespeed.web.dev, mobile) on every live English page. Log each page whose Core Web Vitals or Lighthouse SEO is not green as a backlog item. Verify: the scores are in the PR or the Tracker log.
 - [ ] 5.5 Chrome: isitagentready.com on `https://framesizes.app`. Log any real gap as a backlog item. Verify: the result is in the PR or the Tracker log.
-- [ ] 5.6 Chrome, Search Console, after the owner's yes: submit `https://framesizes.app/sitemap.xml` in Sitemaps. Verify: its status reads "Success" with the URL count.
+- [x] 5.6 Chrome, Search Console, after the owner's yes: submit `https://framesizes.app/sitemap.xml` in Sitemaps. Verify: its status reads "Success" with the URL count.
 - [ ] 5.7 Chrome, Search Console, same yes: run URL Inspection and click "Request indexing" for `/measure-picture-frame`, `/frame-mat-calculator`, `/poster-frame-sizes`, `/frame-mockup`, `/poster-sizes` and `/poster-board-sizes`. Once a page reads "URL is on Google" with its own canonical, delete its item (BL-109, BL-114, BL-125, BL-134, BL-152, BL-159). A page still unknown at archive keeps its item, its status updated with the request date. Verify: each deleted item's page reads "URL is on Google".
 - [ ] 5.8 Chrome, Bing Webmaster Tools, after the owner's yes: if the site exists, submit the sitemap. If it does not, start "Import from Google Search Console" and hand the Google consent screen to the owner (6.1), then submit the sitemap. Check that the IndexNow page shows the 5.2 submissions. Verify: the sitemap reads "Success" in Bing.
 

@@ -3,9 +3,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { changedUrls, KEY, parseSitemap, requestBody } from "../indexnow";
-
-const SITE = "https://framesizes.app";
+import { SITE_URL } from "../../apps/web/src/lib/seo";
+import { changedUrls, KEY, parseSitemap, requestBody, SITE } from "../indexnow";
 
 /** {@link openspec/specs/seo-base/spec.md#requirement-changed-pages-are-sent-to-indexnow} */
 describe("IndexNow", () => {
@@ -53,6 +52,12 @@ describe("IndexNow", () => {
 </url>
 </urlset>`;
     expect(parseSitemap(xml)).toEqual(before);
+    const query = `<url><loc>${SITE}/x?a=1&amp;b=2</loc><lastmod>2026-12-05</lastmod></url>`;
+    expect([...parseSitemap(query).keys()]).toEqual([`${SITE}/x?a=1&b=2`]);
+  });
+
+  it("posts for the site the app is served from", () => {
+    expect(SITE).toBe(SITE_URL);
   });
 
   /** {@link openspec/specs/seo-base/spec.md#scenario-the-key-file} */

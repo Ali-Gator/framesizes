@@ -47,7 +47,7 @@ const PAGE_LIST = [
       h1: "Standard Frame Sizes",
       description:
         "Every standard picture frame size in inches and cm, from 4x6 to 27x40. Click a size to see it at true scale next to a sofa, a door or a person.",
-      lastModified: "2026-11-17",
+      lastModified: "2026-12-05",
     },
   },
   {
@@ -62,7 +62,7 @@ const PAGE_LIST = [
       h1: "Frame Sizes on Your Wall",
       description:
         "See all 19 standard frame sizes, 4x6 to 27x40, on your wall at true size: upload a photo and set the scale with a door, a sofa, a bed or a sheet of paper.",
-      lastModified: "2026-11-22",
+      lastModified: "2026-12-05",
     },
   },
   {
@@ -122,7 +122,7 @@ const PAGE_LIST = [
       h1: "Poster Frame Sizes",
       description:
         "Find the frame that fits your poster or painting: standard poster frame sizes from 11x17 to 27x40, with or without a mat, in inches and cm.",
-      lastModified: "2026-11-24",
+      lastModified: "2026-12-05",
     },
   },
   {
