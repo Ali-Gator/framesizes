@@ -22,9 +22,9 @@ export const STORE_URL = storeUrl(EXTENSION_ID);
 export const EDGE_EXTENSION_ID: string = "jahhnnkmhgjkcmnkkclanlhlngmjhfmn";
 
 /**
- * Opera add-ons assigns the id when it publishes the listing (set at the Opera go-live, 2026-12-05), and the listing's address uses a slug,
- * not the id, so both are set together at the Opera go-live (the unit suite refuses one without the
- * other). While they are "", no page links to Opera add-ons or asks an Opera id; X1 still shows
+ * Opera add-ons assigns the id when it publishes the listing, and the listing's address uses a slug,
+ * not the id, so both were set together at the Opera go-live, 2026-12-05 (the unit suite refuses one
+ * without the other). While they are "", no page links to Opera add-ons or asks an Opera id; X1 still shows
  * Opera's how-to, and G1/F2 show Chrome's section in Opera.
  * {@link openspec/specs/extension-site/spec.md#requirement-opera-appears-only-with-its-store-values}
  */

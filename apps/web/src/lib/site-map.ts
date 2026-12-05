@@ -265,7 +265,7 @@ const PAGE_LIST = [
     live: false,
   },
   {
-    // The page the extension opens after install, in every store (Chrome, Edge). Live together with the store id
+    // The page the extension opens after install, in every store (Chrome, Edge, Opera). Live together with the store id
     // (lib/extension.ts EXTENSION_ID).
     id: "X1",
     path: "/extensions/gallery-wall-layout-generator",

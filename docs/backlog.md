@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-169**
+_Next id:_ **BL-170**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -116,6 +116,11 @@ when to add and when to fold items in.
 
 ## Chrome extension
 
+- **[BL-169] About's store links go empty on a store rollback** — About links Edge and Opera
+  straight from `STORES.edge.pageUrl(EDGE_EXTENSION_ID)` and `OPERA_STORE_URL`, so setting a store's
+  values back to `""` renders a dead Edge URL or `href=""`, against "no page links to the store while
+  its values are empty". Render each link only while `knownIds` holds that store's id, with a unit check.
+  _Refs:_ `apps/web/src/app/about/page.tsx`, `openspec/specs/extension-site/spec.md` · _Status:_ open — t28-opera-go-live review, 2026-12-05
 - **[BL-82] A link's try is titled after the page, not the print** — on a link, `readPage` takes the
   title from the page's `h1` and the sizes from the whole page, so on a category grid the try reads
   "Wall Art" and lists every product's sizes. Prefer the link's text, `aria-label` or the image's alt.
