@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { livePage } from "../apps/web/src/lib/site-map";
+import { KEY } from "../scripts/indexnow";
 
 const HOME = livePage("F1");
 const CANONICAL = "https://framesizes.app";
@@ -116,6 +117,61 @@ test("JSON-LD describes the site", async ({ page }) => {
   expect(data["@graph"].map((node) => node["@type"])).toEqual(["WebSite", "Organization"]);
   expect(data["@graph"][1]?.logo).toBe("https://framesizes.app/brand/logo-mark-512.png");
   expect(JSON.stringify(data)).not.toMatch(/FAQPage|HowTo/);
+});
+
+/** {@link openspec/specs/seo-base/spec.md#scenario-the-organization-names-the-live-store-listings} */
+test("the Organization names the three store listings", async ({ page }) => {
+  const { html } = await home(page);
+  const data = JSON.parse(html.jsonLd[0] ?? "") as { "@graph": { sameAs?: string[] }[] };
+  expect(data["@graph"][1]?.sameAs).toEqual([
+    "https://chromewebstore.google.com/detail/khapjkonaofjfljdakdcmodaclkmffgn",
+    "https://microsoftedge.microsoft.com/addons/detail/jahhnnkmhgjkcmnkkclanlhlngmjhfmn",
+    "https://addons.opera.com/extensions/details/gallery-wall-layout-generator/",
+  ]);
+});
+
+/** {@link openspec/specs/seo-base/spec.md#scenario-the-home-pages-icons} */
+test("the head links an SVG icon and a PNG icon of 48 px or more", async ({ page }) => {
+  const response = await page.request.get("/");
+  const icons = await page.evaluate(
+    (source) => {
+      const doc = new DOMParser().parseFromString(source, "text/html");
+      return [...doc.querySelectorAll('link[rel="icon"]')].map((l) => ({
+        href: l.getAttribute("href") ?? "",
+        type: l.getAttribute("type"),
+        sizes: l.getAttribute("sizes") ?? "",
+      }));
+    },
+    await response.text(),
+  );
+  expect(icons.map((i) => i.type)).toContain("image/svg+xml");
+  const png = icons.find((i) => i.type === "image/png");
+  expect(png, JSON.stringify(icons)).toBeDefined();
+  const [w, h] = (png?.sizes ?? "").split("x").map(Number);
+  expect(w).toBe(h);
+  expect(w).toBeGreaterThanOrEqual(48);
+  const file = await page.request.get(png?.href ?? "", { maxRedirects: 0 });
+  expect(file.status()).toBe(200);
+  expect(file.headers()["content-type"]).toBe("image/png");
+});
+
+/** {@link openspec/specs/seo-base/spec.md#scenario-llmstxt-is-requested} */
+test("llms.txt is plain text that lists the live pages", async ({ request }) => {
+  const response = await request.get("/llms.txt", { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toMatch(/^text\/plain/);
+  const body = await response.text();
+  expect(body.split("\n")[0]).toBe("# Frame Sizes");
+  expect(body).toContain(
+    `- [Poster sizes](https://framesizes.app/poster-sizes): ${livePage("P1").seo.description}`,
+  );
+});
+
+/** {@link openspec/specs/seo-base/spec.md#scenario-the-key-file} */
+test("the IndexNow key file holds the key", async ({ request }) => {
+  const response = await request.get(`/${KEY}.txt`, { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  expect((await response.text()).trim()).toBe(KEY);
 });
 
 /** {@link openspec/specs/seo-base/spec.md#scenario-every-link-on-a-page-resolves} */

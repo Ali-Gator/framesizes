@@ -1,0 +1,39 @@
+name: IndexNow
+
+# Daily, and by hand: posts the sitemap URLs that are new or changed since the last run to
+# IndexNow. Vercel sends no GitHub deployment events here, so the run is scheduled, not tied to a
+# deploy. The last run's sitemap lives in the Actions cache: cache keys are immutable, so each run
+# saves under its own key and the next restores the newest by prefix. An evicted cache means one
+# full resubmission, which IndexNow accepts.
+# {@link openspec/specs/seo-base/spec.md#requirement-changed-pages-are-sent-to-indexnow}
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/cache/restore@v5
+        with:
+          path: .indexnow/sitemap.json
+          key: indexnow-sitemap-${{ github.run_id }}
+          restore-keys: indexnow-sitemap-
+      - run: node scripts/indexnow.ts .indexnow/sitemap.json
+      - uses: actions/cache/save@v5
+        with:
+          path: .indexnow/sitemap.json
+          key: indexnow-sitemap-${{ github.run_id }}

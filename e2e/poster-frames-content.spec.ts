@@ -296,7 +296,7 @@ test("six questions, each answered in the HTML, the first open", async ({ page }
   expect(questions.map((q) => q.open)).toEqual([true, false, false, false, false, false]);
 });
 
-/** {@link openspec/specs/poster-frame-sizes/spec.md#scenario-f1-to-f7-p1-and-g1-are-live} */
+/** {@link openspec/specs/poster-frame-sizes/spec.md#scenario-f1-to-f7-p1-p2-g1-g2-and-x1-are-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, hrefs } = await serverHtml(page);
   expect(related).toEqual([
@@ -307,6 +307,7 @@ test("links only to live pages", async ({ page }) => {
     "/frame-mat-calculator",
     "/frame-mockup",
     "/poster-sizes",
+    "/poster-board-sizes",
   ]);
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });

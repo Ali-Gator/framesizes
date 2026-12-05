@@ -30,3 +30,6 @@ playwright-report/
 apps/extension/dist/
 apps/extension/dist-*/
 apps/extension/*.zip
+
+# scripts/indexnow.ts snapshot (CI keeps it in the Actions cache)
+.indexnow/

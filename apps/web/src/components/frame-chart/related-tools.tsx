@@ -2,7 +2,7 @@ import { ToolCard } from "@/components/ui/tool-card";
 import { HUBS, livePages, PAGES, type PageId, type SitePage } from "@/lib/site-map";
 
 /** Pages outside the Frames hub that the home page must link to once live. */
-const CROSS_HUB: readonly PageId[] = ["P1", "PH1", "C1", "G1"];
+const CROSS_HUB: readonly PageId[] = ["P1", "P2", "PH1", "C1", "G1"];
 
 /**
  * The live pages of the current page's hub and the out-of-hub pages it must link to, grouped by

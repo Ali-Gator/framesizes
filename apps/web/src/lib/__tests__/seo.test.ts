@@ -8,13 +8,24 @@ import {
   breadcrumbTrail,
   companyPageJsonLd,
   jsonLdScript,
+  llmsText,
   localizedMetadata,
   organizationJsonLd,
   pageMetadata,
   siteJsonLd,
   sitemapEntries,
+  storeListings,
 } from "../seo";
-import { builtPage, fullTitle, type LivePage, livePage, page, type SitePage } from "../site-map";
+import {
+  builtPage,
+  fullTitle,
+  HUBS,
+  type LivePage,
+  livePage,
+  livePages,
+  page,
+  type SitePage,
+} from "../site-map";
 
 const POSTERS: LivePage = {
   id: "P1",
@@ -344,5 +355,60 @@ describe("companyPageJsonLd", () => {
       url: "https://framesizes.app/contact",
       mainEntity: { "@id": "https://framesizes.app#organization" },
     });
+  });
+});
+
+/** {@link openspec/specs/seo-base/spec.md#requirement-the-home-page-describes-the-site-in-structured-data} */
+describe("Organization sameAs", () => {
+  const CHROME = "https://chromewebstore.google.com/detail/khapjkonaofjfljdakdcmodaclkmffgn";
+  const EDGE = "https://microsoftedge.microsoft.com/addons/detail/jahhnnkmhgjkcmnkkclanlhlngmjhfmn";
+  const OPERA = "https://addons.opera.com/extensions/details/gallery-wall-layout-generator/";
+  const org = (sameAs?: string[]) => siteJsonLd(sameAs)["@graph"][1] as Record<string, unknown>;
+
+  /** {@link openspec/specs/seo-base/spec.md#scenario-the-organization-names-the-live-store-listings} */
+  it("lists the Chrome, Edge and Opera listings in that order", () => {
+    expect(org().sameAs).toEqual([CHROME, EDGE, OPERA]);
+    expect(organizationJsonLd().sameAs).toEqual([CHROME, EDGE, OPERA]);
+  });
+
+  /** {@link openspec/specs/seo-base/spec.md#scenario-a-store-without-its-id} */
+  it("leaves out a store whose id is empty", () => {
+    const ids = ["khapjkonaofjfljdakdcmodaclkmffgn", "jahhnnkmhgjkcmnkkclanlhlngmjhfmn"] as const;
+    expect(org(storeListings(...ids, "")).sameAs).toEqual([CHROME, EDGE]);
+  });
+
+  /** {@link openspec/specs/seo-base/spec.md#scenario-no-store-listing-is-live} */
+  it("has no sameAs key while no store id is set", () => {
+    expect(org(storeListings("", "", ""))).not.toHaveProperty("sameAs");
+  });
+});
+
+/** {@link openspec/specs/seo-base/spec.md#requirement-llmstxt-lists-the-live-pages} */
+describe("llmsText", () => {
+  /** {@link openspec/specs/seo-base/spec.md#scenario-llmstxt-is-requested} */
+  it("names the site, then the live pages by hub in header order, then Company", () => {
+    const text = llmsText();
+    const lines = text.split("\n");
+    expect(lines[0]).toBe("# Frame Sizes");
+    expect(lines).toContain("> Standard frame sizes, shown at true scale on a real wall.");
+    const live = livePages();
+    const hubs = HUBS.filter((h) => live.some((p) => p.hub === h.id)).map((h) => `## ${h.name}`);
+    expect(lines.filter((l) => l.startsWith("## "))).toEqual([...hubs, "## Company"]);
+    const p1 = livePage("P1");
+    expect(lines).toContain(
+      `- [Poster sizes](https://framesizes.app/poster-sizes): ${p1.seo.description}`,
+    );
+    expect(lines.filter((l) => l.startsWith("- ["))).toHaveLength(live.length);
+    expect(text).not.toMatch(/framesizes\.app\/[a-z]{2}(-[a-z]+)?\/extensions/);
+  });
+
+  /** {@link openspec/specs/seo-base/spec.md#scenario-llmstxt-leaves-out-a-page-that-is-not-live} */
+  it("leaves out a page that is not live and a hub with no live page", () => {
+    const text = llmsText(withLive("F1", "P1"));
+    expect(text).not.toContain("/poster-board-sizes");
+    expect(text.split("\n").filter((l) => l.startsWith("## "))).toEqual([
+      "## Frames",
+      "## Posters",
+    ]);
   });
 });

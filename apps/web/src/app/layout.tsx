@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_DESCRIPTION, SITE_URL } from "@/lib/seo";
 import { companyLinks, footerGroups, navHubs } from "@/lib/site-map";
 
 import "./globals.css";
@@ -25,7 +25,7 @@ const mono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Frame Sizes", template: "%s | Frame Sizes" },
-  description: "Standard frame sizes, shown at true scale on a real wall.",
+  description: SITE_DESCRIPTION,
 };
 
 /**
