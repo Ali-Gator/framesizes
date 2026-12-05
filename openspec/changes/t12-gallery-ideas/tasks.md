@@ -4,21 +4,21 @@ Branch `t12-gallery-ideas`, cut from `main` after the engine PR (#59) merged. In
 
 ## 1. Set-up
 
-- [ ] 1.1 Get the owner's approval for these, and record the date here. Approved 2026-12-04, all items: the planner link wording, the two test edits, Related tools, cm without a trailing .0, the picture labels, the widget after the answer with a guide note, the placeholders, the social image and its alt. Before any edit, verify `pnpm test` is green on the branch.
+- [x] 1.1 Get the owner's approval for these, and record the date here. Approved 2026-12-04, all items: the planner link wording, the two test edits, Related tools, cm without a trailing .0, the picture labels, the widget after the answer with a guide note, the placeholders, the social image and its alt. Before any edit, verify `pnpm test` is green on the branch.
   - The planner link's wording: "Plan your own in the planner" and the hint "Start from a template, move the frames, try your own wall photo and get the nail marks." (proposal, "Hand-off"). If it changes, update the spec's planner-link scenario with it.
   - Editing the existing tests named in the proposal's Impact (only those may change): `e2e/gallery-wall-content.spec.ts` ("links only to live pages") and `e2e/seo-home.spec.ts` (44 URLs). Any other test that fails when G2 goes live goes to the owner before it is edited.
   - The off-canvas items: Related tools (Frames: F1, then Gallery wall: G1 and the extension page), cm without a trailing .0, the picture labels, the widget right after the answer with a G2 note in the SEO guide's outline, the placeholders, the social image and its alt.
 
 ## 2. Words (`components/gallery-ideas/answer.ts`)
 
-- [ ] 2.1 Write `answer.test.ts`, pinning in both units every string in the spec's chip, readout, card, not-fit, label, caption, bed table and unit scenarios: the four rooms' size chips and size questions; `pickRoom` and `pickSize` (stairs opens on Climbing row of four in 18x24; queen Grid of six then king gives Row of three in 11x14) and that every one of the twelve sizes offers an idea; the readout for the three-seat sofa's three ideas, the 65 in TV's two, a bed's "Above the headboard", and 14 steps' Climbing row of five and Climbing pairs; the cards for the three-seat sofa, the 65 in TV and 14 steps; the five not-fit cases and no line for every other size; every label on the page and that they are unique; the room sections' captions; the bed table's nine cells; the copy numbers (the answer, the loveseat sentence, the stair sentence, the family grid, the TV column, the mirror). Implement `answer.ts` (design decisions 1 and 2) on the engine's functions. Verify the tests pass.
+- [x] 2.1 Write `answer.test.ts`, pinning in both units every string in the spec's chip, readout, card, not-fit, label, caption, bed table and unit scenarios: the four rooms' size chips and size questions; `pickRoom` and `pickSize` (stairs opens on Climbing row of four in 18x24; queen Grid of six then king gives Row of three in 11x14) and that every one of the twelve sizes offers an idea; the readout for the three-seat sofa's three ideas, the 65 in TV's two, a bed's "Above the headboard", and 14 steps' Climbing row of five and Climbing pairs; the cards for the three-seat sofa, the 65 in TV and 14 steps; the five not-fit cases and no line for every other size; every label on the page and that they are unique; the room sections' captions; the bed table's nine cells; the copy numbers (the answer, the loveseat sentence, the stair sentence, the family grid, the TV column, the mirror). Implement `answer.ts` (design decisions 1 and 2) on the engine's functions. Verify the tests pass.
 
 ## 3. Widget UI
 
-- [ ] 3.1 Write a markup test (`renderToStaticMarkup`) of `RoomScene`: the default (three 18 × 22 in frames at the engine's rects with 1 in art insets, the 84 in sofa, marks "60 in" and "8 in" in both units, the label), the 65 in TV beside (a 56.7 × 31.9 in screen centred at 42 in, two columns, the "3 in" mark), 14 steps' row of five (14 nosings, the dashed nosing line, the "57 in" mark on the middle frame), a 16-step `viewBox` that holds the whole flight and group, and a `decorative` thumb (`aria-hidden`, no marks). Build `room-scene.tsx` (design decision 3). Verify the test passes.
-- [ ] 3.2 Write a markup test of the widget's server render: the title "Gallery wall layout ideas that fit", the room and size groups with only "Living room" and the three-seat sofa pressed, the drawing's label, the readout, the legend "3 · Ideas that fit (3 of 4)" with Row of three checked, the Grid of nine line, the planner link to `/gallery-wall-planner` with no query, and the foot line. Build `gallery-ideas.tsx` (design decision 4). Verify the test passes.
-- [ ] 3.3 Verify with DOM tests: picking "Staircase" presses "14 steps" and checks Climbing row of four; picking Bedroom, Grid of six, then King bed checks Row of three and removes the Grid of six card while two not-fit lines show; picking a card changes the drawing's label and the readout; the readout region is `aria-live="polite"`.
-- [ ] 3.4 Add `e2e/gallery-ideas.spec.ts`:
+- [x] 3.1 Write a markup test (`renderToStaticMarkup`) of `RoomScene`: the default (three 18 × 22 in frames at the engine's rects with 1 in art insets, the 84 in sofa, marks "60 in" and "8 in" in both units, the label), the 65 in TV beside (a 56.7 × 31.9 in screen centred at 42 in, two columns, the "3 in" mark), 14 steps' row of five (14 nosings, the dashed nosing line, the "57 in" mark on the middle frame), a 16-step `viewBox` that holds the whole flight and group, and a `decorative` thumb (`aria-hidden`, no marks). Build `room-scene.tsx` (design decision 3). Verify the test passes.
+- [x] 3.2 Write a markup test of the widget's server render: the title "Gallery wall layout ideas that fit", the room and size groups with only "Living room" and the three-seat sofa pressed, the drawing's label, the readout, the legend "3 · Ideas that fit (3 of 4)" with Row of three checked, the Grid of nine line, the planner link to `/gallery-wall-planner` with no query, and the foot line. Build `gallery-ideas.tsx` (design decision 4). Verify the test passes.
+- [x] 3.3 Verify with DOM tests: picking "Staircase" presses "14 steps" and checks Climbing row of four; picking Bedroom, Grid of six, then King bed checks Row of three and removes the Grid of six card while two not-fit lines show; picking a card changes the drawing's label and the readout; the readout region is `aria-live="polite"`.
+- [x] 3.4 Add `e2e/gallery-ideas.spec.ts`:
   - at 1280 × 800: the size chips right of the room chips, the cards right of the drawing; pick the 65 in TV and read the readout;
   - at 390 × 844 with 16 steps and Climbing row of five: the cards under the readout, the flight inside the card, no horizontal page scroll;
   - in cm: the readout, the drawing's marks and the foot line read the spec's cm strings.
@@ -27,8 +27,8 @@ Branch `t12-gallery-ideas`, cut from `main` after the engine PR (#59) merged. In
 
 ## 4. The page (`app/gallery-wall-ideas/`)
 
-- [ ] 4.1 Set G2 live in `site-map.ts` with the SEO guide's title, `h1` and description, and `lastModified` set to the merge date. Verify `checkSiteMap` passes (title 58 characters with the suffix, description 138).
-- [ ] 4.2 Add `e2e/gallery-ideas-content.spec.ts`:
+- [x] 4.1 Set G2 live in `site-map.ts` with the SEO guide's title, `h1` and description, and `lastModified` set to the merge date. Verify `checkSiteMap` passes (title 58 characters with the suffix, description 138).
+- [x] 4.2 Add `e2e/gallery-ideas-content.spec.ts`:
   - the outline, the `h3`s and the answer paragraph with its `/` link;
   - the widget's server render;
   - each room section's pictures and captions, the living room's and the staircase's sentences;
@@ -49,7 +49,7 @@ Branch `t12-gallery-ideas`, cut from `main` after the engine PR (#59) merged. In
 
 ## 5. Live-page counts elsewhere (approved test edits only)
 
-- [ ] 5.1 Re-point the approved tests to their new scenarios, each adding only G2:
+- [x] 5.1 Re-point the approved tests to their new scenarios, each adding only G2:
   - `e2e/gallery-wall-content.spec.ts` → `gallery-wall-planner` "The planner with F1, F2, G1 and G2 live" (Gallery wall: `/gallery-wall-ideas`, then the extension page);
   - `e2e/seo-home.spec.ts` → `seo-base` "The live tools with F3, F4, F5, F6, F7, P1, P2, G2 and the company pages" (44 URLs, `/gallery-wall-ideas` among them).
 

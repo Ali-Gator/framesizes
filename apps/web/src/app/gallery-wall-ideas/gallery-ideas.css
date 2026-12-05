@@ -1,0 +1,436 @@
+/* G2: the ideas widget, its room drawings and the page's parts, from the approved canvas's ideas.css. Builds on F5's frame-mat.css (labels, chips) and F6's poster-frames.css (two-line chips). */
+
+/* the room: one SVG in inches, the mark texts HTML pills over it */
+.gi-scene {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--stage);
+}
+.gi-scene svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.gi-thumb {
+  border-radius: var(--radius-sm);
+}
+.gi-wall {
+  fill: var(--stage);
+}
+.gi-ceiling {
+  fill: var(--ink);
+  opacity: 0.05;
+}
+.gi-base {
+  fill: var(--paper);
+}
+.gi-floor {
+  fill: var(--oak);
+  opacity: 0.55;
+}
+.gi-furn {
+  fill: var(--furniture);
+}
+.gi-cushion {
+  fill: var(--paper);
+  opacity: 0.14;
+}
+.gi-leg {
+  fill: var(--ink);
+  opacity: 0.55;
+}
+.gi-wood {
+  fill: var(--oak);
+  opacity: 0.75;
+}
+.gi-linen {
+  fill: var(--wall);
+}
+.gi-pillow {
+  fill: var(--paper);
+}
+.gi-throw {
+  fill: var(--oak);
+  opacity: 0.4;
+}
+.gi-tv {
+  fill: var(--ink);
+}
+.gi-flight {
+  fill: var(--furniture);
+  opacity: 0.3;
+}
+.gi-nosing {
+  fill: var(--oak);
+}
+.gi-nosing-line {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+.gi-frame {
+  fill: var(--ink);
+}
+.gi-art {
+  fill: var(--paper);
+}
+.gi-dim {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.gi-pill,
+.gi-dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.gi-pill {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  white-space: nowrap;
+}
+.gi-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* widget: one DOM, laid out by the card's width */
+.gi .fs-widget-body {
+  container-type: inline-size;
+}
+.gi-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.gi-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.gi-rooms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.gi-sizes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.gi .mc-chip {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 8px;
+}
+.gi-rooms .mc-chip {
+  border-radius: var(--radius-pill);
+}
+.gi-sizes .mc-chip {
+  border-radius: var(--radius-md);
+}
+.gi-sizes .pf-chip-s {
+  font-family: var(--font-sans);
+}
+.gi-app {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 28px;
+  align-items: flex-start;
+}
+.gi-main {
+  flex: 999 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gi-side {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gi-read {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--wall);
+  border: 1px solid var(--line);
+}
+.gi-read-t {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+.gi-fit {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  padding-bottom: 2px;
+  border-bottom: 3px solid var(--tape);
+  align-self: flex-start;
+}
+.gi-read-l {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 4px 16px;
+  margin: 0;
+}
+.gi-read-l div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gi-read-l dt {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--ink-muted);
+}
+.gi-read-l dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+}
+.gi-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.gi-go .fs-btn svg {
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gi-cards {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.gi-cards legend {
+  padding: 0 0 8px;
+}
+.gi-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  cursor: pointer;
+}
+.gi-card:hover {
+  background: var(--stage);
+}
+.gi-card:has(input:checked) {
+  background: var(--tape-soft);
+  border: 2px solid var(--ink);
+  padding: 7.5px;
+}
+.gi-card:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.gi-card input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.gi-card-t {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gi-card-n {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.gi-card-s {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-muted);
+}
+.gi-none {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--wall);
+  border: 1px dashed var(--line-strong);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.gi-none svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.gi-none b {
+  color: var(--ink);
+}
+@container (min-width: 560px) {
+  .gi-rooms {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (min-width: 860px) {
+  .gi-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px 28px;
+  }
+  .gi-side {
+    max-width: 340px;
+  }
+  .gi-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gi-card {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+}
+
+/* page: the idea pictures, the bed table, family photos and other rooms */
+.gi-gal {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.gi-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.gi-fig figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.gi-fig-n {
+  font-weight: 600;
+  font-size: 15px;
+}
+.gi-fig-s {
+  font-family: var(--font-mono);
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.gi-family {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  align-items: flex-start;
+}
+.gi-family > p {
+  flex: 1 1 320px;
+  margin: 0;
+}
+.gi-family > figure {
+  flex: 0 1 340px;
+}
+.gi-more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.gi-more > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.gi-more p {
+  margin: 0;
+}
+.gi-src {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+  max-width: 680px;
+}
+/* BL-128 for G2: fixed columns wide enough for the longest cell in cm, "18x24 + 8x10 · 116.8 × 68.6 cm" */
+.gi-beds {
+  max-width: 940px;
+}
+@media (width >= 48rem) {
+  .gi-beds .fs-table {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .gi-beds .fs-table col:nth-child(1) {
+    width: 150px;
+  }
+  .gi-beds .fs-table col.fs-col-num {
+    width: 230px;
+  }
+  .gi-beds .fs-table col.fs-col-num:nth-child(3) {
+    width: 310px;
+  }
+  .gi-beds .fs-table td,
+  .gi-beds .fs-table tbody th {
+    white-space: nowrap;
+  }
+  .gi-beds .fs-table :is(thead th, tbody th, td) {
+    padding-inline: 8px;
+  }
+}
