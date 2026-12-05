@@ -25,7 +25,7 @@
 
 - [x] 4.1 `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify: all green.
 - [x] 4.2 Phase review in a fresh `general-purpose` subagent (`phase-review` skill). Fix its findings and log the rest as `BL-nn` in `docs/backlog.md` (next id on its `_Next id:_` line). Verify: the PR names the added ids.
-- [ ] 4.3 After archive, re-add Public Interface, Behavior and Edge Cases notes for `llms.txt`, `sameAs` and IndexNow to `openspec/specs/seo-base/spec.md` if the archive drops them. Verify: `openspec validate --all` is green.
+- [x] 4.3 After archive, re-add Public Interface, Behavior and Edge Cases notes for `llms.txt`, `sameAs` and IndexNow to `openspec/specs/seo-base/spec.md` if the archive drops them. Verify: `openspec validate --all` is green.
 
 ## 5. After deploy (Claude, in the owner's Chrome)
 

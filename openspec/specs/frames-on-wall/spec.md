@@ -342,7 +342,7 @@ At 320 px wide the page SHALL NOT scroll sideways, except inside the wall table'
 
 ### Requirement: The page links only to live pages
 
-Related tools SHALL list the live Frames pages other than F2, then C1 and G1 when live, and SHALL be left out, heading included, while none is live. Text whose only purpose is to send the visitor to another page SHALL appear only when that page is live: the hanging height calculator (G3) in the rules and a question, and the gallery wall planner (G1) at six frames. Links to the frame size chart (`/`) SHALL always appear.
+Related tools SHALL list the live Frames pages other than F2, then C1, G1, G2 and X1 when live, and SHALL be left out, heading included, while none is live. Text whose only purpose is to send the visitor to another page SHALL appear only when that page is live: the hanging height calculator (G3) in the rules and a question, and the gallery wall planner (G1) at six frames. Links to the frame size chart (`/`) SHALL always appear.
 
 #### Scenario: Only the home page and F2 are live
 
@@ -378,6 +378,11 @@ Related tools SHALL list the live Frames pages other than F2, then C1 and G1 whe
 
 - **WHEN** `/frame-sizes-on-wall` is requested while only F1, F2, F3, F4, F5, F6, F7, G1 and the company pages are live
 - **THEN** Related tools holds seven cards, linking to `/`, `/how-big-is-8x10`, `/measure-picture-frame`, `/frame-mat-calculator`, `/poster-frame-sizes`, `/frame-mockup` and `/gallery-wall-planner` in that order; no link points to `/how-high-to-hang-pictures`; and no `href` starts with `#`
+
+#### Scenario: F1 to F7, P1, P2, G1, G2 and X1 are live
+
+- **WHEN** `/frame-sizes-on-wall` is requested while only F1 to F7, P1, P2, G1, G2, X1 and the company pages are live
+- **THEN** Related tools holds nine cards: the Frames group linking to `/`, `/how-big-is-8x10`, `/measure-picture-frame`, `/frame-mat-calculator`, `/poster-frame-sizes` and `/frame-mockup`, then the Gallery wall group linking to `/gallery-wall-planner`, `/gallery-wall-ideas` and `/extensions/gallery-wall-layout-generator`, in that order; no link points to `/how-high-to-hang-pictures`; and no `href` starts with `#`
 
 ### Requirement: The description's sizes are the catalog's
 
