@@ -299,7 +299,7 @@ export default function GalleryWallIdeasPage() {
             <h3 className="h3">Gallery wall for hallway</h3>
             <p>
               A hallway has no furniture to line up with. Put the group’s centre{" "}
-              <Len inches={N.centreLine} /> from the floor, the height of eyes, and keep it narrower
+              <Len inches={N.centreLine} /> from the floor, about eye level, and keep it narrower
               than the wall.
             </p>
           </div>
