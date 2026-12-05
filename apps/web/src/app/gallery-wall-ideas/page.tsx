@@ -40,12 +40,15 @@ const word = (n: number) => WORDS[n] ?? String(n);
 const LIVING = room("living");
 const SOFA_OFFERED = cards("living", LIVING.defaultSize).length;
 const [BIG, SMALL] = N.loveseat.labels.big?.split(" + ") ?? [];
+const [QUEEN_BIG, QUEEN_SMALL] = N.queen.big.label.split(" + ");
 // The copy words these the same way for every step; fail the build if the engine stops matching it.
 if (
   !N.loveseat.all ||
   new Set([N.loveseat.labels.row3, N.loveseat.labels.grid6, N.loveseat.labels.grid9]).size !== 1 ||
   !BIG ||
   !SMALL ||
+  !QUEEN_BIG ||
+  !QUEEN_SMALL ||
   N.sofaGrid9.ceiling === "" ||
   N.sofaGrid9.narrow === "" ||
   N.queen.row3.label !== N.queen.grid6.label
@@ -110,10 +113,10 @@ const QUESTIONS = [
     q: "Which gallery wall layout ideas fit most rooms?",
     a: (
       <p>
-        A row of three and a grid of six fit most sofas and beds. Over an <Len inches={N.sofa} />{" "}
-        sofa both use <Frames>{N.row3.label} frames</Frames> and are <Len inches={N.row3.w} /> wide;
-        over a queen bed both use {N.queen.row3.label} frames, <Len inches={N.queen.row3.w} /> wide.
-        A grid of nine needs a short group or a tall ceiling.
+        A row of three and a grid of six fit most sofas and beds. Over a sofa{" "}
+        <Len inches={N.sofa} /> wide both use <Frames>{N.row3.label} frames</Frames> and are{" "}
+        <Len inches={N.row3.w} /> wide; over a queen bed both use {N.queen.row3.label} frames,{" "}
+        <Len inches={N.queen.row3.w} /> wide. A grid of nine needs a short group or a tall ceiling.
       </p>
     ),
   },
@@ -123,7 +126,7 @@ const QUESTIONS = [
       <p>
         About two-thirds of the mattress width: about <Len inches={N.queen.target} /> over a queen
         bed. A row of three <Frames>{N.queen.row3.label} frames</Frames> is{" "}
-        <Len inches={N.queen.row3.w} /> wide, and one {BIG} with four {SMALL}s is{" "}
+        <Len inches={N.queen.row3.w} /> wide, and one {QUEEN_BIG} with four {QUEEN_SMALL}s is{" "}
         <Len inches={N.queen.big.w} />. Over a king bed, go up to {N.king[0]} or{" "}
         {N.king[1]?.split(" + ")[0]} frames.
       </p>
@@ -186,7 +189,7 @@ export default function GalleryWallIdeasPage() {
         {/* {@link openspec/specs/gallery-wall-ideas/spec.md#requirement-the-answer-paragraph-names-the-head-keyword-with-numbers} */}
         <p className="max-w-prose md:body-lg">
           Gallery wall ideas look right when the group is about two-thirds as wide as the sofa or
-          bed below it: over an <Len inches={N.sofa} /> sofa, that is a row of three{" "}
+          bed below it: over a sofa <Len inches={N.sofa} /> wide, that is a row of three{" "}
           <Frames>{N.row3.label} frames</Frames>, <Len inches={N.row3.w} /> wide. On stairs, each
           frame’s centre sits <Len inches={N.centreLine} /> above the steps.
         </p>

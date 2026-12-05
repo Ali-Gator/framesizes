@@ -170,7 +170,7 @@ export function RoomScene({
       const cx = mid.x + mid.w / 2;
       const cy = mid.y + mid.h / 2;
       const nose = nosing(cx);
-      const mx = mid.x + mid.w + GALLERY_GAP;
+      const mx = mid.x + mid.w + GALLERY_GAP / 2;
       lines.push({ x1: mx, y1: cy, x2: mx, y2: nose }, { x1: cx, y1: nose, x2: mx, y2: nose });
       dots.push({ x: cx, y: cy }, { x: cx, y: nose });
       marks.push({ x: mx, y: (cy + nose) / 2, inches: cy - nose });

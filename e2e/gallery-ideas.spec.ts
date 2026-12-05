@@ -25,11 +25,13 @@ const rows = (page: Page) =>
       }),
     );
 
-/** Opens the page and waits for hydration by picking a room. */
+/** Opens the page and picks a room, clicking again until hydration takes the click. */
 async function open(page: Page, room: string) {
   await page.goto(PATH);
-  await chip(page, room).click();
-  await expect(chip(page, room)).toHaveAttribute("aria-pressed", "true");
+  await expect(async () => {
+    await chip(page, room).click();
+    await expect(chip(page, room)).toHaveAttribute("aria-pressed", "true", { timeout: 1000 });
+  }).toPass();
 }
 
 test.describe("at 1280", () => {
@@ -115,8 +117,10 @@ test.describe("at 390", () => {
 /** {@link openspec/specs/gallery-wall-ideas/spec.md#scenario-the-default-state-in-centimetres} */
 test("in cm the readout, the marks and the foot line switch", async ({ page }) => {
   await page.goto(PATH);
-  await page.getByRole("radio", { name: "cm", exact: true }).click();
-  await expect(widget(page).locator(".gi-fit .u-cm")).toBeVisible();
+  await expect(async () => {
+    await page.getByRole("radio", { name: "cm", exact: true }).click();
+    await expect(widget(page).locator(".gi-fit .u-cm")).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await expect(widget(page).locator(".gi-fit .u-cm")).toHaveText(
     "152.4 cm wide, about 71% of the sofa",
   );

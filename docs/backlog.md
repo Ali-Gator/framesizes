@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-168**
+_Next id:_ **BL-169**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -204,6 +204,11 @@ when to add and when to fold items in.
   a 37–39 px case.
   _Refs:_ `apps/web/src/app/frame-mat-calculator/frame-mat.css`, `apps/web/src/app/how-big-is-8x10/actual-size.css` · _Status:_ open — backlog-10 review, 2026-12-03
 
+- **[BL-168] G2 spec: which frame sizes in the copy link to `/`** — the requirement says every frame
+  size named in the copy links to `/`, but the page links only the first or main size in a passage
+  (the loveseat's 8x10, the grid's narrow size, the bed FAQ's sizes stay plain text) and the scenarios
+  test only those links. Narrow the requirement to the links the scenarios name, or link every size.
+  _Refs:_ `openspec/specs/gallery-wall-ideas/spec.md` (Related tools and links), `apps/web/src/app/gallery-wall-ideas/page.tsx` · _Status:_ open — t12 review, 2026-12-05
 - **[BL-128] E2e guard: no size-table cell spills into the next column** — F6's chart shipped with
   matted cells (up to 328 px in cm) in the shared 146 px `num` column, so text overlapped the next
   column and the table scrolled sideways at 1280. Add a scenario and one e2e that checks every

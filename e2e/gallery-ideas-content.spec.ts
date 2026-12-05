@@ -148,7 +148,9 @@ test("the answer names gallery wall ideas with numbers", async ({ page }) => {
   const { intro, introLinks } = await serverHtml(page);
   expect(intro).toMatch(/^Gallery wall ideas /);
   expect(intro).toContain("about two-thirds as wide as the sofa or bed below it");
-  expect(intro).toContain("over an 84 in sofa, that is a row of three 16x20 frames, 60 in wide");
+  expect(intro).toContain(
+    "over a sofa 84 in wide, that is a row of three 16x20 frames, 60 in wide",
+  );
   expect(intro).toContain("centre sits 57 in above the steps");
   expect(introLinks).toEqual([["16x20 frames", "/"]]);
 });
