@@ -67,7 +67,7 @@ const HANGING_CHECK: { date: string; sources: readonly { name: string; url: stri
 
 function hangPlace(q: HangQuestion): Rect | undefined; // where it would hang; undefined only for "height" or "furniture"
 function whyNoHang(q: HangQuestion): NoHang | undefined;
-function hangFrame(q: HangQuestion): Hung | undefined;
+function hangFrame(q: HangQuestion): Hung | undefined; // index.ts exports Hung as HungFrame: poster-sizes already exports a Hung
 ```
 
 `whyNoHang` and `hangFrame` follow `whyNoAnswer`/`identifyFrame` (F4) and `whyNoMat`/`matSizes` (F5): `hangFrame` returns `undefined` exactly when `whyNoHang` gives a reason.

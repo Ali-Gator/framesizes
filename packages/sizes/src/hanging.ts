@@ -51,7 +51,7 @@ export type NoHang = "height" | "furniture" | "floor" | "ceiling";
 export const ABOVE_FURNITURE = { min: ABOVE_SOFA, max: 10 } as const;
 /**
  * The gallery centre line's range; the engine hangs at `min`.
- * {@link openspec/specs/size-engine/spec.md#requirement-a-frame-above-furniture-hangs-8-inches-above-its-top}
+ * {@link openspec/specs/size-engine/spec.md#requirement-a-frame-on-an-open-wall-hangs-with-its-centre-57-inches-from-the-floor}
  */
 export const CENTRE_RANGE = { min: CENTRE_LINE, max: 60 } as const;
 /**
@@ -71,7 +71,7 @@ export function hangPlace(q: HangQuestion): Rect | undefined {
   if (q.spot.kind === "above" && !positive(q.spot.furniture)) return undefined;
   const y = q.spot.kind === "wall" ? CENTRE_LINE - q.height / 2 : q.spot.furniture + ABOVE_SOFA;
   const w = positive(q.width) ? q.width : 0;
-  return { x: -w / 2, y, w, h: q.height };
+  return { x: w > 0 ? -w / 2 : 0, y, w, h: q.height };
 }
 
 /**
@@ -110,7 +110,8 @@ export function hangFrame(q: HangQuestion): Hung | undefined {
         height: m.point.y,
         across: m.point.x,
       }));
-  const clear = q.ceiling - (frame.y + frame.h);
+  // A top within EPSILON above the ceiling passes whyNoHang; clamp so it reads 0, not -0.
+  const clear = Math.max(0, q.ceiling - (frame.y + frame.h));
   return {
     frame,
     centre: frame.y + frame.h / 2,

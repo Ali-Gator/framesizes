@@ -4,14 +4,14 @@ Checked 2026-12-06 (task 1.2). Rule: each number is stated by two or more source
 
 ## The centre line: 57 in, up to 60 in
 
-| Source                                                                                                                              | What it says                                                        |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Purdue Rueff Galleries hanging guide (https://cla.purdue.edu/RueffGalleries/Forms/HangingGuide.pdf), gallery practice               | 58 in on centre as the American museum standard                     |
-| Framebridge, the right height to hang a frame (https://www.framebridge.com/blogs/how-to-s/what-is-the-right-height-to-hang-a-frame) | Centre of the frame at 57 in, a framing retailer                    |
-| Apartment Therapy, the 57″ rule (https://www.apartmenttherapy.com/how-to-hang-artwork-properly-57-inches-from-the-floor-6174)       | Centre 57 in from the floor, the gallery and museum convention      |
-| Bob Vila, how high to hang pictures (https://www.bobvila.com/articles/how-high-to-hang-pictures/)                                   | Centre at 57 in; halve the height and add it to 57 for the top      |
-| Living Etc, how high to hang art (https://www.livingetc.com/us/advice/how-high-to-hang-art)                                         | 57 to 60 in is a good starting point; an art advisor suggests 60 in |
-| Chairish, how high should you hang art (https://www.chairish.com/blog/how-high-should-you-hang-art/amp)                             | Most galleries hang the centre 57 to 60 in from the floor           |
+| Source                                                                                                                              | What it says                                                                              |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Purdue Rueff Galleries hanging guide (https://cla.purdue.edu/RueffGalleries/Forms/HangingGuide.pdf), gallery practice               | 58 in on centre as the American museum standard: inside the 57 to 60 in range, not the 57 |
+| Framebridge, the right height to hang a frame (https://www.framebridge.com/blogs/how-to-s/what-is-the-right-height-to-hang-a-frame) | Centre of the frame at 57 in, a framing retailer                                          |
+| Apartment Therapy, the 57″ rule (https://www.apartmenttherapy.com/how-to-hang-artwork-properly-57-inches-from-the-floor-6174)       | Centre 57 in from the floor, the gallery and museum convention                            |
+| Bob Vila, how high to hang pictures (https://www.bobvila.com/articles/how-high-to-hang-pictures/)                                   | Centre at 57 in; halve the height and add it to 57 for the top                            |
+| Living Etc, how high to hang art (https://www.livingetc.com/us/advice/how-high-to-hang-art)                                         | 57 to 60 in is a good starting point; an art advisor suggests 60 in                       |
+| Chairish, how high should you hang art (https://www.chairish.com/blog/how-high-should-you-hang-art/amp)                             | Most galleries hang the centre 57 to 60 in from the floor                                 |
 
 Result: keep 57 in (`CENTRE_LINE`) and 57 to 60 in as `CENTRE_RANGE`. McMaster's museum prep note gives 54–56 in for gallery viewers; the site keeps the common 57.
 

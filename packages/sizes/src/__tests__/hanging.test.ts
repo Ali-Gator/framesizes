@@ -59,9 +59,13 @@ describe("placement", () => {
   });
 
   /** {@link openspec/specs/size-engine/spec.md#scenario-the-gap-above-furniture} */
-  it("holds the gap above furniture as 8 to 10 in and the centre range as 57 to 60 in", () => {
+  it("holds the gap above furniture as 8 to 10 in", () => {
     expect(ABOVE_FURNITURE).toEqual({ min: 8, max: 10 });
     expect(ABOVE_FURNITURE.min).toBe(ABOVE_SOFA);
+  });
+
+  /** {@link openspec/specs/size-engine/spec.md#scenario-the-centre-lines-range} */
+  it("holds the centre line's range as 57 to 60 in", () => {
     expect(CENTRE_RANGE).toEqual({ min: 57, max: 60 });
     expect(CENTRE_RANGE.min).toBe(CENTRE_LINE);
   });
@@ -154,6 +158,9 @@ describe("the ceiling", () => {
     for (const ceiling of CEILINGS) expect(hung(ask({ ceiling })).centre).toBe(CENTRE_LINE);
     const touching = hung(ask({ height: 40, spot: { kind: "above", furniture: HEADBOARD } }));
     expect([touching.clear, touching.tight]).toEqual([0, true]);
+    const hair = hung(ask({ height: 39.9, spot: { kind: "above", furniture: 48.1 } }));
+    expect(Object.is(hair.clear, 0)).toBe(true);
+    expect(Object.is(hung(ask({ width: null })).frame.x, 0)).toBe(true);
   });
 });
 

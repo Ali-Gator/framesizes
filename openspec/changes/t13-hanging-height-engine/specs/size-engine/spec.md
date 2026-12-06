@@ -4,16 +4,21 @@
 
 ### Requirement: A frame on an open wall hangs with its centre 57 inches from the floor
 
-The engine SHALL place one frame on an open wall from its outside height: its centre 57 inches above the floor, its bottom and top edges half its height below and above that, and the frame centred across on 0.
+The engine SHALL place one frame on an open wall from its outside height: its centre 57 inches above the floor, its bottom and top edges half its height below and above that, and the frame centred across on 0. The engine SHALL hold the gallery centre line's range as 57 to 60 inches, its bottom the 57 inches it hangs at.
 
 #### Scenario: A 22 inch frame on an open wall
 
 - **WHEN** a frame 22 inches tall hangs on an open wall
 - **THEN** its bottom is 46 in, its centre 57 in and its top 68 in above the floor
 
+#### Scenario: The centre line's range
+
+- **WHEN** the centre line's range is read
+- **THEN** it is 57 to 60 inches, its 57 the wall scene's centre line
+
 ### Requirement: A frame above furniture hangs 8 inches above its top
 
-The engine SHALL place one frame above a piece of furniture with its bottom edge 8 inches above the furniture's top, whatever height the 57 inch line would give. The engine SHALL hold the usual gap above furniture as 8 to 10 inches, its bottom the 8 inches it hangs at, and the gallery centre line's range as 57 to 60 inches, its bottom the 57 inches it hangs at.
+The engine SHALL place one frame above a piece of furniture with its bottom edge 8 inches above the furniture's top, whatever height the 57 inch line would give. The engine SHALL hold the usual gap above furniture as 8 to 10 inches, its bottom the 8 inches it hangs at.
 
 #### Scenario: Over the sofa
 
@@ -27,8 +32,8 @@ The engine SHALL place one frame above a piece of furniture with its bottom edge
 
 #### Scenario: The gap above furniture
 
-- **WHEN** the gap above furniture and the centre line's range are read
-- **THEN** the gap is 8 to 10 inches, its 8 the wall scene's gap above the sofa, and the range is 57 to 60 inches, its 57 the wall scene's centre line
+- **WHEN** the gap above furniture is read
+- **THEN** it is 8 to 10 inches, its 8 the wall scene's gap above the sofa
 
 ### Requirement: A hung frame's nails are given as heights above the floor
 

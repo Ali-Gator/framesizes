@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-176**
+_Next id:_ **BL-177**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -141,6 +141,12 @@ when to add and when to fold items in.
   `gallery-wall-planner/page.tsx` and `frame-sizes-on-wall/page.tsx` restates the top of the 8 to
   10 in gap the engine now holds. Use `ABOVE_FURNITURE.max` in both so a rule change lands once.
   _Refs:_ `packages/sizes/src/hanging.ts` (`ABOVE_FURNITURE`), t13-hanging-height-engine · _Status:_ open
+
+- **[BL-176] Check-record date tests use the runner's local date** — the frames, poster-sizes,
+  poster-board, gallery-ideas and hanging tests require the record's date not to be after the
+  local date. A record dated just after midnight in UTC+3 fails on a UTC CI runner that is still on
+  the day before. Allow one day of slack, or compare against UTC plus one day, in all five.
+  _Refs:_ `packages/sizes/src/__tests__/hanging.test.ts` ("the check record"), t13 phase review · _Status:_ open
 
 ## Chrome extension
 

@@ -182,9 +182,15 @@ export { CEILING_CLEAR, FIT, type Idea } from "./gallery-ideas";
 export { type Miss, type NotOffered, type StepMiss } from "./gallery-ideas";
 
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-frame-on-an-open-wall-hangs-with-its-centre-57-inches-from-the-floor} */
-export { hangFrame, type HangQuestion, type HangSpot, type Hung as HungFrame } from "./hanging";
+export {
+  CENTRE_RANGE,
+  hangFrame,
+  type HangQuestion,
+  type HangSpot,
+  type Hung as HungFrame,
+} from "./hanging";
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-frame-above-furniture-hangs-8-inches-above-its-top} */
-export { ABOVE_FURNITURE, CENTRE_RANGE } from "./hanging";
+export { ABOVE_FURNITURE } from "./hanging";
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-hung-frames-nails-are-given-as-heights-above-the-floor} */
 export { type HungNail } from "./hanging";
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-hung-frame-is-checked-against-the-ceiling} */

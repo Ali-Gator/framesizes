@@ -23,7 +23,7 @@ The G3 canvas (https://claude.ai/artifact/WCxEE2vSDp4PBbcUYxbPJP, version 179649
   - `ABOVE_FURNITURE` is 8 to 10 in, its `min` equal to `ABOVE_SOFA`; `CENTRE_RANGE` is 57 to 60 in, its `min` equal to `CENTRE_LINE`;
   - the frame centred across on 0.
 
-  Implement `HangSpot`, `HangQuestion`, `Hung`, `ABOVE_FURNITURE`, `CENTRE_RANGE`, `hangPlace` and the placement part of `hangFrame` (design decisions 2 and 3). Take 57, 8, 34 and 48 from `CENTRE_LINE`, `ABOVE_SOFA`, `SOFA.back` and `HEADBOARD`, never typed again. Verify the tests pass.
+  Implement `HangSpot`, `HangQuestion`, `Hung` (exported as `HungFrame`, since poster-sizes already exports a `Hung`), `ABOVE_FURNITURE`, `CENTRE_RANGE`, `hangPlace` and the placement part of `hangFrame` (design decisions 2 and 3). Take 57, 8, 34 and 48 from `CENTRE_LINE`, `ABOVE_SOFA`, `SOFA.back` and `HEADBOARD`, never typed again. Verify the tests pass.
 
 ## 3. Nails
 
@@ -60,7 +60,7 @@ The G3 canvas (https://claude.ai/artifact/WCxEE2vSDp4PBbcUYxbPJP, version 179649
 - [x] 5.1 Add the check record test: a date not in the future, and two or more named sources, each with a URL. Implement `HANGING_CHECK` from `verification.md` (decision 7). Verify the test passes.
 - [x] 5.2 Export from `packages/sizes/src/index.ts`, with a requirement citation on each export:
   - `hangFrame`, `hangPlace`, `whyNoHang`, `ABOVE_FURNITURE`, `CENTRE_RANGE`, `CEILINGS`, `HANGING_CHECK`;
-  - the types `HangSpot`, `HangQuestion`, `Hung`, `HungNail` and `NoHang`.
+  - the types `HangSpot`, `HangQuestion`, `Hung` (exported as `HungFrame`, since poster-sizes already exports a `Hung`), `HungNail` and `NoHang`.
 
   Verify `pnpm typecheck` and `pnpm test:unit` (including the citation gate) pass, and that every new requirement is cited by at least one test.
 
