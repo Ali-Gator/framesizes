@@ -1,4 +1,5 @@
 import {
+  ABOVE_FURNITURE,
   ABOVE_SOFA,
   CENTRE_LINE,
   GALLERY_GAP,
@@ -33,7 +34,7 @@ const G1 = livePage("G1");
 export const metadata = pageMetadata(G1);
 
 /** The top of the hanging gap above furniture; ABOVE_SOFA is its bottom. */
-const GAP_TOP = 10;
+const GAP_TOP = ABOVE_FURNITURE.max;
 /** The usual gap between frames: from 2 in to the planner's default. */
 const GAP_LOW = 2;
 /** A group about two-thirds as wide as the furniture below it. */

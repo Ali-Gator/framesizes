@@ -1,4 +1,5 @@
 import {
+  ABOVE_FURNITURE,
   ABOVE_SOFA,
   CATALOG,
   CENTRE_LINE,
@@ -33,7 +34,7 @@ const F2 = livePage("F2");
 export const metadata = pageMetadata(F2);
 
 /** The top of the hanging gap above furniture; ABOVE_SOFA is its bottom. */
-const GAP_TOP = 10;
+const GAP_TOP = ABOVE_FURNITURE.max;
 /** Art about two-thirds as wide as the furniture below it. */
 const TWO_THIRDS = Math.round((SOFA.width * 2) / 3);
 

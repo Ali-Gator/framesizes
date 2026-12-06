@@ -1,0 +1,17 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: The page links only to live pages
+
+Related tools SHALL list the live Gallery wall pages other than G2 and F1, grouped by hub in header order, and SHALL be left out, heading included, while none is live. Frame sizes named in the copy SHALL link to `/`; links to G3 and G4 SHALL appear only while those pages are live.
+
+#### Scenario: F1 to F7, P1, P2, G1 and G2 are live
+
+- **WHEN** `/gallery-wall-ideas` is requested while only F1 to F7, P1, P2, G1, G2, X1 and the company pages are live
+- **THEN** Related tools holds "Frames" with one card linking to `/`, then "Gallery wall" with two cards linking to `/gallery-wall-planner` and `/extensions/gallery-wall-layout-generator` in that order; no link points to `/how-high-to-hang-pictures` or `/guides/how-to-make-a-gallery-wall`; and no `href` starts with `#`
+
+#### Scenario: F1 to F7, P1, P2, G1, G2 and G3 are live
+
+- **WHEN** `/gallery-wall-ideas` is requested while only F1 to F7, P1, P2, G1, G2, G3, X1 and the company pages are live
+- **THEN** Related tools holds "Frames" with one card linking to `/`, then "Gallery wall" with three cards linking to `/gallery-wall-planner`, `/how-high-to-hang-pictures` and `/extensions/gallery-wall-layout-generator` in that order; no link points to `/guides/how-to-make-a-gallery-wall`; and no `href` starts with `#`

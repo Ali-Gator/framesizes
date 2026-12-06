@@ -71,7 +71,7 @@ when to add and when to fold items in.
 - **[BL-51] Richer sample room on F2 and G1** — swap the flat sample room for the drawn v2 room
   (lamp light, baseboard, wood floor, cushioned sofa, plant) at the same 144 × 96 in geometry, so
   F2, G1 and the extension share one room. Adds plant and lamp-light colours to the design system.
-  _Refs:_ T23 canvas https://claude.ai/artifact/WUq26q5aNBxfiKUTYcaCwv (boards "Sample room v2"), `apps/web/src/components/frames-on-wall/`, `apps/web/src/components/gallery-ideas/room-scene.tsx` · _Status:_ open — canvas approved 2026-11-17
+  _Refs:_ T23 canvas https://claude.ai/artifact/WUq26q5aNBxfiKUTYcaCwv (boards "Sample room v2"), `apps/web/src/components/frames-on-wall/`, `apps/web/src/components/gallery-ideas/room-scene.tsx`, `apps/web/src/components/hanging-height/hang-scene.tsx` · _Status:_ open — canvas approved 2026-11-17
 
 - **[BL-2] Dark theme** — the site ships light only; `tokens.css` has a dark theme, but no page
   was designed or reviewed in it. Add `[data-theme="dark"]` / `prefers-color-scheme` tokens once
@@ -121,6 +121,24 @@ when to add and when to fold items in.
   on `/` pointing at `/llms.txt`, `Accept: text/markdown` answered with Markdown, and Content Signals in
   robots.txt (needs the owner's call on `ai-train`). API, OAuth and MCP checks do not apply.
   _Refs:_ `apps/web/src/app/robots.ts`, `apps/web/src/app/llms.txt/route.ts` · _Status:_ deferred — after Google indexes F4–F7, P1, P2
+- **[BL-179] G3: a bad width with one hook is marked but not explained** — with "One hook or wire",
+  Width "abc" gets `aria-invalid` while the answer still shows the nail and no line says why; the
+  drawing falls back to a guessed width. Either add a line for one hook or mark the width only with two
+  D-rings; the spec's no-nail table covers two D-rings only.
+  _Refs:_ `apps/web/src/components/hanging-height/answer.ts`, hanging-height spec, t13 phase review · _Status:_ open — needs a spec line
+- **[BL-180] G3: a very wide frame pushes the nail measuring line off the stage** — the line sits 6 in
+  left of the frame, the pill further left; the phone crop shows x 34–134 of the 168 in wall, so a 96 in
+  wide frame on two D-rings at 390 px loses its nail-height line and pill (desktop past about 156 in).
+  Clamp the line or move it right of the frame when it would fall off.
+  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, t13 phase review · _Status:_ open
+- **[BL-181] G3: the no-answer error may be read twice** — a `role="alert"` sits inside the
+  `aria-live="polite"` answer region, so NVDA or VoiceOver can announce "abc" in Height twice. The spec
+  asks for both; change the spec first, then keep one.
+  _Refs:_ `apps/web/src/components/hanging-height/hanging-height.tsx`, hanging-height spec, t13 phase review · _Status:_ open — needs a spec change
+- **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
+  card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
+  URL Inspection shows it indexed with its own canonical.
+  _Refs:_ On-page SEO guide, pre-publish checklist, t13-hanging-height · _Status:_ gated — the t13 deploy
 - **[BL-167] Post-launch checks for G2** — once `/gallery-wall-ideas` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
@@ -137,11 +155,6 @@ when to add and when to fold items in.
   answer the head keyword with numbers; F5's intro, verbatim from the approved canvas and spec, has
   none. Decide whether to add one (for example the 8x10 + 2 in answer) or exempt tool pages in the guide.
   _Refs:_ `openspec/specs/frame-mat-calculator/spec.md` "The intro in the server HTML", pre-publish checklist 8 · _Status:_ gated — owner's copy decision
-- **[BL-175] G1 and F2 write the 10 in furniture gap locally** — `GAP_TOP = 10` in
-  `gallery-wall-planner/page.tsx` and `frame-sizes-on-wall/page.tsx` restates the top of the 8 to
-  10 in gap the engine now holds. Use `ABOVE_FURNITURE.max` in both so a rule change lands once.
-  _Refs:_ `packages/sizes/src/hanging.ts` (`ABOVE_FURNITURE`), t13-hanging-height-engine · _Status:_ open
-
 - **[BL-176] Check-record date tests use the runner's local date** — the frames, poster-sizes,
   poster-board, gallery-ideas and hanging tests require the record's date not to be after the
   local date. A record dated just after midnight in UTC+3 fails on a UTC CI runner that is still on

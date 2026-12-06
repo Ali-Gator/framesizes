@@ -384,6 +384,11 @@ Related tools SHALL list the live Frames pages other than F2, then C1, G1, G2 an
 - **WHEN** `/frame-sizes-on-wall` is requested while only F1 to F7, P1, P2, G1, G2, X1 and the company pages are live
 - **THEN** Related tools holds nine cards: the Frames group linking to `/`, `/how-big-is-8x10`, `/measure-picture-frame`, `/frame-mat-calculator`, `/poster-frame-sizes` and `/frame-mockup`, then the Gallery wall group linking to `/gallery-wall-planner`, `/gallery-wall-ideas` and `/extensions/gallery-wall-layout-generator`, in that order; no link points to `/how-high-to-hang-pictures`; and no `href` starts with `#`
 
+#### Scenario: F1 to F7, P1, P2, G1, G2, G3 and X1 are live
+
+- **WHEN** `/frame-sizes-on-wall` is requested while only F1 to F7, P1, P2, G1, G2, G3, X1 and the company pages are live
+- **THEN** Related tools holds nine cards: the Frames group linking to `/`, `/how-big-is-8x10`, `/measure-picture-frame`, `/frame-mat-calculator`, `/poster-frame-sizes` and `/frame-mockup`, then the Gallery wall group linking to `/gallery-wall-planner`, `/gallery-wall-ideas` and `/extensions/gallery-wall-layout-generator`, in that order, none linking to `/how-high-to-hang-pictures`; the Height rule's text and the answer to "How high should I hang a frame?" each link "hanging height calculator" to `/how-high-to-hang-pictures`; and no `href` starts with `#`
+
 ### Requirement: The description's sizes are the catalog's
 
 The page's meta description SHALL give the number of catalog sizes, and the range it states SHALL run from the smallest to the largest rectangular size.
