@@ -373,3 +373,21 @@ describe("the copy's numbers", () => {
     expect(N.mirror).toEqual({ h: 30, bottom: 42, top: 72 });
   });
 });
+
+/**
+ * {@link openspec/specs/hanging-height/spec.md#scenario-below-the-floor}
+ * {@link openspec/specs/hanging-height/spec.md#scenario-above-the-ceiling}
+ */
+describe("a tiny overshoot", () => {
+  it("never prints a zero or equal overshoot", () => {
+    expect(answer(show(run(at(120), type("height", "114.05"))))[1]).toBe(
+      "Its bottom would be ⅛ in below the floor",
+    );
+    const bed = run(
+      above,
+      { type: "chip", chip: "headboard", unit: "in" },
+      type("height", "40.05"),
+    );
+    expect(answer(show(bed))[1]).toBe("Its top would be at 96⅛ in, above the 96 in ceiling");
+  });
+});

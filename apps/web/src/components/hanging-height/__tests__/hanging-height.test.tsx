@@ -4,6 +4,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { setUnit } from "@/lib/unit";
+
 import { HangingHeight } from "../hanging-height";
 
 // React's act() needs this flag outside a test renderer.
@@ -219,5 +221,21 @@ describe("using the widget", () => {
     const where = host.querySelector(".hg-g-where");
     expect(where?.classList.contains("is-open")).toBe(true);
     expect(host.querySelector(".hg-g-hanger")?.classList.contains("is-open")).toBe(false);
+  });
+});
+
+/** {@link openspec/specs/hanging-height/spec.md#scenario-to-centimetres-and-back} */
+describe("a client-side mount with cm stored", () => {
+  it("converts the inch defaults to cm", () => {
+    setUnit("cm");
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    act(() => root.render(<HangingHeight />));
+    expect(field(host, "Height")?.value).toBe("55.9");
+    act(() => root.unmount());
+    host.remove();
+    setUnit("in");
+    localStorage.clear();
   });
 });

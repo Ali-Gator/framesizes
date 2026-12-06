@@ -1,6 +1,6 @@
 "use client";
 
-import { CEILINGS } from "@framesizes/sizes";
+import { CEILINGS, type Unit } from "@framesizes/sizes";
 import { type ReactNode, useId, useLayoutEffect, useReducer, useRef } from "react";
 
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -90,7 +90,8 @@ export function HangingHeight() {
 
   // {@link openspec/specs/hanging-height/spec.md#scenario-to-centimetres-and-back}
   // A layout effect: the render that reads the fields in the old unit is never painted or announced.
-  const lastUnit = useRef(unit);
+  // "in": INITIAL holds inches, and a client-side mount can read "cm" on its first render.
+  const lastUnit = useRef<Unit>("in");
   useLayoutEffect(() => {
     if (lastUnit.current === unit) return;
     dispatch({ type: "unit", from: lastUnit.current, to: unit });

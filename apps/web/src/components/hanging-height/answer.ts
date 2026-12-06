@@ -123,6 +123,9 @@ export interface HangView {
   tabs: TabView[];
 }
 
+/** An overshoot of at least an eighth, so rounding never prints "0 in below" or "96 in, above 96 in". */
+const over = (inches: number) => Math.max(inches, 1 / 8);
+
 const DROP_LINE = "Type the drop to get the nail height";
 
 /**
@@ -162,14 +165,14 @@ function describe(q: HangQuestion, state: State, unit: Unit): HangView {
   } else if (why === "floor" && frame) {
     answer = {
       kind: "error",
-      line: both((u) => `Its bottom would be ${len(-frame.y, u)} below the floor`),
+      line: both((u) => `Its bottom would be ${len(over(-frame.y), u)} below the floor`),
     };
   } else if (why === "ceiling" && frame) {
     answer = {
       kind: "error",
       line: both(
         (u) =>
-          `Its top would be at ${len(frame.y + frame.h, u)}, above the ${len(q.ceiling, u)} ceiling`,
+          `Its top would be at ${len(q.ceiling + over(frame.y + frame.h - q.ceiling), u)}, above the ${len(q.ceiling, u)} ceiling`,
       ),
     };
   } else if (hung && hung.nails.length) {
