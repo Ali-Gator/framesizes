@@ -87,18 +87,21 @@ Picking "Two D-rings" SHALL show the inset field, make the width required, and c
 
 ### Requirement: A frame with no nail yet keeps its place and says what to type
 
-While the engine places the frame but gives no nail, the widget SHALL draw and measure the frame, show "Nail height" with a dash, and show one line from the reason, in the canvas's order (drop, then width, then inset):
+While the engine places the frame but gives no nail, the widget SHALL draw and measure the frame, show "Nail height" with a dash and one line for the first missing or bad value, in the canvas's order (drop, then width, then inset), and SHALL mark the field at fault invalid, except an empty one.
 
-| Input                                        | Line                                                       |
-| -------------------------------------------- | ---------------------------------------------------------- |
-| Drop empty (`no-drop`)                       | Type the drop to get the nail height                       |
-| Drop not a number, or below 0                | The drop must be a number, 0 or more                       |
-| Drop at or above the frame's height          | The drop must be less than the frame's height              |
-| Two D-rings, width empty or bad (`no-width`) | Type the frame's width to place both nails                 |
-| Two D-rings, inset empty or bad (`no-inset`) | Type the inset to place both nails                         |
-| Two D-rings, inset ≤ 0 or ≥ half the width   | The inset must be more than 0 and less than half the width |
+#### Scenario: The no-nail lines
 
-The field at fault SHALL be marked invalid, except an empty field.
+- **WHEN** the frame is placed and the hanger gives no nail
+- **THEN** the line is:
+
+  | Input                                        | Line                                                       |
+  | -------------------------------------------- | ---------------------------------------------------------- |
+  | Drop empty (`no-drop`)                       | Type the drop to get the nail height                       |
+  | Drop not a number, or below 0                | The drop must be a number, 0 or more                       |
+  | Drop at or above the frame's height          | The drop must be less than the frame's height              |
+  | Two D-rings, width empty or bad (`no-width`) | Type the frame's width to place both nails                 |
+  | Two D-rings, inset empty or bad (`no-inset`) | Type the inset to place both nails                         |
+  | Two D-rings, inset ≤ 0 or ≥ half the width   | The inset must be more than 0 and less than half the width |
 
 #### Scenario: A drop as tall as the frame
 
@@ -122,14 +125,19 @@ The field at fault SHALL be marked invalid, except an empty field.
 
 ### Requirement: A question with no answer says why
 
-When `whyNoHang` gives a reason, the widget SHALL show "No nail height" with its line as an alert, show no rows, and for the floor and the ceiling draw the frame where it would hang as a dashed outline:
+When `whyNoHang` gives a reason, the widget SHALL show "No nail height" with the reason's line as an alert and no rows, and for the floor and the ceiling SHALL draw the frame where it would hang as a dashed outline.
 
-| Reason      | Line                                                   |
-| ----------- | ------------------------------------------------------ |
-| `height`    | The frame's height must be a number above 0            |
-| `furniture` | The furniture's height must be a number above 0        |
-| `floor`     | Its bottom would be <depth> below the floor            |
-| `ceiling`   | Its top would be at <top>, above the <ceiling> ceiling |
+#### Scenario: The no-answer lines
+
+- **WHEN** `whyNoHang` gives a reason
+- **THEN** the line is:
+
+  | Reason      | Line                                                   |
+  | ----------- | ------------------------------------------------------ |
+  | `height`    | The frame's height must be a number above 0            |
+  | `furniture` | The furniture's height must be a number above 0        |
+  | `floor`     | Its bottom would be <depth> below the floor            |
+  | `ceiling`   | Its top would be at <top>, above the <ceiling> ceiling |
 
 #### Scenario: A frame height that is not a number
 
@@ -162,7 +170,7 @@ The ceiling SHALL be picked from "8 ft", "9 ft" and "10 ft" (`CEILINGS`), 8 ft b
 
 ### Requirement: The wall is drawn at true scale
 
-The widget SHALL draw the wall at one scale, 1 unit to the inch, from the floor to the picked ceiling, in the v2 room style: the frame at its outside size with its art inset, on an open wall the dashed 57 in line, above furniture the sofa or the bed at the furniture's height, a measuring line from the floor to the nail (to the centre while there is no nail) with its value, the frame's top and bottom values, and the nails. With the width empty the frame SHALL be drawn 18:22 as wide as it is tall. The drawing SHALL be one image whose label follows the state, and a caption SHALL say it is drawn to scale.
+The widget SHALL draw the wall at 1 unit to the inch from the floor to the picked ceiling, in the v2 room style: the frame, the dashed 57 in line on an open wall or the furniture under the frame, a measuring line from the floor to the nail (to the centre while there is no nail), the frame's top and bottom, and the nails. With no width the frame SHALL be drawn 18/22 as wide as it is tall. The drawing SHALL be one image labelled by the state, with a to-scale caption.
 
 #### Scenario: The default drawing
 
@@ -181,22 +189,26 @@ The widget SHALL draw the wall at one scale, 1 unit to the inch, from the floor 
 
 ### Requirement: Fields read fractions and follow the unit
 
-Each length field SHALL read whole numbers, decimals and fractions (22, 22.5, 22 1/2, 22½) in the header's unit. Switching the unit SHALL convert what is typed, inches to centimetres to one decimal and centimetres to inches in eighths, and switching back without an edit SHALL restore the value first typed. Every length the widget shows SHALL follow the unit: inches to the nearest eighth with the site's fraction glyphs (`inEighths`), centimetres inches × 2.54 to one decimal with a trailing .0 dropped (`toCm`). Ceiling chips SHALL read in feet in both units. With centimetres stored, the page SHALL wait for the widget's fields under the site's pending marker.
+Each length field SHALL read whole numbers, decimals and fractions (22, 22.5, 22 1/2, 22½) in the header's unit. Switching the unit SHALL convert what is typed, inches to centimetres to one decimal and centimetres to inches in eighths, and switching back without an edit SHALL restore the value first typed.
 
 #### Scenario: A fraction
 
 - **WHEN** the visitor types "22 1/2" in the Height field and a 2 in drop
 - **THEN** the rows read Top of the frame "68¼ in" and the answer "66¼ in"
 
+#### Scenario: To centimetres and back
+
+- **WHEN** with a 2 in drop on the default frame the visitor switches the header to cm, then back to inches without editing
+- **THEN** in cm the Height field reads "55.9" and the Drop field "5.1"; back in inches they read "22" and "2"
+
+### Requirement: Every length follows the unit
+
+Every length the widget shows SHALL follow the header's unit: inches to the nearest eighth with the site's fraction glyphs (`inEighths`), centimetres inches × 2.54 to one decimal with a trailing .0 dropped (`toCm`). Ceiling chips SHALL read in feet in both units. With centimetres stored, the page SHALL wait for the widget's fields under the site's pending marker.
+
 #### Scenario: The answer in centimetres
 
-- **WHEN** with a 2 in drop on the default frame the visitor switches the header to cm
-- **THEN** the Height field reads "55.9" and the Drop field "5.1"; the answer reads "167.6 cm"; the rows read Top of the frame "172.7 cm", Centre "144.8 cm", Bottom "116.8 cm" and Room under the ceiling "71.1 cm"; the "Sofa" chip, once above furniture, reads "86.4 cm"; and the ceiling chips still read "8 ft", "9 ft" and "10 ft"
-
-#### Scenario: Back to inches
-
-- **WHEN** the visitor switches back to inches without editing
-- **THEN** the Height field reads "22" and the Drop field "2"
+- **WHEN** with a 2 in drop on the default frame the header is on cm
+- **THEN** the answer reads "167.6 cm"; the rows read Top of the frame "172.7 cm", Centre "144.8 cm", Bottom "116.8 cm" and Room under the ceiling "71.1 cm"; the "Sofa" chip, once above furniture, reads "86.4 cm"; and the ceiling chips still read "8 ft", "9 ft" and "10 ft"
 
 #### Scenario: A whole number of centimetres
 
@@ -227,32 +239,41 @@ At 768 px and wider the widget SHALL show the four groups in a left column and t
 - **WHEN** at 390 × 844 the visitor presses "Where"
 - **THEN** "Where" has `aria-expanded="true"`, "Hanger" has `aria-expanded="false"`, the place switch shows and the Drop field does not
 
-### Requirement: The steps and the formula give the worked numbers
+### Requirement: The steps say how to measure
 
-"How to use the hanging height calculator" SHALL hold four numbered steps (measure the outside height, measure the drop to the hook or the wire pulled tight, pick the place, mark the nail), the third containing "How high over a couch to hang a picture", and a sentence linking "Frames on your wall" to `/frame-sizes-on-wall`. "The formula for how high to hang a picture" SHALL give both formulas with their worked numbers in both units, say that some galleries go up to 60 in (`CENTRE_RANGE.max`) and that the page keeps 57 in, and that above furniture the frame's bottom sits 8 to 10 in (`ABOVE_FURNITURE`) over it, the calculator using 8 in.
+"How to use the hanging height calculator" SHALL hold four numbered steps (measure the outside height, measure the drop to the hook or the wire pulled tight, pick the place, mark the nail) and a sentence linking to Frames on your wall.
 
-#### Scenario: Steps and formula in the server HTML
+#### Scenario: The steps in the server HTML
 
 - **WHEN** `/how-high-to-hang-pictures` is requested
-- **THEN** the steps are an `ol` of four items, the third contains "How high over a couch to hang a picture", a link reads "Frames on your wall" with `href="/frame-sizes-on-wall"`; the open wall formula reads "57 + 11 − 2 = 66 in" and "144.8 + 27.9 − 5.1 = 167.6 cm"; the furniture formula reads "34 + 8 + 22 − 2 = 62 in" and "86.4 + 20.3 + 55.9 − 5.1 = 157.5 cm"; and the section names "60 in" and "8 to 10 in"
+- **THEN** the steps are an `ol` of four items, the third contains "How high over a couch to hang a picture", and a link reads "Frames on your wall" with `href="/frame-sizes-on-wall"`
+
+### Requirement: The formula gives the worked numbers
+
+"The formula for how high to hang a picture" SHALL give the open wall and furniture formulas with their worked numbers in both units, say that some galleries go up to 60 in (`CENTRE_RANGE.max`) while the page keeps 57 in, and that above furniture the frame's bottom sits 8 to 10 in (`ABOVE_FURNITURE`) over it, the calculator using 8 in.
+
+#### Scenario: The formula in the server HTML
+
+- **WHEN** `/how-high-to-hang-pictures` is requested
+- **THEN** the open wall formula reads "57 + 11 − 2 = 66 in" and "144.8 + 27.9 − 5.1 = 167.6 cm"; the furniture formula reads "34 + 8 + 22 − 2 = 62 in" and "86.4 + 20.3 + 55.9 − 5.1 = 157.5 cm"; and the section names "60 in" and "8 to 10 in"
 
 ### Requirement: The common cases give their numbers
 
-The common cases SHALL give, from the engine: over a 34 in sofa a 22 in frame from 42 to 64 in with its nail at 62 in; over a 48 in headboard from 56 to 78 in with its nail at 76 in, and a 26 × 38 in frame (a 24x36) topping out at 94 in, 2 in under an 8 ft ceiling and 14 in under a 9 ft one; a mirror at the 57 in centre or 8 in above furniture; and a 20 × 26 in frame (an 18x24) on two D-rings with a 3 in drop and 4 in insets, nails at 67 in, 12 in apart. The sofa case SHALL hold a figure, labelled "16x20 frame at true scale above a three-seat sofa", with the caption "How high to hang pictures over a sofa: the frame's bottom edge 8 in above the back." A sentence SHALL send groups to the planner.
+The common cases SHALL give the sofa, bed, mirror and artwork cases with numbers from the engine, the bed case with the ceiling limit, the sofa case with a true-scale figure, and a sentence that sends groups to the planner.
 
 #### Scenario: The common cases in the server HTML
 
 - **WHEN** `/how-high-to-hang-pictures` is requested
-- **THEN** the sofa paragraph names "42 to 64 in" and "62 in"; the bed paragraph "56 to 78 in", "76 in", "94 in", "2 in" and "14 in"; the artwork paragraph "67 in" and "12 in"; the sofa figure has the label and caption above; and a link reads "Gallery wall planner" with `href="/gallery-wall-planner"`
+- **THEN** the sofa paragraph names a 22 in frame from "42 to 64 in" with its nail at "62 in"; the bed paragraph "56 to 78 in", "76 in", and a 26 × 38 in frame (a 24x36) topping out at "94 in", "2 in" under an 8 ft ceiling and "14 in" under a 9 ft one; the mirror paragraph the 57 in centre and 8 in above furniture; the artwork paragraph a 20 × 26 in frame on two D-rings with nails at "67 in", "12 in" apart; the sofa figure is labelled "16x20 frame at true scale above a three-seat sofa" with the caption "How high to hang pictures over a sofa: the frame's bottom edge 8 in above the back."; and a link reads "Gallery wall planner" with `href="/gallery-wall-planner"`
 
 ### Requirement: The questions answer in the server HTML
 
-The page SHALL hold five questions with their answers in the server HTML, the first open: "How high to hang art?", "How high to hang a picture above a couch?", "How high to hang a mirror?", "How high to hang a painting?" and "What does eye level mean here?". It SHALL NOT ask "How high should a gallery wall hang?" or "How high should I hang a frame?". A source line SHALL follow, naming the sources for the 57 in centre line, the 8 to 10 in gap and the ceilings, and the check month from `HANGING_CHECK`.
+The page SHALL hold five questions with their answers in the server HTML, the first open, none repeating G1's or F2's hanging question, then a source line naming the sources for the 57 in centre line, the 8 to 10 in gap and the ceilings, with the check month from `HANGING_CHECK`.
 
 #### Scenario: The questions and the source line
 
 - **WHEN** `/how-high-to-hang-pictures` is requested
-- **THEN** the five questions are present in order with the first open; the mirror answer says a 30 in tall mirror on an open wall runs from 42 to 72 in; and the source line names Framebridge, Apartment Therapy, Abrams Artists, DG Floors and Bob Vila and ends "Last checked December 2026."
+- **THEN** the questions are "How high to hang art?", "How high to hang a picture above a couch?", "How high to hang a mirror?", "How high to hang a painting?" and "What does eye level mean here?" in that order with the first open; none is "How high should a gallery wall hang?" or "How high should I hang a frame?"; the mirror answer says a 30 in tall mirror on an open wall runs from 42 to 72 in; and the source line names Framebridge, Apartment Therapy, Abrams Artists, DG Floors and Bob Vila and ends "Last checked December 2026."
 
 ### Requirement: The page links only to live pages
 
