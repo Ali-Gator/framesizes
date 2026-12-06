@@ -444,6 +444,37 @@ interface RoomIdeas {
   notOffered: NotOffered[]; // the rest, in the room's order
 }
 function roomIdeas(room: string, size: string): RoomIdeas | null;
+
+// hanging.ts (G3); exported from index.ts with Hung as HungFrame (poster-sizes already exports a Hung)
+type HangSpot = { kind: "wall" } | { kind: "above"; furniture: number }; // furniture: its top, inches
+interface HangQuestion {
+  height: number; // the frame's outside height
+  width: number | null; // outside width; only two D-rings need it
+  hanger: Hanger;
+  spot: HangSpot;
+  ceiling: number; // inches
+}
+interface HungNail {
+  ring: "left" | "right" | null;
+  height: number; // above the floor
+  across: number; // from the frame's centre, negative to the left
+}
+interface Hung {
+  frame: Rect; // outside; x centred on 0, y = bottom above the floor
+  centre: number;
+  nails: HungNail[]; // [] when the hanger gives none
+  noNail: NoNail | "no-width" | null;
+  clear: number; // ceiling − top, at least 0
+  tight: boolean; // clear < CEILING_CLEAR
+}
+type NoHang = "height" | "furniture" | "floor" | "ceiling";
+const ABOVE_FURNITURE: { min: 8; max: 10 }; // min is ABOVE_SOFA
+const CENTRE_RANGE: { min: 57; max: 60 }; // min is CENTRE_LINE
+const CEILINGS: readonly [96, 108, 120]; // first is WALL_HEIGHT
+const HANGING_CHECK: { date: string; sources: readonly { name: string; url: string }[] };
+function hangPlace(q: HangQuestion): Rect | undefined; // undefined only for "height" or "furniture"
+function whyNoHang(q: HangQuestion): NoHang | undefined;
+function hangFrame(q: HangQuestion): Hung | undefined; // undefined exactly when whyNoHang gives a reason
 ```
 
 `apps/web` depends on it with `workspace:*` and lists it in `transpilePackages`. There is no build step.
@@ -473,6 +504,8 @@ The poster size chart (`poster-sizes.ts`, P1) works in inches. `POSTER_CHART` ta
 The poster board chart (`poster-board.ts`, P2) works in inches with y down from the board's top edge, the way a page draws a board (unlike `scene.ts`, whose y runs up from the floor). `POSTER_BOARDS` takes 16x20, 20x30 and 24x36 from `findFrame` and 30x40 from `POSTER_CHART`, and holds 22x28, 14x22 and the two tri-folds itself; a missing record throws at import. `kind` decides the panels, not the id: a tri-fold splits at `w/4` and `3w/4` and folds to `w/2 × h`; a flat board is one panel. `boardLayout` gives each panel an area inset by the margin on every side, its top at `title + margin` on the centre panel (`panels[floor(n/2)]`, a flat board's only panel) and at `margin` elsewhere. It counts columns and rows as `floor((room + gap) / (sheet + gap))` for the sheet portrait and landscape, rounded to 9 decimals before the floor, and keeps landscape only when it holds strictly more. The block is centred across the area and starts at its top, and the sheets are listed row by row. An option passed as `undefined` takes its default. `printScale` uses a Letter page with a ½ in margin (7.5 × 10 in printable). For each way of the page it takes `ceil` of the larger side ratio, rounded to 9 decimals, and at least 1. It keeps the smaller n, portrait on a tie. Pixel sizes come from `pixelSize`. The boards' retail sources, the tri-fold panel spread (centre panels 22½ to 24 in on 48x36, 19 to 20 in on 40x28) and the "24 x 36 tri-fold" naming (the 48x36 folded) are in `openspec/changes/archive/2026-12-02-t10-poster-board-engine/verification.md`.
 
 The gallery wall ideas (`gallery-ideas.ts`, G2) use `scene.ts`'s coordinates: inches, `x` across with sofa, bed and TV centred at 0, `y` up from the floor. The three-seat sofa is `SOFA.width` and the queen bed `defaultLength("bed", "in")`. A template's steps are whole `Stack`s built from catalog ids. Over a piece, every step is laid out with `layoutTemplate` on that piece; `fitStep` keeps the steps from `FIT.min` to `FIT.max` of the width, both ends inclusive with `EPSILON`, whose top (read from the layout) is at most `WALL_HEIGHT − CEILING_CLEAR`. It picks the one closest to `FIT.target` of the width, the earlier (narrower) on a tie; with none left it reports every step's first reason in the order under half, over three-quarters, ceiling. Beside a TV the column whose height is closest to the TV's wins, the shorter on a tie, and each column is laid out alone and moved `GALLERY_GAP` out from the TV, centred at `TV_CENTRE`. On stairs the fit uses the run with no ceiling limit; each top-level item is laid out alone, the items are spaced `GALLERY_GAP` apart and centred on `run / 2`, and each item's box centre is moved to `nosing(x) + CENTRE_LINE`. The sizes' sources (sofas, mattresses, the 48 in headboard, TV spec sheets, IRC R311.7.5 and the 42 in TV centre) are in `openspec/changes/archive/2026-12-04-t12-gallery-ideas-engine/verification.md`.
+
+The hanging height engine (`hanging.ts`, G3) uses `scene.ts`'s coordinates: inches, `y` up from the floor, the frame centred across on 0. On an open wall the bottom is `CENTRE_LINE − height / 2`; above furniture it is `furniture + ABOVE_SOFA`, whatever the 57 in line would give. The ceiling never moves the 57 in line. `hangPlace` writes the placement once; `whyNoHang` and `hangFrame` build on it. The nails are `nailMarks` on that frame, mapped to height above the floor and distance across, so G3's nails are G1's. For two D-rings, a width that is missing or not positive gives `"no-width"` after the drop checks and before the inset ones (`hangerProblem` compares the inset with half the width and cannot tell a missing width from a narrow one); otherwise `noNail` is `hangerProblem`'s reason. A missing drop is not a refusal: the frame keeps its place with no nails. `whyNoHang` checks in order height, furniture, floor (bottom below 0 by more than `EPSILON`), ceiling (not finite, or top above it by more than `EPSILON`). `clear` is the ceiling less the top, held at 0 or more; `tight` is `clear < CEILING_CLEAR − EPSILON`, so a top exactly 6 in below is not tight. The rules' sources (the 57 in centre and its 60 in top, the 8 to 10 in gap, the 34 in sofa back, the 8, 9 and 10 ft ceilings) are in `openspec/changes/archive/2026-12-06-t13-hanging-height-engine/verification.md`.
 
 ## Edge Cases
 
@@ -524,6 +557,11 @@ The gallery wall ideas (`gallery-ideas.ts`, G2) use `scene.ts`'s coordinates: in
 - No current size reaches either tie rule (narrower over a piece, shorter beside a TV), so neither is proven by a test (BL-166).
 - "Two on each side" is always offered; its share is `null`. A stair group has no ceiling check, so its `notOffered` tops are `null`.
 - TV sizes are the 16:9 screen from the class diagonal; a set is 0.4 to 1.7 in bigger.
+- `hangPlace` returns `undefined` for a frame height or furniture height that is 0, negative or not finite; a frame refused by the floor or the ceiling still gets its place (116 in on an open wall runs from −1 to 115 in), so the page can draw it.
+- A frame's top that touches the ceiling (within `EPSILON`) is answered with `clear` 0 and `tight`; only a top above it is refused.
+- One hook needs no width: with `width` `null` or 0 the frame's `w` is 0 and its nail is at `across` 0. Two D-rings with neither a drop nor a width give `"no-drop"`, the drop being checked first.
+- `HANGING_CHECK` lists Purdue's 58 in museum figure: inside `CENTRE_RANGE`, not the 57 the engine hangs at.
+- The 10 in top of the furniture gap is still a local `GAP_TOP` in G1 and F2 (BL-175).
 
 ## Requirements
 
@@ -2545,3 +2583,135 @@ The engine SHALL give no ideas for a room or a size it does not hold.
 
 - **WHEN** ideas are asked for `living` with a size `sofa70`, or for a room `kitchen`
 - **THEN** there is no answer
+
+### Requirement: A frame on an open wall hangs with its centre 57 inches from the floor
+
+The engine SHALL place one frame on an open wall from its outside height: its centre 57 inches above the floor, its bottom and top edges half its height below and above that, and the frame centred across on 0. The engine SHALL hold the gallery centre line's range as 57 to 60 inches, its bottom the 57 inches it hangs at.
+
+#### Scenario: A 22 inch frame on an open wall
+
+- **WHEN** a frame 22 inches tall hangs on an open wall
+- **THEN** its bottom is 46 in, its centre 57 in and its top 68 in above the floor
+
+#### Scenario: The centre line's range
+
+- **WHEN** the centre line's range is read
+- **THEN** it is 57 to 60 inches, its 57 the wall scene's centre line
+
+### Requirement: A frame above furniture hangs 8 inches above its top
+
+The engine SHALL place one frame above a piece of furniture with its bottom edge 8 inches above the furniture's top, whatever height the 57 inch line would give. The engine SHALL hold the usual gap above furniture as 8 to 10 inches, its bottom the 8 inches it hangs at.
+
+#### Scenario: Over the sofa
+
+- **WHEN** a frame 22 inches tall hangs above furniture 34 inches high, the wall scene's sofa back
+- **THEN** its bottom is 42 in, its centre 53 in and its top 64 in above the floor
+
+#### Scenario: Over a headboard
+
+- **WHEN** a frame 22 inches tall hangs above furniture 48 inches high, the ideas' headboard
+- **THEN** its bottom is 56 in, its centre 67 in and its top 78 in above the floor
+
+#### Scenario: The gap above furniture
+
+- **WHEN** the gap above furniture is read
+- **THEN** it is 8 to 10 inches, its 8 the wall scene's gap above the sofa
+
+### Requirement: A hung frame's nails are given as heights above the floor
+
+The engine SHALL give a hung frame's nails from its hanger, as the frame's nail marks rule places them: one hook or wire gives one nail at the frame's centre, its drop below the top edge; two D-rings give two nails at that height, each its inset in from a side. Each nail SHALL be given as its height above the floor and its distance across from the frame's centre.
+
+#### Scenario: One hook
+
+- **WHEN** a frame 22 inches tall on one hook with a 2 inch drop hangs on an open wall, or above furniture 34 inches high
+- **THEN** its one nail is 66 in above the floor on the open wall, and 62 in above it over the furniture, at the frame's centre
+
+#### Scenario: Two D-rings on an open wall
+
+- **WHEN** a frame 20 by 26 inches on two D-rings with a 3 inch drop and a 4 inch inset hangs on an open wall
+- **THEN** its frame runs from 44 to 70 in above the floor, and its two nails are 67 in above the floor, 6 in left and 6 in right of its centre, 12 in apart
+
+### Requirement: A hung frame with no nail keeps its place and says why
+
+When a frame's hanger gives no nail, the engine SHALL still give the frame's bottom, centre and top, with no nails and the reason the frame nail rule gives. Two D-rings with no frame width, or a width that is not a positive number, SHALL give the reason "no width", after their drop is checked and before their inset is.
+
+#### Scenario: No drop yet
+
+- **WHEN** a frame 22 inches tall on one hook with no drop hangs on an open wall
+- **THEN** its bottom is 46 in and its top 68 in, it has no nail, and the reason is "no drop"
+
+#### Scenario: Hangers that give no nail
+
+- **WHEN** a frame 22 inches tall hangs on one hook with a 22 inch drop, or a frame 20 by 26 inches on two D-rings with a 3 inch drop has no width, or a 4 inch inset and a width of 0, or a 10 inch inset and a width of 20 inches, or two D-rings with neither a drop nor a width
+- **THEN** each has no nail, and the reasons are "drop out of range", "no width", "no width", "inset out of range" and "no drop" in that order
+
+### Requirement: A hung frame is checked against the ceiling
+
+The engine SHALL offer three ceiling heights, 8, 9 and 10 feet (96, 108 and 120 inches), 8 feet by default, the wall scene's wall height. A hung frame's answer SHALL give the room between its top and the ceiling, and SHALL flag it as tight when that room is less than 6 inches, the ideas' ceiling margin. The 57 inch line SHALL not change with the ceiling.
+
+#### Scenario: Close to an 8 foot ceiling
+
+- **WHEN** a frame 26 by 38 inches hangs above furniture 48 inches high under an 8 foot ceiling
+- **THEN** its top is 94 in, 2 in below the ceiling, and it is tight
+
+#### Scenario: The same frame under a 9 foot ceiling
+
+- **WHEN** a frame 26 by 38 inches hangs above furniture 48 inches high under a 9 foot ceiling
+- **THEN** its top is 94 in, 14 in below the ceiling, and it is not tight
+
+#### Scenario: Exactly 6 inches below the ceiling
+
+- **WHEN** a frame 34 inches tall hangs above furniture 48 inches high under an 8 foot ceiling
+- **THEN** its top is 90 in, 6 in below the ceiling, and it is not tight
+
+#### Scenario: The ceilings
+
+- **WHEN** the ceiling heights are read
+- **THEN** they are 96, 108 and 120 in, and the default is 96 in, the wall scene's wall height
+
+### Requirement: A hanging question with no answer says why
+
+The engine SHALL give no answer, and say which rule refused it, checked in this order: "height", the frame's height is not a positive number; "furniture", the furniture's height is not a positive number; "floor", the frame's bottom would be below the floor; "ceiling", the ceiling is not a number or the frame's top would be above it. A question that gets an answer SHALL have no reason. A missing drop or inset is not one of these: it gives an answer with no nail.
+
+#### Scenario: Bad heights
+
+- **WHEN** a frame is 0 inches tall, or a frame 22 inches tall hangs above furniture 0 inches high, or a frame 22 inches tall hangs under a ceiling that is not a number
+- **THEN** there is no answer, and the reasons are "height", "furniture" and "ceiling" in that order
+
+#### Scenario: Below the floor
+
+- **WHEN** a frame 116 inches tall hangs on an open wall under a 10 foot ceiling
+- **THEN** there is no answer and the reason is "floor", because its bottom would be 1 in below the floor
+
+#### Scenario: Above the ceiling
+
+- **WHEN** a frame 42 inches tall hangs above furniture 48 inches high under an 8 foot ceiling
+- **THEN** there is no answer and the reason is "ceiling", because its top would be 98 in
+
+#### Scenario: A hanging question with an answer
+
+- **WHEN** a frame 22 inches tall hangs on an open wall under an 8 foot ceiling
+- **THEN** there is no reason
+
+### Requirement: A frame refused by the floor or the ceiling keeps its place
+
+When a frame gets no answer because of the floor or the ceiling, the engine SHALL still give where the frame would hang, its bottom and top, so the page can draw it and say by how much it misses. A frame refused for its height or the furniture's height SHALL have no place.
+
+#### Scenario: Where a refused frame would hang
+
+- **WHEN** a frame 116 inches tall hangs on an open wall under a 10 foot ceiling, or a frame 42 inches tall hangs above furniture 48 inches high under an 8 foot ceiling
+- **THEN** the first would run from 1 in below the floor to 115 in, and the second from 56 to 98 in
+
+#### Scenario: No place without a height
+
+- **WHEN** a frame is 0 inches tall, or a frame 22 inches tall hangs above furniture 0 inches high
+- **THEN** there is no place
+
+### Requirement: The hanging rules say when and against what they were checked
+
+The engine SHALL hold the date the hanging rules were checked and the sources they were checked against: at least two named sources, each with an address.
+
+#### Scenario: The hanging check record
+
+- **WHEN** the hanging check record is read
+- **THEN** its date is not in the future, and it names at least two sources, each with an address
