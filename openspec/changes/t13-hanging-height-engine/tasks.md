@@ -6,7 +6,7 @@ The G3 canvas (https://claude.ai/artifact/WCxEE2vSDp4PBbcUYxbPJP, version 179649
 
 ## 1. Set-up and rule check
 
-- [ ] 1.1 Run `pnpm test` on the branch and verify it is green before any edit.
+- [x] 1.1 Run `pnpm test` on the branch and verify it is green before any edit.
 - [x] 1.2 Check the rules and write `verification.md` in this change. Record each source's URL and today's date. It must cover:
   - the 57 in centre line, at two or more sources (gallery or museum practice, a framing retailer, a design guide), and 60 in as the top of the range some galleries use;
   - 8 to 10 in between furniture and a frame's bottom edge, at two or more sources;
@@ -65,7 +65,7 @@ The G3 canvas (https://claude.ai/artifact/WCxEE2vSDp4PBbcUYxbPJP, version 179649
   Verify `pnpm typecheck` and `pnpm test:unit` (including the citation gate) pass, and that every new requirement is cited by at least one test.
 
 - [x] 5.3 Add a `BL-nn` item to `docs/backlog.md` ("Site"): G1 (`gallery-wall-planner/page.tsx`) and F2 (`frame-sizes-on-wall/page.tsx`) each hold `GAP_TOP = 10`; both should use the engine's `ABOVE_FURNITURE.max`. Verify the `_Next id:_` line is bumped.
-- [ ] 5.4 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green. Verify that `git diff --stat main` touches nothing under `apps/web`, does not touch `gallery.ts`, `scene.ts` or `gallery-ideas.ts`, and edits no existing test file.
+- [x] 5.4 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green. Verify that `git diff --stat main` touches nothing under `apps/web`, does not touch `gallery.ts`, `scene.ts` or `gallery-ideas.ts`, and edits no existing test file.
 
 ## Workflow follow-up
 
