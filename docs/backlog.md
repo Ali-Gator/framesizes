@@ -71,7 +71,7 @@ when to add and when to fold items in.
 - **[BL-51] Richer sample room on F2 and G1** — swap the flat sample room for the drawn v2 room
   (lamp light, baseboard, wood floor, cushioned sofa, plant) at the same 144 × 96 in geometry, so
   F2, G1 and the extension share one room. Adds plant and lamp-light colours to the design system.
-  _Refs:_ T23 canvas https://claude.ai/artifact/WUq26q5aNBxfiKUTYcaCwv (boards "Sample room v2"), `apps/web/src/components/frames-on-wall/`, `apps/web/src/components/gallery-ideas/room-scene.tsx` · _Status:_ open — canvas approved 2026-11-17
+  _Refs:_ T23 canvas https://claude.ai/artifact/WUq26q5aNBxfiKUTYcaCwv (boards "Sample room v2"), `apps/web/src/components/frames-on-wall/`, `apps/web/src/components/gallery-ideas/room-scene.tsx`, `apps/web/src/components/hanging-height/hang-scene.tsx` · _Status:_ open — canvas approved 2026-11-17
 
 - **[BL-2] Dark theme** — the site ships light only; `tokens.css` has a dark theme, but no page
   was designed or reviewed in it. Add `[data-theme="dark"]` / `prefers-color-scheme` tokens once
@@ -121,6 +121,10 @@ when to add and when to fold items in.
   on `/` pointing at `/llms.txt`, `Accept: text/markdown` answered with Markdown, and Content Signals in
   robots.txt (needs the owner's call on `ai-train`). API, OAuth and MCP checks do not apply.
   _Refs:_ `apps/web/src/app/robots.ts`, `apps/web/src/app/llms.txt/route.ts` · _Status:_ deferred — after Google indexes F4–F7, P1, P2
+- **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
+  card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
+  URL Inspection shows it indexed with its own canonical.
+  _Refs:_ On-page SEO guide, pre-publish checklist, t13-hanging-height · _Status:_ gated — the t13 deploy
 - **[BL-167] Post-launch checks for G2** — once `/gallery-wall-ideas` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
