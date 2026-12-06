@@ -51,7 +51,7 @@ export const both = (write: (unit: Unit) => string): Both => ({
 export const len = (inches: number, unit: Unit) =>
   unit === "cm" ? `${toCm(inches)} cm` : `${inEighths(inches)} in`;
 /** A bare number in the unit, for formulas: `57`, `144.8`. */
-const num = (inches: number, unit: Unit) =>
+export const num = (inches: number, unit: Unit) =>
   unit === "cm" ? String(toCm(inches)) : inEighths(inches);
 /** `42 to 64 in`, `106.7 to 162.6 cm`. */
 export const range = (a: number, b: number, unit: Unit) =>
@@ -148,6 +148,9 @@ function describe(q: HangQuestion, state: State, unit: Unit): HangView {
   const invalid: HangView["invalid"] = {};
   const empty = (f: Field) => "empty" in read(state, f, unit);
 
+  // A typed width that is not a length above 0 is wrong whatever the hanger; an empty one is not.
+  if (!empty("width") && !hasWidth) invalid.width = true;
+
   let answer: Answer;
   if (why === "height" || why === "furniture") {
     invalid[why === "height" ? "height" : "furniture"] = true;
@@ -200,7 +203,6 @@ function describe(q: HangQuestion, state: State, unit: Unit): HangView {
         break;
       case "no-width":
         line = "Type the frame's width to place both nails";
-        if (!empty("width")) invalid.width = true;
         break;
       case "no-inset":
         line = "Type the inset to place both nails";
@@ -238,10 +240,7 @@ function describe(q: HangQuestion, state: State, unit: Unit): HangView {
   const label = both((u) => {
     if (!hung) return "An empty wall, floor to ceiling";
     const { y, h } = hung.frame;
-    const at =
-      nail === undefined
-        ? ""
-        : `, ${hung.nails.length === 2 ? "both nails" : "nail"} at ${len(nail, u)}`;
+    const at = nail === undefined ? "" : `, nail at ${len(nail, u)}`;
     return `A ${len(h, u)} frame on the wall, from ${len(y, u)} to ${len(y + h, u)}${at}`;
   });
 

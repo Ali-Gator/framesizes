@@ -272,17 +272,20 @@ test("five questions, the first open, and the source line", async ({ page }) => 
   expect(sourceLinks).toEqual([["gallery wall planner", "/gallery-wall-planner"]]);
 });
 
-/** {@link openspec/specs/gallery-wall-ideas/spec.md#scenario-f1-to-f7-p1-p2-g1-and-g2-are-live} */
+/** {@link openspec/specs/gallery-wall-ideas/spec.md#scenario-f1-to-f7-p1-p2-g1-g2-and-g3-are-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, hrefs } = await serverHtml(page);
   expect(related).toEqual([
     { group: "Frames", links: ["/"] },
     {
       group: "Gallery wall",
-      links: ["/gallery-wall-planner", "/extensions/gallery-wall-layout-generator"],
+      links: [
+        "/gallery-wall-planner",
+        "/how-high-to-hang-pictures",
+        "/extensions/gallery-wall-layout-generator",
+      ],
     },
   ]);
-  expect(hrefs).not.toContain("/how-high-to-hang-pictures");
   expect(hrefs).not.toContain("/guides/how-to-make-a-gallery-wall");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });

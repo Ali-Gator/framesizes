@@ -137,11 +137,6 @@ when to add and when to fold items in.
   answer the head keyword with numbers; F5's intro, verbatim from the approved canvas and spec, has
   none. Decide whether to add one (for example the 8x10 + 2 in answer) or exempt tool pages in the guide.
   _Refs:_ `openspec/specs/frame-mat-calculator/spec.md` "The intro in the server HTML", pre-publish checklist 8 · _Status:_ gated — owner's copy decision
-- **[BL-175] G1 and F2 write the 10 in furniture gap locally** — `GAP_TOP = 10` in
-  `gallery-wall-planner/page.tsx` and `frame-sizes-on-wall/page.tsx` restates the top of the 8 to
-  10 in gap the engine now holds. Use `ABOVE_FURNITURE.max` in both so a rule change lands once.
-  _Refs:_ `packages/sizes/src/hanging.ts` (`ABOVE_FURNITURE`), t13-hanging-height-engine · _Status:_ open
-
 - **[BL-176] Check-record date tests use the runner's local date** — the frames, poster-sizes,
   poster-board, gallery-ideas and hanging tests require the record's date not to be after the
   local date. A record dated just after midnight in UTC+3 fails on a UTC CI runner that is still on

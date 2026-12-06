@@ -78,6 +78,13 @@ async function serverHtml(page: Page, path = PATH) {
       related: [...(related?.querySelectorAll("a[href]") ?? [])].map((a) => a.getAttribute("href")),
       relatedGroups: [...(related?.querySelectorAll("h3") ?? [])].map(text),
       hrefs: [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href") ?? ""),
+      g3Links: [...doc.querySelectorAll('a[href="/how-high-to-hang-pictures"]')].map((a) => [
+        text(a),
+        text(
+          a.closest(".wp-rule")?.querySelector(".fs-label") ??
+            a.closest("details")?.querySelector("summary"),
+        ),
+      ]),
       tags: Object.fromEntries(
         [
           "og:title",
@@ -171,19 +178,24 @@ test("the default layout is in the server HTML", async ({ page }) => {
   expect(distances).toEqual(["27", "8", "49", "49"]);
 });
 
-/** {@link openspec/specs/gallery-wall-planner/spec.md#scenario-the-planner-with-f1-f2-g1-and-g2-live} */
+/** {@link openspec/specs/gallery-wall-planner/spec.md#scenario-the-planner-with-f1-f2-g1-g2-and-g3-live} */
 test("links only to live pages", async ({ page }) => {
-  const { related, relatedGroups, hrefs } = await serverHtml(page);
+  const { related, relatedGroups, hrefs, g3Links } = await serverHtml(page);
   expect(relatedGroups).toEqual(["Frames", "Gallery wall"]);
   expect(related).toEqual([
     "/",
     "/frame-sizes-on-wall",
     "/gallery-wall-ideas",
+    "/how-high-to-hang-pictures",
     "/extensions/gallery-wall-layout-generator",
   ]);
-  for (const path of ["/how-high-to-hang-pictures", "/guides/how-to-make-a-gallery-wall"]) {
-    expect(hrefs).not.toContain(path);
-  }
+  expect(g3Links).toEqual(
+    expect.arrayContaining([
+      ["hanging height calculator", "Height"],
+      ["hanging height calculator", "How high should a gallery wall hang?"],
+    ]),
+  );
+  expect(hrefs).not.toContain("/guides/how-to-make-a-gallery-wall");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });
 

@@ -197,6 +197,14 @@ describe("no nail yet", () => {
     expect(v.invalid).toEqual(field ? { [field]: true } : {});
   });
 
+  /** {@link openspec/specs/hanging-height/spec.md#requirement-a-frame-with-no-nail-yet-keeps-its-place-and-says-what-to-type} */
+  it("marks a bad width with one hook and still answers", () => {
+    const v = show(run(type("width", "abc"), type("drop", "2")));
+    expect(v.invalid).toEqual({ width: true });
+    expect(answer(v)[1]).toBe("66 in");
+    expect(v.caption.in.endsWith("The frame's width is a guess until you type it.")).toBe(true);
+  });
+
   /** {@link openspec/specs/hanging-height/spec.md#scenario-a-drop-as-tall-as-the-frame} */
   it("keeps the frame's rows", () => {
     const v = show(run(type("drop", "22")));

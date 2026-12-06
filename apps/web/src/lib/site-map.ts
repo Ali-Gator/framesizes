@@ -254,7 +254,14 @@ const PAGE_LIST = [
     hub: "gallery",
     name: "How high to hang pictures",
     card: { question: "How high should I hang a picture?", ratio: [4, 5] },
-    live: false,
+    live: true,
+    seo: {
+      title: "How High to Hang Pictures: Height Calculator",
+      h1: "How High to Hang Pictures",
+      description:
+        "Hang pictures with the center 57 inches from the floor. Enter the frame height and hook drop to get the exact nail height, also above a couch.",
+      lastModified: "2026-12-06",
+    },
   },
   {
     id: "G4",
