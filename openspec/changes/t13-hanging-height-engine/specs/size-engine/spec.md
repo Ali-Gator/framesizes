@@ -39,7 +39,7 @@ The engine SHALL give a hung frame's nails from its hanger, as the frame's nail 
 - **WHEN** a frame 22 inches tall on one hook with a 2 inch drop hangs on an open wall, or above furniture 34 inches high
 - **THEN** its one nail is 66 in above the floor on the open wall, and 62 in above it over the furniture, at the frame's centre
 
-#### Scenario: Two D-rings
+#### Scenario: Two D-rings on an open wall
 
 - **WHEN** a frame 20 by 26 inches on two D-rings with a 3 inch drop and a 4 inch inset hangs on an open wall
 - **THEN** its frame runs from 44 to 70 in above the floor, and its two nails are 67 in above the floor, 6 in left and 6 in right of its centre, 12 in apart
@@ -101,7 +101,7 @@ The engine SHALL give no answer, and say which rule refused it, checked in this 
 - **WHEN** a frame 42 inches tall hangs above furniture 48 inches high under an 8 foot ceiling
 - **THEN** there is no answer and the reason is "ceiling", because its top would be 98 in
 
-#### Scenario: A question with an answer
+#### Scenario: A hanging question with an answer
 
 - **WHEN** a frame 22 inches tall hangs on an open wall under an 8 foot ceiling
 - **THEN** there is no reason

@@ -180,3 +180,18 @@ export { HEADBOARD, nosing, roomIdeas, type RoomIdeas, STAIR, TV_CENTRE } from "
 export { CEILING_CLEAR, FIT, type Idea } from "./gallery-ideas";
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-template-that-does-not-fit-says-why-step-by-step} */
 export { type Miss, type NotOffered, type StepMiss } from "./gallery-ideas";
+
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-frame-on-an-open-wall-hangs-with-its-centre-57-inches-from-the-floor} */
+export { hangFrame, type HangQuestion, type HangSpot, type Hung as HungFrame } from "./hanging";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-frame-above-furniture-hangs-8-inches-above-its-top} */
+export { ABOVE_FURNITURE, CENTRE_RANGE } from "./hanging";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-hung-frames-nails-are-given-as-heights-above-the-floor} */
+export { type HungNail } from "./hanging";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-hung-frame-is-checked-against-the-ceiling} */
+export { CEILINGS } from "./hanging";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-hanging-question-with-no-answer-says-why} */
+export { type NoHang, whyNoHang } from "./hanging";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-frame-refused-by-the-floor-or-the-ceiling-keeps-its-place} */
+export { hangPlace } from "./hanging";
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-hanging-rules-say-when-and-against-what-they-were-checked} */
+export { HANGING_CHECK } from "./hanging";

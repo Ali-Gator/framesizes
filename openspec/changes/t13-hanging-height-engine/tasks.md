@@ -7,7 +7,7 @@ The G3 canvas (https://claude.ai/artifact/WCxEE2vSDp4PBbcUYxbPJP, version 179649
 ## 1. Set-up and rule check
 
 - [ ] 1.1 Run `pnpm test` on the branch and verify it is green before any edit.
-- [ ] 1.2 Check the rules and write `verification.md` in this change. Record each source's URL and today's date. It must cover:
+- [x] 1.2 Check the rules and write `verification.md` in this change. Record each source's URL and today's date. It must cover:
   - the 57 in centre line, at two or more sources (gallery or museum practice, a framing retailer, a design guide), and 60 in as the top of the range some galleries use;
   - 8 to 10 in between furniture and a frame's bottom edge, at two or more sources;
   - a three-seat sofa's back at about 34 in, at two or more US retailers;
@@ -17,7 +17,7 @@ The G3 canvas (https://claude.ai/artifact/WCxEE2vSDp4PBbcUYxbPJP, version 179649
 
 ## 2. Placement (`packages/sizes/src/hanging.ts`)
 
-- [ ] 2.1 Write `packages/sizes/src/__tests__/hanging.test.ts` for:
+- [x] 2.1 Write `packages/sizes/src/__tests__/hanging.test.ts` for:
   - the open wall: a 22 in frame at 46, 57 and 68 in;
   - above furniture: the same frame over 34 in (42, 53, 64) and over 48 in (56, 67, 78);
   - `ABOVE_FURNITURE` is 8 to 10 in, its `min` equal to `ABOVE_SOFA`; `CENTRE_RANGE` is 57 to 60 in, its `min` equal to `CENTRE_LINE`;
@@ -27,7 +27,7 @@ The G3 canvas (https://claude.ai/artifact/WCxEE2vSDp4PBbcUYxbPJP, version 179649
 
 ## 3. Nails
 
-- [ ] 3.1 Add tests:
+- [x] 3.1 Add tests:
   - one hook with a 2 in drop: the nail at 66 in on the open wall and 62 in over 34 in, `across` 0;
   - two D-rings, a 20 × 26 in frame with a 3 in drop and a 4 in inset: frame 44 to 70 in, nails at 67 in, `across` −6 and 6;
   - no drop: the frame still at 46 to 68 in, no nails, `"no-drop"`;
@@ -37,7 +37,7 @@ The G3 canvas (https://claude.ai/artifact/WCxEE2vSDp4PBbcUYxbPJP, version 179649
 
 ## 4. Ceiling and no answer
 
-- [ ] 4.1 Add tests:
+- [x] 4.1 Add tests:
   - `CEILINGS` is 96, 108 and 120, its first equal to `WALL_HEIGHT`;
   - a 26 × 38 in frame over 48 in: top 94, `clear` 2 and tight under 96; `clear` 14 and not tight under 108;
   - a 34 in frame over 48 in under 96: top 90, `clear` 6, not tight;
@@ -45,7 +45,7 @@ The G3 canvas (https://claude.ai/artifact/WCxEE2vSDp4PBbcUYxbPJP, version 179649
 
   Implement `CEILINGS`, `clear` and `tight` with `CEILING_CLEAR` (decisions 5 and 6). Verify the tests pass.
 
-- [ ] 4.2 Add tests for `whyNoHang` and `hangFrame`:
+- [x] 4.2 Add tests for `whyNoHang` and `hangFrame`:
   - height 0, furniture 0 and a ceiling of `NaN`: `"height"`, `"furniture"`, `"ceiling"`, and `hangFrame` gives `undefined` for each;
   - a 116 in frame on the open wall under 120: `"floor"`;
   - a 42 in frame over 48 in under 96: `"ceiling"`;
@@ -57,14 +57,14 @@ The G3 canvas (https://claude.ai/artifact/WCxEE2vSDp4PBbcUYxbPJP, version 179649
 
 ## 5. Check record, exports and gate
 
-- [ ] 5.1 Add the check record test: a date not in the future, and two or more named sources, each with a URL. Implement `HANGING_CHECK` from `verification.md` (decision 7). Verify the test passes.
-- [ ] 5.2 Export from `packages/sizes/src/index.ts`, with a requirement citation on each export:
+- [x] 5.1 Add the check record test: a date not in the future, and two or more named sources, each with a URL. Implement `HANGING_CHECK` from `verification.md` (decision 7). Verify the test passes.
+- [x] 5.2 Export from `packages/sizes/src/index.ts`, with a requirement citation on each export:
   - `hangFrame`, `hangPlace`, `whyNoHang`, `ABOVE_FURNITURE`, `CENTRE_RANGE`, `CEILINGS`, `HANGING_CHECK`;
   - the types `HangSpot`, `HangQuestion`, `Hung`, `HungNail` and `NoHang`.
 
   Verify `pnpm typecheck` and `pnpm test:unit` (including the citation gate) pass, and that every new requirement is cited by at least one test.
 
-- [ ] 5.3 Add a `BL-nn` item to `docs/backlog.md` ("Site"): G1 (`gallery-wall-planner/page.tsx`) and F2 (`frame-sizes-on-wall/page.tsx`) each hold `GAP_TOP = 10`; both should use the engine's `ABOVE_FURNITURE.max`. Verify the `_Next id:_` line is bumped.
+- [x] 5.3 Add a `BL-nn` item to `docs/backlog.md` ("Site"): G1 (`gallery-wall-planner/page.tsx`) and F2 (`frame-sizes-on-wall/page.tsx`) each hold `GAP_TOP = 10`; both should use the engine's `ABOVE_FURNITURE.max`. Verify the `_Next id:_` line is bumped.
 - [ ] 5.4 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green. Verify that `git diff --stat main` touches nothing under `apps/web`, does not touch `gallery.ts`, `scene.ts` or `gallery-ideas.ts`, and edits no existing test file.
 
 ## Workflow follow-up
