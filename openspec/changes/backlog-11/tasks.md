@@ -32,6 +32,6 @@ No existing test may change except the ones listed in `proposal.md` under "Appro
 ## 3. Verify, delete, review, archive, ship
 
 - [ ] 3.1 pnpm fix, pnpm test
-- [ ] 3.2 delete shipped bullets BL-173, BL-98, BL-94, BL-180, BL-179, BL-181, BL-169, BL-163, BL-176, BL-162 from docs/backlog.md
+- [ ] 3.2 delete shipped bullets BL-173, BL-98, BL-94, BL-180, BL-179, BL-181, BL-169, BL-163, BL-176, BL-162 and the passed checks BL-109, BL-114, BL-125, BL-134, BL-152, BL-159, BL-167 from docs/backlog.md
 - [ ] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
 - [ ] 3.4 archive (/opsx:archive flow, no Tracker); then edit by hand the permanent specs' prose: actual-size Edge Cases (drop "(BL-94: no other feedback)", replace the BL-98 sentence with "sizes the slider cannot show are left out of the list"), extension-site Behavior (drop "plus naming Opera on About"); preflight, push, PR, auto-merge

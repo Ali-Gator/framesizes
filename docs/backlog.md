@@ -85,23 +85,23 @@ when to add and when to fold items in.
   _Refs:_ `apps/web/src/app/opengraph-image.tsx` · _Status:_ deferred — the image becomes dynamic
 - **[BL-109] URL Inspection for F4** — after launch, check `/measure-picture-frame` in Search Console's
   URL Inspection: indexed, with its own canonical (guide, after launch).
-  _Refs:_ `apps/web/src/app/measure-picture-frame/page.tsx`, pre-publish checklist · _Status:_ gated — Google has not crawled it yet: the sitemap was submitted in Search Console on 2026-12-05 (Success, 44 URLs) and "Request indexing" was clicked the same day; recheck until it reads "URL is on Google" (t22-site-seo)
+  _Refs:_ `apps/web/src/app/measure-picture-frame/page.tsx`, pre-publish checklist · _Status:_ open — passed 2026-12-07 (on Google, own canonical); retire in backlog-11
 
 - **[BL-114] URL Inspection for F5** — after launch, check `/frame-mat-calculator` in Search Console's
   URL Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not crawled it yet: the sitemap was submitted in Search Console on 2026-12-05 (Success, 44 URLs) and "Request indexing" was clicked the same day; recheck until it reads "URL is on Google" (t22-site-seo)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ open — passed 2026-12-07 (on Google, own canonical); retire in backlog-11
 - **[BL-125] URL Inspection for F6** — after launch, check `/poster-frame-sizes` in Search Console's
   URL Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not crawled it yet: the sitemap was submitted in Search Console on 2026-12-05 (Success, 44 URLs) and "Request indexing" was clicked the same day; recheck until it reads "URL is on Google" (t22-site-seo)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ open — passed 2026-12-07 (on Google, own canonical); retire in backlog-11
 - **[BL-134] URL Inspection for F7** — after launch, check `/frame-mockup` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not crawled it yet: the sitemap was submitted in Search Console on 2026-12-05 (Success, 44 URLs) and "Request indexing" was clicked the same day; recheck until it reads "URL is on Google" (t22-site-seo)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ open — passed 2026-12-07 (on Google, own canonical); retire in backlog-11
 - **[BL-152] URL Inspection for P1** — after launch, check `/poster-sizes` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not crawled it yet: the sitemap was submitted in Search Console on 2026-12-05 (Success, 44 URLs) and "Request indexing" was clicked the same day; recheck until it reads "URL is on Google" (t22-site-seo)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ open — passed 2026-12-07 (on Google, own canonical); retire in backlog-11
 - **[BL-159] URL Inspection for P2** — after launch, check `/poster-board-sizes` in Search Console's URL
   Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ gated — Google has not crawled it yet: the sitemap was submitted in Search Console on 2026-12-05 (Success, 44 URLs) and "Request indexing" was clicked the same day; recheck until it reads "URL is on Google" (t22-site-seo)
+  _Refs:_ On-page SEO guide, after launch · _Status:_ open — passed 2026-12-07 (on Google, own canonical); retire in backlog-11
 - **[BL-170] llms.txt sections follow HUBS, not the header** — `llmsText` makes a section for every
   hub with a live page, while the header lists only hubs whose head page is live. The two differ only
   if a hub's other page goes live before its head; then either follow `liveHubHeads` or reword the
@@ -138,11 +138,11 @@ when to add and when to fold items in.
 - **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
   card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t13-hanging-height · _Status:_ gated — the Rich Results Test and URL Inspection in the owner's signed-in Chrome; deployed, and on 2026-12-07 the live head had its own canonical, a 200 `image/png` social image with alt text and a BreadcrumbList (backlog-11 triage)
+  _Refs:_ On-page SEO guide, pre-publish checklist, t13-hanging-height · _Status:_ gated — Google has not crawled it yet: URL Inspection read "URL is unknown to Google" on 2026-12-07, while the social image and the Rich Results Test (BreadcrumbList) passed that day; recheck URL Inspection only (backlog-11 triage)
 - **[BL-167] Post-launch checks for G2** — once `/gallery-wall-ideas` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t12-gallery-ideas · _Status:_ gated — the Rich Results Test and URL Inspection in the owner's signed-in Chrome; deployed, and on 2026-12-07 the live head had its own canonical, a 200 `image/png` social image with alt text and a BreadcrumbList (backlog-11 triage)
+  _Refs:_ On-page SEO guide, pre-publish checklist, t12-gallery-ideas · _Status:_ open — all three passed 2026-12-07; retire in backlog-11
 - **[BL-161] P2 "Print layout" on Safari and iOS** — CI prints in Chromium only. On macOS Safari and an
   iPhone, press Print layout and check one Letter page with the board prints, then print from the browser's
   menu and check the whole page prints with its margins (the `afterprint` and print-media fallback).

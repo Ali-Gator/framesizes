@@ -2,25 +2,26 @@
 
 ## Context
 
-On 2026-12-07 the owner asked to batch up to nine important but small bugs and to check what could be checked, with the computer, the iOS Simulator or Chrome. Four read-only investigators triaged eleven candidates (G3 ×3, F3 ×3, About/SEO ×3, tables and tests ×3). The live checks ran from this session against `https://framesizes.app`: a throttled DevTools browser for F3 and G3, `curl` for the G2 and G3 heads, and the iOS Simulator (iPhone 17, iOS 27.2) for F7. Claude in Chrome was not connected, so nothing that needs the owner's sign-in (Search Console, the Rich Results Test) ran.
+On 2026-12-07 the owner asked to batch up to nine important but small bugs and to check what could be checked, with the computer, the iOS Simulator or Chrome. Four read-only investigators triaged eleven candidates (G3 ×3, F3 ×3, About/SEO ×3, tables and tests ×3). The live checks ran from this session against `https://framesizes.app`: a throttled DevTools browser for F3 and G3, `curl` for the G2 and G3 heads, and the iOS Simulator (iPhone 17, iOS 27.2) for F7. Claude in Chrome was not connected at first; once the owner reconnected it, Search Console and the Rich Results Test ran in the owner's signed-in Chrome the same day.
 
-| Id             | Lane | Why                                                                                                                                           |
-| -------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| BL-173         | A    | Reproduced live: one 0.264 shift. Root cause is a CSS cascade order bug (below). CSS only.                                                    |
-| BL-98          | B    | Real: Fire 7 (600 × 1024) gets 12.4–13 in chips under 100 px per inch. Hide or explain was the owner's choice.                                |
-| BL-94          | B    | Real: the spec itself says "no other feedback". Needs copy; the owner approved it in chat instead of a canvas board.                          |
-| BL-180         | B    | Real and wider than the bullet (measured below). The owner chose the rule in chat instead of a canvas board.                                  |
-| BL-179         | B    | Real: `answer.ts:155` marks a bad width for every hanger. One existing test pins it.                                                          |
-| BL-181         | B    | The nesting is real (`role="alert"` inside `aria-live="polite"`); double reading not checked with a screen reader. One existing test pins it. |
-| BL-169         | A    | Real, and Chrome is affected too: `STORE_URL` rolled back is `…/detail/`.                                                                     |
-| BL-163         | A    | Real: `scope="rowgroup"` is valid HTML but poorly exposed by VoiceOver and Chromium. `headers` is additive.                                   |
-| BL-176, BL-162 | B    | Latent CI flake (no failure today) and five copies of one block. Five existing tests change.                                                  |
-| BL-170         | —    | Investigated, B (spec reword). Below the nine; stays open.                                                                                    |
-| BL-171         | —    | Investigated, A (spec link only; the unit test exists). Below the nine; stays open.                                                           |
-| BL-167, BL-178 | D    | Deploy gates fired; head checked (below). Rich Results Test and URL Inspection need the owner's Chrome.                                       |
-| BL-109 … 159   | D    | Six URL Inspections need the owner's Chrome.                                                                                                  |
-| BL-135         | D    | Simulator run did not reach the page (below).                                                                                                 |
-| BL-161         | D    | Not attempted.                                                                                                                                |
+| Id             | Lane   | Why                                                                                                                                           |
+| -------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| BL-173         | A      | Reproduced live: one 0.264 shift. Root cause is a CSS cascade order bug (below). CSS only.                                                    |
+| BL-98          | B      | Real: Fire 7 (600 × 1024) gets 12.4–13 in chips under 100 px per inch. Hide or explain was the owner's choice.                                |
+| BL-94          | B      | Real: the spec itself says "no other feedback". Needs copy; the owner approved it in chat instead of a canvas board.                          |
+| BL-180         | B      | Real and wider than the bullet (measured below). The owner chose the rule in chat instead of a canvas board.                                  |
+| BL-179         | B      | Real: `answer.ts:155` marks a bad width for every hanger. One existing test pins it.                                                          |
+| BL-181         | B      | The nesting is real (`role="alert"` inside `aria-live="polite"`); double reading not checked with a screen reader. One existing test pins it. |
+| BL-169         | A      | Real, and Chrome is affected too: `STORE_URL` rolled back is `…/detail/`.                                                                     |
+| BL-163         | A      | Real: `scope="rowgroup"` is valid HTML but poorly exposed by VoiceOver and Chromium. `headers` is additive.                                   |
+| BL-176, BL-162 | B      | Latent CI flake (no failure today) and five copies of one block. Five existing tests change.                                                  |
+| BL-170         | —      | Investigated, B (spec reword). Below the nine; stays open.                                                                                    |
+| BL-171         | —      | Investigated, A (spec link only; the unit test exists). Below the nine; stays open.                                                           |
+| BL-109 … 159   | retire | All six on Google with their own canonical, 2026-12-07 (below).                                                                               |
+| BL-167         | retire | G2: social image, Rich Results Test and URL Inspection all pass, 2026-12-07 (below).                                                          |
+| BL-178         | D      | G3: social image and Rich Results Test pass; URL Inspection "unknown to Google" one day after launch.                                         |
+| BL-135         | D      | Simulator run did not reach the page (below).                                                                                                 |
+| BL-161         | D      | Not attempted.                                                                                                                                |
 
 ## Live evidence, 2026-12-07
 
@@ -29,6 +30,22 @@ On 2026-12-07 the owner asked to batch up to nine important but small bugs and t
 **BL-180, G3 pills.** DevTools, 390 × 844, against `.hg-stage` (`overflow: hidden`, x 33–357): with no drop, "Centre 57 in" is clipped on the left by 2 px for the default 22 in frame, 12 px at width 24, 31 px at width 36, 51 px at 48 and 90 px at 72. "Bottom" clips on the right from width 30, "Top" from 48. A 24 × 36 landscape frame reads "tre 57 in" and "Bottom 45 i" (screenshot sent to the owner). So the bullet's "past about 88 in" is the measuring line only; the pills clip at common sizes.
 
 **BL-167, BL-178, G2 and G3 heads.** `curl` of `/gallery-wall-ideas` and `/how-high-to-hang-pictures`: each answers 200 with its own canonical, an `og:image` 1200 × 630 that answers 200 `image/png` (39,380 and 37,075 bytes) with alt text, and `BreadcrumbList` in the JSON-LD. The Rich Results Test asked to sign in in the DevTools browser.
+
+**URL Inspection (Search Console, property `sc-domain:framesizes.app`, owner's Chrome).** Each reads "URL is on Google", Page indexing "Page is indexed", user-declared canonical the page's own URL, Google-selected canonical "Inspected URL", Breadcrumbs "1 valid item detected":
+
+| Id     | URL                      | Last crawl           |
+| ------ | ------------------------ | -------------------- |
+| BL-109 | `/measure-picture-frame` | Dec 5, 2026, 4:18 PM |
+| BL-114 | `/frame-mat-calculator`  | Dec 5, 2026, 6:40 PM |
+| BL-125 | `/poster-frame-sizes`    | Dec 5, 2026, 4:19 PM |
+| BL-134 | `/frame-mockup`          | Dec 5, 2026, 4:28 PM |
+| BL-152 | `/poster-sizes`          | Dec 5, 2026, 8:00 PM |
+| BL-159 | `/poster-board-sizes`    | Dec 5, 2026, 4:20 PM |
+| BL-167 | `/gallery-wall-ideas`    | Dec 5, 2026, 5:43 PM |
+
+`/how-high-to-hang-pictures` (BL-178) reads "URL is not on Google: URL is unknown to Google", no referring sitemap or page.
+
+**Rich Results Test.** `/gallery-wall-ideas` and `/how-high-to-hang-pictures` each: crawled successfully on Dec 7, 2026, "1 valid item detected", Breadcrumbs valid.
 
 **BL-135, F7 on iOS.** iPhone 17 simulator, Safari: "Choose a JPEG or PNG" opens Photo Library / Take Photo / Choose File; the picker opened and one photo was selected, but its confirm control returned to the grid and the selection never reached the page. Not a site defect as far as seen; the run is inconclusive.
 
