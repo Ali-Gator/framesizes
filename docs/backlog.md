@@ -138,7 +138,7 @@ when to add and when to fold items in.
 - **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
   card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t13-hanging-height · _Status:_ gated — Google has not crawled it yet: URL Inspection read "URL is unknown to Google" on 2026-12-07, while the social image and the Rich Results Test (BreadcrumbList) passed that day; recheck URL Inspection only (backlog-11 triage)
+  _Refs:_ On-page SEO guide, pre-publish checklist, t13-hanging-height · _Status:_ gated — Google has not crawled it yet: URL Inspection read "URL is unknown to Google" on 2026-12-07, while the social image and the Rich Results Test (BreadcrumbList) passed that day, and Request indexing was clicked that day (priority crawl queue); recheck URL Inspection only (backlog-11 triage)
 - **[BL-167] Post-launch checks for G2** — once `/gallery-wall-ideas` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.

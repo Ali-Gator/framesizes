@@ -43,7 +43,7 @@ On 2026-12-07 the owner asked to batch up to nine important but small bugs and t
 | BL-159 | `/poster-board-sizes`    | Dec 5, 2026, 4:20 PM |
 | BL-167 | `/gallery-wall-ideas`    | Dec 5, 2026, 5:43 PM |
 
-`/how-high-to-hang-pictures` (BL-178) reads "URL is not on Google: URL is unknown to Google", no referring sitemap or page.
+`/how-high-to-hang-pictures` (BL-178) reads "URL is not on Google: URL is unknown to Google", no referring sitemap or page. Request indexing clicked the same day ("URL was added to a priority crawl queue").
 
 **Rich Results Test.** `/gallery-wall-ideas` and `/how-high-to-hang-pictures` each: crawled successfully on Dec 7, 2026, "1 valid item detected", Breadcrumbs valid.
 

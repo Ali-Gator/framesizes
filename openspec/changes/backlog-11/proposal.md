@@ -52,7 +52,7 @@ The rest is accessibility and test hygiene: F5's case tables and a latent CI dat
 
 **Parked** (status lines corrected in `docs/backlog.md`):
 
-- BL-178 (G3 post-launch checks). Its social image and the Rich Results Test passed on 2026-12-07; URL Inspection reads "URL is unknown to Google" (no referring sitemap or page yet; G3 went live 2026-12-06). It now waits only for Google to crawl it.
+- BL-178 (G3 post-launch checks). Its social image and the Rich Results Test passed on 2026-12-07; URL Inspection reads "URL is unknown to Google" (no referring sitemap or page yet; G3 went live 2026-12-06). Request indexing was clicked the same day. It now waits only for Google to crawl it.
 - BL-135 (F7 PNG on an iPhone). Tried in the iOS Simulator on 2026-12-07: the photo picker opened and a photo was selected, but the selection never reached the page.
 - BL-161 (P2 print on Safari and iOS). Not attempted.
 
