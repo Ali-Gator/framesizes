@@ -38,15 +38,21 @@ The rest is accessibility and test hygiene: F5's case tables and a latent CI dat
 | BL-163 | F5 case tables: tie each cell to its row label            | A                                                                       |
 | BL-176 | Check-record date tests use the runner's local date       | B, decided: UTC + 14 h helper; five test edits approved (Decision 2)    |
 | BL-162 | One local-today helper for the check-date tests           | B, ships with BL-176 as one fix (Decision 2)                            |
+| BL-109 | URL Inspection for F4                                     | retire: passed 2026-12-07                                               |
+| BL-114 | URL Inspection for F5                                     | retire: passed 2026-12-07                                               |
+| BL-125 | URL Inspection for F6                                     | retire: passed 2026-12-07                                               |
+| BL-134 | URL Inspection for F7                                     | retire: passed 2026-12-07                                               |
+| BL-152 | URL Inspection for P1                                     | retire: passed 2026-12-07                                               |
+| BL-159 | URL Inspection for P2                                     | retire: passed 2026-12-07                                               |
+| BL-167 | Post-launch checks for G2                                 | retire: passed 2026-12-07                                               |
 
-**Batch size:** nine fixes (BL-176 and BL-162 are one fix: one helper, the same five sites), at the owner's request ("Batch up to 9 important but small bugs", 2026-12-07). That is above the skill's usual ceiling of five.
+**Batch size:** nine fixes (BL-176 and BL-162 are one fix: one helper, the same five sites), at the owner's request ("Batch up to 9 important but small bugs", 2026-12-07). That is above the skill's usual ceiling of five. Retire members do not count toward it.
 
 **Investigated, not in the batch** (open, untouched, wait for the next batch): BL-170 (llms.txt sections follow HUBS; latent, needs a spec-reword decision) and BL-171 (About and Contact `sameAs`; the unit test exists, only the company-pages spec link is missing). Both rank below the nine.
 
 **Parked** (status lines corrected in `docs/backlog.md`):
 
-- BL-167 (G2) and BL-178 (G3) post-launch checks. Their deploy gates have fired. On 2026-12-07 the live head was checked from this session: own canonical, `og:image` answering 200 `image/png` (G2 39 KB, G3 37 KB) with alt text, and a `BreadcrumbList` in the JSON-LD. The Rich Results Test and URL Inspection need the owner's signed-in Chrome; Claude in Chrome was not connected.
-- BL-109, BL-114, BL-125, BL-134, BL-152, BL-159 (URL Inspection for F4–F7, P1, P2). Search Console needs the owner's signed-in Chrome; not run.
+- BL-178 (G3 post-launch checks). Its social image and the Rich Results Test passed on 2026-12-07; URL Inspection reads "URL is unknown to Google" (no referring sitemap or page yet; G3 went live 2026-12-06). It now waits only for Google to crawl it.
 - BL-135 (F7 PNG on an iPhone). Tried in the iOS Simulator on 2026-12-07: the photo picker opened and a photo was selected, but the selection never reached the page.
 - BL-161 (P2 print on Safari and iOS). Not attempted.
 
