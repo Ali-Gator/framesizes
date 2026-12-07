@@ -81,7 +81,7 @@ When `whyNoHang` gives a reason, the widget SHALL show "No nail height" with the
 
 ### Requirement: The wall is drawn at true scale
 
-The widget SHALL draw the wall at 1 unit to the inch from the floor to the picked ceiling, in the v2 room style: the frame, the dashed 57 in line on an open wall or the furniture under the frame, a measuring line from the floor to the nail (to the centre while there is no nail), the frame's top and bottom, and the nails. With no width the frame SHALL be drawn 18/22 as wide as it is tall. The drawing SHALL be one image labelled by the state, with a to-scale caption. The measuring line and every pill SHALL lie inside the visible stage: where the approved crop (the central 100 in on a phone, the 168 in wall on desktop) would cut one of them, the visible wall SHALL widen around its centre, still at true scale, just enough to hold them; where nothing is cut the crop SHALL stay as approved.
+The widget SHALL draw the wall at 1 unit to the inch from the floor to the picked ceiling, in the v2 room style: the frame, the dashed 57 in line on an open wall or the furniture under the frame, a measuring line from the floor to the nail (to the centre while there is no nail), the frame's top and bottom, and the nails. With no width the frame SHALL be drawn 18/22 as wide as it is tall. The drawing SHALL be one image labelled by the state, with a to-scale caption. The measuring line and every pill SHALL lie inside the visible stage: where the approved crop (the central 100 in on a phone, the 168 in wall on desktop) would cut one of them, the visible wall SHALL widen around its centre, still at true scale, just enough to hold them; where nothing is cut the crop SHALL stay as approved. The stage SHALL keep its approved size while the wall widens: the smaller drawing sits on the stage's floor line with the room's background above it, so nothing below the stage moves.
 
 #### Scenario: The default drawing
 
@@ -107,6 +107,11 @@ The widget SHALL draw the wall at 1 unit to the inch from the floor to the picke
 
 - **WHEN** at 390 × 844 the visitor picks "Two D-rings" and types height 24, width 96, drop 2 and inset 4
 - **THEN** the measuring line and its nail-height pill, and every other pill, lie inside the stage's box
+
+#### Scenario: The stage keeps its height
+
+- **WHEN** at 390 × 844 the visitor picks "Two D-rings" and types height 24, drop 2 and inset 4, then width 36, then width 96
+- **THEN** `.hg-stage` is as tall with width 96 as with width 36, and the Width field has not moved
 
 #### Scenario: A frame wider than the desktop wall
 
