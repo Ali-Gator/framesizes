@@ -138,11 +138,11 @@ when to add and when to fold items in.
 - **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
   card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t13-hanging-height · _Status:_ gated — the t13 deploy
+  _Refs:_ On-page SEO guide, pre-publish checklist, t13-hanging-height · _Status:_ gated — the Rich Results Test and URL Inspection in the owner's signed-in Chrome; deployed, and on 2026-12-07 the live head had its own canonical, a 200 `image/png` social image with alt text and a BreadcrumbList (backlog-11 triage)
 - **[BL-167] Post-launch checks for G2** — once `/gallery-wall-ideas` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t12-gallery-ideas · _Status:_ gated — the t12 deploy
+  _Refs:_ On-page SEO guide, pre-publish checklist, t12-gallery-ideas · _Status:_ gated — the Rich Results Test and URL Inspection in the owner's signed-in Chrome; deployed, and on 2026-12-07 the live head had its own canonical, a 200 `image/png` social image with alt text and a BreadcrumbList (backlog-11 triage)
 - **[BL-161] P2 "Print layout" on Safari and iOS** — CI prints in Chromium only. On macOS Safari and an
   iPhone, press Print layout and check one Letter page with the board prints, then print from the browser's
   menu and check the whole page prints with its margins (the `afterprint` and print-media fallback).
@@ -150,7 +150,7 @@ when to add and when to fold items in.
 - **[BL-135] F7 PNG download on an iPhone** — CI's Playwright runs Chromium only. On iOS Safari, save the
   whole wall and a close-up after an upload and check the PNG opens, is 2,400 px on its longer side and
   shows the artwork (an SVG room drawn into a canvas, then `toBlob`).
-  _Refs:_ `apps/web/src/components/frame-mockup/export.ts` · _Status:_ gated — an iOS Safari run: an iPhone, or the iOS Simulator with a test image in Photos (backlog-8 triage, 2026-11-26)
+  _Refs:_ `apps/web/src/components/frame-mockup/export.ts` · _Status:_ gated — an iOS Safari run on an iPhone; on 2026-12-07 the iOS Simulator's photo picker selected a photo but never handed it to the page, so the run was inconclusive (backlog-11 triage)
 - **[BL-115] F5's first paragraph has no numbers** — guide checklist 8 asks the first paragraph to
   answer the head keyword with numbers; F5's intro, verbatim from the approved canvas and spec, has
   none. Decide whether to add one (for example the 8x10 + 2 in answer) or exempt tool pages in the guide.
