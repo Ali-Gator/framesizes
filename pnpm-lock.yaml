@@ -243,7 +243,7 @@ importers:
         specifier: ^4.3.3
         version: 4.3.5
       vite:
-        specifier: ^8.3.7
+        specifier: ^8.3.6
         version: 8.3.7(@types/node@22.20.5)(jiti@2.7.0)
 
   apps/web:
