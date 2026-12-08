@@ -3,7 +3,7 @@
 ## 1. Spec deltas
 
 - [x] 1.1 actual-size delta (ADDED "Loading the page shifts nothing"; MODIFIED "The screen size can set the scale") — written in triage
-- [x] 1.2 hanging-height delta (MODIFIED "A frame with no nail yet keeps its place and says what to type", "A question with no answer says why", "The wall is drawn at true scale") — written in triage
+- [x] 1.2 hanging-height delta (MODIFIED "A frame with no nail yet keeps its place and says what to type", "A question with no answer says why") — written in triage; "The wall is drawn at true scale" (BL-180) removed at review when BL-180 was parked
 - [x] 1.3 extension-site delta (ADDED "About links only the stores whose values are set") — written in triage
 - [x] 1.4 frame-mat-calculator delta (ADDED "Each case-table value names its column and its row label") — written in triage
 
@@ -21,8 +21,7 @@ No existing test may change except the ones listed in `proposal.md` under "Appro
 - [x] 2.8 BL-179 — `apps/web/src/components/hanging-height/answer.ts:155`: mark the width only with two D-rings. Done when 2.7 passes
 - [x] 2.9 BL-181 — approved test edit (Decision 1): `apps/web/src/components/hanging-height/__tests__/hanging-height.test.tsx` "alerts on a frame height that is not a number" finds `.hg-err` inside `[aria-live="polite"]` and asserts the widget has no `[role="alert"]` ({@link openspec/specs/hanging-height/spec.md#scenario-a-frame-height-that-is-not-a-number}). Verify it fails
 - [x] 2.10 BL-181 — `apps/web/src/components/hanging-height/hanging-height.tsx:247`: drop `role="alert"`. Done when 2.9 passes and "announces the answer politely" and `e2e/hanging-height-content.spec.ts` pass unedited
-- [ ] 2.11 BL-180 — failing e2e in `e2e/hanging-height.spec.ts` (new tests): at 390 × 844, height 24 width 36 no drop, every `.hg-pill` and the measuring line lie inside `.hg-stage`'s box ({@link openspec/specs/hanging-height/spec.md#scenario-a-24x36-landscape-frame-on-a-phone}); two D-rings, height 24, width 96, drop 2, inset 4, same check ({@link openspec/specs/hanging-height/spec.md#scenario-a-96-in-frame-on-a-phone}); at 1280 × 800, height 24 width 160, same check ({@link openspec/specs/hanging-height/spec.md#scenario-a-frame-wider-than-the-desktop-wall}); at 390 × 844 on two D-rings the stage's height and the Width field's top are the same at width 36 and width 96 ({@link openspec/specs/hanging-height/spec.md#scenario-the-stage-keeps-its-height}). Verify the pill tests fail
-- [ ] 2.12 BL-180 — `apps/web/src/components/hanging-height/hang-scene.tsx` and `apps/web/src/app/how-high-to-hang-pictures/hanging-height.css`: fit the visible wall to the measuring line and every pill (Decision 3), true scale, approved crop where nothing is cut, the stage's size unchanged with the drawing on its floor line; pills stay in `.hg-world` in the same order. Done when 2.11 passes and `hang-scene.test.tsx`, the default-drawing tests and the e2e cm pill test pass unedited
+- [x] 2.11–2.12 BL-180 — built, then reverted at review (owner, 2026-12-08: pull it, draw a phone board first); parked in `docs/backlog.md`
 - [x] 2.13 BL-169 — failing unit test (new file after `apps/web/src/components/extension/__tests__/store-link.test.tsx`): About's store list with fixture ids for all three links Chrome, Edge, Opera in order ({@link openspec/specs/extension-site/spec.md#scenario-every-store-set}); with Edge empty it links Chrome and Opera only ({@link openspec/specs/extension-site/spec.md#scenario-a-store-rolled-back}); with none set it renders nothing ({@link openspec/specs/extension-site/spec.md#scenario-no-store-set}). Verify it fails
 - [x] 2.14 BL-169 — `apps/web/src/app/about/page.tsx` (extension section from the helper; left out with no store) and a small helper beside `storeListings` (`apps/web/src/lib/seo.ts` or `extension.ts`) sharing its check, taking the ids as parameters. Run `humanizer:humanizer` if the section's sentence changes. Done when 2.13 passes and `e2e/company-pages.spec.ts` passes unedited
 - [x] 2.15 BL-163 — failing e2e in `e2e/frame-mat-content.spec.ts` (new test): every `td` in both case tables has `headers` naming a `thead` `th` and a row-label `th` of its `tbody`, and no `id` repeats on the page ({@link openspec/specs/frame-mat-calculator/spec.md#scenario-the-headers-resolve}). Verify it fails
@@ -32,6 +31,6 @@ No existing test may change except the ones listed in `proposal.md` under "Appro
 ## 3. Verify, delete, review, archive, ship
 
 - [x] 3.1 pnpm fix, pnpm test
-- [x] 3.2 delete shipped bullets BL-173, BL-98, BL-94, BL-180, BL-179, BL-181, BL-169, BL-163, BL-176, BL-162 and the passed checks BL-109, BL-114, BL-125, BL-134, BL-152, BL-159, BL-167 from docs/backlog.md
+- [x] 3.2 delete shipped bullets BL-173, BL-98, BL-94, BL-179, BL-181, BL-169, BL-163, BL-176, BL-162 and the passed checks BL-109, BL-114, BL-125, BL-134, BL-152, BL-159, BL-167 from docs/backlog.md
 - [ ] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
 - [ ] 3.4 archive (/opsx:archive flow, no Tracker); then edit by hand the permanent specs' prose: actual-size Edge Cases (drop "(BL-94: no other feedback)", replace the BL-98 sentence with "sizes the slider cannot show are left out of the list"), extension-site Behavior (drop "plus naming Opera on About"); preflight, push, PR, auto-merge

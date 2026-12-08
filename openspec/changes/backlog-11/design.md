@@ -94,6 +94,10 @@ Follow-up, same sitting: fitting the crop at true scale makes the drawing smalle
 
 **Answer:** (a), keep the stage's height (owner, 2026-12-07). The approved canvas (https://claude.ai/artifact/WCxEE2vSDp4PBbcUYxbPJP) stays the source for everything else on the drawing; only the crop's width changes.
 
+Review follow-up, 2026-12-08: the fit was built and passed its e2e, but the phase review found, and a screenshot confirmed, that on a 390 px phone the default 22 in frame in cm drew at about 40% of its approved size (the cm pills are about 133 px each, so a symmetric fit leaves little room for inches) and "Top" landed on the "57 in centre line" pill. Options: (a) pull BL-180 and draw a phone board for the pills first; (b) ship the fit and log both; (c) two-line pills on phones with no board. **Recommendation:** (a).
+
+**Answer:** (a), pull BL-180, draw a board (owner, 2026-12-08). The fit commit was reverted, the "The wall is drawn at true scale" delta removed, and BL-180 parked as gated in `docs/backlog.md` with the review's measurements.
+
 ### 4. BL-98 and BL-94: F3's screen sizes
 
 Options: (a) hide the chips the screen can't use, and add a muted polite note under "Other size", copy approved in chat; (b) hide only; (c) draw a board first. Trade-off: (a) closes both with the site's existing muted style and no new design; (c) waits on a canvas. **Recommendation:** (a). Proposed copy: "This screen can't be 13 in. The check uses 11 in.", shown only once the typed value is complete (here: a number of at least 3).

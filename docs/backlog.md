@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-177**
+_Next id:_ **BL-186**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -93,6 +93,17 @@ when to add and when to fold items in.
   on `/` pointing at `/llms.txt`, `Accept: text/markdown` answered with Markdown, and Content Signals in
   robots.txt (needs the owner's call on `ai-train`). API, OAuth and MCP checks do not apply.
   _Refs:_ `apps/web/src/app/robots.ts`, `apps/web/src/app/llms.txt/route.ts` · _Status:_ deferred — after Google indexes F4–F7, P1, P2
+- **[BL-180] G3: the phone crop cuts the measuring line and pills** — on a 390 px phone the crop (x 34–134
+  of the 168 in wall) cuts "Centre 57 in" by 2 px on the default frame, badly from about 24 in wide, Top
+  and Bottom from 30 to 48 in, and the nail line past about 88 in (desktop past about 156 in). A true-scale
+  fit was built in backlog-11 and reverted: in cm the default drew at about 40% and "Top" sat on the
+  centre-line pill. Draw a phone board for the pills first (two-line or smaller pills, which side of the
+  line the measuring pill sits, the centre-line pill's place).
+  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-11 `design.md` (Decision 3) · _Status:_ gated — a phone board for the pills
+- **[BL-182] G3: the Top pill is cut by the stage top near the ceiling** — a frame whose top is within
+  about 1 in of the ceiling (a 76 in frame with its top at 95 in under a 96 in ceiling) has its "Top" pill
+  half above the stage. Keep the pill inside vertically, or fold it into BL-180's board.
+  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-11 review · _Status:_ open
 - **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
   card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
@@ -168,6 +179,18 @@ when to add and when to fold items in.
 
 ## Widgets
 
+- **[BL-183] F3's size note speaks while a size is still being typed** — on a 1920 × 1080 screen, typing
+  "34" first announces "This screen can't be 3 in. The check uses 23 in." This follows the approved rule (a
+  number of at least 3); judging on blur or after a pause needs the spec scenario reworded.
+  _Refs:_ `apps/web/src/components/actual-size/check.tsx`, backlog-11 review · _Status:_ open
+- **[BL-184] F3 "Other size" commits every keystroke** — each keystroke sets the picked size, so typing
+  "100" on 1920 × 1080 stores 10 (it fits), the note says "The check uses 10 in" and "Use 10 in" applies
+  it. Commit the typed size on blur or on the button, not per keystroke.
+  _Refs:_ `apps/web/src/components/actual-size/check.tsx`, `state.ts` (`diagonal`), backlog-11 review · _Status:_ open
+- **[BL-185] F3's guessed size can fall outside the touch range** — in the phone layout on a big touch
+  screen, `guessDiagonal` can give a size outside 100–200 px per inch (1920 × 1080 touch guesses 23 in,
+  95.8 px per inch), and `done` in `actual-size.tsx` does not clamp it.
+  _Refs:_ `apps/web/src/components/actual-size/actual-size.tsx`, `check.tsx`, backlog-11 review · _Status:_ open
 - **[BL-164] One wide/phone text switch and one muted label class** — `.f3-wide`/`.f3-phone` and
   `.f5-cmp-wide` repeat the same 48rem show/hide, and the uppercase muted label style is declared
   again in `.f5-cmp caption`, `.f3-sheets-tag` and F3's phone row labels. Move both to
