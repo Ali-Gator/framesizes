@@ -99,11 +99,11 @@ when to add and when to fold items in.
   fit was built in backlog-11 and reverted: in cm the default drew at about 40% and "Top" sat on the
   centre-line pill. Draw a phone board for the pills first (two-line or smaller pills, which side of the
   line the measuring pill sits, the centre-line pill's place).
-  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-11 `design.md` (Decision 3) · _Status:_ gated — a phone board for the pills
+  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-11 `design.md` (Decision 3) · _Status:_ open — design approved 2026-12-08, CLAUDE.md "Design source" (G3 phone labels); fix with BL-182
 - **[BL-182] G3: the Top pill is cut by the stage top near the ceiling** — a frame whose top is within
   about 1 in of the ceiling (a 76 in frame with its top at 95 in under a 96 in ceiling) has its "Top" pill
   half above the stage. Keep the pill inside vertically, or fold it into BL-180's board.
-  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-11 review · _Status:_ open
+  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-11 review · _Status:_ open — fix with BL-180, its canvas's Q5 A
 - **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
   card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
