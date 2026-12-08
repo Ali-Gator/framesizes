@@ -404,23 +404,25 @@ export default function FrameMatCalculator() {
                   <caption>{pid} print: two ways to mat it</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Pre-cut mat</th>
-                      <th scope="col">
+                      <th scope="col" id={`f5-${pid}-pre`}>
+                        Pre-cut mat
+                      </th>
+                      <th scope="col" id={`f5-${pid}-cut`}>
                         <span className="f5-cmp-wide">Mat </span>
                         <span className="f5-cmp-cut">cut</span> to order, <L inches={MAT_WIDTH} />
                       </th>
                     </tr>
                   </thead>
-                  {groups.map(([label, pre, cut]) => (
+                  {groups.map(([label, pre, cut], i) => (
                     <tbody key={label}>
                       <tr className="f5-cmp-k">
-                        <th scope="rowgroup" colSpan={2}>
+                        <th scope="rowgroup" colSpan={2} id={`f5-${pid}-row${i}`}>
                           {label}
                         </th>
                       </tr>
                       <tr>
-                        <td>{pre}</td>
-                        <td>{cut}</td>
+                        <td headers={`f5-${pid}-pre f5-${pid}-row${i}`}>{pre}</td>
+                        <td headers={`f5-${pid}-cut f5-${pid}-row${i}`}>{cut}</td>
                       </tr>
                     </tbody>
                   ))}
