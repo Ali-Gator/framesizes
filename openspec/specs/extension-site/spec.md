@@ -67,7 +67,7 @@ The section's call to action and the "You have it" line share one grid cell; `Ex
 
 Every language renders through `ExtensionHowTo`. Its wrapper carries the language's `lang`, `dir` and, for scripts Schibsted lacks, the system font stack. `rich()` marks each "Gallery Wall Layout Generator" and "Try on my wall" in a sentence with `lang="en"` and fills `{door}` with the door height in both units. Breadcrumb names come from the dictionary by position (Home, hub, page); English reads them from the site map. Only English shows Related tools. Each drawing places its own text (`direction: ltr` in `extension.css`): the pin picture follows the page's direction (`PinPicture dir`; Arabic gets the right-to-left drawing), the right-click figure mirrors on a right-to-left page (`MenuFigure dir`), its text left to right; the pin picture's grey lines shrink below 11.5 px when a translation is wider than about 46 Latin characters.
 
-The store lives on `<html data-ext-store>`. X1 renders `storeScript(true)` (`?store=edge` or `?store=opera`, then Edge's brands or user agent, then Opera's: "Opera", "Opera GX" or `OPR/`, else Chrome); `ExtensionSection` renders `storeScript(false)` (the browser alone). On a client-side visit `ModeSwitch` and `ExtensionStatus` call `applyStore` in a layout effect, before paint, and clear the attribute on unmount. `ByStore` renders each distinct variant once, with one class per store that shows it (`.st-chrome`, `.st-edge`, `.st-opera`, or `st-chrome st-opera` for a shared one); one line per store in the global rule in `widgets.css` hides every variant the attribute does not name, so crawlers and no-JS visitors get Chrome. Callers always list all three stores; a store not built passes `undefined` and so shares Chrome's variant and class. X1 builds all three always; the section, the store link and the id ask build Edge only once `EDGE_EXTENSION_ID` is set, and Opera only once `OPERA_EXTENSION_ID` and `OPERA_STORE_URL` are both set (`operaId`). The Opera go-live is one edit of those two constants, plus naming Opera on About and in the Refund Policy. Edge's and Opera's how-tos share Chrome's pin heading and links: Edge 158 pins from the Extensions menu like Chrome, Opera 141 from the cube button's menu (both checked 2026-11-28).
+The store lives on `<html data-ext-store>`. X1 renders `storeScript(true)` (`?store=edge` or `?store=opera`, then Edge's brands or user agent, then Opera's: "Opera", "Opera GX" or `OPR/`, else Chrome); `ExtensionSection` renders `storeScript(false)` (the browser alone). On a client-side visit `ModeSwitch` and `ExtensionStatus` call `applyStore` in a layout effect, before paint, and clear the attribute on unmount. `ByStore` renders each distinct variant once, with one class per store that shows it (`.st-chrome`, `.st-edge`, `.st-opera`, or `st-chrome st-opera` for a shared one); one line per store in the global rule in `widgets.css` hides every variant the attribute does not name, so crawlers and no-JS visitors get Chrome. Callers always list all three stores; a store not built passes `undefined` and so shares Chrome's variant and class. X1 builds all three always; the section, the store link and the id ask build Edge only once `EDGE_EXTENSION_ID` is set, and Opera only once `OPERA_EXTENSION_ID` and `OPERA_STORE_URL` are both set (`operaId`). The Opera go-live is one edit of those two constants, plus naming Opera in the Refund Policy; About lists the stores from their values on its own. Edge's and Opera's how-tos share Chrome's pin heading and links: Edge 158 pins from the Extensions menu like Chrome, Opera 141 from the cube button's menu (both checked 2026-11-28).
 
 ## Edge Cases
 
@@ -651,3 +651,25 @@ On the extension page, every language's FAQ answer SHALL be tied to its question
 
 - **WHEN** the unit suite renders X1's FAQ for each of the 28 languages
 - **THEN** the item whose question is that language's "Why isn't the button in my toolbar?" holds Chrome's, Edge's and Opera's toolbar answers, and no other item holds any of them
+
+### Requirement: About links only the stores whose values are set
+
+About's extension section SHALL name and link each store (Chrome Web Store, Microsoft Edge Add-ons, Opera add-ons, in that order) only while that store's values are set, from the same check `storeListings` uses, and SHALL be left out when no store is set. No `href` in it SHALL be empty or end in `/detail/`.
+
+#### Scenario: Every store set
+
+- **GIVEN** fixture ids for Chrome, Edge and Opera
+- **WHEN** About's extension section is rendered
+- **THEN** it links the three store pages in that order
+
+#### Scenario: A store rolled back
+
+- **GIVEN** fixture ids for Chrome and Opera and an empty Edge id
+- **WHEN** About's extension section is rendered
+- **THEN** it links Chrome and Opera only and holds no `href` starting with `https://microsoftedge.microsoft.com`
+
+#### Scenario: No store set
+
+- **GIVEN** every store's values are empty
+- **WHEN** About is rendered
+- **THEN** it has no extension section and no link to any store

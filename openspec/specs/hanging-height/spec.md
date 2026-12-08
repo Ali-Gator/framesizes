@@ -87,7 +87,7 @@ Picking "Two D-rings" SHALL show the inset field, make the width required, and c
 
 ### Requirement: A frame with no nail yet keeps its place and says what to type
 
-While the engine places the frame but gives no nail, the widget SHALL draw and measure the frame, show "Nail height" with a dash and one line for the first missing or bad value, in the canvas's order (drop, then width, then inset), and SHALL mark the field at fault invalid, except an empty one.
+While the engine places the frame but gives no nail, the widget SHALL draw and measure the frame, show "Nail height" with a dash and one line for the first missing or bad value, in the canvas's order (drop, then width, then inset), and SHALL mark the field at fault invalid, except an empty one. The Width field SHALL be marked invalid only with "Two D-rings": with "One hook or wire" the width only shapes the drawing, so a bad width there is never marked and the answer stands.
 
 #### Scenario: The no-nail lines
 
@@ -118,6 +118,11 @@ While the engine places the frame but gives no nail, the widget SHALL draw and m
 - **WHEN** the visitor picks "Two D-rings" and types height 26, drop 3 and inset 4, leaving the width empty
 - **THEN** the line reads "Type the frame's width to place both nails", the Width field is not marked invalid, and the caption ends "The frame's width is a guess until you type it."
 
+#### Scenario: One hook with a width that is not a number
+
+- **WHEN** with "One hook or wire" the visitor types "abc" in the Width field and a 2 in drop on the default frame
+- **THEN** the answer reads "66 in", the Width field has no `aria-invalid="true"`, and the caption ends "The frame's width is a guess until you type it."
+
 #### Scenario: An inset of half the width
 
 - **WHEN** the visitor picks "Two D-rings" and types height 26, width 20, drop 3 and inset 10
@@ -125,7 +130,7 @@ While the engine places the frame but gives no nail, the widget SHALL draw and m
 
 ### Requirement: A question with no answer says why
 
-When `whyNoHang` gives a reason, the widget SHALL show "No nail height" with the reason's line as an alert and no rows, and for the floor and the ceiling SHALL draw the frame where it would hang as a dashed outline.
+When `whyNoHang` gives a reason, the widget SHALL show "No nail height" with the reason's line inside the answer's polite live region, with no `role="alert"` of its own so it is announced once, and no rows, and for the floor and the ceiling SHALL draw the frame where it would hang as a dashed outline.
 
 #### Scenario: The no-answer lines
 
@@ -142,7 +147,7 @@ When `whyNoHang` gives a reason, the widget SHALL show "No nail height" with the
 #### Scenario: A frame height that is not a number
 
 - **WHEN** the visitor types "abc" in the Height field
-- **THEN** the answer reads "No nail height" and "The frame's height must be a number above 0" in a `role="alert"` element, no rows show, the Height field has `aria-invalid="true"`, and the drawing is labelled "An empty wall, floor to ceiling"
+- **THEN** the answer reads "No nail height" and "The frame's height must be a number above 0" inside the `aria-live="polite"` answer region, the widget holds no `role="alert"` element, no rows show, the Height field has `aria-invalid="true"`, and the drawing is labelled "An empty wall, floor to ceiling"
 
 #### Scenario: No furniture height
 

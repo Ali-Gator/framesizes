@@ -83,10 +83,10 @@ The desktop box is a scrolling region with sticky rulers; the frame sits at `RUL
 
 - `localStorage` that throws keeps the check for the page view only, and the desktop status reads "Kept for this visit." instead of "Saved on this device.".
 - A stored value that is not a check, or one from another screen key, is ignored.
-- A typed screen size that is empty, not a number, or gives a scale outside the range leaves the scale and the picked size as they were; the button names the size it uses (BL-94: no other feedback).
+- A typed screen size that is empty, not a number, or gives a scale outside the range leaves the scale and the picked size as they were; the button names the size it uses, and once the text is a number of at least 3 whose scale is out of range, a muted polite line under the field names the typed size and the size the check uses.
 - On the narrowest phones the card's or the ruler's right line can pass the strip's edge; the strip then says so and the step offers the screen size.
 - A box that narrows below the sheet's width, or a switch to the phone layout, turns a sheet check into the card; a switch to the desktop layout closes the full view.
-- On a screen whose shorter side is over 500 CSS px (a tablet, or a narrow desktop window), the phone layout talks about "your screen" and offers the tablet sizes on a tablet (coarse pointer, shorter side at most 1,100 CSS px) and the desktop sizes otherwise. On a 7 in tablet the larger tablet sizes fall outside the touch slider's range and are ignored (BL-98).
+- On a screen whose shorter side is over 500 CSS px (a tablet, or a narrow desktop window), the phone layout talks about "your screen" and offers the tablet sizes on a tablet (coarse pointer, shorter side at most 1,100 CSS px) and the desktop sizes otherwise. Sizes the slider cannot show are left out of the list.
 - Browser zoom changes `devicePixelRatio` in Chrome and Firefox, so a zoomed page drops a saved check; Safari keeps it, and the FAQ tells visitors to keep the zoom at 100%.
 
 ## Requirements
@@ -206,7 +206,7 @@ The check SHALL offer a ruler: on a phone as "Have a ruler? Use it instead" unde
 
 ### Requirement: The screen size can set the scale
 
-The check SHALL let the visitor pick the screen's diagonal from a list or type it, and SHALL set the scale to the screen's diagonal in CSS pixels divided by that length. The list SHALL be 5.4, 6.1, 6.3, 6.7 and 6.9 in on a phone; 8.3, 10.2, 10.9, 11, 12.4, 12.9 and 13 in on a tablet (a screen the size engine counts as a tablet, the one it guesses at 11 in); and 13.3, 14, 15.6, 21.5, 23, 24, 27 and 32 in on a desktop.
+The check SHALL let the visitor pick the screen's diagonal from a list or type it, and SHALL set the scale to the screen's diagonal in CSS pixels divided by that length. The list SHALL be 5.4, 6.1, 6.3, 6.7 and 6.9 in on a phone; 8.3, 10.2, 10.9, 11, 12.4, 12.9 and 13 in on a tablet (a screen the size engine counts as a tablet, the one it guesses at 11 in); and 13.3, 14, 15.6, 21.5, 23, 24, 27 and 32 in on a desktop; minus every size whose scale on this screen falls outside the slider's range (60 to 240 px per inch, 100 to 200 on a touch screen). When the typed value is a number of at least 3 whose scale falls outside that range, a muted note under the field, in a polite live region whose line is kept empty otherwise so nothing moves, SHALL read "This screen can't be <typed> in. The check uses <used> in.", where <used> is the size the finishing button names.
 
 #### Scenario: A 6.1 in phone
 
@@ -216,18 +216,35 @@ The check SHALL let the visitor pick the screen's diagonal from a list or type i
 #### Scenario: A length that is not a number
 
 - **WHEN** the visitor types "abc" or 0 as the screen size
-- **THEN** the scale stays as it was
+- **THEN** the scale stays as it was and the note's line is empty
 
 #### Scenario: A size the screen cannot have
 
 - **WHEN** the typed size gives a scale outside 60 to 240 px per inch (100 to 200 on a touch screen), such as 50 in on a 1920 × 1080 screen
-- **THEN** the scale and the picked size stay as they were, and the button that finishes the check names the size it uses ("Use 27 in")
+- **THEN** the scale and the picked size stay as they were, the button that finishes the check names the size it uses ("Use 27 in"), and the note reads "This screen can't be 50 in. The check uses 27 in."
+
+#### Scenario: A size still being typed
+
+- **WHEN** on a 1920 × 1080 screen the visitor types "1" on the way to "13"
+- **THEN** the note's line stays empty
 
 #### Scenario: An 11 in tablet
 
 - **GIVEN** a screen of 820 × 1180 CSS px with a coarse pointer, shown in the desktop layout
 - **WHEN** the visitor opens the screen-size step
 - **THEN** it offers 8.3, 10.2, 10.9, 11, 12.4, 12.9 and 13 in, and picking 10.9 in sets the scale to √(820² + 1180²) ÷ 10.9 ≈ 131.8 px per inch
+
+#### Scenario: A 7 in tablet
+
+- **GIVEN** a screen of 600 × 1024 CSS px with a coarse pointer, shown in the phone layout
+- **WHEN** the visitor opens the screen-size step
+- **THEN** it offers 8.3, 10.2, 10.9 and 11 in only, since 12.4, 12.9 and 13 in give under 100 px per inch
+
+#### Scenario: A small laptop
+
+- **GIVEN** a screen of 1470 × 956 CSS px with a fine pointer
+- **WHEN** the visitor opens the screen-size step
+- **THEN** it offers 13.3 to 27 in and not 32 in, which gives about 54.8 px per inch
 
 ### Requirement: A sheet of paper is offered only where it fits
 
@@ -403,3 +420,22 @@ Every size button, check tab, slider, link and Close SHALL be a native control w
 
 - **WHEN** the site's unit is cm
 - **THEN** the table's sizes read "20.3 × 25.4 cm", "21.6 × 27.9 cm" and "21.0 × 29.7 cm", the widths "1.3 cm wider" and "0.7 cm wider", the heights "2.5 cm longer" and "4.3 cm longer", and the credit card "8.6 × 5.4 cm"
+
+### Requirement: Loading the page shifts nothing
+
+Before hydration the server HTML SHALL show only the layout `useScreen` will pick: the phone layout below 48rem and the desktop layout from 48rem, so nothing above the fold is removed when the page hydrates. The page's cumulative layout shift from first paint until it is interactive SHALL stay at or under 0.1.
+
+#### Scenario: The phone paint before hydration
+
+- **WHEN** `/how-big-is-8x10` is loaded at 412 × 823 with JavaScript off
+- **THEN** `.as-phone` is visible and `.as-desk` is not displayed
+
+#### Scenario: The desktop paint before hydration
+
+- **WHEN** `/how-big-is-8x10` is loaded at 1280 × 800 with JavaScript off
+- **THEN** `.as-desk` is visible and `.as-phone` is not displayed
+
+#### Scenario: A plain load
+
+- **WHEN** `/how-big-is-8x10` is loaded at 412 × 823 and at 1280 × 800
+- **THEN** the cumulative layout shift is at most 0.1
