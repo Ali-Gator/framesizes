@@ -1,5 +1,5 @@
 import { ABOVE_FURNITURE, CENTRE_LINE } from "@framesizes/sizes";
-import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 
 import { U } from "@/components/ui/u";
 
@@ -11,19 +11,11 @@ import { both, type Both, feet, type HangView, len } from "./answer";
  * their CSS size at any scale. Below 48 rem the stage shows the central 100 in: CSS widens the world
  * (the SVG and its pills) to 168% of the stage and shifts it left, while the edge pills sit in their
  * own layer pinned to the stage. One SVG, one label.
- *
- * After hydration the scene measures the stage and its pills: where that crop would cut the
- * measuring line or a pill, it shows a wider wall around the centre, still at true scale. The stage
- * keeps its size; the smaller world sits on the floor line with the room's background above.
  */
 
 /** The drawn wall's width; the phone shows the middle `PHONE_W` of it. */
 export const WALL_W = 168;
 export const PHONE_W = 100;
-/** Kept between the stage's side and a pill or the measuring line, in px. */
-const EDGE = 4;
-/** A side pill's gap from its point (`.hg-pill.is-l`, `.is-r`), in px. */
-const NUDGE = 6;
 /** The floor band under the wall. */
 const FLOOR = 4;
 const CX = WALL_W / 2;
@@ -139,11 +131,6 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
   const furniture = v.spot === "above" ? v.furniture : null;
   const bed = furniture !== null && (v.name === "headboard" || furniture >= BED_FROM);
 
-  const stage = useRef<HTMLDivElement>(null);
-  const tags = useRef<HTMLDivElement>(null);
-  /** The visible wall's width in inches when the approved crop would cut a label; null keeps it. */
-  const [fit, setFit] = useState<number | null>(null);
-
   const lines: Line[] = [];
   const pills: Pill[] = [];
   const nails: number[] = [];
@@ -189,75 +176,25 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
     }
   }
 
-  /** The measuring line's outer tick: the line 6 in left of the frame, its tick 1.6 in wide. */
-  const tick = hung && frame ? fx - 6 - 1.6 : CX;
-  /** Fits the visible wall to the measuring line and the pills (design decision 3). */
-  useLayoutEffect(() => {
-    const el = stage.current;
-    const shown = tags.current?.children;
-    if (!el || !shown || typeof ResizeObserver === "undefined") return;
-    const measure = () => {
-      const w = el.clientWidth;
-      const crop = matchMedia("(width < 48rem)").matches ? PHONE_W : WALL_W;
-      const half = w / 2 - EDGE;
-      let s = w / crop;
-      /** A point `d` in from the centre, then `px` further out, stays on the stage at `s` px/in. */
-      const hold = (d: number, px: number) => {
-        if (d !== 0) s = Math.min(s, (half - px) / Math.abs(d));
-      };
-      hold(tick - CX, 0);
-      pills.forEach((p, i) => {
-        const pw = (shown[i] as HTMLElement | undefined)?.offsetWidth ?? 0;
-        if (p.place === "l" || p.place === "r") hold(p.x - CX, NUDGE + pw);
-        else hold(p.x - CX, pw / 2);
-      });
-      // ponytail: a pill wider than half the stage can't fit; cap the wall at 4 crops.
-      s = Math.max(s, w / crop / 4);
-      setFit(s < w / crop - 1e-6 ? r(w / s) : null);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  });
-
-  /** The world spans `W` in from `x0`: the drawn wall, or the fitted view when that is wider. */
-  const W = Math.max(WALL_W, fit ?? 0);
-  const x0 = CX - W / 2;
-  // On the floor line, true scale by aspect ratio: the pinned pills' layer too, so the ceiling and
-  // centre-line pills follow the wall down.
-  const world: CSSProperties | undefined = fit
-    ? {
-        left: `${r(((fit - W) / 2 / fit) * 100)}%`,
-        right: "auto",
-        width: `${r((W / fit) * 100)}%`,
-        top: "auto",
-        aspectRatio: `${r(W)} / ${H}`,
-      }
-    : undefined;
-  const edge: CSSProperties | undefined = fit
-    ? { top: "auto", aspectRatio: `${r(fit)} / ${H}` }
-    : undefined;
-
   const art = frame ? Math.min(1, frame.h / 6, fw / 6) : 0;
   const pc = (p: { x: number; y: number }) => ({
-    left: `${r(((p.x - x0) / W) * 100)}%`,
+    left: `${r((p.x / WALL_W) * 100)}%`,
     top: top(p.y),
   });
 
   return (
-    <div ref={stage} className="hg-stage" style={{ "--hv": H } as CSSProperties}>
-      <div className="hg-world" style={world}>
+    <div className="hg-stage" style={{ "--hv": H } as CSSProperties}>
+      <div className="hg-world">
         <svg
-          viewBox={`${r(x0)} 0 ${r(W)} ${H}`}
+          viewBox={`0 0 ${WALL_W} ${H}`}
           preserveAspectRatio="none"
           role="img"
           aria-label={label}
         >
-          <rect className="hg-ceil-line" x={r(x0)} y="0" width={r(W)} height="1.2" />
-          <rect className="hg-base" x={r(x0)} y={C - 4} width={r(W)} height="4" />
-          <rect className="hg-base-line" x={r(x0)} y={C - 4} width={r(W)} height="0.35" />
-          <rect className="hg-floor" x={r(x0)} y={C} width={r(W)} height={FLOOR} />
+          <rect className="hg-ceil-line" x="0" y="0" width={WALL_W} height="1.2" />
+          <rect className="hg-base" x="0" y={C - 4} width={WALL_W} height="4" />
+          <rect className="hg-base-line" x="0" y={C - 4} width={WALL_W} height="0.35" />
+          <rect className="hg-floor" x="0" y={C} width={WALL_W} height={FLOOR} />
           <g transform={`translate(0 ${C})`}>
             <Decor />
             {furniture === null ? null : bed ? <Bed f={furniture} /> : <Sofa f={furniture} />}
@@ -266,8 +203,8 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
             <line
               className="hg-ln hg-centre"
               data-part="centre-line"
-              x1={r(x0)}
-              x2={r(x0 + W)}
+              x1="0"
+              x2={WALL_W}
               y1={sy(CENTRE_LINE)}
               y2={sy(CENTRE_LINE)}
             />
@@ -323,7 +260,7 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
                 />
               ))}
         </svg>
-        <div ref={tags} className="hg-pills" aria-hidden="true">
+        <div className="hg-pills" aria-hidden="true">
           {pills.map((p, i) => (
             <span
               key={i}
@@ -335,7 +272,7 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
           ))}
         </div>
       </div>
-      <div className="hg-pills" style={edge} aria-hidden="true">
+      <div className="hg-pills" aria-hidden="true">
         {hung?.tight ? null : (
           <span className="hg-pill is-quiet is-ceiling" style={{ top: top(C) }}>
             {feet(C)} ceiling

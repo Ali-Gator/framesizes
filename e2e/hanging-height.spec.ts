@@ -29,37 +29,6 @@ const rows = (page: Page) =>
       }),
     );
 
-/** Opens a group on a phone, again until hydration takes the click. */
-async function openTab(page: Page, name: string) {
-  await expect(async () => {
-    await tab(page, name).click();
-    await expect(tab(page, name)).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
-  }).toPass();
-}
-/** The drawing's pills (in inches) and dimension lines that are not wholly inside the stage. */
-const cut = (page: Page) =>
-  widget(page)
-    .locator(".hg-stage")
-    .evaluate((stage) => {
-      const s = stage.getBoundingClientRect();
-      return [...stage.querySelectorAll(".hg-pill, .hg-dim")]
-        .filter((e) => {
-          const b = e.getBoundingClientRect();
-          return (
-            b.left < s.left - 0.5 ||
-            b.right > s.right + 0.5 ||
-            b.top < s.top - 0.5 ||
-            b.bottom > s.bottom + 0.5
-          );
-        })
-        .map((e) =>
-          e.matches(".hg-pill")
-            ? (e.querySelector(".u-in")?.textContent ?? e.textContent)
-            : e.outerHTML,
-        );
-    });
-const pills = (page: Page) => widget(page).locator(".hg-world .hg-pill .u-in");
-
 /** Types a 2 in drop, again until hydration takes it. */
 async function typeDrop(page: Page) {
   await expect(async () => {
@@ -84,18 +53,6 @@ test.describe("at 1280", () => {
     }
     await expect(widget(page).locator(".hg-tab").first()).toBeHidden();
     await typeDrop(page);
-  });
-
-  /** {@link openspec/specs/hanging-height/spec.md#scenario-a-frame-wider-than-the-desktop-wall} */
-  test("a 160 in frame keeps its measuring line and pills on the stage", async ({ page }) => {
-    await page.goto(PATH);
-    await expect(async () => {
-      await field(page, "Height").fill("24");
-      await expect(pills(page).nth(1)).toHaveText("Top 69 in", { timeout: 1000 });
-    }).toPass();
-    await field(page, "Width").fill("160");
-    await expect(pills(page)).toHaveText(["Centre 57 in", "Top 69 in", "Bottom 45 in"]);
-    await expect.poll(() => cut(page)).toEqual([]);
   });
 });
 
@@ -129,57 +86,6 @@ test.describe("at 390", () => {
     );
     expect(wide).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  });
-
-  /** {@link openspec/specs/hanging-height/spec.md#scenario-a-24x36-landscape-frame-on-a-phone} */
-  test("a 24x36 landscape frame keeps its measuring line and pills on the stage", async ({
-    page,
-  }) => {
-    await page.goto(PATH);
-    await openTab(page, "Frame");
-    await field(page, "Height").fill("24");
-    await field(page, "Width").fill("36");
-    await expect(pills(page)).toHaveText(["Centre 57 in", "Top 69 in", "Bottom 45 in"]);
-    await expect.poll(() => cut(page)).toEqual([]);
-  });
-
-  /** {@link openspec/specs/hanging-height/spec.md#scenario-a-96-in-frame-on-a-phone} */
-  test("a 96 in frame on two D-rings keeps its measuring line and pills on the stage", async ({
-    page,
-  }) => {
-    await page.goto(PATH);
-    await openTab(page, "Hanger");
-    await widget(page).getByRole("radio", { name: "Two D-rings" }).click();
-    await field(page, "Drop").fill("2");
-    await field(page, "Inset").fill("4");
-    await openTab(page, "Frame");
-    await field(page, "Height").fill("24");
-    await field(page, "Width").fill("96");
-    await expect(pills(page)).toHaveText(["67 in", "Top 69 in", "Bottom 45 in", "88 in apart"]);
-    await expect.poll(() => cut(page)).toEqual([]);
-  });
-
-  /** {@link openspec/specs/hanging-height/spec.md#scenario-the-stage-keeps-its-height} */
-  test("the stage keeps its height and the Width field stays put as the width grows", async ({
-    page,
-  }) => {
-    await page.goto(PATH);
-    await openTab(page, "Hanger");
-    await widget(page).getByRole("radio", { name: "Two D-rings" }).click();
-    await field(page, "Drop").fill("2");
-    await field(page, "Inset").fill("4");
-    await openTab(page, "Frame");
-    await field(page, "Height").fill("24");
-    await field(page, "Width").fill("36");
-    await expect(pills(page).first()).toHaveText("67 in");
-    await expect.poll(() => cut(page)).toEqual([]);
-    const stage = await box(page, ".hg-stage");
-    const width = await field(page, "Width").boundingBox();
-    await field(page, "Width").fill("96");
-    await expect(pills(page).last()).toHaveText("88 in apart");
-    await expect.poll(() => cut(page)).toEqual([]);
-    expect((await box(page, ".hg-stage")).height).toBe(stage.height);
-    expect((await field(page, "Width").boundingBox())?.y).toBe(width?.y);
   });
 
   /** {@link openspec/specs/hanging-height/spec.md#scenario-phone-another-group} */
