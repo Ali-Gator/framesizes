@@ -27,11 +27,6 @@ when to add and when to fold items in.
 
 ## Tooling
 
-- **[BL-162] One local-today helper for the check-date tests** — `frames.test.ts`, `poster-sizes.test.ts`
-  and `poster-board.test.ts` each build local today as `YYYY-MM-DD` with the same five lines. Move
-  them to one test helper (edits existing tests).
-  _Refs:_ `packages/sizes/src/__tests__/` · _Status:_ open — backlog-10 review, 2026-12-03
-
 - **[BL-172] Related tools unit test uses F2's old list** — `related-tools.test.tsx` renders F2 with
   `outside={["C1","G1"]}`; the page now passes `["C1","G1","G2","X1"]`, and P2 on F1 and F6 is only
   checked in e2e. Update the helper and add those cases (edits an existing test).
@@ -83,25 +78,7 @@ when to add and when to fold items in.
   another directory, `readFile` fails and every `og:image` answers 500. Resolve it from the module
   instead (T1 phase review).
   _Refs:_ `apps/web/src/app/opengraph-image.tsx` · _Status:_ deferred — the image becomes dynamic
-- **[BL-109] URL Inspection for F4** — after launch, check `/measure-picture-frame` in Search Console's
-  URL Inspection: indexed, with its own canonical (guide, after launch).
-  _Refs:_ `apps/web/src/app/measure-picture-frame/page.tsx`, pre-publish checklist · _Status:_ open — passed 2026-12-07 (on Google, own canonical); retire in backlog-11
 
-- **[BL-114] URL Inspection for F5** — after launch, check `/frame-mat-calculator` in Search Console's
-  URL Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ open — passed 2026-12-07 (on Google, own canonical); retire in backlog-11
-- **[BL-125] URL Inspection for F6** — after launch, check `/poster-frame-sizes` in Search Console's
-  URL Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ open — passed 2026-12-07 (on Google, own canonical); retire in backlog-11
-- **[BL-134] URL Inspection for F7** — after launch, check `/frame-mockup` in Search Console's URL
-  Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ open — passed 2026-12-07 (on Google, own canonical); retire in backlog-11
-- **[BL-152] URL Inspection for P1** — after launch, check `/poster-sizes` in Search Console's URL
-  Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ open — passed 2026-12-07 (on Google, own canonical); retire in backlog-11
-- **[BL-159] URL Inspection for P2** — after launch, check `/poster-board-sizes` in Search Console's URL
-  Inspection: indexed, and Google chose the page's own canonical.
-  _Refs:_ On-page SEO guide, after launch · _Status:_ open — passed 2026-12-07 (on Google, own canonical); retire in backlog-11
 - **[BL-170] llms.txt sections follow HUBS, not the header** — `llmsText` makes a section for every
   hub with a live page, while the header lists only hubs whose head page is live. The two differ only
   if a hub's other page goes live before its head; then either follow `liveHubHeads` or reword the
@@ -111,38 +88,15 @@ when to add and when to fold items in.
   home page's `Organization`, so `/about` and `/contact` now carry the three store URLs too, which only
   seo-base's home-page requirement covers. Add a company-pages scenario and test.
   _Refs:_ `apps/web/src/lib/seo.ts`, `openspec/specs/company-pages/spec.md` · _Status:_ open — t22 review, 2026-12-05
-- **[BL-173] F3 lab CLS 0.264 on one PageSpeed run** — PageSpeed mobile on `/how-big-is-8x10` read CLS
-  0.264 (poor) and performance 87 on one run, and CLS 0 with 93 on the next (2026-12-05). Every other
-  live page read CLS 0. Find what can shift on first paint (the actual-size box, a late font or the
-  calibration line) with a few throttled traces, and pin it.
-  _Refs:_ `apps/web/src/app/how-big-is-8x10/page.tsx` · _Status:_ open — t22 PageSpeed pass, 2026-12-05
 - **[BL-174] Agent-readiness extras** — isitagentready.com scores the site 25 (Level 1) on 2026-12-05:
   robots.txt, the sitemap and AI-bot rules pass. Cheap gaps a content site can close: a `Link` header
   on `/` pointing at `/llms.txt`, `Accept: text/markdown` answered with Markdown, and Content Signals in
   robots.txt (needs the owner's call on `ai-train`). API, OAuth and MCP checks do not apply.
   _Refs:_ `apps/web/src/app/robots.ts`, `apps/web/src/app/llms.txt/route.ts` · _Status:_ deferred — after Google indexes F4–F7, P1, P2
-- **[BL-179] G3: a bad width with one hook is marked but not explained** — with "One hook or wire",
-  Width "abc" gets `aria-invalid` while the answer still shows the nail and no line says why; the
-  drawing falls back to a guessed width. Either add a line for one hook or mark the width only with two
-  D-rings; the spec's no-nail table covers two D-rings only.
-  _Refs:_ `apps/web/src/components/hanging-height/answer.ts`, hanging-height spec, t13 phase review · _Status:_ open — needs a spec line
-- **[BL-180] G3: a very wide frame pushes the nail measuring line off the stage** — the line sits 6 in
-  left of the frame, the pill further left; the phone crop shows x 34–134 of the 168 in wall, so a 96 in
-  wide frame on two D-rings at 390 px loses its nail-height line and pill (desktop past about 156 in).
-  Clamp the line or move it right of the frame when it would fall off.
-  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, t13 phase review · _Status:_ open
-- **[BL-181] G3: the no-answer error may be read twice** — a `role="alert"` sits inside the
-  `aria-live="polite"` answer region, so NVDA or VoiceOver can announce "abc" in Height twice. The spec
-  asks for both; change the spec first, then keep one.
-  _Refs:_ `apps/web/src/components/hanging-height/hanging-height.tsx`, hanging-height spec, t13 phase review · _Status:_ open — needs a spec change
 - **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
   card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
   _Refs:_ On-page SEO guide, pre-publish checklist, t13-hanging-height · _Status:_ gated — Google has not crawled it yet: URL Inspection read "URL is unknown to Google" on 2026-12-07, while the social image and the Rich Results Test (BreadcrumbList) passed that day, and Request indexing was clicked that day (priority crawl queue); recheck URL Inspection only (backlog-11 triage)
-- **[BL-167] Post-launch checks for G2** — once `/gallery-wall-ideas` is deployed: the preview card
-  shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
-  URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t12-gallery-ideas · _Status:_ open — all three passed 2026-12-07; retire in backlog-11
 - **[BL-161] P2 "Print layout" on Safari and iOS** — CI prints in Chromium only. On macOS Safari and an
   iPhone, press Print layout and check one Letter page with the board prints, then print from the browser's
   menu and check the whole page prints with its margins (the `afterprint` and print-media fallback).
@@ -155,19 +109,9 @@ when to add and when to fold items in.
   answer the head keyword with numbers; F5's intro, verbatim from the approved canvas and spec, has
   none. Decide whether to add one (for example the 8x10 + 2 in answer) or exempt tool pages in the guide.
   _Refs:_ `openspec/specs/frame-mat-calculator/spec.md` "The intro in the server HTML", pre-publish checklist 8 · _Status:_ gated — owner's copy decision
-- **[BL-176] Check-record date tests use the runner's local date** — the frames, poster-sizes,
-  poster-board, gallery-ideas and hanging tests require the record's date not to be after the
-  local date. A record dated just after midnight in UTC+3 fails on a UTC CI runner that is still on
-  the day before. Allow one day of slack, or compare against UTC plus one day, in all five.
-  _Refs:_ `packages/sizes/src/__tests__/hanging.test.ts` ("the check record"), t13 phase review · _Status:_ open
 
 ## Chrome extension
 
-- **[BL-169] About's store links go empty on a store rollback** — About links Edge and Opera
-  straight from `STORES.edge.pageUrl(EDGE_EXTENSION_ID)` and `OPERA_STORE_URL`, so setting a store's
-  values back to `""` renders a dead Edge URL or `href=""`, against "no page links to the store while
-  its values are empty". Render each link only while `knownIds` holds that store's id, with a unit check.
-  _Refs:_ `apps/web/src/app/about/page.tsx`, `openspec/specs/extension-site/spec.md` · _Status:_ open — t28-opera-go-live review, 2026-12-05
 - **[BL-82] A link's try is titled after the page, not the print** — on a link, `readPage` takes the
   title from the page's `h1` and the sizes from the whole page, so on a category grid the try reads
   "Wall Art" and lists every product's sizes. Prefer the link's text, `aria-label` or the image's alt.
@@ -224,11 +168,6 @@ when to add and when to fold items in.
 
 ## Widgets
 
-- **[BL-163] F5 case tables: tie each cell to its row label** — each of Frame, Mat border and Mat is
-  a `<th scope="rowgroup">` label row above its value row, and VoiceOver may not read the label with
-  each cell. Give each label an `id` and point both cells at it with `headers`. F3's table has the
-  same unchecked phone layout: test both with VoiceOver.
-  _Refs:_ `apps/web/src/app/frame-mat-calculator/page.tsx` (common prints), `apps/web/src/app/how-big-is-8x10/page.tsx` · _Status:_ open — backlog-10 review, 2026-12-03
 - **[BL-164] One wide/phone text switch and one muted label class** — `.f3-wide`/`.f3-phone` and
   `.f5-cmp-wide` repeat the same 48rem show/hide, and the uppercase muted label style is declared
   again in `.f5-cmp caption`, `.f3-sheets-tag` and F3's phone row labels. Move both to
@@ -249,16 +188,6 @@ when to add and when to fold items in.
   (`/gallery-wall-ideas`, t12-gallery-ideas) have their own scenario and e2e; the other pages still need it.
   _Refs:_ `apps/web/src/app/poster-frame-sizes/poster-frames.css`, `apps/web/src/components/ui/size-table.tsx` · _Status:_ open — F6 chart fix, 2026-11-24
 
-- **[BL-98] F3 chips a small screen cannot use** — on a 7 in tablet in the phone layout (Fire 7,
-  600 × 1024) the tablet chips from 12.4 in give under 100 px per inch, so the touch slider ignores
-  them; a tap fills "Other size" with 13 while no chip is pressed and the button still says "Use
-  11 in" (a small laptop does the same with 32 in). Hide such chips or say why, with BL-94's note.
-  _Refs:_ `apps/web/src/components/actual-size/check.tsx` (`Diagonals`) · _Status:_ open — backlog-7 review, 2026-11-22
-- **[BL-94] F3 says nothing when a typed screen size is ignored** — a size whose scale the slider
-  cannot show leaves the field holding it while the check uses the picked size or the guess; only the
-  button's "Use N in" changes, and that change is not announced. Add a polite note beside the field,
-  in space kept for it so nothing moves (t3 phase review).
-  _Refs:_ `apps/web/src/components/actual-size/check.tsx` (`Diagonals`) · _Status:_ open
 - **[BL-45] F2 drag should pass the wall to `snapFrame`** — F2's drag handler still snaps without
   the wall and clamps afterwards, so a snap that would leave the bounds is dropped instead of the
   nearest in-bounds one winning. Pass the wall when the F2 drag code is next touched.
