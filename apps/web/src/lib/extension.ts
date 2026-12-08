@@ -33,9 +33,10 @@ export const OPERA_EXTENSION_ID: string = "cbncbbknhealpfmbnichamlkoogogjko";
 export const OPERA_STORE_URL: string =
   "https://addons.opera.com/extensions/details/gallery-wall-layout-generator/";
 
-/** The stores the site builds, each with its page and the G1/F2 section's English words. */
+/** The stores the site builds, each with its name, its page and the G1/F2 section's English words. */
 export const STORES = {
   chrome: {
+    name: "Chrome Web Store",
     pageUrl: storeUrl,
     section: {
       label: "Chrome extension",
@@ -47,6 +48,7 @@ export const STORES = {
     },
   },
   edge: {
+    name: "Microsoft Edge Add-ons",
     pageUrl: (id: string) => `https://microsoftedge.microsoft.com/addons/detail/${id}`,
     section: {
       label: "Edge extension",
@@ -58,6 +60,7 @@ export const STORES = {
     },
   },
   opera: {
+    name: "Opera add-ons",
     pageUrl: () => OPERA_STORE_URL,
     section: {
       label: "Opera extension",

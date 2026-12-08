@@ -122,9 +122,9 @@ export function storeLinks(
   opera = operaId(OPERA),
 ): { name: string; url: string }[] {
   return [
-    chrome && { name: "Chrome Web Store", url: STORES.chrome.pageUrl(chrome) },
-    edge && { name: "Microsoft Edge Add-ons", url: STORES.edge.pageUrl(edge) },
-    opera && { name: "Opera add-ons", url: STORES.opera.pageUrl() },
+    chrome && { name: STORES.chrome.name, url: STORES.chrome.pageUrl(chrome) },
+    edge && { name: STORES.edge.name, url: STORES.edge.pageUrl(edge) },
+    opera && { name: STORES.opera.name, url: STORES.opera.pageUrl() },
   ].filter((store) => store !== "");
 }
 
