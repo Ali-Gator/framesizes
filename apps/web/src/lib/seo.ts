@@ -109,11 +109,23 @@ export function storeListings(
   edge = EDGE_EXTENSION_ID,
   opera = operaId(OPERA),
 ): string[] {
+  return storeLinks(chrome, edge, opera).map((store) => store.url);
+}
+
+/**
+ * `storeListings` with each store's name, for About's extension section.
+ * {@link openspec/specs/extension-site/spec.md#requirement-about-links-only-the-stores-whose-values-are-set}
+ */
+export function storeLinks(
+  chrome = EXTENSION_ID,
+  edge = EDGE_EXTENSION_ID,
+  opera = operaId(OPERA),
+): { name: string; url: string }[] {
   return [
-    chrome && STORES.chrome.pageUrl(chrome),
-    edge && STORES.edge.pageUrl(edge),
-    opera && STORES.opera.pageUrl(),
-  ].filter((url) => url !== "");
+    chrome && { name: "Chrome Web Store", url: STORES.chrome.pageUrl(chrome) },
+    edge && { name: "Microsoft Edge Add-ons", url: STORES.edge.pageUrl(edge) },
+    opera && { name: "Opera add-ons", url: STORES.opera.pageUrl() },
+  ].filter((store) => store !== "");
 }
 
 /** The home page's `Organization`; About and Contact extend it (`organizationJsonLd`). */
