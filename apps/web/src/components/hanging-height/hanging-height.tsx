@@ -244,7 +244,7 @@ export function HangingHeight() {
             </>
           ) : null}
           {a.kind === "error" ? (
-            <div className="hg-err" role="alert">
+            <div className="hg-err">
               <Alert />
               <div>
                 <p className="hg-err-t">No nail height</p>

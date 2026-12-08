@@ -14,6 +14,7 @@ import {
   whyNoHang,
 } from "../hanging";
 import { ABOVE_SOFA, CENTRE_LINE, SOFA, WALL_HEIGHT } from "../scene";
+import { latestToday } from "./latest-today";
 
 const HOOK: Hanger = { kind: "one", drop: 2 };
 const NO_DROP: Hanger = { kind: "one", drop: null };
@@ -217,11 +218,7 @@ describe("the check record", () => {
   /** {@link openspec/specs/size-engine/spec.md#scenario-the-hanging-check-record} */
   it("is dated, not in the future, and names two or more sources, each with an address", () => {
     expect(HANGING_CHECK.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    const today = new Date();
-    const local = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
-      .map((n) => String(n).padStart(2, "0"))
-      .join("-");
-    expect(HANGING_CHECK.date <= local).toBe(true);
+    expect(HANGING_CHECK.date <= latestToday()).toBe(true);
     expect(HANGING_CHECK.sources.length).toBeGreaterThanOrEqual(2);
     for (const s of HANGING_CHECK.sources) {
       expect(s.name).not.toBe("");

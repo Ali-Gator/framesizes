@@ -1,9 +1,9 @@
 import { CHECK } from "@framesizes/sizes";
 
 import { CompanyPage, Section } from "@/components/company/company-page";
+import { AboutStores } from "@/components/extension/about-stores";
 import { PageLink } from "@/components/site/page-link";
 import { addressLine, COMPANY } from "@/lib/company";
-import { EDGE_EXTENSION_ID, OPERA_STORE_URL, STORE_URL, STORES } from "@/lib/extension";
 import { pageMetadata } from "@/lib/seo";
 import { livePage } from "@/lib/site-map";
 
@@ -57,16 +57,7 @@ export default function AboutPage() {
         </p>
       </Section>
 
-      <Section title="The browser extension">
-        <p>
-          The Gallery Wall Layout Generator extension plans a gallery wall in your browser&apos;s
-          side panel. Get it from the <a href={STORE_URL}>Chrome Web Store</a>,{" "}
-          <a href={STORES.edge.pageUrl(EDGE_EXTENSION_ID)}>Microsoft Edge Add-ons</a> or{" "}
-          <a href={OPERA_STORE_URL}>Opera add-ons</a>. On a shop page, right-click a print and
-          choose &ldquo;Try on my wall&rdquo; to see it on your wall at its real size. Your wall
-          stays on your computer.
-        </p>
-      </Section>
+      <AboutStores />
 
       <Section title="Free to use">
         <p>

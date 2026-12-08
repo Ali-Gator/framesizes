@@ -249,6 +249,34 @@ test("the 16x20 case", async ({ page }) => {
   });
 });
 
+/** {@link openspec/specs/frame-mat-calculator/spec.md#scenario-the-headers-resolve} */
+test("each case-table value names its column and its row label", async ({ page }) => {
+  const source = await (await page.request.get(PATH)).text();
+  const { tables, repeated } = await page.evaluate((html) => {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const ids = [...doc.querySelectorAll("[id]")].map((el) => el.id);
+    return {
+      repeated: ids.filter((id, i) => ids.indexOf(id) !== i),
+      tables: [...doc.querySelectorAll("article table")].map((table) =>
+        [...table.querySelectorAll("td")].map((td) => {
+          const named = (td.getAttribute("headers") ?? "").split(/\s+/).filter(Boolean);
+          const head = named.filter((id) => table.querySelector(`thead th[id="${id}"]`)).length;
+          const label = named.filter((id) =>
+            td.closest("tbody")?.querySelector(`th[id="${id}"]`),
+          ).length;
+          return { named: named.length, head, label };
+        }),
+      ),
+    };
+  }, source);
+  expect(tables).toHaveLength(2);
+  for (const cells of tables) {
+    expect(cells.length).toBeGreaterThan(0);
+    for (const cell of cells) expect(cell).toEqual({ named: 2, head: 1, label: 1 });
+  }
+  expect(repeated).toEqual([]);
+});
+
 /** {@link openspec/specs/frame-mat-calculator/spec.md#scenario-a-diploma} */
 test("the diploma case, and nothing unverified", async ({ page }) => {
   const { cases, page: text } = await serverHtml(page);

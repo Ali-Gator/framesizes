@@ -17,6 +17,7 @@ import {
 } from "../gallery-ideas";
 import { SOFA, WALL_HEIGHT } from "../scene";
 import { defaultLength, DEMO_ROOM } from "../wall";
+import { latestToday } from "./latest-today";
 
 const ideasFor = (room: string, size: string): RoomIdeas => {
   const found = roomIdeas(room, size);
@@ -102,11 +103,7 @@ describe("the check record", () => {
   /** {@link openspec/specs/size-engine/spec.md#scenario-the-ideas-check-record} */
   it("is dated, names retail sources and the building code, each with an address", () => {
     expect(IDEAS_CHECK.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    const today = new Date();
-    const local = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
-      .map((n) => String(n).padStart(2, "0"))
-      .join("-");
-    expect(IDEAS_CHECK.date <= local).toBe(true);
+    expect(IDEAS_CHECK.date <= latestToday()).toBe(true);
     for (const s of IDEAS_CHECK.sources) {
       expect(s.name).not.toBe("");
       expect(s.url).toMatch(/^https:\/\//);

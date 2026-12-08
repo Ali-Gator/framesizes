@@ -78,7 +78,14 @@
   width: 100%;
 }
 
-/* One layout before hydration: CSS picks it at the site's md breakpoint; afterwards only one renders. */
+.as-phone,
+.as-desk {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* One layout before hydration: CSS picks it at the site's md breakpoint; afterwards only one renders.
+   These must follow the base rule above: same specificity, so the later rule wins. */
 @media (width < 48rem) {
   .as-desk {
     display: none;
@@ -91,12 +98,6 @@
 }
 
 .as-body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.as-phone,
-.as-desk {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -303,6 +304,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+/* Kept as tall as its longest line when empty, so nothing moves when it speaks: one line in the
+   desk layout (632 px or wider), two below 48rem, where it wraps (about 331 px of text). */
+.as-diag-note {
+  min-height: 20px;
+}
+@media (width < 48rem) {
+  .as-diag-note {
+    min-height: 40px;
+  }
 }
 
 /* Readout and the size map */

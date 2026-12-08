@@ -198,9 +198,9 @@ describe("no nail yet", () => {
   });
 
   /** {@link openspec/specs/hanging-height/spec.md#requirement-a-frame-with-no-nail-yet-keeps-its-place-and-says-what-to-type} */
-  it("marks a bad width with one hook and still answers", () => {
+  it("does not mark a bad width with one hook, and still answers", () => {
     const v = show(run(type("width", "abc"), type("drop", "2")));
-    expect(v.invalid).toEqual({ width: true });
+    expect(v.invalid).toEqual({});
     expect(answer(v)[1]).toBe("66 in");
     expect(v.caption.in.endsWith("The frame's width is a guess until you type it.")).toBe(true);
   });

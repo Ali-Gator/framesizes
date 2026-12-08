@@ -151,8 +151,8 @@ function describe(q: HangQuestion, state: State, unit: Unit): HangView {
   const invalid: HangView["invalid"] = {};
   const empty = (f: Field) => "empty" in read(state, f, unit);
 
-  // A typed width that is not a length above 0 is wrong whatever the hanger; an empty one is not.
-  if (!empty("width") && !hasWidth) invalid.width = true;
+  // Only two D-rings need the width, so only they mark a typed width that is not a length above 0.
+  if (state.hanger === "two" && !empty("width") && !hasWidth) invalid.width = true;
 
   let answer: Answer;
   if (why === "height" || why === "furniture") {

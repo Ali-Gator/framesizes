@@ -181,10 +181,22 @@ describe("using the widget", () => {
   /** {@link openspec/specs/hanging-height/spec.md#scenario-a-frame-height-that-is-not-a-number} */
   it("alerts on a frame height that is not a number", () => {
     type("Height", "abc");
-    const alert = host.querySelector('[role="alert"]');
+    const alert = host.querySelector('[aria-live="polite"] .hg-err');
     expect(box(alert)).toBe("No nail height The frame's height must be a number above 0");
+    expect(host.querySelector('[role="alert"]')).toBeNull();
     expect(field(host, "Height")?.getAttribute("aria-invalid")).toBe("true");
     expect(host.querySelector(".hg-rows")).toBeNull();
+  });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-one-hook-with-a-width-that-is-not-a-number} */
+  it("answers with one hook and a width that is not a number, without marking it", () => {
+    type("Width", "abc");
+    type("Drop", "2");
+    expect(nail(host)).toBe("66 in");
+    expect(field(host, "Width")?.getAttribute("aria-invalid")).not.toBe("true");
+    expect(unitText(host.querySelector("figcaption"))).toMatch(
+      /The frame's width is a guess until you type it\.$/,
+    );
   });
 
   /** {@link openspec/specs/hanging-height/spec.md#scenario-a-drop-as-tall-as-the-frame} */
