@@ -305,6 +305,10 @@
   align-items: center;
   gap: 8px;
 }
+/* Kept one line tall when empty, so nothing moves when it speaks. */
+.as-diag-note {
+  min-height: 20px;
+}
 
 /* Readout and the size map */
 .as-under {

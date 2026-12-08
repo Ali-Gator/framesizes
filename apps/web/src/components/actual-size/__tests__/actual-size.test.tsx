@@ -454,3 +454,78 @@ describe("a tablet in the desktop layout", () => {
     expect(px(frame?.style.width) / 8).toBeCloseTo(131.8, 1);
   });
 });
+
+describe("only the screen sizes this screen can have", () => {
+  const chips = () => [...host.querySelectorAll(".as-diags button")].map((b) => b.textContent);
+  const note = () => host.querySelector(".as-diag-note");
+  const typeSize = (text: string) => {
+    const field = host.querySelector<HTMLInputElement>('input[type="number"]');
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(field, text);
+      field?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  };
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-7-in-tablet} */
+  it("offers a 7 in tablet in the phone layout 8.3 to 11 in only", () => {
+    stubScreen({ w: 600, h: 1024, phone: true });
+    mount();
+    click(button("See 8x10 at actual size"));
+    click(button("No card? Pick your screen size"));
+    expect(chips()).toEqual(["8.3 in", "10.2 in", "10.9 in", "11 in"]);
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-small-laptop} */
+  it("offers a small laptop 13.3 to 27 in, not 32 in", () => {
+    stubScreen({ w: 1470, h: 956, phone: false });
+    mount();
+    click(button("Screen size"));
+    expect(chips()).toEqual(["13.3 in", "14 in", "15.6 in", "21.5 in", "23 in", "24 in", "27 in"]);
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-size-the-screen-cannot-have} */
+  it("says which size it uses when the typed one can't be this screen's", () => {
+    stubScreen({ w: 1920, h: 1080, phone: false });
+    mount();
+    click(button("Screen size"));
+    click(button("27 in"));
+    expect(note()?.getAttribute("aria-live")).toBe("polite");
+    expect(note()?.textContent).toBe("");
+    typeSize("50");
+    expect(note()?.textContent).toBe("This screen can't be 50 in. The check uses 27 in.");
+    expect(button("Use 27 in")).toBeTruthy();
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-size-the-screen-cannot-have} */
+  it("says the same in the phone layout, naming the guess", () => {
+    stubScreen({ w: 600, h: 1024, phone: true });
+    mount();
+    click(button("See 8x10 at actual size"));
+    click(button("No card? Pick your screen size"));
+    typeSize("13");
+    expect(note()?.getAttribute("aria-live")).toBe("polite");
+    expect(note()?.textContent).toBe("This screen can't be 13 in. The check uses 11 in.");
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-size-still-being-typed} */
+  it("stays quiet while a size is still being typed", () => {
+    stubScreen({ w: 1920, h: 1080, phone: false });
+    mount();
+    click(button("Screen size"));
+    typeSize("1");
+    expect(note()).not.toBeNull();
+    expect(note()?.textContent).toBe("");
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-length-that-is-not-a-number} */
+  it("stays quiet for a length that is not a number", () => {
+    stubScreen({ w: 1920, h: 1080, phone: false });
+    mount();
+    click(button("Screen size"));
+    for (const text of ["abc", "0"]) {
+      typeSize(text);
+      expect(note()).not.toBeNull();
+      expect(note()?.textContent).toBe("");
+    }
+  });
+});

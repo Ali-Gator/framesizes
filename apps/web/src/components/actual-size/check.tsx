@@ -1,4 +1,4 @@
-import { CHECK_OBJECTS, type Unit } from "@framesizes/sizes";
+import { CHECK_OBJECTS, scaleFromDiagonal, type Unit } from "@framesizes/sizes";
 import { type Dispatch, useCallback, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -84,10 +84,21 @@ export function Diagonals({
   screen: { w: number; h: number };
   dispatch: Dispatch<ViewerAction>;
 }) {
-  const list = phone ? PHONE_DIAGONALS : tablet ? TABLET_DIAGONALS : DESK_DIAGONALS;
+  const range = coarse ? SCALE_RANGE.phone : SCALE_RANGE.desk;
+  // A size this screen can have: its scale is one the slider can show.
+  const fits = (d: number) => {
+    const scale = scaleFromDiagonal(screen.w, screen.h, d);
+    return scale !== null && scale >= range[0] && scale <= range[1];
+  };
+  const list = (phone ? PHONE_DIAGONALS : tablet ? TABLET_DIAGONALS : DESK_DIAGONALS).filter(fits);
   // The field shows what was typed, and follows a picked chip.
   const [draft, setDraft] = useState(state.diagonal === null ? "" : String(state.diagonal));
-  const range = coarse ? SCALE_RANGE.phone : SCALE_RANGE.desk;
+  // Under 3 in (the field's min) the visitor may still be typing, so nothing is said yet.
+  const typed = draft.trim() === "" ? Number.NaN : Number(draft);
+  const note =
+    typed >= 3 && !fits(typed)
+      ? `This screen can't be ${typed} in. The check uses ${state.diagonal ?? guess} in.`
+      : "";
   return (
     <>
       <p className="as-step">
@@ -127,6 +138,9 @@ export function Diagonals({
         />
         <span>in</span>
       </label>
+      <p className="as-why as-diag-note" aria-live="polite">
+        {note}
+      </p>
     </>
   );
 }
