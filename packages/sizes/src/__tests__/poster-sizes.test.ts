@@ -14,6 +14,7 @@ import { type Rect, REFERENCE_IDS, REFERENCES, wallScene, WALL_HEIGHT } from "..
 import { ACTUAL_SIZES, writeActual } from "../screen";
 import type { Size } from "../units";
 import { writeSize } from "../units";
+import { latestToday } from "./latest-today";
 
 const chart = (id: string): ChartPoster => {
   const found = POSTER_CHART.find((p) => p.id === id);
@@ -180,11 +181,7 @@ describe("the chart's check record", () => {
   /** {@link openspec/specs/size-engine/spec.md#scenario-the-charts-check-record} */
   it("holds a past date and named sources, one for the A-series", () => {
     expect(POSTER_CHECK.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    const today = new Date();
-    const local = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
-      .map((n) => String(n).padStart(2, "0"))
-      .join("-");
-    expect(POSTER_CHECK.date <= local).toBe(true);
+    expect(POSTER_CHECK.date <= latestToday()).toBe(true);
     expect(POSTER_CHECK.sources.length).toBeGreaterThanOrEqual(2);
     for (const s of POSTER_CHECK.sources) {
       expect(s.name).not.toBe("");

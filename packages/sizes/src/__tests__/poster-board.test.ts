@@ -15,6 +15,7 @@ import {
 import { POSTER_CHART } from "../poster-sizes";
 import type { Size } from "../units";
 import { writeSize } from "../units";
+import { latestToday } from "./latest-today";
 
 const board = (id: string): Board => {
   const found = POSTER_BOARDS.find((b) => b.id === id);
@@ -143,11 +144,7 @@ describe("the poster board chart", () => {
   /** {@link openspec/specs/size-engine/spec.md#scenario-the-board-charts-check-record} */
   it("holds a past date and two or more named retail sources", () => {
     expect(BOARD_CHECK.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    const today = new Date();
-    const local = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
-      .map((n) => String(n).padStart(2, "0"))
-      .join("-");
-    expect(BOARD_CHECK.date <= local).toBe(true);
+    expect(BOARD_CHECK.date <= latestToday()).toBe(true);
     expect(BOARD_CHECK.sources.length).toBeGreaterThanOrEqual(2);
     for (const s of BOARD_CHECK.sources) {
       expect(s.name).not.toBe("");
