@@ -15,8 +15,9 @@ import { both, type Both, feet, type HangView, len } from "./answer";
  * After hydration the scene measures the stage and its pills (BL-180, BL-182, the approved canvas's
  * `renderVals`): when "Top" and "Bottom" cannot fit right of the frame, or the measuring pill fits on
  * neither side of its line, it shows just enough more wall, centred on the frame and at true scale,
- * the stage's size and floor line kept; then it keeps the side pills inside the stage and Top and
- * Bottom apart. Where nothing would be cut it writes nothing, so the approved crop stays.
+ * the stage's size and floor line kept; then it keeps the side pills inside the stage, Top and
+ * Bottom apart, and the measuring pill and "8 in" apart. Where nothing would be cut it writes
+ * nothing, so the approved crop stays.
  */
 
 /** The drawn wall's width; the phone shows the middle `PHONE_W` of it. */
@@ -243,22 +244,49 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
           if (lx >= EDGE && !hit) right = true;
           else s = left;
         }
-        if (!(s > 0)) return;
-        // Each side pill's centre inside the stage, then Top and Bottom apart (the canvas's order).
+        if (!(s > 0)) {
+          setFit(null);
+          return;
+        }
+        // Each side pill's centre inside the stage, then each pair apart (the canvas's order).
         const base = H - sh / s;
         const at = (y: number) => (C - y - base) * s;
         const clamp = (y: number, h: number) =>
           Math.min(sh - h / 2 - EDGE, Math.max(h / 2 + EDGE, y));
-        let yT = clamp(at(pt.y), t.offsetHeight);
-        let yB = clamp(at(pb.y), t.offsetHeight);
-        const gap = t.offsetHeight + EDGE - (yB - yT);
-        if (gap > 0) {
-          yT -= gap / 2;
-          yB += gap / 2;
+        /** Pushes `upper` and `lower` apart, half the gap each, then both back inside the stage. */
+        const apart = (yU: number, hU: number, yL: number, hL: number) => {
+          const gap = (hU + hL) / 2 + EDGE - (yL - yU);
+          if (gap > 0) [yU, yL] = [yU - gap / 2, yL + gap / 2];
+          const shift = Math.max(0, hU / 2 + EDGE - yU) || Math.min(0, sh - hL / 2 - EDGE - yL);
+          return [yU + shift, yL + shift] as const;
+        };
+        const [yT, yB] = apart(
+          clamp(at(pt.y), t.offsetHeight),
+          t.offsetHeight,
+          clamp(at(pb.y), b.offsetHeight),
+          b.offsetHeight,
+        );
+        let yM = clamp(at(pm.y), m.offsetHeight);
+        const moved: [number, Pill, number][] = [
+          [1, pt, yT],
+          [2, pb, yB],
+        ];
+        // The "8 in" pill, left of its line in the furniture gap, apart from the measuring pill
+        // when their spans meet across.
+        const e = size(3);
+        const pe = pills[3];
+        if (furniture !== null && e && pe) {
+          let yE = clamp(at(pe.y), e.offsetHeight);
+          const lx = hw - (fw / 2 + 6) * s;
+          const ml = right ? lx + NUDGE : lx - NUDGE - m.offsetWidth;
+          const el = hw - NUDGE - e.offsetWidth;
+          if (ml < hw - NUDGE + EDGE && el < ml + m.offsetWidth + EDGE)
+            [yM, yE] = apart(yM, m.offsetHeight, yE, e.offsetHeight);
+          moved.push([3, pe, yE]);
         }
-        [clamp(at(pm.y), m.offsetHeight), yT, yB].forEach((y, i) => {
-          if (Math.abs(y - at([pm, pt, pb][i]?.y ?? 0)) > 0.5) tops[i] = `${r((y / sh) * 100)}%`;
-        });
+        moved.push([0, pm, yM]);
+        for (const [i, p, y] of moved)
+          if (Math.abs(y - at(p.y)) > 0.5) tops[i] = `${r((y / sh) * 100)}%`;
       }
       const view = s < s0 - 1e-6 ? { w: r(sw / s), h: r(sh / s), s: r(s) } : null;
       const next = view || right || tops.some(Boolean) ? { view, right, tops } : null;

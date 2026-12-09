@@ -380,6 +380,43 @@ test.describe("the pills at 390", () => {
     await expect(framePills(page)).toHaveText(["Centre 57 in", "Top 95 in", "Bottom 19 in"]);
     await expect.poll(() => misfits(page)).toEqual([]);
   });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-a-small-frame-above-the-sofa-on-a-phone} */
+  test("a 6 in frame above the sofa keeps Centre and 8 in apart", async ({ page }) => {
+    await page.goto(PATH);
+    await openTab(page, "Where");
+    await widget(page).getByRole("radio", { name: "Above furniture" }).click();
+    await widget(page).getByRole("button", { name: /^Sofa/ }).click();
+    await openTab(page, "Frame");
+    await field(page, "Height").fill("6");
+    await field(page, "Width").fill("4");
+    await expect(framePills(page)).toHaveText([
+      "Centre 45 in",
+      "Top 48 in",
+      "Bottom 42 in",
+      "8 in",
+    ]);
+    await expect.poll(() => misfits(page)).toEqual([]);
+  });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-a-short-frame-right-under-the-ceiling} */
+  test("an 8 in frame over 80 in furniture under 8 ft keeps Top below the stage's top", async ({
+    page,
+  }) => {
+    await page.goto(PATH);
+    await openTab(page, "Where");
+    await widget(page).getByRole("radio", { name: "Above furniture" }).click();
+    await field(page, "Furniture height").fill("80");
+    await openTab(page, "Frame");
+    await field(page, "Height").fill("8");
+    await expect(framePills(page)).toHaveText([
+      "Centre 92 in",
+      "Top 96 in",
+      "Bottom 88 in",
+      "8 in",
+    ]);
+    await expect.poll(() => misfits(page)).toEqual([]);
+  });
 });
 
 test.describe("the pills at 1280", () => {
