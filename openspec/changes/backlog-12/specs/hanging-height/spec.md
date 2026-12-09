@@ -65,9 +65,19 @@ The desktop SHALL draw the lamp and the plant at the edges of the wall it shows,
 
 ### Requirement: No pill leaves the stage
 
-No pill SHALL extend past the stage: a pill that would SHALL move down or up just enough, still beside its edge. The "Top" and "Bottom" pills SHALL move apart when they would touch, and no two of the frame's pills SHALL overlap; the "57 in centre line" label, pinned to the stage's edge, is exempt.
+No pill SHALL extend past the stage: a pill that would SHALL move down or up just enough, still beside its edge. The "Top" and "Bottom" pills SHALL move apart when they would touch, and so SHALL the measuring pill and the "8 in" pill, each pair still inside the stage; no two of the frame's pills SHALL overlap; the "57 in centre line" label, pinned to the stage's edge, is exempt.
 
 #### Scenario: A frame near the ceiling
 
 - **WHEN** the frame is 76 in tall on an open wall under the 8 ft ceiling, at 390 × 844 and at 1280 × 800
 - **THEN** "Top 95 in" lies wholly inside the stage, below its top edge, and "Bottom 19 in" and "Centre 57 in" lie wholly inside it too, with no two pills overlapping
+
+#### Scenario: A small frame above the sofa on a phone
+
+- **WHEN** a 6 in tall, 4 in wide frame hangs above the 34 in sofa at 390 × 844
+- **THEN** "Centre 45 in", "Top 48 in", "Bottom 42 in" and "8 in" lie wholly inside the stage and no two pills overlap
+
+#### Scenario: A short frame right under the ceiling
+
+- **WHEN** an 8 in tall frame hangs above 80 in furniture under the 8 ft ceiling at 390 × 844
+- **THEN** "Top 96 in" and "Bottom 88 in" lie wholly inside the stage, below its top edge, and no two pills overlap
