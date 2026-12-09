@@ -65,7 +65,7 @@ The desktop SHALL draw the lamp and the plant at the edges of the wall it shows,
 
 ### Requirement: No pill leaves the stage
 
-No pill SHALL extend past the stage: a pill that would SHALL move down or up just enough, still beside its edge. The "Top" and "Bottom" pills SHALL move apart when they would touch, and no two pills SHALL overlap.
+No pill SHALL extend past the stage: a pill that would SHALL move down or up just enough, still beside its edge. The "Top" and "Bottom" pills SHALL move apart when they would touch, and no two of the frame's pills SHALL overlap; the "57 in centre line" label, pinned to the stage's edge, is exempt.
 
 #### Scenario: A frame near the ceiling
 

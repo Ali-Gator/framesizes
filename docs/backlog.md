@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-187**
+_Next id:_ **BL-188**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -110,6 +110,11 @@ when to add and when to fold items in.
   about 1 in of the ceiling (a 76 in frame with its top at 95 in under a 96 in ceiling) has its "Top" pill
   half above the stage. Keep the pill inside vertically, or fold it into BL-180's board.
   _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-11 review · _Status:_ open — fix with BL-180, its canvas's Q5 A
+- **[BL-187] G3: desktop "Top" can sit on the centre-line label** — the "57 in centre line" label is
+  pinned to the stage's right edge; a frame about 150 in or wider and 10 in or shorter puts its "Top"
+  pill (57–62 in) at that edge. backlog-12's canvas does not draw it, so its spec exempts the label from
+  the no-overlap rule. Draw a board (move Top, or hide the label while they meet).
+  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-12 `design.md` · _Status:_ gated — no board for a very wide, short desktop frame (backlog-12 triage)
 - **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
   card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.

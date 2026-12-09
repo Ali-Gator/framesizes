@@ -25,9 +25,10 @@ The owner asked on 2026-12-09 for BL-180 and BL-182 plus the AI-SEO items. G3's 
 
 **Parked** (status lines in `docs/backlog.md`):
 
+- BL-187 (new): on the desktop, "Top" can land on the "57 in centre line" label for a frame about 150 in or wider and 10 in or shorter. The canvas does not draw it; gated on a board.
 - BL-186 (new, split from BL-174): answer `Accept: text/markdown` with Markdown. Deferred until agent traffic asking for Markdown shows in Vercel logs or analytics: it needs a header-matched `beforeFiles` rewrite and a `Vary: Accept` that must not overwrite Next's own `Vary` list, and every tool page is a widget with no text body to convert.
 
-**Investigated, not in the batch:** BL-178 (G3 post-launch checks), still gated on Google crawling `/how-high-to-hang-pictures`; not AI-SEO.
+**Not in the batch:** BL-178 (G3 post-launch checks), not investigated this run; still gated on Google crawling `/how-high-to-hang-pictures`, and not AI-SEO.
 
 **Base branch:** `origin/main` at `36afc2f`.
 
