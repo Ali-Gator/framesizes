@@ -213,8 +213,8 @@ export function sitemapEntries(pages: readonly SitePage[] = PAGES): MetadataRout
 
 /**
  * `/llms.txt` (llmstxt.org): the site's name and summary, then each live page as a Markdown link
- * with its SEO description, by hub in header order, then the pages with no hub. English only: the
- * translated versions repeat X1.
+ * with its SEO description, one section per hub with a live page, in header order, then the pages
+ * with no hub. English only: the translated versions repeat X1.
  * {@link openspec/specs/seo-base/spec.md#requirement-llmstxt-lists-the-live-pages}
  */
 export function llmsText(pages: readonly SitePage[] = PAGES): string {

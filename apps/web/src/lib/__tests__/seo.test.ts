@@ -326,6 +326,12 @@ describe("organizationJsonLd", () => {
     expect(org.address.addressCountry).toBe("HK");
     expect(org["@id"]).toBe(siteJsonLd()["@graph"][1]?.["@id"]);
   });
+
+  /** {@link openspec/specs/company-pages/spec.md#scenario-about-and-contact-carry-the-home-pages-sameas} */
+  it("carries the same sameAs as the home page's organization", () => {
+    const home = siteJsonLd()["@graph"][1] as Record<string, unknown>;
+    expect(organizationJsonLd().sameAs).toEqual(home.sameAs);
+  });
 });
 
 /** {@link openspec/specs/company-pages/spec.md#scenario-the-about-pages-json-ld} */
@@ -410,5 +416,15 @@ describe("llmsText", () => {
       "## Frames",
       "## Posters",
     ]);
+  });
+
+  /** {@link openspec/specs/seo-base/spec.md#scenario-llmstxt-lists-a-live-page-whose-hub-head-is-not-live} */
+  it("lists a live page under its hub's heading while the hub head is not live", () => {
+    const lines = llmsText(withLive("F1", "Q1")).split("\n");
+    expect(lines.filter((l) => l.startsWith("## "))).toEqual(["## Frames", "## Print quality"]);
+    const quality = lines.indexOf("## Print quality");
+    expect(lines[quality + 2]).toBe(
+      "- [Pixels to inches](https://framesizes.app/pixels-to-inches): Q1",
+    );
   });
 });
