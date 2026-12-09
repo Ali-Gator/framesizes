@@ -78,3 +78,7 @@ robots.txt's `User-Agent: *` group gets `Content-Signal: search=yes, ai-input=ye
 - [Pill widths are estimated, not measured] the web font's real widths differ a little from 7.8 px/char → the 4 px margins absorb it, and the e2e checks real boxes. If a box check fails by a pixel or two, measure the pills' `getBoundingClientRect()` instead.
 - [Hydration shift] the effect changes the world only where a pill would be cut, so the default page does not move; wide frames are typed by the visitor, after hydration.
 - [`headers()` on a prerendered page] Vercel applies `next.config` headers to cached static responses; the e2e runs on `next start`, the preflight curls the preview deployment.
+
+## Found during apply
+
+- **BL-174 Link header wording.** Under `next dev`, Next adds next/font preload link-values to the same `Link` header; the prerendered `/` under `next start` sends only ours. The scenario said "equal to", so it now says the header "holds the link-value", and the e2e checks the link-value is among them. Same intent; no product change.

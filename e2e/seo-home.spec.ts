@@ -193,6 +193,33 @@ test("robots.txt allows everything and names the sitemap", async ({ request }) =
   expect(body).toContain("Sitemap: https://framesizes.app/sitemap.xml");
 });
 
+/** {@link openspec/specs/seo-base/spec.md#scenario-robotstxt-states-content-signals} */
+test("robots.txt states content signals inside the User-Agent: * group", async ({ request }) => {
+  const response = await request.get("/robots.txt");
+  expect(response.status()).toBe(200);
+  const lines = (await response.text()).split("\n").map((line) => line.trim());
+  const start = lines.indexOf("User-Agent: *");
+  expect(start, "User-Agent: * line").toBeGreaterThanOrEqual(0);
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => line === "" || /^(User-Agent|Sitemap):/i.test(line));
+  const group = end === -1 ? rest : rest.slice(0, end);
+  expect(group).toContain("Content-Signal: search=yes, ai-input=yes, ai-train=yes");
+});
+
+/** {@link openspec/specs/seo-base/spec.md#scenario-the-home-pages-link-header} */
+test("the home page sends a Link header to llms.txt", async ({ request }) => {
+  const response = await request.get("/", { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  // next/font preloads share the Link field, merged or as separate lines: read every link-value.
+  const links = response
+    .headersArray()
+    .filter(({ name }) => name.toLowerCase() === "link")
+    .flatMap(({ value }) => value.split(/,\s*(?=<)/))
+    .map((value) => value.trim());
+  expect(links).toContain('</llms.txt>; rel="describedby"; type="text/plain"');
+  expect(response.headers()["x-robots-tag"]).toBeUndefined();
+});
+
 /** {@link openspec/specs/seo-base/spec.md#scenario-the-live-tools-with-f3-f4-f5-f6-f7-p1-p2-g2-g3-and-the-company-pages} */
 test("sitemap.xml lists the home page, F2, F3, F4, F5, F6, F7, P1, P2, G1, G2, G3, X1 with its translations and the company pages", async ({
   request,

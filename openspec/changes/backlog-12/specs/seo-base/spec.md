@@ -37,9 +37,9 @@
 
 ### Requirement: The home page points agents at llms.txt
 
-The response for `/` SHALL carry the header `Link: </llms.txt>; rel="describedby"; type="text/plain"`. No other response header of the home page SHALL change.
+The response for `/` SHALL carry a `Link` header holding the link-value `</llms.txt>; rel="describedby"; type="text/plain"`, beside any link-values the framework adds (such as font preloads). No other response header of the home page SHALL change.
 
 #### Scenario: The home page's Link header
 
 - **WHEN** `/` is requested
-- **THEN** the response has a `Link` header equal to `</llms.txt>; rel="describedby"; type="text/plain"`, and no `X-Robots-Tag` header set by the app
+- **THEN** the response has a `Link` header that holds the link-value `</llms.txt>; rel="describedby"; type="text/plain"`, and no `X-Robots-Tag` header set by the app

@@ -24,6 +24,15 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async headers() {
+    // {@link openspec/specs/seo-base/spec.md#requirement-the-home-page-points-agents-at-llmstxt}
+    return [
+      {
+        source: "/",
+        headers: [{ key: "Link", value: '</llms.txt>; rel="describedby"; type="text/plain"' }],
+      },
+    ];
+  },
   async rewrites() {
     // {@link openspec/specs/site-shell/spec.md#requirement-visits-are-measured-without-cookies}
     return [
