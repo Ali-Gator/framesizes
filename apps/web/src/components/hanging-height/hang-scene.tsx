@@ -1,5 +1,5 @@
 import { ABOVE_FURNITURE, CENTRE_LINE } from "@framesizes/sizes";
-import type { CSSProperties } from "react";
+import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 import { U } from "@/components/ui/u";
 
@@ -11,11 +11,21 @@ import { both, type Both, feet, type HangView, len } from "./answer";
  * their CSS size at any scale. Below 48 rem the stage shows the central 100 in: CSS widens the world
  * (the SVG and its pills) to 168% of the stage and shifts it left, while the edge pills sit in their
  * own layer pinned to the stage. One SVG, one label.
+ *
+ * After hydration the scene measures the stage and its pills (BL-180, BL-182, the approved canvas's
+ * `renderVals`): when "Top" and "Bottom" cannot fit right of the frame, or the measuring pill fits on
+ * neither side of its line, it shows just enough more wall, centred on the frame and at true scale,
+ * the stage's size and floor line kept; then it keeps the side pills inside the stage and Top and
+ * Bottom apart. Where nothing would be cut it writes nothing, so the approved crop stays.
  */
 
 /** The drawn wall's width; the phone shows the middle `PHONE_W` of it. */
 export const WALL_W = 168;
 export const PHONE_W = 100;
+/** Kept between the stage's edge and a pill, and between Top and Bottom, in px. */
+const EDGE = 4;
+/** A side pill's gap from its point (`.hg-pill.is-l`, `.is-r`), in px. */
+const NUDGE = 6;
 /** The floor band under the wall. */
 const FLOOR = 4;
 const CX = WALL_W / 2;
@@ -32,6 +42,8 @@ interface Pill {
   /** Above the floor. */
   y: number;
   text: Both;
+  /** "Centre", "Top" or "Bottom": below 48 rem it sits above the length, `text`. */
+  word?: string;
   place: Place;
   tone?: "tape";
 }
@@ -44,10 +56,10 @@ interface Line {
 }
 
 /** A measuring line between two heights, with end ticks. */
-const vdim = (x: number, a: number, b: number, tone?: Line["tone"]): Line[] => [
+const vdim = (x: number, a: number, b: number, tone?: Line["tone"], tick = 1.6): Line[] => [
   { x1: x, y1: a, x2: x, y2: b, tone },
-  { x1: x - 1.6, y1: a, x2: x + 1.6, y2: a, tone },
-  { x1: x - 1.6, y1: b, x2: x + 1.6, y2: b, tone },
+  { x1: x - tick, y1: a, x2: x + tick, y2: a, tone },
+  { x1: x - tick, y1: b, x2: x + tick, y2: b, tone },
 ];
 
 function Sofa({ f }: { f: number }) {
@@ -89,15 +101,16 @@ function Bed({ f }: { f: number }) {
   );
 }
 
-function Decor() {
+/** The lamp and the plant, 16 in in from the shown wall's edges; CSS hides them on a phone. */
+function Decor({ x0, w }: { x0: number; w: number }) {
   return (
     <>
-      <g className="hg-lamp" transform="translate(16 0)">
+      <g className="hg-lamp" transform={`translate(${r(x0 + 16)} 0)`}>
         <rect className="hg-furn" x="-0.4" y="-49" width="0.8" height="49" />
         <ellipse className="hg-furn" cx="0" cy="-0.6" rx="3.6" ry="0.75" />
         <path className="hg-shade" d="M-6 -49 L6 -49 L4 -59.5 L-4 -59.5 Z" />
       </g>
-      <g className="hg-plant" transform={`translate(${WALL_W - 16} 0)`}>
+      <g className="hg-plant" transform={`translate(${r(x0 + w - 16)} 0)`}>
         <g className="hg-leaves">
           <ellipse cx="-3.5" cy="-18.4" rx="2.2" ry="7" transform="rotate(-28 -3.5 -18.4)" />
           <ellipse cx="0" cy="-22.4" rx="2.2" ry="8.5" transform="rotate(-4 0 -22.4)" />
@@ -113,15 +126,37 @@ function Decor() {
 }
 
 /**
+ * What the fit changed, or null when the approved crop shows everything: the shown wall `w` × `h`
+ * in inches at `s` px to the inch (null keeps the crop), the measuring pill moved right of its line,
+ * and each world pill's `top` moved to keep it inside the stage or apart from its neighbour.
+ */
+interface Fit {
+  view: { w: number; h: number; s: number } | null;
+  right: boolean;
+  tops: (string | null)[];
+}
+
+/**
  * The wall with the frame, one image labelled `label` (the view's label in the shown unit).
  * {@link openspec/specs/hanging-height/spec.md#requirement-the-wall-is-drawn-at-true-scale}
  */
 export function HangScene({ v, label }: { v: HangView; label: string }) {
   const C = v.ceiling;
   const H = C + FLOOR;
+  const stage = useRef<HTMLDivElement>(null);
+  const tags = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState<Fit | null>(null);
+  /** The shown wall: the drawn 168 in, or the fitted view centred on the frame on the floor line. */
+  const vw = fit?.view?.w ?? WALL_W;
+  const vh = fit?.view?.h ?? H;
+  const x0 = CX - vw / 2;
+  const y0 = H - vh;
   /** SVG `y` for a height above the floor; the floor is at `C`, its band below it. */
   const sy = (y: number) => r(C - y);
-  const top = (y: number) => `${r(((C - y) / H) * 100)}%`;
+  const top = (y: number) => `${r(((C - y - y0) / vh) * 100)}%`;
+  /** Ticks and nails keep a visible size on a widened wall (the canvas's `tk` and nail `r`). */
+  const tick = fit?.view ? Math.max(1.6, 5.2 / fit.view.s) : 1.6;
+  const nailR = fit?.view ? Math.max(1.1, 3.6 / fit.view.s) : 1.1;
 
   const frame = v.frame;
   const fw = frame ? (v.hasWidth ? frame.w : frame.h * GUESS) : 0;
@@ -137,21 +172,19 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
   if (hung && frame) {
     const mx = fx - 6;
     const to = nail ?? hung.centre;
-    lines.push(...vdim(mx, 0, to));
-    pills.push({
-      x: mx,
-      y: to,
-      place: "l",
-      tone: nail === undefined ? undefined : "tape",
-      text: both((u) => (nail === undefined ? `Centre ${len(to, u)}` : len(to, u))),
-    });
+    lines.push(...vdim(mx, 0, to, undefined, tick));
+    pills.push(
+      nail === undefined
+        ? { x: mx, y: to, place: "l", word: "Centre", text: both((u) => len(to, u)) }
+        : { x: mx, y: to, place: "l", tone: "tape", text: both((u) => len(to, u)) },
+    );
     const t = frame.y + frame.h;
     pills.push(
-      { x: fx + fw, y: t, place: "r", text: both((u) => `Top ${len(t, u)}`) },
-      { x: fx + fw, y: frame.y, place: "r", text: both((u) => `Bottom ${len(frame.y, u)}`) },
+      { x: fx + fw, y: t, place: "r", word: "Top", text: both((u) => len(t, u)) },
+      { x: fx + fw, y: frame.y, place: "r", word: "Bottom", text: both((u) => len(frame.y, u)) },
     );
     if (furniture !== null) {
-      lines.push(...vdim(CX, furniture, frame.y));
+      lines.push(...vdim(CX, furniture, frame.y, undefined, tick));
       pills.push({
         x: CX,
         y: (furniture + frame.y) / 2,
@@ -159,7 +192,7 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
         text: both((u) => len(ABOVE_FURNITURE.min, u)),
       });
     }
-    if (hung.tight) lines.push(...vdim(CX, t, C, "fair"));
+    if (hung.tight) lines.push(...vdim(CX, t, C, "fair", tick));
     if (nail !== undefined) {
       for (const n of hung.nails) nails.push(CX + n.across);
       lines.push({ x1: mx, y1: nail, x2: nails[0] ?? CX, y2: nail, tone: "dash" });
@@ -176,35 +209,109 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
     }
   }
 
-  const art = frame ? Math.min(1, frame.h / 6, fw / 6) : 0;
-  const pc = (p: { x: number; y: number }) => ({
-    left: `${r((p.x / WALL_W) * 100)}%`,
-    top: top(p.y),
+  /** Fits the shown wall and the side pills to the stage, from the approved crop each time. */
+  useLayoutEffect(() => {
+    const el = stage.current;
+    const shown = tags.current?.children;
+    if (!el || !shown || typeof ResizeObserver === "undefined") return;
+    let live = true;
+    const measure = () => {
+      const sw = el.clientWidth;
+      const sh = el.clientHeight;
+      if (!live || !sw || !sh) return;
+      /** The approved crop from the stage's CSS aspect: 100 in on a phone, 168 in on a desktop. */
+      const s0 = sw / Math.round((sw * H) / sh);
+      const hw = sw / 2;
+      const size = (i: number) => shown[i] as HTMLElement | undefined;
+      let s = s0;
+      let right = false;
+      const tops: (string | null)[] = pills.map(() => null);
+      const [m, t, b] = [size(0), size(1), size(2)];
+      const [pm, pt, pb] = pills;
+      if (hung && frame && m && t && b && pm && pt && pb) {
+        // "Top" and "Bottom" right of the frame; no room, show more wall.
+        s = Math.min(s, (hw - NUDGE - Math.max(t.offsetWidth, b.offsetWidth) - EDGE) / (fw / 2));
+        // The measuring pill left of its line; no room, right of it unless a nail is under it.
+        const left = (hw - NUDGE - m.offsetWidth - EDGE) / (fw / 2 + 6);
+        if (s > left) {
+          const lx = hw - (fw / 2 + 6) * s;
+          const [from, to] = [lx + NUDGE, lx + NUDGE + m.offsetWidth];
+          const hit = nails.some((x) => {
+            const at = hw + (x - CX) * s;
+            return at > from - 6 && at < to + 6;
+          });
+          if (lx >= EDGE && !hit) right = true;
+          else s = left;
+        }
+        if (!(s > 0)) return;
+        // Each side pill's centre inside the stage, then Top and Bottom apart (the canvas's order).
+        const base = H - sh / s;
+        const at = (y: number) => (C - y - base) * s;
+        const clamp = (y: number, h: number) =>
+          Math.min(sh - h / 2 - EDGE, Math.max(h / 2 + EDGE, y));
+        let yT = clamp(at(pt.y), t.offsetHeight);
+        let yB = clamp(at(pb.y), t.offsetHeight);
+        const gap = t.offsetHeight + EDGE - (yB - yT);
+        if (gap > 0) {
+          yT -= gap / 2;
+          yB += gap / 2;
+        }
+        [clamp(at(pm.y), m.offsetHeight), yT, yB].forEach((y, i) => {
+          if (Math.abs(y - at([pm, pt, pb][i]?.y ?? 0)) > 0.5) tops[i] = `${r((y / sh) * 100)}%`;
+        });
+      }
+      const view = s < s0 - 1e-6 ? { w: r(sw / s), h: r(sh / s), s: r(s) } : null;
+      const next = view || right || tops.some(Boolean) ? { view, right, tops } : null;
+      setFit((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    void document.fonts?.ready.then(measure);
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
   });
 
+  const art = frame ? Math.min(1, frame.h / 6, fw / 6) : 0;
+  const pc = (p: { x: number; y: number }) => ({
+    left: `${r(((p.x - x0) / vw) * 100)}%`,
+    top: top(p.y),
+  });
+  /** A pill's text in one unit: the word and the length in their own spans, a space between. */
+  const say = (p: Pill, t: string): ReactNode =>
+    p.word ? (
+      <>
+        <span className="hg-w">{p.word}</span> <span className="hg-len">{t}</span>
+      </>
+    ) : (
+      t
+    );
+
   return (
-    <div className="hg-stage" style={{ "--hv": H } as CSSProperties}>
-      <div className="hg-world">
+    <div ref={stage} className="hg-stage" style={{ "--hv": H } as CSSProperties}>
+      <div className="hg-world" style={fit?.view ? { left: 0, width: "100%" } : undefined}>
         <svg
-          viewBox={`0 0 ${WALL_W} ${H}`}
+          viewBox={`${r(x0)} ${r(y0)} ${r(vw)} ${r(vh)}`}
           preserveAspectRatio="none"
           role="img"
           aria-label={label}
         >
-          <rect className="hg-ceil-line" x="0" y="0" width={WALL_W} height="1.2" />
-          <rect className="hg-base" x="0" y={C - 4} width={WALL_W} height="4" />
-          <rect className="hg-base-line" x="0" y={C - 4} width={WALL_W} height="0.35" />
-          <rect className="hg-floor" x="0" y={C} width={WALL_W} height={FLOOR} />
+          <rect className="hg-ceil-line" x={r(x0)} y="0" width={r(vw)} height="1.2" />
+          <rect className="hg-base" x={r(x0)} y={C - 4} width={r(vw)} height="4" />
+          <rect className="hg-base-line" x={r(x0)} y={C - 4} width={r(vw)} height="0.35" />
+          <rect className="hg-floor" x={r(x0)} y={C} width={r(vw)} height={FLOOR} />
           <g transform={`translate(0 ${C})`}>
-            <Decor />
+            <Decor x0={x0} w={vw} />
             {furniture === null ? null : bed ? <Bed f={furniture} /> : <Sofa f={furniture} />}
           </g>
           {v.spot === "wall" ? (
             <line
               className="hg-ln hg-centre"
               data-part="centre-line"
-              x1="0"
-              x2={WALL_W}
+              x1={r(x0)}
+              x2={r(x0 + vw)}
               y1={sy(CENTRE_LINE)}
               y2={sy(CENTRE_LINE)}
             />
@@ -256,18 +363,18 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
                   data-part="nail"
                   cx={r(x)}
                   cy={sy(nail)}
-                  r="1.1"
+                  r={r(nailR)}
                 />
               ))}
         </svg>
-        <div className="hg-pills" aria-hidden="true">
+        <div ref={tags} className="hg-pills" aria-hidden="true">
           {pills.map((p, i) => (
             <span
               key={i}
-              className={`hg-pill is-${p.place}${p.tone ? ` is-${p.tone}` : ""}`}
-              style={pc(p)}
+              className={`hg-pill is-${i === 0 && fit?.right ? "r" : p.place}${p.tone ? ` is-${p.tone}` : ""}`}
+              style={{ ...pc(p), ...(fit?.tops[i] ? { top: fit.tops[i] } : null) }}
             >
-              <U in={p.text.in} cm={p.text.cm} />
+              <U in={say(p, p.text.in)} cm={say(p, p.text.cm)} />
             </span>
           ))}
         </div>
