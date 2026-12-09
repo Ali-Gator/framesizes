@@ -19,7 +19,7 @@ No existing test may change. If a fix needs one, stop and ask the owner. Build B
 
 ## 3. Verify, delete, review, archive, ship
 
-- [ ] 3.1 pnpm fix, pnpm test
-- [ ] 3.2 delete shipped bullets BL-180, BL-182, BL-170, BL-171, BL-174 from docs/backlog.md (BL-186 stays)
+- [x] 3.1 pnpm fix, pnpm test
+- [x] 3.2 delete shipped bullets BL-180, BL-182, BL-170, BL-171, BL-174 from docs/backlog.md (BL-186 stays)
 - [ ] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
 - [ ] 3.4 archive (/opsx:archive flow, no Tracker); then by hand: seo-base Public Interface `llmsText` comment and File conventions if they need the Link header noted; hanging-height Behavior prose if it still names a fixed 100 in phone crop; preflight (also `curl -sI` the preview's `/` for the `Link` header), push, PR, auto-merge

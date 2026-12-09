@@ -79,37 +79,12 @@ when to add and when to fold items in.
   instead (T1 phase review).
   _Refs:_ `apps/web/src/app/opengraph-image.tsx` · _Status:_ deferred — the image becomes dynamic
 
-- **[BL-170] llms.txt sections follow HUBS, not the header** — `llmsText` makes a section for every
-  hub with a live page, while the header lists only hubs whose head page is live. The two differ only
-  if a hub's other page goes live before its head; then either follow `liveHubHeads` or reword the
-  spec's "header order".
-  _Refs:_ `apps/web/src/lib/seo.ts` `llmsText`, `openspec/specs/seo-base/spec.md` · _Status:_ open — t22 review, 2026-12-05
-- **[BL-171] About and Contact `sameAs` has no spec or test** — `organizationJsonLd` extends the
-  home page's `Organization`, so `/about` and `/contact` now carry the three store URLs too, which only
-  seo-base's home-page requirement covers. Add a company-pages scenario and test.
-  _Refs:_ `apps/web/src/lib/seo.ts`, `openspec/specs/company-pages/spec.md` · _Status:_ open — t22 review, 2026-12-05
-- **[BL-174] Agent-readiness extras** — isitagentready.com scores the site 25 (Level 1) on 2026-12-05:
-  robots.txt, the sitemap and AI-bot rules pass. Cheap gaps a content site can close: a `Link` header
-  on `/` pointing at `/llms.txt`, and Content Signals in robots.txt (needs the owner's call on
-  `ai-train`). API, OAuth and MCP checks do not apply. Markdown negotiation split out as BL-186.
-  _Refs:_ `apps/web/src/app/robots.ts`, `apps/web/next.config.ts` · _Status:_ open — trigger met: F4–F7, P1, P2 on Google with their own canonicals on 2026-12-07 (backlog-11)
 - **[BL-186] Answer `Accept: text/markdown` with Markdown** — the third agent-readiness gap from BL-174.
   The smallest shape is the home page only: a `beforeFiles` rewrite in `next.config.ts` matched on the
   `accept` header to a force-static route that returns `llmsText()` as `text/markdown; charset=utf-8`.
   It also needs `Vary: Accept` without overwriting Next's own `Vary` list, and every tool page is a widget
   with no text body to convert.
   _Refs:_ `apps/web/next.config.ts`, `apps/web/src/lib/seo.ts` `llmsText` · _Status:_ deferred — until agent traffic that asks for Markdown shows in Vercel logs or analytics (backlog-12 triage)
-- **[BL-180] G3: the phone crop cuts the measuring line and pills** — on a 390 px phone the crop (x 34–134
-  of the 168 in wall) cuts "Centre 57 in" by 2 px on the default frame, badly from about 24 in wide, Top
-  and Bottom from 30 to 48 in, and the nail line past about 88 in (desktop past about 156 in). A true-scale
-  fit was built in backlog-11 and reverted: in cm the default drew at about 40% and "Top" sat on the
-  centre-line pill. Draw a phone board for the pills first (two-line or smaller pills, which side of the
-  line the measuring pill sits, the centre-line pill's place).
-  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-11 `design.md` (Decision 3) · _Status:_ open — design approved 2026-12-08, CLAUDE.md "Design source" (G3 phone labels); fix with BL-182
-- **[BL-182] G3: the Top pill is cut by the stage top near the ceiling** — a frame whose top is within
-  about 1 in of the ceiling (a 76 in frame with its top at 95 in under a 96 in ceiling) has its "Top" pill
-  half above the stage. Keep the pill inside vertically, or fold it into BL-180's board.
-  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-11 review · _Status:_ open — fix with BL-180, its canvas's Q5 A
 - **[BL-187] G3: desktop "Top" can sit on the centre-line label** — the "57 in centre line" label is
   pinned to the stage's right edge; a frame about 150 in or wider and 10 in or shorter puts its "Top"
   pill (57–62 in) at that edge. backlog-12's canvas does not draw it, so its spec exempts the label from
