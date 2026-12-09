@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-186**
+_Next id:_ **BL-187**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -90,9 +90,15 @@ when to add and when to fold items in.
   _Refs:_ `apps/web/src/lib/seo.ts`, `openspec/specs/company-pages/spec.md` · _Status:_ open — t22 review, 2026-12-05
 - **[BL-174] Agent-readiness extras** — isitagentready.com scores the site 25 (Level 1) on 2026-12-05:
   robots.txt, the sitemap and AI-bot rules pass. Cheap gaps a content site can close: a `Link` header
-  on `/` pointing at `/llms.txt`, `Accept: text/markdown` answered with Markdown, and Content Signals in
-  robots.txt (needs the owner's call on `ai-train`). API, OAuth and MCP checks do not apply.
-  _Refs:_ `apps/web/src/app/robots.ts`, `apps/web/src/app/llms.txt/route.ts` · _Status:_ deferred — after Google indexes F4–F7, P1, P2
+  on `/` pointing at `/llms.txt`, and Content Signals in robots.txt (needs the owner's call on
+  `ai-train`). API, OAuth and MCP checks do not apply. Markdown negotiation split out as BL-186.
+  _Refs:_ `apps/web/src/app/robots.ts`, `apps/web/next.config.ts` · _Status:_ open — trigger met: F4–F7, P1, P2 on Google with their own canonicals on 2026-12-07 (backlog-11)
+- **[BL-186] Answer `Accept: text/markdown` with Markdown** — the third agent-readiness gap from BL-174.
+  The smallest shape is the home page only: a `beforeFiles` rewrite in `next.config.ts` matched on the
+  `accept` header to a force-static route that returns `llmsText()` as `text/markdown; charset=utf-8`.
+  It also needs `Vary: Accept` without overwriting Next's own `Vary` list, and every tool page is a widget
+  with no text body to convert.
+  _Refs:_ `apps/web/next.config.ts`, `apps/web/src/lib/seo.ts` `llmsText` · _Status:_ deferred — until agent traffic that asks for Markdown shows in Vercel logs or analytics (backlog-12 triage)
 - **[BL-180] G3: the phone crop cuts the measuring line and pills** — on a 390 px phone the crop (x 34–134
   of the 168 in wall) cuts "Centre 57 in" by 2 px on the default frame, badly from about 24 in wide, Top
   and Bottom from 30 to 48 in, and the nail line past about 88 in (desktop past about 156 in). A true-scale
