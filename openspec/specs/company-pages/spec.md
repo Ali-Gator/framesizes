@@ -149,7 +149,7 @@ The Refund Policy SHALL say the site and the extension are free and nothing is c
 
 ### Requirement: About and Contact describe the organization in structured data
 
-The About page's JSON-LD SHALL hold, in one `@graph`, an `AboutPage`, the `BreadcrumbList` and the `Organization` with name "Frame Sizes", `legalName` "Soft Divisions Limited", a `PostalAddress` with country "HK" and the email; the Contact page SHALL hold the same with a `ContactPage`. The other three pages SHALL hold the `BreadcrumbList` only. The `Organization` SHALL use the home page's `@id`.
+The About page's JSON-LD SHALL hold, in one `@graph`, an `AboutPage`, the `BreadcrumbList` and the `Organization` with name "Frame Sizes", `legalName` "Soft Divisions Limited", a `PostalAddress` with country "HK" and the email; the Contact page SHALL hold the same with a `ContactPage`. The other three pages SHALL hold the `BreadcrumbList` only. The `Organization` SHALL use the home page's `@id` and carry the home page's `sameAs`: the same live store listings in the same order, and no `sameAs` key while none is live.
 
 #### Scenario: The About page's JSON-LD
 
@@ -160,6 +160,11 @@ The About page's JSON-LD SHALL hold, in one `@graph`, an `AboutPage`, the `Bread
 
 - **WHEN** `/refund-policy` is requested
 - **THEN** the HTML holds one `application/ld+json` script whose only type is `BreadcrumbList`
+
+#### Scenario: About and Contact carry the home page's sameAs
+
+- **WHEN** the About and Contact organization is built
+- **THEN** its `sameAs` equals the home page's `Organization` `sameAs`, today the Chrome, Edge and Opera listing URLs in that order
 
 ### Requirement: Each company page has its own social image
 

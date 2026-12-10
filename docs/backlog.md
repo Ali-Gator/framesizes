@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-186**
+_Next id:_ **BL-190**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -79,31 +79,21 @@ when to add and when to fold items in.
   instead (T1 phase review).
   _Refs:_ `apps/web/src/app/opengraph-image.tsx` · _Status:_ deferred — the image becomes dynamic
 
-- **[BL-170] llms.txt sections follow HUBS, not the header** — `llmsText` makes a section for every
-  hub with a live page, while the header lists only hubs whose head page is live. The two differ only
-  if a hub's other page goes live before its head; then either follow `liveHubHeads` or reword the
-  spec's "header order".
-  _Refs:_ `apps/web/src/lib/seo.ts` `llmsText`, `openspec/specs/seo-base/spec.md` · _Status:_ open — t22 review, 2026-12-05
-- **[BL-171] About and Contact `sameAs` has no spec or test** — `organizationJsonLd` extends the
-  home page's `Organization`, so `/about` and `/contact` now carry the three store URLs too, which only
-  seo-base's home-page requirement covers. Add a company-pages scenario and test.
-  _Refs:_ `apps/web/src/lib/seo.ts`, `openspec/specs/company-pages/spec.md` · _Status:_ open — t22 review, 2026-12-05
-- **[BL-174] Agent-readiness extras** — isitagentready.com scores the site 25 (Level 1) on 2026-12-05:
-  robots.txt, the sitemap and AI-bot rules pass. Cheap gaps a content site can close: a `Link` header
-  on `/` pointing at `/llms.txt`, `Accept: text/markdown` answered with Markdown, and Content Signals in
-  robots.txt (needs the owner's call on `ai-train`). API, OAuth and MCP checks do not apply.
-  _Refs:_ `apps/web/src/app/robots.ts`, `apps/web/src/app/llms.txt/route.ts` · _Status:_ deferred — after Google indexes F4–F7, P1, P2
-- **[BL-180] G3: the phone crop cuts the measuring line and pills** — on a 390 px phone the crop (x 34–134
-  of the 168 in wall) cuts "Centre 57 in" by 2 px on the default frame, badly from about 24 in wide, Top
-  and Bottom from 30 to 48 in, and the nail line past about 88 in (desktop past about 156 in). A true-scale
-  fit was built in backlog-11 and reverted: in cm the default drew at about 40% and "Top" sat on the
-  centre-line pill. Draw a phone board for the pills first (two-line or smaller pills, which side of the
-  line the measuring pill sits, the centre-line pill's place).
-  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-11 `design.md` (Decision 3) · _Status:_ open — design approved 2026-12-08, CLAUDE.md "Design source" (G3 phone labels); fix with BL-182
-- **[BL-182] G3: the Top pill is cut by the stage top near the ceiling** — a frame whose top is within
-  about 1 in of the ceiling (a 76 in frame with its top at 95 in under a 96 in ceiling) has its "Top" pill
-  half above the stage. Keep the pill inside vertically, or fold it into BL-180's board.
-  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-11 review · _Status:_ open — fix with BL-180, its canvas's Q5 A
+- **[BL-186] Answer `Accept: text/markdown` with Markdown** — the third agent-readiness gap from BL-174.
+  The smallest shape is the home page only: a `beforeFiles` rewrite in `next.config.ts` matched on the
+  `accept` header to a force-static route that returns `llmsText()` as `text/markdown; charset=utf-8`.
+  It also needs `Vary: Accept` without overwriting Next's own `Vary` list, and every tool page is a widget
+  with no text body to convert.
+  _Refs:_ `apps/web/next.config.ts`, `apps/web/src/lib/seo.ts` `llmsText` · _Status:_ deferred — until agent traffic that asks for Markdown shows in Vercel logs or analytics (backlog-12 triage)
+- **[BL-187] G3: desktop "Top" can sit on the centre-line label** — the "57 in centre line" label is
+  pinned to the stage's right edge; a frame about 150 in or wider and 10 in or shorter puts its "Top"
+  pill (57–62 in) at that edge. backlog-12's canvas does not draw it, so its spec exempts the label from
+  the no-overlap rule. Draw a board (move Top, or hide the label while they meet).
+  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-12 `design.md` · _Status:_ gated — no board for a very wide, short desktop frame (backlog-12 triage)
+- **[BL-188] G3: the "N in apart" pill is not kept in or apart** — on two D-rings the "apart" pill (`place: "below"`) is neither clamped into the stage nor pushed off "8 in" or the measuring pill. A very short, narrow frame above furniture on a phone might bring it against them (about 5 px clear at 8 in wide by arithmetic; not seen). Add an e2e for that state and, if it fails, take it into the fit's pair rule.
+  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx` (fit), backlog-12 re-review · _Status:_ open
+- **[BL-189] G3: the pill fit effect re-subscribes on every render** — the `useLayoutEffect` has no dependency array, so each keystroke rebuilds the `ResizeObserver` and measures about three times with forced layout reads. Correct today (`setFit` skips equal fits); move `pills`, `nails`, `hung` and `frame` into a ref and key the effect on the stage only.
+  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx` (fit), backlog-12 phase review · _Status:_ open
 - **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
   card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.

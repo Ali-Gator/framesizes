@@ -78,7 +78,7 @@ test.describe("at 390", () => {
     const drop = await field(page, "Drop").boundingBox();
     const answer = await box(page, ".hg-ans");
     expect(answer.y).toBeGreaterThanOrEqual((drop?.y ?? 0) + (drop?.height ?? 0));
-    // The drawing's world is wider than the stage by design (design decision 3); the stage clips it.
+    // On a phone the drawing's world can be wider than the stage (the approved crop); the stage clips it.
     const wide = await page.evaluate(() =>
       [...document.querySelectorAll("body *")]
         .filter((e) => !e.closest(".hg-world") && e.getBoundingClientRect().width > 390)
@@ -170,4 +170,297 @@ test("a stored cm keeps the root pending until Height reads 55.9", async ({ page
   await page.goto(PATH);
   await expect(field(page, "Height")).toHaveValue("55.9");
   await expect(page.locator("html")).not.toHaveAttribute(MARKER);
+});
+
+/* BL-180, BL-182: the drawing's pills stay whole, inside the stage and apart. */
+
+/** Opens a group on a phone, again until hydration takes the click. */
+async function openTab(page: Page, name: string) {
+  await expect(async () => {
+    await tab(page, name).click();
+    await expect(tab(page, name)).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
+  }).toPass();
+}
+/** The frame's pills in inches. */
+const framePills = (page: Page) => widget(page).locator(".hg-world .hg-pill .u-in");
+/** On a desktop: types the frame's height, again until hydration takes it. */
+async function typeHeight(page: Page, height: string, top: string) {
+  await expect(async () => {
+    await field(page, "Height").fill(height);
+    await expect(framePills(page).nth(1)).toHaveText(top, { timeout: 1000 });
+  }).toPass();
+}
+/** Switches the header to cm. */
+const toCm = (page: Page) => page.getByRole("radio", { name: "cm", exact: true }).click();
+
+interface Box {
+  l: number;
+  t: number;
+  r: number;
+  b: number;
+}
+/**
+ * The stage's size and what is displayed on it, in px from its top left: each pill with its shown
+ * unit's text and that text's lines, the measuring and nail marks, the frame, the lamp and plant.
+ */
+const scene = (page: Page) =>
+  widget(page)
+    .locator(".hg-stage")
+    .evaluate((stage) => {
+      const s = stage.getBoundingClientRect();
+      const at = (e: Element): Box => {
+        const b = e.getBoundingClientRect();
+        return { l: b.left - s.left, t: b.top - s.top, r: b.right - s.left, b: b.bottom - s.top };
+      };
+      const shown = (e: Element) =>
+        getComputedStyle(e).display !== "none" && e.getClientRects().length > 0;
+      const pills = [...stage.querySelectorAll(".hg-pill")].filter(shown).map((p) => {
+        const unit = [...p.querySelectorAll(".u-in, .u-cm")].find(shown) ?? p;
+        // The text's lines: its text nodes grouped by where they sit.
+        const rows: { top: number; text: string }[] = [];
+        const walk = document.createTreeWalker(unit, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const t = n.textContent?.trim();
+          if (!t) continue;
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          const top = range.getBoundingClientRect().top;
+          const row = rows.find((x) => Math.abs(x.top - top) < 3);
+          if (row) row.text = `${row.text} ${t}`;
+          else rows.push({ top, text: t });
+        }
+        return {
+          text: unit.textContent?.replace(/\s+/g, " ").trim() ?? "",
+          lines: rows.sort((a, b) => a.top - b.top).map((x) => x.text),
+          edge: p.matches(".is-line"),
+          box: at(p),
+        };
+      });
+      const one = (sel: string) => {
+        const e = stage.querySelector(sel);
+        return e && shown(e) ? at(e) : null;
+      };
+      return {
+        w: s.width,
+        h: s.height,
+        pills,
+        marks: [...stage.querySelectorAll(".hg-dim, .hg-nail")].map((e) => ({
+          what: e.outerHTML,
+          box: at(e),
+        })),
+        frame: one('[data-part="frame"] .hg-moulding'),
+        floor: one(".hg-floor"),
+        lamp: one(".hg-lamp"),
+        plant: one(".hg-plant"),
+      };
+    });
+type Scene = Awaited<ReturnType<typeof scene>>;
+const pill = (sc: Scene, text: string) => sc.pills.find((p) => p.text === text);
+
+/**
+ * What breaks the rules: a pill, measuring line or nail not wholly inside the stage, or two pills
+ * that overlap; the "57 in centre line" label, pinned to the stage's edge, may meet a pill.
+ */
+async function misfits(page: Page) {
+  const sc = await scene(page);
+  const out: string[] = [];
+  const outside = (b: Box) => b.l < -0.5 || b.t < -0.5 || b.r > sc.w + 0.5 || b.b > sc.h + 0.5;
+  for (const p of sc.pills) if (outside(p.box)) out.push(`cut: ${p.text}`);
+  for (const m of sc.marks) if (outside(m.box)) out.push(`cut: ${m.what}`);
+  const apart = sc.pills.filter((p) => !p.edge);
+  apart.forEach((a, i) =>
+    apart.slice(i + 1).forEach((b) => {
+      const meet =
+        a.box.l < b.box.r - 0.5 &&
+        b.box.l < a.box.r - 0.5 &&
+        a.box.t < b.box.b - 0.5 &&
+        b.box.t < a.box.b - 0.5;
+      if (meet) out.push(`overlap: ${a.text} / ${b.text}`);
+    }),
+  );
+  return out;
+}
+/** The drawing's px per inch, from the frame's drawn width. */
+const pxPerIn = (sc: Scene, inches: number) => ((sc.frame?.r ?? 0) - (sc.frame?.l ?? 0)) / inches;
+
+test.describe("the pills at 390", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-the-default-frame-in-cm-on-a-phone} */
+  test("in cm the default frame's pills wrap, fit, sit left of the line and keep 100 in", async ({
+    page,
+  }) => {
+    await page.goto(PATH);
+    await openTab(page, "Frame");
+    await toCm(page);
+    await expect(field(page, "Height")).toHaveValue("55.9");
+    await expect
+      .poll(async () => (await scene(page)).pills.filter((p) => !p.edge).map((p) => p.lines))
+      .toEqual([
+        ["Centre", "144.8 cm"],
+        ["Top", "172.7 cm"],
+        ["Bottom", "116.8 cm"],
+        ["8 ft ceiling"],
+      ]);
+    await expect.poll(() => misfits(page)).toEqual([]);
+    const sc = await scene(page);
+    const line = sc.marks[0]?.box;
+    expect(pill(sc, "Centre 144.8 cm")?.box.r ?? Infinity).toBeLessThanOrEqual(
+      (line?.l ?? 0) + 0.5,
+    );
+    expect(sc.w / pxPerIn(sc, 18)).toBeCloseTo(100, 0);
+  });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-the-centre-line-label-on-a-phone} */
+  test("the dashed line is drawn without its label, and the caption names it", async ({ page }) => {
+    await page.goto(PATH);
+    // A flat line has no height, so Playwright calls it hidden: check its drawn width instead.
+    const dashed = await box(page, '[data-part="centre-line"]');
+    expect(dashed.width).toBeGreaterThan(0);
+    await expect(widget(page).locator(".hg-pill.is-line")).toBeHidden();
+    await expect(widget(page).locator(".hg-cap .u-in")).toContainText(
+      "The dashed line is 57 in from the floor.",
+    );
+  });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-a-24x36-landscape-frame-on-a-phone} */
+  for (const unit of ["in", "cm"] as const) {
+    test(`a 24x36 landscape frame's pills fit and stay apart, in ${unit}`, async ({ page }) => {
+      await page.goto(PATH);
+      await openTab(page, "Frame");
+      await field(page, "Height").fill("24");
+      await field(page, "Width").fill("36");
+      await expect(framePills(page)).toHaveText(["Centre 57 in", "Top 69 in", "Bottom 45 in"]);
+      if (unit === "cm") {
+        await toCm(page);
+        await expect(widget(page).locator(".hg-world .hg-pill .u-cm")).toHaveText([
+          "Centre 144.8 cm",
+          "Top 175.3 cm",
+          "Bottom 114.3 cm",
+        ]);
+      }
+      await expect.poll(() => misfits(page)).toEqual([]);
+    });
+  }
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-a-96-in-wide-frame-on-two-d-rings-on-a-phone} */
+  test("a 96 in frame on two D-rings shows more wall on the same stage, no lamp or plant", async ({
+    page,
+  }) => {
+    await page.goto(PATH);
+    await openTab(page, "Hanger");
+    const before = await box(page, ".hg-stage");
+    await widget(page).getByRole("radio", { name: "Two D-rings" }).click();
+    await field(page, "Drop").fill("2");
+    await field(page, "Inset").fill("4");
+    await openTab(page, "Frame");
+    await field(page, "Height").fill("24");
+    await field(page, "Width").fill("96");
+    await expect(framePills(page)).toHaveText([
+      "67 in",
+      "Top 69 in",
+      "Bottom 45 in",
+      "88 in apart",
+    ]);
+    await expect.poll(() => misfits(page)).toEqual([]);
+    const sc = await scene(page);
+    expect(sc.w / pxPerIn(sc, 96)).toBeGreaterThan(100);
+    expect(sc.h).toBeCloseTo(before.height, 0);
+    expect(sc.floor?.b ?? 0).toBeCloseTo(sc.h, 0);
+    expect(sc.lamp).toBeNull();
+    expect(sc.plant).toBeNull();
+    await expect(widget(page).locator('[data-part="nail"]')).toHaveCount(2);
+  });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-a-frame-near-the-ceiling} */
+  test("a 76 in frame under 8 ft keeps Top inside the stage", async ({ page }) => {
+    await page.goto(PATH);
+    await openTab(page, "Frame");
+    await field(page, "Height").fill("76");
+    await expect(framePills(page)).toHaveText(["Centre 57 in", "Top 95 in", "Bottom 19 in"]);
+    await expect.poll(() => misfits(page)).toEqual([]);
+  });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-a-small-frame-above-the-sofa-on-a-phone} */
+  test("a 6 in frame above the sofa keeps Centre and 8 in apart", async ({ page }) => {
+    await page.goto(PATH);
+    await openTab(page, "Where");
+    await widget(page).getByRole("radio", { name: "Above furniture" }).click();
+    await widget(page).getByRole("button", { name: /^Sofa/ }).click();
+    await openTab(page, "Frame");
+    await field(page, "Height").fill("6");
+    await field(page, "Width").fill("4");
+    await expect(framePills(page)).toHaveText([
+      "Centre 45 in",
+      "Top 48 in",
+      "Bottom 42 in",
+      "8 in",
+    ]);
+    await expect.poll(() => misfits(page)).toEqual([]);
+  });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-a-short-frame-right-under-the-ceiling} */
+  test("an 8 in frame over 80 in furniture under 8 ft keeps Top below the stage's top", async ({
+    page,
+  }) => {
+    await page.goto(PATH);
+    await openTab(page, "Where");
+    await widget(page).getByRole("radio", { name: "Above furniture" }).click();
+    await field(page, "Furniture height").fill("80");
+    await openTab(page, "Frame");
+    await field(page, "Height").fill("8");
+    await expect(framePills(page)).toHaveText([
+      "Centre 92 in",
+      "Top 96 in",
+      "Bottom 88 in",
+      "8 in",
+    ]);
+    await expect.poll(() => misfits(page)).toEqual([]);
+  });
+});
+
+test.describe("the pills at 1280", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-a-160-in-wide-frame-on-the-desktop} */
+  test("a 160 in frame shows more wall, its pills on one line each, inside and apart", async ({
+    page,
+  }) => {
+    await page.goto(PATH);
+    await typeHeight(page, "24", "Top 69 in");
+    await field(page, "Width").fill("160");
+    await expect(framePills(page)).toHaveText(["Centre 57 in", "Top 69 in", "Bottom 45 in"]);
+    await expect.poll(() => misfits(page)).toEqual([]);
+    const sc = await scene(page);
+    expect(sc.w / pxPerIn(sc, 160)).toBeGreaterThan(168);
+    for (const text of ["Centre 57 in", "Top 69 in", "Bottom 45 in", "57 in centre line"]) {
+      expect(pill(sc, text)?.lines, text).toEqual([text]);
+    }
+  });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-the-lamp-and-plant-on-a-widened-desktop-wall} */
+  test("on a widened wall the lamp and plant stand 16 in in from its edges", async ({ page }) => {
+    await page.goto(PATH);
+    await typeHeight(page, "24", "Top 69 in");
+    await field(page, "Width").fill("160");
+    await expect
+      .poll(async () => {
+        const sc = await scene(page);
+        return sc.w / pxPerIn(sc, 160);
+      })
+      .toBeGreaterThan(168);
+    const sc = await scene(page);
+    const s = pxPerIn(sc, 160);
+    const mid = (b: Box | null) => ((b?.l ?? NaN) + (b?.r ?? NaN)) / 2;
+    expect(Math.abs(mid(sc.lamp) / s - 16)).toBeLessThan(0.5);
+    expect(Math.abs((sc.w - mid(sc.plant)) / s - 16)).toBeLessThan(0.5);
+  });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-a-frame-near-the-ceiling} */
+  test("a 76 in frame under 8 ft keeps Top inside the stage", async ({ page }) => {
+    await page.goto(PATH);
+    await typeHeight(page, "76", "Top 95 in");
+    await expect(framePills(page)).toHaveText(["Centre 57 in", "Top 95 in", "Bottom 19 in"]);
+    await expect.poll(() => misfits(page)).toEqual([]);
+  });
 });

@@ -380,7 +380,7 @@
   font-weight: 500;
 }
 
-/* the drawing: 168 in wide on a desktop, the middle 100 in below 48 rem */
+/* the drawing: 168 in wide on a desktop, the middle 100 in below 48 rem; hang-scene.tsx widens it */
 .hg-stage {
   position: relative;
   width: 100%;
@@ -539,6 +539,27 @@
 .hg-pill.is-line {
   right: 4px;
   transform: translateY(calc(-100% - 2px));
+}
+/*
+ * Below 48 rem the measuring pill while it says Centre, and Top and Bottom, put the word over the
+ * length; the centre line keeps no label (the caption names it), and the lamp and plant go, since a
+ * widened wall would bring them in under the measuring line.
+ */
+@media (width < 48rem) {
+  .hg-pill .hg-len {
+    display: block;
+  }
+  .hg-pill:has(.hg-len) {
+    border-radius: 10px;
+  }
+  .hg-pill.is-l {
+    text-align: right;
+  }
+  .hg-pill.is-line,
+  .hg-lamp,
+  .hg-plant {
+    display: none;
+  }
 }
 .hg-cap {
   margin: 0;

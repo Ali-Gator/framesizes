@@ -7,5 +7,12 @@ import { absoluteUrl } from "@/lib/seo";
  * {@link openspec/specs/seo-base/spec.md#requirement-robotstxt-allows-everything-and-names-the-sitemap}
  */
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", allow: "/" }, sitemap: absoluteUrl("/sitemap.xml") };
+  return {
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      other: { "Content-Signal": "search=yes, ai-input=yes, ai-train=yes" },
+    },
+    sitemap: absoluteUrl("/sitemap.xml"),
+  };
 }
