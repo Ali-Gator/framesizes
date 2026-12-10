@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-188**
+_Next id:_ **BL-190**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -90,6 +90,10 @@ when to add and when to fold items in.
   pill (57–62 in) at that edge. backlog-12's canvas does not draw it, so its spec exempts the label from
   the no-overlap rule. Draw a board (move Top, or hide the label while they meet).
   _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-12 `design.md` · _Status:_ gated — no board for a very wide, short desktop frame (backlog-12 triage)
+- **[BL-188] G3: the "N in apart" pill is not kept in or apart** — on two D-rings the "apart" pill (`place: "below"`) is neither clamped into the stage nor pushed off "8 in" or the measuring pill. A very short, narrow frame above furniture on a phone might bring it against them (about 5 px clear at 8 in wide by arithmetic; not seen). Add an e2e for that state and, if it fails, take it into the fit's pair rule.
+  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx` (fit), backlog-12 re-review · _Status:_ open
+- **[BL-189] G3: the pill fit effect re-subscribes on every render** — the `useLayoutEffect` has no dependency array, so each keystroke rebuilds the `ResizeObserver` and measures about three times with forced layout reads. Correct today (`setFit` skips equal fits); move `pills`, `nails`, `hung` and `frame` into a ref and key the effect on the stage only.
+  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx` (fit), backlog-12 phase review · _Status:_ open
 - **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
   card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.

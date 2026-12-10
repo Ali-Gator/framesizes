@@ -23,7 +23,7 @@ import { both, type Both, feet, type HangView, len } from "./answer";
 /** The drawn wall's width; the phone shows the middle `PHONE_W` of it. */
 export const WALL_W = 168;
 export const PHONE_W = 100;
-/** Kept between the stage's edge and a pill, and between Top and Bottom, in px. */
+/** Kept between the stage's edge and a pill, and within each pushed pair (Top and Bottom, the measuring pill and "8 in"), in px. */
 const EDGE = 4;
 /** A side pill's gap from its point (`.hg-pill.is-l`, `.is-r`), in px. */
 const NUDGE = 6;
