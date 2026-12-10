@@ -23,7 +23,7 @@ Five members from pass 1, triaged by read-only investigators on 2026-12-10, with
 
 ### BL-183 + BL-184: F3 "Other size" counts once the field is left
 
-Today `check.tsx`'s input dispatches `diagonal` on every `onChange`, and the note is computed from the live draft with `typed >= 3 && !fits(typed)`. On 1920 × 1080 typing "100" passes through "10", whose 220.3 px per inch fits the desk range, so 10 is stored and "Use 10 in" saves it; typing "34" passes through "3" and announces "This screen can't be 3 in". The fix: `onChange` only sets the draft; `onBlur` and Enter (`onKeyDown`) dispatch `diagonal` with the draft and record the committed value the note reads; the next `onChange` clears it. The reducer (`state.ts` `diagonal`) is unchanged: it already ignores empty, non-numeric and out-of-range values. In a browser a mouse or tap on "Use N in" blurs the field first, so the button sees the committed size; jsdom's `click()` does not blur, so tests fire `focusout` themselves. The live rescale of the drawing while typing goes away, by decision.
+Today `check.tsx`'s input dispatches `diagonal` on every `onChange`, and the note is computed from the live draft with `typed >= 3 && !fits(typed)`. On 1920 × 1080 typing "100" passes through "10", whose 220.3 px per inch fits the desk range, so 10 is stored and "Use 10 in" saves it; typing "34" passes through "3" and announces "This screen can't be 3 in". The fix: `onChange` only sets the draft; `onBlur` and Enter (`onKeyDown`) dispatch `diagonal` with the draft and record the committed value the note reads; the next `onChange` clears it. With the floor gone the note must still say nothing for a committed value with no scale: empty, not a number, 0 or negative (the "abc" and 0 scenario). The reducer (`state.ts` `diagonal`) is unchanged: it already ignores empty, non-numeric and out-of-range values. In a browser a mouse or tap on "Use N in" blurs the field first, so the button sees the committed size; jsdom's `click()` does not blur, so tests fire `focusout` themselves. The live rescale of the drawing while typing goes away, by decision.
 
 Files: `apps/web/src/components/actual-size/check.tsx` (the `Diagonals` field and note). Callers: `actual-size.tsx` desktop tab (`:299`) and phone step (`:507`); no change there.
 
@@ -62,11 +62,11 @@ Files: `hang-scene.tsx` (imports, the fit effect). Order: before BL-188, which e
 
 ### Decision 2: edit three existing F3 tests
 
-- **What:** `apps/web/src/components/actual-size/__tests__/actual-size.test.tsx`: the `typeSize` helper (about lines 460–466) also fires a blur (`focusout`) after its input event, which keeps "says which size it uses when the typed one can't be this screen's" (note "This screen can't be 50 in. The check uses 27 in.") and "says the same in the phone layout, naming the guess" (note "… 13 in. The check uses 11 in.") passing with their text unchanged. `e2e/actual-size-load.spec.ts`, "the screen-size note appears without moving the button under it": press Enter after `fill("50")`; assertions unchanged.
+- **What:** `apps/web/src/components/actual-size/__tests__/actual-size.test.tsx`: the `typeSize` helper stays input-only; "says which size it uses when the typed one can't be this screen's" (note "This screen can't be 50 in. The check uses 27 in.") and "says the same in the phone layout, naming the guess" (note "… 13 in. The check uses 11 in.") each get one new line after `typeSize` that leaves the field (a `focusout` on it), their expected text unchanged. "stays quiet while a size is still being typed" and "stays quiet for a length that is not a number" are not edited: with no blur they keep checking that nothing counts before the field is left. `e2e/actual-size-load.spec.ts`, "the screen-size note appears without moving the button under it": press Enter after `fill("50")`; assertions unchanged.
 - **Why:** Decision 1 moves the note off the input event on purpose; jsdom's input dispatch and Playwright's `fill` do not blur.
 - **Options:** edit them; or do not, and the F3 fix leaves the batch.
 - **Recommendation:** edit them.
-- **Answer:** edit them (owner, 2026-12-10).
+- **Answer:** edit them (owner, 2026-12-10). First asked as "the `typeSize` helper also fires a blur"; the planner then found that would break "stays quiet while a size is still being typed" (its "1" would count, and with no floor gets the note), and the owner approved the per-test line above instead, the same day.
 
 ### Decision 3: what replaces a guess the slider cannot show (BL-185)
 

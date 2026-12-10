@@ -31,7 +31,7 @@ Pass 1 of `/backlog-batch` (no argument), 2026-12-10. The top open items by the 
 
 **Approved test edits** (Decision 2, the owner, 2026-12-10):
 
-- `apps/web/src/components/actual-size/__tests__/actual-size.test.tsx`: the `typeSize` helper also fires a blur after its input event, so "says which size it uses when the typed one can't be this screen's" and "says the same in the phone layout, naming the guess" keep their expected text.
+- `apps/web/src/components/actual-size/__tests__/actual-size.test.tsx`: "says which size it uses when the typed one can't be this screen's" and "says the same in the phone layout, naming the guess" each get one line after `typeSize` that leaves the field (`focusout`); their expected text stays. The `typeSize` helper and the two "stays quiet" tests are not edited.
 - `e2e/actual-size-load.spec.ts`, "the screen-size note appears without moving the button under it": press Enter after `fill("50")`. Its assertions stay as they are.
 
 No other existing test may change. If a fix needs one, stop and ask the owner.

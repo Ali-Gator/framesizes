@@ -24,6 +24,12 @@ The check SHALL let the visitor pick the screen's diagonal from a list or type i
 - **WHEN** on a 1920 × 1080 screen the visitor types "1" on the way to "13", or "3" on the way to "34", without leaving the field
 - **THEN** the note's line stays empty and the scale stays as it was
 
+#### Scenario: The next edit empties the note
+
+- **GIVEN** the note reads "This screen can't be 50 in. The check uses 27 in." on a 1920 × 1080 screen
+- **WHEN** the visitor types "5" in the field
+- **THEN** the note's line is empty until the field is left again
+
 #### Scenario: A size whose first digits fit
 
 - **GIVEN** a 1920 × 1080 screen with a fine pointer, in the desktop layout, with nothing picked
