@@ -60,7 +60,7 @@ function changedUrls(previous: Map | undefined, current: Map): string[]; // new 
 function requestBody(urlList: string[]): { host; key; keyLocation; urlList };
 ```
 
-File conventions: `app/robots.ts`, `app/sitemap.ts`, `app/opengraph-image.tsx`, `app/llms.txt/route.ts` (force-static), `app/icon.svg` + `app/icon.png` (96 × 96).
+File conventions: `app/robots.ts`, `app/sitemap.ts`, `app/opengraph-image.tsx`, `app/llms.txt/route.ts` (force-static), `app/icon.svg` + `app/icon.png` (96 × 96). `next.config.ts` `headers()` sends the home page's `Link` to `/llms.txt`; `app/robots.ts` carries `Content-Signal` as `other` on the `*` rule.
 
 ## Behavior
 
@@ -227,12 +227,17 @@ The HTML the server returns for the home page SHALL hold one JSON-LD script whos
 
 ### Requirement: robots.txt allows everything and names the sitemap
 
-`/robots.txt` SHALL allow every crawler to fetch every path and SHALL hold one `Sitemap:` line with the absolute URL of the sitemap.
+`/robots.txt` SHALL allow every crawler to fetch every path and SHALL hold one `Sitemap:` line with the absolute URL of the sitemap. Its `User-Agent: *` group SHALL hold the line `Content-Signal: search=yes, ai-input=yes, ai-train=yes`.
 
 #### Scenario: robots.txt is requested
 
 - **WHEN** `/robots.txt` is requested
 - **THEN** it answers 200, holds no `Disallow` rule with a path, and holds the line `Sitemap: https://framesizes.app/sitemap.xml`
+
+#### Scenario: robots.txt states content signals
+
+- **WHEN** `/robots.txt` is requested
+- **THEN** the line `Content-Signal: search=yes, ai-input=yes, ai-train=yes` follows `User-Agent: *` within the same group
 
 ### Requirement: The sitemap lists exactly the live pages
 
@@ -413,7 +418,7 @@ A translated version SHALL write the "Updated" line in its own language, inside 
 
 ### Requirement: llms.txt lists the live pages
 
-`/llms.txt` SHALL answer 200 as `text/plain` in Markdown: an `h1` "Frame Sizes", a one-line blockquote with the site's description, then one section per hub in header order, each listing its live pages as `[name](absolute URL): SEO description`, then a section for the live pages without a hub. It SHALL list exactly the live pages of the site map and no translated version.
+`/llms.txt` SHALL answer 200 as `text/plain` in Markdown: an `h1` "Frame Sizes", a one-line blockquote with the site's description, then one section per hub with a live page, in header order, each listing its live pages as `[name](absolute URL): SEO description`, then a section for the live pages without a hub. A hub's section SHALL appear while any of its pages is live, even before its head page is. It SHALL list exactly the live pages of the site map and no translated version.
 
 #### Scenario: llms.txt is requested
 
@@ -424,6 +429,11 @@ A translated version SHALL write the "Updated" line in its own language, inside 
 
 - **WHEN** the text is built from a site map in which P2 is not live
 - **THEN** it holds no link to `/poster-board-sizes`, and no section heading for a hub with no live page
+
+#### Scenario: llms.txt lists a live page whose hub head is not live
+
+- **WHEN** the text is built from a site map in which a hub's head page is not live and another page of that hub is
+- **THEN** it holds that hub's section heading with the live page under it
 
 ### Requirement: The site names a PNG icon beside its SVG icon
 
@@ -470,3 +480,12 @@ Each URL in the sitemap SHALL appear there once and SHALL answer 200 without a r
 
 - **WHEN** each URL in `/sitemap.xml` is requested without following redirects
 - **THEN** each answers 200, appears in the sitemap once, has no robots meta tag and has a canonical equal to its URL, and every same-site `href` on it has no trailing slash (except `/`) and points to a path that answers without a redirect
+
+### Requirement: The home page points agents at llms.txt
+
+The response for `/` SHALL carry a `Link` header holding the link-value `</llms.txt>; rel="describedby"; type="text/plain"`, beside any link-values the framework adds (such as font preloads). No other response header of the home page SHALL change.
+
+#### Scenario: The home page's Link header
+
+- **WHEN** `/` is requested
+- **THEN** the response has a `Link` header that holds the link-value `</llms.txt>; rel="describedby"; type="text/plain"`, and no `X-Robots-Tag` header set by the app
