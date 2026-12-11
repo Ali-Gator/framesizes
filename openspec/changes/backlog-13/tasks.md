@@ -20,7 +20,7 @@ Approved existing-test edits are only those in design.md Decision 2. Any other e
 
 ## 3. Verify, delete, review, archive, ship
 
-- [ ] 3.1 pnpm fix, pnpm test
-- [ ] 3.2 delete shipped bullets BL-183, BL-184, BL-185, BL-188, BL-189 from docs/backlog.md (BL-165 stays)
+- [x] 3.1 pnpm fix, pnpm test
+- [x] 3.2 delete shipped bullets BL-183, BL-184, BL-185, BL-188, BL-189 from docs/backlog.md (BL-165 stays)
 - [ ] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
 - [ ] 3.4 archive (/opsx:archive flow, no Tracker); then by hand in `openspec/specs/actual-size/spec.md`: the Behavior paragraph (Done uses the resolved guess; a check opening outside its range starts at its end) and the Edge Cases bullet on typed sizes (counted when the field is left or Enter is pressed, no "at least 3"); preflight, push, PR, auto-merge
