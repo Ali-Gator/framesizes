@@ -4,10 +4,8 @@ import {
   ACTUAL_SIZES,
   type ActualSize,
   CHECK_OBJECTS,
-  guessDiagonal,
   guessScale,
   isPhoneScreen,
-  isTabletScreen,
   scaleFromDiagonal,
   type Unit,
   writeActual,
@@ -17,7 +15,7 @@ import { type Dispatch, useEffect, useId, useReducer, useRef, useState } from "r
 import { Button } from "@/components/ui/button";
 import { useUnit } from "@/lib/unit";
 
-import { Diagonals, PhoneLines, RulerMark, Slider } from "./check";
+import { Diagonals, PhoneLines, RulerMark, type ScreenStep, screenStep, Slider } from "./check";
 import { Dims, SizeMap, Stage } from "./drawing";
 import { FullView } from "./full-view";
 import { checkStored, loadCheck, saveCheck, screenKey } from "./saved";
@@ -220,6 +218,7 @@ function Desk({
   state,
   unit,
   screen,
+  step,
   stored,
   dispatch,
   onDone,
@@ -227,6 +226,7 @@ function Desk({
   state: ViewerState;
   unit: Unit;
   screen: ScreenSnap | null;
+  step: ScreenStep | null;
   stored: boolean;
   dispatch: Dispatch<ViewerAction>;
   onDone: () => void;
@@ -295,23 +295,15 @@ function Desk({
               </p>
             </>
           ) : null}
-          {state.mode === "screen" && screen ? (
-            <Diagonals
-              state={state}
-              phone={false}
-              tablet={isTabletScreen(screen)}
-              coarse={false}
-              guess={guessDiagonal(screen)}
-              screen={screen}
-              dispatch={dispatch}
-            />
+          {state.mode === "screen" && screen && step ? (
+            <Diagonals state={state} step={step} screen={screen} dispatch={dispatch} />
           ) : (
             <Slider scale={state.scale} coarse={false} label="Outline size" dispatch={dispatch} />
           )}
           <div className="as-acts">
             <Button onClick={onDone}>
-              {state.mode === "screen" && screen
-                ? `Use ${state.diagonal ?? guessDiagonal(screen)} in`
+              {state.mode === "screen" && step
+                ? `Use ${state.diagonal ?? step.guess} in`
                 : "Done, it matches"}
             </Button>
             <Button variant="ghost" onClick={() => dispatch({ type: "cancel" })}>
@@ -455,6 +447,18 @@ export function ActualSizeViewer() {
   const phone = screen?.phone;
   const checking = isMethod(state.mode);
   const phoneCheck = phone === true && checking;
+  // The screen-size step's list and guess, and the check's slider range, in the layout shown.
+  const step = screen ? screenStep(screen) : null;
+  const range = step?.range;
+
+  // A card or ruler check that opens with the scale outside its slider's range starts at the nearer end.
+  useEffect(() => {
+    if (range && (state.mode === "card" || state.mode === "ruler")) {
+      if (state.scale < range[0] || state.scale > range[1]) {
+        dispatch({ type: "slide", scale: state.scale, range });
+      }
+    }
+  }, [range, state.mode, state.scale]);
 
   // The full view exists only in the phone layout, the sheet only in the desktop one.
   useEffect(() => {
@@ -468,15 +472,17 @@ export function ActualSizeViewer() {
   }, [phoneCheck]);
 
   const done = () => {
-    if (!screen || !isMethod(state.mode)) return;
-    // The screen-size check saves the scale of the size its button names: the picked one or the
-    // guess, worked out again, since a slider on another tab may have moved the scale since.
-    const diagonal =
-      state.mode === "screen" ? (state.diagonal ?? guessDiagonal(screen)) : undefined;
+    if (!screen || !step || !isMethod(state.mode)) return;
+    // The screen-size check saves the scale of the size its button names: the picked one worked out
+    // again, since a slider on another tab may have moved the scale since, or the guess's own scale
+    // (the range's end itself when no listed size fits, not one worked out from the rounded size).
+    const diagonal = state.mode === "screen" ? (state.diagonal ?? step.guess) : undefined;
     const scale =
       diagonal === undefined
         ? state.scale
-        : (scaleFromDiagonal(screen.w, screen.h, diagonal) ?? state.scale);
+        : state.diagonal === null
+          ? step.scale
+          : (scaleFromDiagonal(screen.w, screen.h, state.diagonal) ?? state.scale);
     setStored(saveCheck({ scale, method: state.mode }, screen));
     dispatch({ type: "done", scale, diagonal });
   };
@@ -501,23 +507,15 @@ export function ActualSizeViewer() {
         ) : null}
       </header>
       <div className="fs-widget-body as-body">
-        {phoneCheck && screen ? (
+        {phoneCheck && screen && step ? (
           state.mode === "screen" ? (
             <>
-              <Diagonals
-                state={state}
-                phone={isPhoneScreen(screen)}
-                tablet={isTabletScreen(screen)}
-                coarse={screen.coarse}
-                guess={guessDiagonal(screen)}
-                screen={screen}
-                dispatch={dispatch}
-              />
+              <Diagonals state={state} step={step} screen={screen} dispatch={dispatch} />
               <p className="as-why">
                 A card is more exact. Screen size works when the page isn&apos;t zoomed.
               </p>
               <Button className="fs-btn-lg fs-btn-block" onClick={done}>
-                Use {state.diagonal ?? guessDiagonal(screen)} in
+                Use {state.diagonal ?? step.guess} in
               </Button>
               <div className="as-links">
                 <Button variant="ghost" onClick={() => dispatch({ type: "open", method: "card" })}>
@@ -543,6 +541,7 @@ export function ActualSizeViewer() {
             state={state}
             unit={unit}
             screen={screen}
+            step={step}
             stored={stored}
             dispatch={dispatch}
             onDone={done}

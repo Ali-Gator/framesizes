@@ -1,10 +1,19 @@
-import { CHECK_OBJECTS, scaleFromDiagonal, type Unit } from "@framesizes/sizes";
+import {
+  CHECK_OBJECTS,
+  guessDiagonal,
+  isPhoneScreen,
+  isTabletScreen,
+  oneDecimal,
+  scaleFromDiagonal,
+  type Unit,
+} from "@framesizes/sizes";
 import { type Dispatch, useCallback, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { U } from "@/components/ui/u";
 
 import { lineGap, rulerInches, SCALE_RANGE, type ViewerAction, type ViewerState } from "./state";
+import type { ScreenSnap } from "./use-screen";
 
 /*
  * The scale check: a slider that moves a line, the screen sizes to pick from, and the phone's steps.
@@ -14,6 +23,50 @@ import { lineGap, rulerInches, SCALE_RANGE, type ViewerAction, type ViewerState 
 export const PHONE_DIAGONALS = [5.4, 6.1, 6.3, 6.7, 6.9] as const;
 export const TABLET_DIAGONALS = [8.3, 10.2, 10.9, 11, 12.4, 12.9, 13] as const;
 export const DESK_DIAGONALS = [13.3, 14, 15.6, 21.5, 23, 24, 27, 32] as const;
+
+/**
+ * The screen-size step in the layout shown: the slider's range, the sizes this screen can have,
+ * and the size it guesses with that guess's scale.
+ * {@link openspec/specs/actual-size/spec.md#requirement-the-screen-size-can-set-the-scale}
+ */
+export function screenStep(screen: ScreenSnap) {
+  // The desktop layout keeps the wide range and lists by screen; the phone layout follows the pointer.
+  const phone = screen.phone && isPhoneScreen(screen);
+  const coarse = screen.phone && screen.coarse;
+  const range = coarse ? SCALE_RANGE.phone : SCALE_RANGE.desk;
+  const scaleOf = (d: number) => scaleFromDiagonal(screen.w, screen.h, d);
+  // A size this screen can have: its scale is one the slider can show.
+  const fits = (d: number) => {
+    const scale = scaleOf(d);
+    return scale !== null && scale >= range[0] && scale <= range[1];
+  };
+  const sizes = phone
+    ? PHONE_DIAGONALS
+    : isTabletScreen(screen)
+      ? TABLET_DIAGONALS
+      : DESK_DIAGONALS;
+  const list = sizes.filter(fits);
+  // The engine's guess if it fits, else the listed size nearest it (the lists rise: the larger on a tie).
+  const engine = guessDiagonal(screen);
+  const listed = fits(engine)
+    ? engine
+    : list.reduce<number | null>(
+        (a, d) => (a === null || Math.abs(d - engine) <= Math.abs(a - engine) ? d : a),
+        null,
+      );
+  // No listed size fits: the range's nearer end itself, and the size it gives to one decimal.
+  const end = (scaleOf(engine) ?? 0) < range[0] ? range[0] : range[1];
+  return {
+    phone,
+    range,
+    fits,
+    list,
+    guess: listed ?? Number(oneDecimal(Math.hypot(screen.w, screen.h) / end)),
+    scale: listed === null ? end : (scaleOf(listed) ?? end),
+  };
+}
+
+export type ScreenStep = ReturnType<typeof screenStep>;
 
 export function Slider({
   scale,
@@ -66,31 +119,16 @@ export function Slider({
  */
 export function Diagonals({
   state,
-  phone,
-  tablet = false,
-  coarse,
-  guess,
+  step,
   screen,
   dispatch,
 }: {
   state: ViewerState;
-  /** A phone's screen: the phone sizes and wording. */
-  phone: boolean;
-  /** A tablet's screen, in either layout: the tablet sizes, so the list holds the guess. */
-  tablet?: boolean;
-  /** A touch screen: a size must give a scale the touch slider can show. */
-  coarse: boolean;
-  guess: number;
+  step: ScreenStep;
   screen: { w: number; h: number };
   dispatch: Dispatch<ViewerAction>;
 }) {
-  const range = coarse ? SCALE_RANGE.phone : SCALE_RANGE.desk;
-  // A size this screen can have: its scale is one the slider can show.
-  const fits = (d: number) => {
-    const scale = scaleFromDiagonal(screen.w, screen.h, d);
-    return scale !== null && scale >= range[0] && scale <= range[1];
-  };
-  const list = (phone ? PHONE_DIAGONALS : tablet ? TABLET_DIAGONALS : DESK_DIAGONALS).filter(fits);
+  const { phone, range, fits, list, guess } = step;
   // The field shows what was typed, and follows a picked chip.
   const [draft, setDraft] = useState(state.diagonal === null ? "" : String(state.diagonal));
   // A typed size counts once the field is left or Enter is pressed; the next edit forgets it.

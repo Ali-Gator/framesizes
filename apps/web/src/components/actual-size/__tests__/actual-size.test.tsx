@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setUnit } from "@/lib/unit";
 
 import { ActualSizeViewer } from "../actual-size";
-import { forgetCheck, saveCheck } from "../saved";
+import { forgetCheck, loadCheck, saveCheck } from "../saved";
 
 // React's act() needs this flag outside a test renderer.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -618,5 +618,52 @@ describe("only the screen sizes this screen can have", () => {
     expect(note()?.textContent).toBe("This screen can't be 50 in. The check uses 27 in.");
     typeSize("5");
     expect(note()?.textContent).toBe("");
+  });
+});
+
+describe("a guess the touch slider can show", () => {
+  const chips = () => [...host.querySelectorAll(".as-diags button")].map((b) => b.textContent);
+  const saved = () =>
+    loadCheck({ w: window.screen.width, h: window.screen.height, dpr: window.devicePixelRatio })
+      ?.scale;
+  const pickScreenSize = () => {
+    click(button("Check it with a card"));
+    click(button("No card? Pick your screen size"));
+  };
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-guess-the-touch-screen-cannot-have} */
+  it("names the nearest listed size when the engine's guess does not fit", () => {
+    stubScreen({ w: 690, h: 829, phone: true });
+    mount();
+    pickScreenSize();
+    expect(chips()).toEqual(["8.3 in", "10.2 in"]);
+    expect(host.textContent).toContain("Our guess is 10.2 in.");
+    click(button("Use 10.2 in"));
+    expect(saved()).toBeCloseTo(Math.hypot(690, 829) / 10.2, 6);
+    expect(saved()).toBeCloseTo(105.7, 1);
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-no-listed-size-fits} */
+  it("names the size the range's end gives when no listed size fits, and saves that end", () => {
+    stubScreen({ w: 501, h: 501, phone: true });
+    mount();
+    pickScreenSize();
+    expect(chips()).toEqual([]);
+    expect(host.textContent).toContain("Our guess is 7.1 in.");
+    click(button("Use 7.1 in"));
+    expect(saved()).toBe(100);
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-card-check-starts-inside-the-touch-range} */
+  it("starts the card check at the touch range's end", () => {
+    stubScreen({ w: 690, h: 829, phone: true });
+    mount();
+    click(button("Check it with a card"));
+    expect(host.querySelector<HTMLInputElement>('input[type="range"]')?.value).toBe("100");
+    const start = px(host.querySelector<HTMLElement>('[data-testid="line-start"]')?.style.left);
+    const end = px(host.querySelector<HTMLElement>('[data-testid="line-end"]')?.style.left);
+    expect(end - start).toBeCloseTo((100 * 53.98) / 25.4, 3);
+    click(button("Done, it matches"));
+    expect(saved()).toBe(100);
   });
 });
