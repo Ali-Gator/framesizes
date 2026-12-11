@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-193**
+_Next id:_ **BL-194**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -165,6 +165,11 @@ when to add and when to fold items in.
 
 ## Widgets
 
+- **[BL-193] F3's note contradicts itself when the made-up guess is typed** — on a screen where no listed
+  size fits (coarse 501 × 501), typing the named guess "7.1" and leaving the field reads "This screen can't
+  be 7.1 in. The check uses 7.1 in.", since 7.1 in gives 99.8 px/in. The spec requires the note there.
+  Owner to choose: stay quiet for the guess, or new wording.
+  _Refs:_ `apps/web/src/components/actual-size/check.tsx` note, `openspec/specs/actual-size/spec.md` · _Status:_ gated — owner decision (backlog-13 review)
 - **[BL-190] F3 saves a picked size without checking the range shown now** — `done` re-derives the scale
   from `state.diagonal`, which the reducer checked only against the range of the layout it was picked in.
   A coarse tablet that picks a ~90 px/in size in the desktop layout and narrows to the phone layout saves
