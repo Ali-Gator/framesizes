@@ -53,9 +53,9 @@ Every string the mini planner, the steps, the captions and the labels show, each
 ### 3. The mini planner: `components/gallery-guide/mini-planner.tsx`
 
 - A client component in `WidgetCard` titled "Try a layout before you buy". `WidgetCard` gains `level?: 2 | 3` (default 2); G4 passes 3, since the card sits under step 3's `h2`.
-- "1 · Layout": a `fieldset` with a legend and five `label`s, each a visually hidden radio named by the template and a decorative thumb (the template's frames scaled into a 60 × 40 box, `aria-hidden`). "2 · Where" and "3 · Gap between frames": the shared segmented control, its option text in both units through `U`.
+- "1 · Layout": a `fieldset` with a legend and five `label`s, each a visually hidden radio named by the template and a decorative thumb (the template's frames scaled into a 60 × 40 box, `aria-hidden`). "2 · Where" and "3 · Gap between frames": the shared segmented control. The gap options are lengths in both units through `U`; the Where option is a whole phrase per unit ("Above an 84 in sofa" in a `u-in` span, "Above a 213.4 cm sofa" in a `u-cm` span), since its article changes with the unit.
 - Main: the room drawing (decision 4). Side: the readout in an `aria-live="polite"` region (a `p` heading, the fit line, a `dl`, the note), then the planner link styled as the secondary button with its hint.
-- The drawing label and the Where option follow `useUnit()`; the server renders inches, as G3's widget does.
+- The drawing label follows `useUnit()` (an `aria-label` cannot hold both units); the server renders inches, as G3's widget does.
 - Layout by container queries, as the canvas's `ideas.css`: from 640 px of card width the side column sits right of the drawing and the two segmented controls side by side; below it everything stacks and the five cards wrap three over two.
 
 ### 4. The room drawing: `components/gallery-guide/guide-scene.tsx`
