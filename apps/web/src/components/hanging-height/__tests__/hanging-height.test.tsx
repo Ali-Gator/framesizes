@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setUnit } from "@/lib/unit";
 
@@ -249,5 +249,57 @@ describe("a client-side mount with cm stored", () => {
     host.remove();
     setUnit("in");
     localStorage.clear();
+  });
+});
+
+/** {@link openspec/specs/hanging-height/spec.md#requirement-no-pill-leaves-the-stage} */
+describe("the drawing's fit", () => {
+  it("builds one observer and measures again after each change", () => {
+    let built = 0;
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor() {
+          built += 1;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(390);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    act(() => root.render(<HangingHeight />));
+    const height = field(host, "Height");
+    if (!height) throw new Error("no Height field");
+    const type = (text: string) =>
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
+          height,
+          text,
+        );
+        height.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    let reads = width.mock.calls.length;
+    const measuredAgain = () => {
+      const now = width.mock.calls.length;
+      expect(now).toBeGreaterThan(reads);
+      reads = now;
+    };
+    expect(reads).toBeGreaterThan(0);
+    type("24");
+    measuredAgain();
+    type("26");
+    measuredAgain();
+    act(() => setUnit("cm"));
+    measuredAgain();
+    expect(built).toBe(1);
+    act(() => root.unmount());
+    host.remove();
+    setUnit("in");
+    localStorage.clear();
+    width.mockRestore();
+    vi.unstubAllGlobals();
   });
 });
