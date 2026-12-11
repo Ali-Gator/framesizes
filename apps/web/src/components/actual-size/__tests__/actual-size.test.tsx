@@ -654,6 +654,24 @@ describe("a guess the touch slider can show", () => {
     expect(saved()).toBe(100);
   });
 
+  /** {@link openspec/specs/actual-size/spec.md#scenario-no-listed-size-fits} */
+  it("saves the range's end again when the made-up guess is typed and used a second time", () => {
+    stubScreen({ w: 501, h: 501, phone: true });
+    mount();
+    pickScreenSize();
+    click(button("Use 7.1 in"));
+    click(button("Check again"));
+    const field = host.querySelector<HTMLInputElement>('input[type="number"]');
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(field, "7.1");
+      field?.dispatchEvent(new Event("input", { bubbles: true }));
+      field?.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    });
+    expect(host.querySelector(".as-diag-note")?.textContent).toBe("");
+    click(button("Use 7.1 in"));
+    expect(saved()).toBe(100);
+  });
+
   /** {@link openspec/specs/actual-size/spec.md#scenario-a-card-check-starts-inside-the-touch-range} */
   it("starts the card check at the touch range's end", () => {
     stubScreen({ w: 690, h: 829, phone: true });

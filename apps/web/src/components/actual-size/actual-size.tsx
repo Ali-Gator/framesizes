@@ -476,9 +476,13 @@ export function ActualSizeViewer() {
     // The screen-size check saves the scale of the size its button names: the picked one worked out
     // again, since a slider on another tab may have moved the scale since, or the guess's own scale
     // (the range's end itself when no listed size fits, not one worked out from the rounded size).
-    const diagonal = state.mode === "screen" ? (state.diagonal ?? step.guess) : undefined;
+    // A made-up guess (no listed size fits) is not a size the screen can have, so it is not kept.
+    const diagonal =
+      state.mode === "screen"
+        ? (state.diagonal ?? (step.fits(step.guess) ? step.guess : undefined))
+        : undefined;
     const scale =
-      diagonal === undefined
+      state.mode !== "screen"
         ? state.scale
         : state.diagonal === null
           ? step.scale

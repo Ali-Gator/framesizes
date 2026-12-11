@@ -139,7 +139,7 @@ export function Diagonals({
   };
   const typed = committed.trim() === "" ? Number.NaN : Number(committed);
   const note =
-    typed > 0 && !fits(typed)
+    typed > 0 && typed !== guess && !fits(typed)
       ? `This screen can't be ${typed} in. The check uses ${state.diagonal ?? guess} in.`
       : "";
   return (

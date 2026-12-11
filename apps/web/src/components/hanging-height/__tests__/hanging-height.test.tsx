@@ -270,36 +270,39 @@ describe("the drawing's fit", () => {
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
-    act(() => root.render(<HangingHeight />));
-    const height = field(host, "Height");
-    if (!height) throw new Error("no Height field");
-    const type = (text: string) =>
-      act(() => {
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
-          height,
-          text,
-        );
-        height.dispatchEvent(new Event("input", { bubbles: true }));
-      });
-    let reads = width.mock.calls.length;
-    const measuredAgain = () => {
-      const now = width.mock.calls.length;
-      expect(now).toBeGreaterThan(reads);
-      reads = now;
-    };
-    expect(reads).toBeGreaterThan(0);
-    type("24");
-    measuredAgain();
-    type("26");
-    measuredAgain();
-    act(() => setUnit("cm"));
-    measuredAgain();
-    expect(built).toBe(1);
-    act(() => root.unmount());
-    host.remove();
-    setUnit("in");
-    localStorage.clear();
-    width.mockRestore();
-    vi.unstubAllGlobals();
+    try {
+      act(() => root.render(<HangingHeight />));
+      const height = field(host, "Height");
+      if (!height) throw new Error("no Height field");
+      const type = (text: string) =>
+        act(() => {
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
+            height,
+            text,
+          );
+          height.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+      let reads = width.mock.calls.length;
+      const measuredAgain = () => {
+        const now = width.mock.calls.length;
+        expect(now).toBeGreaterThan(reads);
+        reads = now;
+      };
+      expect(reads).toBeGreaterThan(0);
+      type("24");
+      measuredAgain();
+      type("26");
+      measuredAgain();
+      act(() => setUnit("cm"));
+      measuredAgain();
+      expect(built).toBe(1);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      setUnit("in");
+      localStorage.clear();
+      width.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 });

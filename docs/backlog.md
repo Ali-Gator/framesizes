@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-190**
+_Next id:_ **BL-193**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -165,6 +165,20 @@ when to add and when to fold items in.
 
 ## Widgets
 
+- **[BL-190] F3 saves a picked size without checking the range shown now** — `done` re-derives the scale
+  from `state.diagonal`, which the reducer checked only against the range of the layout it was picked in.
+  A coarse tablet that picks a ~90 px/in size in the desktop layout and narrows to the phone layout saves
+  90, under the touch minimum of 100. Fall back to the step's guess (and its label) when `!step.fits`.
+  _Refs:_ `apps/web/src/components/actual-size/actual-size.tsx` `done` · _Status:_ open — backlog-13 review, 2026-12-11
+- **[BL-191] F3's sheet check is not clamped into its slider's range on open** — backlog-13 clamps only card
+  and ruler checks (the spec names those two). A desktop sheet check on a screen whose guess is above
+  240 px/in starts and saves out of range. Rare screen; add a scenario, then add `"sheet"` to the clamp.
+  _Refs:_ `actual-size.tsx` clamp effect, `openspec/specs/actual-size/spec.md` · _Status:_ open — backlog-13 review, 2026-12-11
+- **[BL-192] G3's "N in apart" pill can land back on a pill after the stage clamp** — the pill is pushed
+  past the pills it meets, then clamped up into the stage with no second overlap check. Very low furniture
+  plus a small two-D-ring frame could put it back on "8 in" or "Bottom", against the spec's no-overlap rule
+  (design.md Risks names it). Needs a board: flip above the D-rings' line (Decision 4 option b) or similar.
+  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx` fit, backlog-13 `design.md` · _Status:_ gated — no board for the clamped case (backlog-13 review)
 - **[BL-164] One wide/phone text switch and one muted label class** — `.f3-wide`/`.f3-phone` and
   `.f5-cmp-wide` repeat the same 48rem show/hide, and the uppercase muted label style is declared
   again in `.f5-cmp caption`, `.f3-sheets-tag` and F3's phone row labels. Move both to
