@@ -465,6 +465,15 @@ describe("only the screen sizes this screen can have", () => {
       field?.dispatchEvent(new Event("input", { bubbles: true }));
     });
   };
+  // Leave the field or press Enter. React's onBlur listens to focusout; jsdom's click() never blurs.
+  const field = () => host.querySelector<HTMLInputElement>('input[type="number"]');
+  const leave = () =>
+    act(() => field()?.dispatchEvent(new FocusEvent("focusout", { bubbles: true })));
+  const enter = () =>
+    act(() =>
+      field()?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })),
+    );
+  const scale = () => px(host.querySelector<HTMLElement>('[data-testid="frame"]')?.style.width) / 8;
 
   /** {@link openspec/specs/actual-size/spec.md#scenario-a-7-in-tablet} */
   it("offers a 7 in tablet in the phone layout 8.3 to 11 in only", () => {
@@ -492,6 +501,7 @@ describe("only the screen sizes this screen can have", () => {
     expect(note()?.getAttribute("aria-live")).toBe("polite");
     expect(note()?.textContent).toBe("");
     typeSize("50");
+    leave();
     expect(note()?.textContent).toBe("This screen can't be 50 in. The check uses 27 in.");
     expect(button("Use 27 in")).toBeTruthy();
   });
@@ -503,6 +513,7 @@ describe("only the screen sizes this screen can have", () => {
     click(button("See 8x10 at actual size"));
     click(button("No card? Pick your screen size"));
     typeSize("13");
+    leave();
     expect(note()?.getAttribute("aria-live")).toBe("polite");
     expect(note()?.textContent).toBe("This screen can't be 13 in. The check uses 11 in.");
   });
@@ -527,5 +538,85 @@ describe("only the screen sizes this screen can have", () => {
       expect(note()).not.toBeNull();
       expect(note()?.textContent).toBe("");
     }
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-size-still-being-typed} */
+  it("counts nothing while 34 is typed and the field is not left", () => {
+    stubScreen({ w: 1920, h: 1080, phone: false });
+    mount();
+    click(button("Screen size"));
+    const before = scale();
+    typeSize("3");
+    expect(note()?.textContent).toBe("");
+    typeSize("34");
+    expect(note()?.textContent).toBe("");
+    expect(scale()).toBe(before);
+    expect(button("Use 23 in")).toBeTruthy();
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-size-whose-first-digits-fit} */
+  it("keeps the guess when 100 is typed digit by digit and the field is left", () => {
+    stubScreen({ w: 1920, h: 1080, phone: false });
+    mount();
+    click(button("Screen size"));
+    const before = scale();
+    for (const text of ["1", "10", "100"]) typeSize(text);
+    leave();
+    expect(button("Use 23 in")).toBeTruthy();
+    expect(note()?.textContent).toBe("This screen can't be 100 in. The check uses 23 in.");
+    expect(scale()).toBe(before);
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-typed-size-counts-when-the-field-is-left} */
+  it("uses a typed 26 in once the field is left", () => {
+    stubScreen({ w: 1920, h: 1080, phone: false });
+    mount();
+    click(button("Screen size"));
+    typeSize("2");
+    typeSize("26");
+    expect(button("Use 23 in")).toBeTruthy();
+    leave();
+    expect(scale()).toBeCloseTo(84.7, 1);
+    click(button("Use 26 in"));
+    expect(scale()).toBeCloseTo(84.7, 1);
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-typed-size-counts-when-the-field-is-left} */
+  it("uses a typed 26 in once Enter is pressed", () => {
+    stubScreen({ w: 1920, h: 1080, phone: false });
+    mount();
+    click(button("Screen size"));
+    typeSize("26");
+    expect(button("Use 23 in")).toBeTruthy();
+    enter();
+    expect(button("Use 26 in")).toBeTruthy();
+    expect(scale()).toBeCloseTo(84.7, 1);
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-length-that-is-not-a-number} */
+  it("says nothing for abc, 0 or -2 once the field is left", () => {
+    stubScreen({ w: 1920, h: 1080, phone: false });
+    mount();
+    click(button("Screen size"));
+    const before = scale();
+    for (const text of ["abc", "0", "-2"]) {
+      typeSize(text);
+      leave();
+      expect(note()?.textContent).toBe("");
+      expect(scale()).toBe(before);
+    }
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-the-next-edit-empties-the-note} */
+  it("empties the note on the next edit", () => {
+    stubScreen({ w: 1920, h: 1080, phone: false });
+    mount();
+    click(button("Screen size"));
+    click(button("27 in"));
+    typeSize("50");
+    leave();
+    expect(note()?.textContent).toBe("This screen can't be 50 in. The check uses 27 in.");
+    typeSize("5");
+    expect(note()?.textContent).toBe("");
   });
 });

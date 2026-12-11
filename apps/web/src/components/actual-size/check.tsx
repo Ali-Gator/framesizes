@@ -93,10 +93,15 @@ export function Diagonals({
   const list = (phone ? PHONE_DIAGONALS : tablet ? TABLET_DIAGONALS : DESK_DIAGONALS).filter(fits);
   // The field shows what was typed, and follows a picked chip.
   const [draft, setDraft] = useState(state.diagonal === null ? "" : String(state.diagonal));
-  // Under 3 in (the field's min) the visitor may still be typing, so nothing is said yet.
-  const typed = draft.trim() === "" ? Number.NaN : Number(draft);
+  // A typed size counts once the field is left or Enter is pressed; the next edit forgets it.
+  const [committed, setCommitted] = useState("");
+  const commit = () => {
+    setCommitted(draft);
+    dispatch({ type: "diagonal", value: draft, ...screen, range });
+  };
+  const typed = committed.trim() === "" ? Number.NaN : Number(committed);
   const note =
-    typed >= 3 && !fits(typed)
+    typed > 0 && !fits(typed)
       ? `This screen can't be ${typed} in. The check uses ${state.diagonal ?? guess} in.`
       : "";
   return (
@@ -114,6 +119,7 @@ export function Diagonals({
             aria-pressed={state.diagonal === d}
             onClick={() => {
               setDraft(String(d));
+              setCommitted("");
               dispatch({ type: "diagonal", value: d, ...screen, range });
             }}
           >
@@ -133,7 +139,11 @@ export function Diagonals({
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value);
-            dispatch({ type: "diagonal", value: e.target.value, ...screen, range });
+            setCommitted("");
+          }}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") commit();
           }}
         />
         <span>in</span>
