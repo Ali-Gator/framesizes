@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-190**
+_Next id:_ **BL-194**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -90,10 +90,6 @@ when to add and when to fold items in.
   pill (57–62 in) at that edge. backlog-12's canvas does not draw it, so its spec exempts the label from
   the no-overlap rule. Draw a board (move Top, or hide the label while they meet).
   _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-12 `design.md` · _Status:_ gated — no board for a very wide, short desktop frame (backlog-12 triage)
-- **[BL-188] G3: the "N in apart" pill is not kept in or apart** — on two D-rings the "apart" pill (`place: "below"`) is neither clamped into the stage nor pushed off "8 in" or the measuring pill. A very short, narrow frame above furniture on a phone might bring it against them (about 5 px clear at 8 in wide by arithmetic; not seen). Add an e2e for that state and, if it fails, take it into the fit's pair rule.
-  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx` (fit), backlog-12 re-review · _Status:_ open
-- **[BL-189] G3: the pill fit effect re-subscribes on every render** — the `useLayoutEffect` has no dependency array, so each keystroke rebuilds the `ResizeObserver` and measures about three times with forced layout reads. Correct today (`setFit` skips equal fits); move `pills`, `nails`, `hung` and `frame` into a ref and key the effect on the stage only.
-  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx` (fit), backlog-12 phase review · _Status:_ open
 - **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
   card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
@@ -169,18 +165,25 @@ when to add and when to fold items in.
 
 ## Widgets
 
-- **[BL-183] F3's size note speaks while a size is still being typed** — on a 1920 × 1080 screen, typing
-  "34" first announces "This screen can't be 3 in. The check uses 23 in." This follows the approved rule (a
-  number of at least 3); judging on blur or after a pause needs the spec scenario reworded.
-  _Refs:_ `apps/web/src/components/actual-size/check.tsx`, backlog-11 review · _Status:_ open
-- **[BL-184] F3 "Other size" commits every keystroke** — each keystroke sets the picked size, so typing
-  "100" on 1920 × 1080 stores 10 (it fits), the note says "The check uses 10 in" and "Use 10 in" applies
-  it. Commit the typed size on blur or on the button, not per keystroke.
-  _Refs:_ `apps/web/src/components/actual-size/check.tsx`, `state.ts` (`diagonal`), backlog-11 review · _Status:_ open
-- **[BL-185] F3's guessed size can fall outside the touch range** — in the phone layout on a big touch
-  screen, `guessDiagonal` can give a size outside 100–200 px per inch (1920 × 1080 touch guesses 23 in,
-  95.8 px per inch), and `done` in `actual-size.tsx` does not clamp it.
-  _Refs:_ `apps/web/src/components/actual-size/actual-size.tsx`, `check.tsx`, backlog-11 review · _Status:_ open
+- **[BL-193] F3's note contradicts itself when the made-up guess is typed** — on a screen where no listed
+  size fits (coarse 501 × 501), typing the named guess "7.1" and leaving the field reads "This screen can't
+  be 7.1 in. The check uses 7.1 in.", since 7.1 in gives 99.8 px/in. The spec requires the note there.
+  Owner to choose: stay quiet for the guess, or new wording.
+  _Refs:_ `apps/web/src/components/actual-size/check.tsx` note, `openspec/specs/actual-size/spec.md` · _Status:_ gated — owner decision (backlog-13 review)
+- **[BL-190] F3 saves a picked size without checking the range shown now** — `done` re-derives the scale
+  from `state.diagonal`, which the reducer checked only against the range of the layout it was picked in.
+  A coarse tablet that picks a ~90 px/in size in the desktop layout and narrows to the phone layout saves
+  90, under the touch minimum of 100. Fall back to the step's guess (and its label) when `!step.fits`.
+  _Refs:_ `apps/web/src/components/actual-size/actual-size.tsx` `done` · _Status:_ open — backlog-13 review, 2026-12-11
+- **[BL-191] F3's sheet check is not clamped into its slider's range on open** — backlog-13 clamps only card
+  and ruler checks (the spec names those two). A desktop sheet check on a screen whose guess is above
+  240 px/in starts and saves out of range. Rare screen; add a scenario, then add `"sheet"` to the clamp.
+  _Refs:_ `actual-size.tsx` clamp effect, `openspec/specs/actual-size/spec.md` · _Status:_ open — backlog-13 review, 2026-12-11
+- **[BL-192] G3's "N in apart" pill can land back on a pill after the stage clamp** — the pill is pushed
+  past the pills it meets, then clamped up into the stage with no second overlap check. Very low furniture
+  plus a small two-D-ring frame could put it back on "8 in" or "Bottom", against the spec's no-overlap rule
+  (design.md Risks names it). Needs a board: flip above the D-rings' line (Decision 4 option b) or similar.
+  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx` fit, backlog-13 `design.md` · _Status:_ gated — no board for the clamped case (backlog-13 review)
 - **[BL-164] One wide/phone text switch and one muted label class** — `.f3-wide`/`.f3-phone` and
   `.f5-cmp-wide` repeat the same 48rem show/hide, and the uppercase muted label style is declared
   again in `.f5-cmp caption`, `.f3-sheets-tag` and F3's phone row labels. Move both to

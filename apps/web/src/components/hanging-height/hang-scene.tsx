@@ -1,5 +1,12 @@
 import { ABOVE_FURNITURE, CENTRE_LINE } from "@framesizes/sizes";
-import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { U } from "@/components/ui/u";
 
@@ -16,14 +23,15 @@ import { both, type Both, feet, type HangView, len } from "./answer";
  * `renderVals`): when "Top" and "Bottom" cannot fit right of the frame, or the measuring pill fits on
  * neither side of its line, it shows just enough more wall, centred on the frame and at true scale,
  * the stage's size and floor line kept; then it keeps the side pills inside the stage, Top and
- * Bottom apart, and the measuring pill and "8 in" apart. Where nothing would be cut it writes
- * nothing, so the approved crop stays.
+ * Bottom apart, and the measuring pill and "8 in" apart, and moves the "N in apart" pill down past
+ * any of them it meets (BL-188). Where nothing would be cut it writes nothing, so the approved crop
+ * stays.
  */
 
 /** The drawn wall's width; the phone shows the middle `PHONE_W` of it. */
 export const WALL_W = 168;
 export const PHONE_W = 100;
-/** Kept between the stage's edge and a pill, and within each pushed pair (Top and Bottom, the measuring pill and "8 in"), in px. */
+/** Kept between the stage's edge and a pill, and within each pushed pair (Top and Bottom, the measuring pill and "8 in"), in px; the "N in apart" pill keeps 2 px under the pill it passes. */
 const EDGE = 4;
 /** A side pill's gap from its point (`.hg-pill.is-l`, `.is-r`), in px. */
 const NUDGE = 6;
@@ -129,7 +137,8 @@ function Decor({ x0, w }: { x0: number; w: number }) {
 /**
  * What the fit changed, or null when the approved crop shows everything: the shown wall `w` × `h`
  * in inches at `s` px to the inch (null keeps the crop), the measuring pill moved right of its line,
- * and each world pill's `top` moved to keep it inside the stage or apart from its neighbour.
+ * and each world pill's `top` moved to keep it inside the stage or apart from its neighbour, the
+ * "N in apart" pill's moved down past the frame's pills it meets.
  */
 interface Fit {
   view: { w: number; h: number; s: number } | null;
@@ -211,96 +220,138 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
   }
 
   /** Fits the shown wall and the side pills to the stage, from the approved crop each time. */
-  useLayoutEffect(() => {
+  const measure = useEffectEvent(() => {
     const el = stage.current;
     const shown = tags.current?.children;
     if (!el || !shown || typeof ResizeObserver === "undefined") return;
-    let live = true;
-    const measure = () => {
-      const sw = el.clientWidth;
-      const sh = el.clientHeight;
-      if (!live || !sw || !sh) return;
-      /** The approved crop from the stage's CSS aspect: 100 in on a phone, 168 in on a desktop. */
-      const s0 = sw / Math.round((sw * H) / sh);
-      const hw = sw / 2;
-      const size = (i: number) => shown[i] as HTMLElement | undefined;
-      let s = s0;
-      let right = false;
-      const tops: (string | null)[] = pills.map(() => null);
-      const [m, t, b] = [size(0), size(1), size(2)];
-      const [pm, pt, pb] = pills;
-      if (hung && frame && m && t && b && pm && pt && pb) {
-        // "Top" and "Bottom" right of the frame; no room, show more wall.
-        s = Math.min(s, (hw - NUDGE - Math.max(t.offsetWidth, b.offsetWidth) - EDGE) / (fw / 2));
-        // The measuring pill left of its line; no room, right of it unless a nail is under it.
-        const left = (hw - NUDGE - m.offsetWidth - EDGE) / (fw / 2 + 6);
-        if (s > left) {
-          const lx = hw - (fw / 2 + 6) * s;
-          const [from, to] = [lx + NUDGE, lx + NUDGE + m.offsetWidth];
-          const hit = nails.some((x) => {
-            const at = hw + (x - CX) * s;
-            return at > from - 6 && at < to + 6;
-          });
-          if (lx >= EDGE && !hit) right = true;
-          else s = left;
-        }
-        if (!(s > 0)) {
-          setFit(null);
-          return;
-        }
-        // Each side pill's centre inside the stage, then each pair apart (the canvas's order).
-        const base = H - sh / s;
-        const at = (y: number) => (C - y - base) * s;
-        const clamp = (y: number, h: number) =>
-          Math.min(sh - h / 2 - EDGE, Math.max(h / 2 + EDGE, y));
-        /** Pushes `upper` and `lower` apart, half the gap each, then both back inside the stage. */
-        const apart = (yU: number, hU: number, yL: number, hL: number) => {
-          const gap = (hU + hL) / 2 + EDGE - (yL - yU);
-          if (gap > 0) [yU, yL] = [yU - gap / 2, yL + gap / 2];
-          const shift = Math.max(0, hU / 2 + EDGE - yU) || Math.min(0, sh - hL / 2 - EDGE - yL);
-          return [yU + shift, yL + shift] as const;
-        };
-        const [yT, yB] = apart(
-          clamp(at(pt.y), t.offsetHeight),
-          t.offsetHeight,
-          clamp(at(pb.y), b.offsetHeight),
-          b.offsetHeight,
-        );
-        let yM = clamp(at(pm.y), m.offsetHeight);
-        const moved: [number, Pill, number][] = [
-          [1, pt, yT],
-          [2, pb, yB],
-        ];
-        // The "8 in" pill, left of its line in the furniture gap, apart from the measuring pill
-        // when their spans meet across.
-        const e = size(3);
-        const pe = pills[3];
-        if (furniture !== null && e && pe) {
-          let yE = clamp(at(pe.y), e.offsetHeight);
-          const lx = hw - (fw / 2 + 6) * s;
-          const ml = right ? lx + NUDGE : lx - NUDGE - m.offsetWidth;
-          const el = hw - NUDGE - e.offsetWidth;
-          if (ml < hw - NUDGE + EDGE && el < ml + m.offsetWidth + EDGE)
-            [yM, yE] = apart(yM, m.offsetHeight, yE, e.offsetHeight);
-          moved.push([3, pe, yE]);
-        }
-        moved.push([0, pm, yM]);
-        for (const [i, p, y] of moved)
-          if (Math.abs(y - at(p.y)) > 0.5) tops[i] = `${r((y / sh) * 100)}%`;
+    const sw = el.clientWidth;
+    const sh = el.clientHeight;
+    if (!sw || !sh) return;
+    /** The approved crop from the stage's CSS aspect: 100 in on a phone, 168 in on a desktop. */
+    const s0 = sw / Math.round((sw * H) / sh);
+    const hw = sw / 2;
+    const size = (i: number) => shown[i] as HTMLElement | undefined;
+    let s = s0;
+    let right = false;
+    const tops: (string | null)[] = pills.map(() => null);
+    const [m, t, b] = [size(0), size(1), size(2)];
+    const [pm, pt, pb] = pills;
+    if (hung && frame && m && t && b && pm && pt && pb) {
+      // "Top" and "Bottom" right of the frame; no room, show more wall.
+      s = Math.min(s, (hw - NUDGE - Math.max(t.offsetWidth, b.offsetWidth) - EDGE) / (fw / 2));
+      // The measuring pill left of its line; no room, right of it unless a nail is under it.
+      const left = (hw - NUDGE - m.offsetWidth - EDGE) / (fw / 2 + 6);
+      if (s > left) {
+        const lx = hw - (fw / 2 + 6) * s;
+        const [from, to] = [lx + NUDGE, lx + NUDGE + m.offsetWidth];
+        const hit = nails.some((x) => {
+          const at = hw + (x - CX) * s;
+          return at > from - 6 && at < to + 6;
+        });
+        if (lx >= EDGE && !hit) right = true;
+        else s = left;
       }
-      const view = s < s0 - 1e-6 ? { w: r(sw / s), h: r(sh / s), s: r(s) } : null;
-      const next = view || right || tops.some(Boolean) ? { view, right, tops } : null;
-      setFit((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
+      if (!(s > 0)) {
+        setFit(null);
+        return;
+      }
+      // Each side pill's centre inside the stage, then each pair apart (the canvas's order).
+      const base = H - sh / s;
+      const at = (y: number) => (C - y - base) * s;
+      const clamp = (y: number, h: number) =>
+        Math.min(sh - h / 2 - EDGE, Math.max(h / 2 + EDGE, y));
+      /** Pushes `upper` and `lower` apart, half the gap each, then both back inside the stage. */
+      const apart = (yU: number, hU: number, yL: number, hL: number) => {
+        const gap = (hU + hL) / 2 + EDGE - (yL - yU);
+        if (gap > 0) [yU, yL] = [yU - gap / 2, yL + gap / 2];
+        const shift = Math.max(0, hU / 2 + EDGE - yU) || Math.min(0, sh - hL / 2 - EDGE - yL);
+        return [yU + shift, yL + shift] as const;
+      };
+      const [yT, yB] = apart(
+        clamp(at(pt.y), t.offsetHeight),
+        t.offsetHeight,
+        clamp(at(pb.y), b.offsetHeight),
+        b.offsetHeight,
+      );
+      let yM = clamp(at(pm.y), m.offsetHeight);
+      const moved: [number, Pill, number][] = [
+        [1, pt, yT],
+        [2, pb, yB],
+      ];
+      // The "8 in" pill, left of its line in the furniture gap, apart from the measuring pill
+      // when their spans meet across.
+      const e = size(3);
+      const pe = pills[3];
+      if (furniture !== null && e && pe) {
+        let yE = clamp(at(pe.y), e.offsetHeight);
+        const lx = hw - (fw / 2 + 6) * s;
+        const ml = right ? lx + NUDGE : lx - NUDGE - m.offsetWidth;
+        const el = hw - NUDGE - e.offsetWidth;
+        if (ml < hw - NUDGE + EDGE && el < ml + m.offsetWidth + EDGE)
+          [yM, yE] = apart(yM, m.offsetHeight, yE, e.offsetHeight);
+        moved.push([3, pe, yE]);
+      }
+      moved.push([0, pm, yM]);
+      // The "N in apart" pill (BL-188): its top 4 px under the D-rings' line, moved down just past
+      // each of the frame's pills it meets (2 px clear), top to bottom, then kept inside the stage.
+      // No other pill moves for it. Its `top` is its line, the CSS adding the 4 px.
+      const ia = pills.length - 1;
+      const pa = pills[ia];
+      const a = size(ia);
+      if (pa?.place === "below" && a) {
+        const boxes = moved
+          .map(([i, p, y]) => {
+            const w = size(i)?.offsetWidth ?? 0;
+            const h = size(i)?.offsetHeight ?? 0;
+            const x = hw + (p.x - CX) * s;
+            const l = (i === 0 && right) || p.place === "r" ? x + NUDGE : x - NUDGE - w;
+            return { l, r: l + w, t: y - h / 2, b: y + h / 2 };
+          })
+          .sort((p, q) => p.t - q.t);
+        const [aw, ah] = [a.offsetWidth, a.offsetHeight];
+        const al = hw + (pa.x - CX) * s - aw / 2;
+        let yA = at(pa.y) + 4;
+        for (const o of boxes)
+          if (al < o.r && o.l < al + aw && yA < o.b + 2 && o.t - 2 < yA + ah) yA = o.b + 2;
+        moved.push([ia, pa, Math.min(yA, sh - EDGE - ah) - 4]);
+      }
+      for (const [i, p, y] of moved)
+        if (Math.abs(y - at(p.y)) > 0.5) tops[i] = `${r((y / sh) * 100)}%`;
+    }
+    const view = s < s0 - 1e-6 ? { w: r(sw / s), h: r(sh / s), s: r(s) } : null;
+    const next = view || right || tops.some(Boolean) ? { view, right, tops } : null;
+    setFit((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+  });
+  /** One observer for the stage's size and one wait for the web fonts, for the scene's life. */
+  useLayoutEffect(() => {
+    const el = stage.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    let live = true;
+    const observer = new ResizeObserver(() => measure());
     observer.observe(el);
-    void document.fonts?.ready.then(measure);
+    void document.fonts?.ready.then(() => {
+      if (live) measure();
+    });
     return () => {
       live = false;
       observer.disconnect();
     };
-  });
+  }, []);
+  /**
+   * Again before paint whenever what is measured changes: the pills (their heights, words and
+   * places), the nails, the frame's width, the furniture, the wall and the unit (in `label`).
+   * Typing a field or switching the unit changes the pills without resizing the stage. `fit` is not
+   * in it: the measured pills never depend on it.
+   */
+  const key = JSON.stringify([
+    pills.map((p) => [p.y, p.word, p.tone, p.place]),
+    nails,
+    fw,
+    furniture,
+    H,
+    label,
+  ]);
+  useLayoutEffect(() => measure(), [key]);
 
   const art = frame ? Math.min(1, frame.h / 6, fw / 6) : 0;
   const pc = (p: { x: number; y: number }) => ({

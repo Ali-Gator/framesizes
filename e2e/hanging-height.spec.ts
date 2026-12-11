@@ -464,3 +464,98 @@ test.describe("the pills at 1280", () => {
     await expect.poll(() => misfits(page)).toEqual([]);
   });
 });
+
+/* BL-188: the "N in apart" pill of two D-rings hangs under its line and keeps clear of the others. */
+
+/** On a phone: two D-rings with this drop and inset, then the frame's height and width. */
+async function dRings(page: Page, drop: string, inset: string, height: string, width: string) {
+  await openTab(page, "Hanger");
+  await widget(page).getByRole("radio", { name: "Two D-rings" }).click();
+  await field(page, "Drop").fill(drop);
+  await field(page, "Inset").fill(inset);
+  await openTab(page, "Frame");
+  await field(page, "Height").fill(height);
+  await field(page, "Width").fill(width);
+}
+/** The shown pill whose text starts with `start`. */
+const starts = (sc: Scene, start: string) => {
+  const p = sc.pills.find((x) => x.text.startsWith(start));
+  if (!p) throw new Error(`no pill "${start}…"`);
+  return p;
+};
+
+test.describe("the apart pill at 390", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-an-11x14-frame-on-two-d-rings-on-a-phone} */
+  for (const unit of ["in", "cm"] as const) {
+    test(`an 11x14 frame on two D-rings: "7 in apart" lies below Bottom, in ${unit}`, async ({
+      page,
+    }) => {
+      await page.goto(PATH);
+      await dRings(page, "2", "2", "14", "11");
+      await expect(framePills(page)).toHaveText([
+        "62 in",
+        "Top 64 in",
+        "Bottom 50 in",
+        "7 in apart",
+      ]);
+      if (unit === "cm") {
+        await toCm(page);
+        await expect(widget(page).locator(".hg-world .hg-pill .u-cm").last()).toHaveText(
+          "17.8 cm apart",
+        );
+      }
+      await expect.poll(() => misfits(page)).toEqual([]);
+      const sc = await scene(page);
+      expect(
+        starts(sc, unit === "cm" ? "17.8 cm apart" : "7 in apart").box.t,
+      ).toBeGreaterThanOrEqual(starts(sc, "Bottom").box.b);
+    });
+  }
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-an-8x10-frame-on-two-d-rings} */
+  test("an 8x10 frame on two D-rings keeps its pills inside and apart", async ({ page }) => {
+    await page.goto(PATH);
+    await dRings(page, "1", "1", "10", "8");
+    await expect(framePills(page)).toHaveText(["61 in", "Top 62 in", "Bottom 52 in", "6 in apart"]);
+    await expect.poll(() => misfits(page)).toEqual([]);
+  });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-a-small-frame-on-two-d-rings-above-the-sofa} */
+  test('a 6x4 frame on two D-rings above the sofa: "4 in apart" lies below "8 in"', async ({
+    page,
+  }) => {
+    await page.goto(PATH);
+    await openTab(page, "Where");
+    await widget(page).getByRole("radio", { name: "Above furniture" }).click();
+    await widget(page).getByRole("button", { name: /^Sofa/ }).click();
+    await dRings(page, "1", "1", "4", "6");
+    await expect(framePills(page)).toHaveText([
+      "45 in",
+      "Top 46 in",
+      "Bottom 42 in",
+      "8 in",
+      "4 in apart",
+    ]);
+    await expect.poll(() => misfits(page)).toEqual([]);
+    const sc = await scene(page);
+    expect(starts(sc, "4 in apart").box.t).toBeGreaterThanOrEqual(starts(sc, "8 in").box.b);
+  });
+});
+
+test.describe("the apart pill at 1280", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-an-8x10-frame-on-two-d-rings} */
+  test("an 8x10 frame on two D-rings keeps its pills inside and apart", async ({ page }) => {
+    await page.goto(PATH);
+    await typeHeight(page, "10", "Top 62 in");
+    await widget(page).getByRole("radio", { name: "Two D-rings" }).click();
+    await field(page, "Drop").fill("1");
+    await field(page, "Inset").fill("1");
+    await field(page, "Width").fill("8");
+    await expect(framePills(page)).toHaveText(["61 in", "Top 62 in", "Bottom 52 in", "6 in apart"]);
+    await expect.poll(() => misfits(page)).toEqual([]);
+  });
+});

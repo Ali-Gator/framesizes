@@ -79,6 +79,7 @@ test.describe("on a 375 × 812 phone", () => {
     const before = await top();
     expect(before).toBeGreaterThan(0);
     await page.getByRole("spinbutton").fill("50");
+    await page.getByRole("spinbutton").press("Enter");
     await expect(page.locator(".as-diag-note")).toHaveText(/^This screen can't be 50 in\./);
     expect(await top()).toBe(before);
   });
