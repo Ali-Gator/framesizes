@@ -23,14 +23,15 @@ import { both, type Both, feet, type HangView, len } from "./answer";
  * `renderVals`): when "Top" and "Bottom" cannot fit right of the frame, or the measuring pill fits on
  * neither side of its line, it shows just enough more wall, centred on the frame and at true scale,
  * the stage's size and floor line kept; then it keeps the side pills inside the stage, Top and
- * Bottom apart, and the measuring pill and "8 in" apart. Where nothing would be cut it writes
- * nothing, so the approved crop stays.
+ * Bottom apart, and the measuring pill and "8 in" apart, and moves the "N in apart" pill down past
+ * any of them it meets (BL-188). Where nothing would be cut it writes nothing, so the approved crop
+ * stays.
  */
 
 /** The drawn wall's width; the phone shows the middle `PHONE_W` of it. */
 export const WALL_W = 168;
 export const PHONE_W = 100;
-/** Kept between the stage's edge and a pill, and within each pushed pair (Top and Bottom, the measuring pill and "8 in"), in px. */
+/** Kept between the stage's edge and a pill, and within each pushed pair (Top and Bottom, the measuring pill and "8 in"), in px; the "N in apart" pill keeps 2 px under the pill it passes. */
 const EDGE = 4;
 /** A side pill's gap from its point (`.hg-pill.is-l`, `.is-r`), in px. */
 const NUDGE = 6;
@@ -136,7 +137,8 @@ function Decor({ x0, w }: { x0: number; w: number }) {
 /**
  * What the fit changed, or null when the approved crop shows everything: the shown wall `w` × `h`
  * in inches at `s` px to the inch (null keeps the crop), the measuring pill moved right of its line,
- * and each world pill's `top` moved to keep it inside the stage or apart from its neighbour.
+ * and each world pill's `top` moved to keep it inside the stage or apart from its neighbour, the
+ * "N in apart" pill's moved down past the frame's pills it meets.
  */
 interface Fit {
   view: { w: number; h: number; s: number } | null;
@@ -290,6 +292,29 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
         moved.push([3, pe, yE]);
       }
       moved.push([0, pm, yM]);
+      // The "N in apart" pill (BL-188): its top 4 px under the D-rings' line, moved down just past
+      // each of the frame's pills it meets (2 px clear), top to bottom, then kept inside the stage.
+      // No other pill moves for it. Its `top` is its line, the CSS adding the 4 px.
+      const ia = pills.length - 1;
+      const pa = pills[ia];
+      const a = size(ia);
+      if (pa?.place === "below" && a) {
+        const boxes = moved
+          .map(([i, p, y]) => {
+            const w = size(i)?.offsetWidth ?? 0;
+            const h = size(i)?.offsetHeight ?? 0;
+            const x = hw + (p.x - CX) * s;
+            const l = (i === 0 && right) || p.place === "r" ? x + NUDGE : x - NUDGE - w;
+            return { l, r: l + w, t: y - h / 2, b: y + h / 2 };
+          })
+          .sort((p, q) => p.t - q.t);
+        const [aw, ah] = [a.offsetWidth, a.offsetHeight];
+        const al = hw + (pa.x - CX) * s - aw / 2;
+        let yA = at(pa.y) + 4;
+        for (const o of boxes)
+          if (al < o.r && o.l < al + aw && yA < o.b + 2 && o.t - 2 < yA + ah) yA = o.b + 2;
+        moved.push([ia, pa, Math.min(yA, sh - EDGE - ah) - 4]);
+      }
       for (const [i, p, y] of moved)
         if (Math.abs(y - at(p.y)) > 0.5) tops[i] = `${r((y / sh) * 100)}%`;
     }
