@@ -21,18 +21,25 @@ export function UpdatedLine({
   id,
   locale = DEFAULT_LOCALE,
   template = "Updated {date}",
+  inline = false,
 }: {
   id: PageId;
   locale?: string;
   template?: string;
+  /**
+   * A guide's byline holds the line: a `span` in place of the `p`, still starting with "Updated".
+   * {@link openspec/specs/seo-base/spec.md#scenario-a-guides-date-sits-in-its-byline}
+   */
+  inline?: boolean;
 }) {
   const date = builtPage(id).seo.lastModified;
   const [before, after] = template.split("{date}");
-  return (
-    <p className="small text-ink-muted">
+  const line = (
+    <>
       {before}
       <time dateTime={date}>{longDate(date, locale)}</time>
       {after}
-    </p>
+    </>
   );
+  return inline ? <span>{line}</span> : <p className="small text-ink-muted">{line}</p>;
 }

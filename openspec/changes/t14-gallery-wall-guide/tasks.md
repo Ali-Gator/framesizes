@@ -4,13 +4,13 @@ Branch `t14-gallery-wall-guide`, cut from `main`. In every group, tests come fir
 
 ## 1. Set-up
 
-- [ ] 1.1 Get the owner's approval for these, and record the date here. Approved 2026-12-11, all items: the byline's date, step 4 and 6 labels without lengths, cm without a trailing .0, Grid of nine at 40%, Related tools grouped by hub, the social image and its alt, the placeholders, the SEO guide note, and the four test edits. Before any edit, verify `pnpm test` is green on the branch (this check closes the task).
+- [x] 1.1 Get the owner's approval for these, and record the date here. Approved 2026-12-11, all items: the byline's date, step 4 and 6 labels without lengths, cm without a trailing .0, Grid of nine at 40%, Related tools grouped by hub, the social image and its alt, the placeholders, the SEO guide note, and the four test edits. Before any edit, verify `pnpm test` is green on the branch (this check closes the task).
   - The off-canvas items in the proposal: the byline's date (site format, the page's only "Updated" date, nothing at the end of `main`); step 4 and 6 labels without lengths; cm without a trailing .0; Grid of nine at 2 in is 40%; Related tools grouped by hub; the social image and its alt; the placeholders; a G4 note in the SEO guide's outline.
   - Editing the existing tests named in the proposal's Impact (only those may change): the "links only to live pages" tests in `e2e/gallery-wall-content.spec.ts`, `e2e/gallery-ideas-content.spec.ts` and `e2e/hanging-height-content.spec.ts`, and the sitemap count in `e2e/seo-home.spec.ts` (46 URLs). Any other test that fails when G4 goes live goes to the owner before it is edited.
 
 ## 2. Site support for guides
 
-- [ ] 2.1 Write unit tests in `apps/web/src/lib/__tests__/`: `checkSiteMap` reports a live `/guides/` page without `published` or with `published` after `lastModified`; `pageMetadata` of a page with `published` gives `openGraph.type` "article" with both times, and of G3 "website" with none; `articleJsonLd(G4)` gives the spec's `headline`, `image`, dates, `author` and `publisher`. Add `published` to `PageSeo`, the check, the `headTags` branch and `articleJsonLd` (design decision 6). Verify the tests pass.
+- [x] 2.1 Write unit tests in `apps/web/src/lib/__tests__/`: `checkSiteMap` reports a live `/guides/` page without `published` or with `published` after `lastModified`; `pageMetadata` of a page with `published` gives `openGraph.type` "article" with both times, and of G3 "website" with none; `articleJsonLd(G4)` gives the spec's `headline`, `image`, dates, `author` and `publisher`. Add `published` to `PageSeo`, the check, the `headTags` branch and `articleJsonLd` (design decision 6). Verify the tests pass.
 - [ ] 2.2 Write markup tests: `UpdatedLine inline` renders `<span>Updated <time …></span>` with the long date; `WidgetCard level={3}` renders its title as an `h3`, and the default stays `h2`. Add both props. Verify the tests pass and no existing test changes.
 
 ## 3. Words and picks (`components/gallery-guide/`)

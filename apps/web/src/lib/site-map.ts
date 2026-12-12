@@ -14,6 +14,8 @@ export interface PageSeo {
   description: string;
   /** ISO date, YYYY-MM-DD. */
   lastModified: string;
+  /** A guide's first publish date, ISO; required for a live `/guides/` page, never after `lastModified`. */
+  published?: string;
 }
 
 interface PageBase {
@@ -480,6 +482,14 @@ export function checkSiteMap(pages: readonly SitePage[]): string[] {
     if (descriptions.has(description)) problems.push(`${p.id}: description repeats another page's`);
     titles.add(full);
     descriptions.add(description);
+    // {@link openspec/specs/seo-base/spec.md#scenario-a-guide-without-a-published-date}
+    if (p.live && p.path.startsWith("/guides/")) {
+      const { published, lastModified } = p.seo;
+      if (!published) problems.push(`${p.id}: a guide needs a published date`);
+      else if (published > lastModified) {
+        problems.push(`${p.id}: published ${published} is after its content date ${lastModified}`);
+      }
+    }
   }
   return problems;
 }

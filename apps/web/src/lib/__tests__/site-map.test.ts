@@ -210,3 +210,34 @@ describe("the company pages", () => {
     }
   });
 });
+
+/** {@link openspec/specs/seo-base/spec.md#scenario-a-guide-without-a-published-date} */
+describe("a live guide's published date", () => {
+  const guide = (published?: string): SitePage => ({
+    id: "G9",
+    path: "/guides/a-guide",
+    hub: "gallery",
+    name: "A guide",
+    live: true,
+    seo: {
+      title: "A guide",
+      h1: "A guide",
+      description: "g".repeat(140),
+      lastModified: "2026-12-12",
+      ...(published ? { published } : {}),
+    },
+  });
+
+  it("is required under /guides/", () => {
+    expect(checkSiteMap([guide()])).toEqual([expect.stringContaining("G9")]);
+  });
+
+  it("may not come after the content date", () => {
+    expect(checkSiteMap([guide("2026-12-13")])).toEqual([expect.stringContaining("G9")]);
+  });
+
+  it("passes on or before the content date", () => {
+    expect(checkSiteMap([guide("2026-12-12")])).toEqual([]);
+    expect(checkSiteMap([guide("2026-12-01")])).toEqual([]);
+  });
+});

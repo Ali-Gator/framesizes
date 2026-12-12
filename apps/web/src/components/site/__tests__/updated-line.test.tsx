@@ -43,3 +43,11 @@ describe("UpdatedLine", () => {
     expect(text(html)).toMatch(/^آخر تحديث: /);
   });
 });
+
+describe("UpdatedLine inline", () => {
+  /** {@link openspec/specs/seo-base/spec.md#scenario-a-guides-date-sits-in-its-byline} */
+  it("writes the date in a span that starts with Updated, for a byline", () => {
+    const html = renderToStaticMarkup(<UpdatedLine id="G4" inline />);
+    expect(html).toBe('<span>Updated <time dateTime="2026-11-23">November 23, 2026</time></span>');
+  });
+});
