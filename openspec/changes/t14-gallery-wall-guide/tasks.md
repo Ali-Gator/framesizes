@@ -11,7 +11,7 @@ Branch `t14-gallery-wall-guide`, cut from `main`. In every group, tests come fir
 ## 2. Site support for guides
 
 - [x] 2.1 Write unit tests in `apps/web/src/lib/__tests__/`: `checkSiteMap` reports a live `/guides/` page without `published` or with `published` after `lastModified`; `pageMetadata` of a page with `published` gives `openGraph.type` "article" with both times, and of G3 "website" with none; `articleJsonLd(G4)` gives the spec's `headline`, `image`, dates, `author` and `publisher`. Add `published` to `PageSeo`, the check, the `headTags` branch and `articleJsonLd` (design decision 6). Verify the tests pass.
-- [ ] 2.2 Write markup tests: `UpdatedLine inline` renders `<span>Updated <time …></span>` with the long date; `WidgetCard level={3}` renders its title as an `h3`, and the default stays `h2`. Add both props. Verify the tests pass and no existing test changes.
+- [x] 2.2 Write markup tests: `UpdatedLine inline` renders `<span>Updated <time …></span>` with the long date; `WidgetCard level={3}` renders its title as an `h3`, and the default stays `h2`. Add both props. Verify the tests pass and no existing test changes.
 
 ## 3. Words and picks (`components/gallery-guide/`)
 
