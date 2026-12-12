@@ -2,6 +2,7 @@
 
 /* the drawing: an SVG in inches, marks as HTML pills in percent */
 .gg-scene {
+  container: gg-scene / inline-size;
   position: relative;
   width: 100%;
   overflow: hidden;
@@ -125,8 +126,21 @@
   transform: translate(-50%, -50%);
   white-space: nowrap;
 }
-.gg-end {
-  transform: translate(-100%, -50%);
+/* Beside the point (guide-scene.tsx and closeup.tsx `place`), clear of the frames next to it. */
+.gg-at-r {
+  transform: translate(4px, -50%);
+}
+.gg-at-l {
+  transform: translate(calc(-100% - 4px), -50%);
+}
+.gg-at-u {
+  transform: translate(-50%, calc(-100% - 3px));
+}
+.gg-at-d {
+  transform: translate(-50%, 3px);
+}
+.gg-at-lu {
+  transform: translate(-100%, calc(-100% - 2px));
 }
 .gg-pill {
   font-family: var(--font-mono);
@@ -149,6 +163,17 @@
   line-height: 15px;
   font-weight: 600;
   color: var(--ink-muted);
+}
+/* A phone drawing: a smaller pill fits an 8 in gap (about 16 px) and a 3 in strip beside a line. */
+@container gg-scene (max-width: 479px) {
+  .gg-pill {
+    font-size: 11px;
+    line-height: 14px;
+    padding: 0 4px;
+  }
+  .gg-lbl-wide {
+    display: none;
+  }
 }
 .gg-dot {
   width: 7px;
@@ -236,6 +261,16 @@
   display: flex;
   flex-direction: column;
   gap: 16px 28px;
+}
+/* "Above a 213.4 cm sofa" wraps inside its option instead of spilling out of the track. */
+.gg-seg {
+  max-width: 100%;
+}
+.gg-seg button {
+  height: auto;
+  min-height: 36px;
+  padding-block: 4px;
+  line-height: 18px;
 }
 .gg-step {
   display: flex;

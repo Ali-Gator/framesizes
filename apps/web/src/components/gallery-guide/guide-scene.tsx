@@ -134,9 +134,19 @@ interface Mark {
   tape?: boolean;
   /** A grey label with no pill. */
   label?: boolean;
-  /** Anchored by its right end at x, so a long cm label stays inside the drawing. */
-  end?: boolean;
+  /** Beside its point instead of centred on it: see `Place`. */
+  place?: Place;
+  /** Shown only where the drawing is wide enough for it (the centre line's label). */
+  wide?: boolean;
 }
+
+/**
+ * {@link openspec/specs/gallery-wall-guide/spec.md#requirement-the-drawings-marks-keep-clear-of-each-other}
+ * Where a mark sits against its point, so its pill keeps clear of the frames next to its line: `r`
+ * right of it, `lu` above it and left of it. A pill is wider in cm than the inches it sits in on a
+ * phone (about 2 px to the inch), so a height pill centred on a line 3.5 in from a frame would cover it.
+ */
+type Place = "r" | "lu" | "u";
 
 /**
  * The room with the default layout or the mini planner's picks: frames at their outside sizes with a
@@ -171,14 +181,21 @@ export function GuideScene({
   const lowX = low ? low.rect.x + low.rect.w / 2 : (left + right) / 2;
 
   if (!art) {
-    lines.push({ x1: left, y1: top + 3.5, x2: right, y2: top + 3.5 });
-    marks.push({ x: (left + right) / 2, y: top + 3.5, inches: box.w });
+    // 5 in up: half a phone pill's height clears the frames' tops.
+    lines.push({ x1: left, y1: top + 5, x2: right, y2: top + 5 });
+    marks.push({ x: (left + right) / 2, y: top + 5, inches: box.w });
     lines.push({ x1: right + 3.5, y1: box.y, x2: right + 3.5, y2: top });
-    marks.push({ x: right + 3.5, y: box.y + box.h / 2, inches: box.h });
+    // On an open wall the pill sits low on its line, below the dashed centre line and its label.
+    marks.push({
+      x: right + 3.5,
+      y: box.y + box.h / (onSofa ? 2 : 4),
+      inches: box.h,
+      place: "r",
+    });
     if (onSofa) {
       const back = sofa.y + sofa.h;
       lines.push({ x1: lowX, y1: back, x2: lowX, y2: box.y });
-      marks.push({ x: lowX, y: (back + box.y) / 2, inches: ABOVE_SOFA });
+      marks.push({ x: lowX, y: (back + box.y) / 2, inches: ABOVE_SOFA, place: "r" });
       lines.push({ x1: TAPE_X, y1: 0, x2: TAPE_X, y2: box.y });
       lines.push({ x1: TAPE_X, y1: box.y, x2: left, y2: box.y, dashed: true });
       marks.push({ x: TAPE_X, y: box.y / 2, inches: box.y });
@@ -208,12 +225,13 @@ export function GuideScene({
   }
   if (art === "paper") {
     const big = frames.find((f) => isBig(f.id));
-    if (big)
-      marks.push({
-        x: big.rect.x + big.rect.w / 2,
-        y: big.rect.y + big.rect.h - HOOK + 3,
-        text: { in: "Hook mark", cm: "Hook mark" },
-      });
+    if (big) {
+      // Above the group, a leader down to the big paper's hook.
+      const cx = big.rect.x + big.rect.w / 2;
+      const y = big.rect.y + big.rect.h;
+      lines.push({ x1: cx, y1: top + 2, x2: cx, y2: y - HOOK });
+      marks.push({ x: cx, y: top + 2, text: { in: "Hook mark", cm: "Hook mark" }, place: "u" });
+    }
   }
   if (art === "height") {
     const back = sofa.y + sofa.h;
@@ -221,15 +239,16 @@ export function GuideScene({
     lines.push({ x1: TAPE_X, y1: box.y, x2: left, y2: box.y, dashed: true });
     marks.push({ x: TAPE_X, y: box.y + 3.4, inches: box.y, tape: true });
     lines.push({ x1: lowX, y1: back, x2: lowX, y2: box.y });
-    marks.push({ x: lowX, y: (back + box.y) / 2, inches: box.y - back });
+    marks.push({ x: lowX, y: (back + box.y) / 2, inches: box.y - back, place: "r" });
   }
   if (art === "level") {
     const big = frames.find((f) => isBig(f.id));
     if (big)
       marks.push({
         x: big.rect.x + big.rect.w / 2,
-        y: big.rect.y + big.rect.h + 5.6,
+        y: big.rect.y + big.rect.h + 2.6,
         text: { in: "Level", cm: "Level" },
+        place: "u",
       });
   }
   const centreLine = !onSofa || art === "height";
@@ -239,7 +258,9 @@ export function GuideScene({
       : art === "height"
         ? lenText(CENTRE_LINE, "open wall", ": ")
         : null;
-    if (text) marks.push({ x: W - 2, y: CENTRE_LINE + 2.6, text, label: true, end: true });
+    // Above the line at the wall's right end; a phone has no room for it beside the group, and the
+    // floor pill and the caption both give the 57 in.
+    if (text) marks.push({ x: W - 2, y: CENTRE_LINE, text, label: true, place: "lu", wide: true });
   }
   const big = frames.find((f) => isBig(f.id));
 
@@ -352,7 +373,7 @@ export function GuideScene({
       {marks.map((m) => (
         <span
           key={`${m.x} ${m.y}`}
-          className={`${m.label ? "gg-lbl" : m.tape ? "gg-pill gg-pill-tape" : "gg-pill"}${m.end ? " gg-end" : ""}`}
+          className={`${m.label ? "gg-lbl" : m.tape ? "gg-pill gg-pill-tape" : "gg-pill"}${m.place ? ` gg-at-${m.place}` : ""}${m.wide ? " gg-lbl-wide" : ""}`}
           style={pc(m.x, m.y)}
         >
           {m.text ? (

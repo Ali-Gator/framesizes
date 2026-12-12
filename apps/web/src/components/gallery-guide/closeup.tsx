@@ -25,6 +25,10 @@ interface Mark {
   text?: { in: string; cm: string };
   tape?: boolean;
   label?: boolean;
+  /**
+   * {@link openspec/specs/gallery-wall-guide/spec.md#requirement-the-drawings-marks-keep-clear-of-each-other}
+   * Beside its point, clear of the frames: `l`/`r` left/right of it, `u`/`d` above/below it. */
+  place?: "l" | "r" | "u" | "d";
 }
 interface Line {
   x1: number;
@@ -42,26 +46,41 @@ function outside(id: string) {
 function framesArt() {
   const small = outside("8x10");
   const big = outside("18x24");
-  const base = 32;
-  const a: Rect = { x: 10, y: base - small.h, w: small.w, h: small.h };
-  const b: Rect = { x: 34, y: base - big.h, w: big.w, h: big.h };
+  // Laid out for a 290 px phone drawing (about 4.5 px to the inch) in cm: room for the height pills
+  // outside the pair, and for the name and the picture size over the 18x24.
+  const base = 34.5;
+  const a: Rect = { x: 16, y: base - small.h, w: small.w, h: small.h };
+  const b: Rect = { x: 30, y: base - big.h, w: big.w, h: big.h };
   const lines: Line[] = [
     { x1: a.x, y1: base + 3.5, x2: a.x + a.w, y2: base + 3.5 },
-    { x1: a.x - 3.5, y1: a.y, x2: a.x - 3.5, y2: base },
+    { x1: a.x - 2, y1: a.y, x2: a.x - 2, y2: base },
     { x1: b.x, y1: base + 3.5, x2: b.x + b.w, y2: base + 3.5 },
-    { x1: b.x + b.w + 3.5, y1: b.y, x2: b.x + b.w + 3.5, y2: base },
+    { x1: b.x + b.w + 2, y1: b.y, x2: b.x + b.w + 2, y2: base },
   ];
   const pic = big.picture;
   const marks: Mark[] = [
     { x: a.x + a.w / 2, y: base + 3.5, inches: a.w },
-    { x: a.x - 3.5, y: a.y + a.h / 2, inches: a.h },
+    { x: a.x - 2, y: a.y + a.h / 2, inches: a.h, place: "l" },
     { x: b.x + b.w / 2, y: base + 3.5, inches: b.w },
-    { x: b.x + b.w + 3.5, y: b.y + b.h / 2, inches: b.h },
-    { x: a.x + a.w / 2, y: a.y - 3.5, text: { in: "8x10 frame", cm: "8x10 frame" }, label: true },
-    { x: b.x + b.w / 2, y: b.y - 3.2, text: { in: "18x24 frame", cm: "18x24 frame" }, label: true },
+    { x: b.x + b.w + 2, y: b.y + b.h / 2, inches: b.h, place: "r" },
+    {
+      x: a.x + a.w / 2,
+      y: a.y - 0.6,
+      text: { in: "8x10 frame", cm: "8x10 frame" },
+      label: true,
+      place: "u",
+    },
     {
       x: b.x + b.w / 2,
-      y: b.y + b.h / 2,
+      y: b.y - 4.4,
+      text: { in: "18x24 frame", cm: "18x24 frame" },
+      label: true,
+      place: "u",
+    },
+    {
+      x: b.x + b.w / 2,
+      y: b.y - 0.6,
+      place: "u",
       text: {
         in: `Picture ${len(pic.w, "in").split(" ")[0]} × ${len(pic.h, "in")}`,
         cm: `Picture ${len(pic.w, "cm").split(" ")[0]} × ${len(pic.h, "cm")}`,
@@ -74,27 +93,31 @@ function framesArt() {
 function spacingArt() {
   const { frames, box } = groupOf(DEFAULT_PICKS);
   const gap = DEFAULT_PICKS.gap;
-  const ox = 9 - box.x;
+  // The group sits right of centre: the gap between the left column's frames is marked outside it.
+  const ox = 14 - box.x;
   const top = box.y + box.h;
-  const oy = 8;
+  const oy = 7;
   const at = (f: Rect): Rect => ({ x: f.x + ox, y: oy + (top - (f.y + f.h)), w: f.w, h: f.h });
   const rects = frames.map((f) => at(f.rect));
   const [l1, l2, big, r1] = rects;
-  const lines: Line[] = [{ x1: 9, y1: 4.5, x2: 9 + box.w, y2: 4.5 }];
-  const marks: Mark[] = [{ x: 9 + box.w / 2, y: 4.5, inches: box.w }];
+  const lines: Line[] = [{ x1: 14, y1: 4.5, x2: 14 + box.w, y2: 4.5 }];
+  const marks: Mark[] = [{ x: 14 + box.w / 2, y: 4.5, inches: box.w }];
   if (l1 && l2 && big && r1) {
-    const mid = big.y + big.h / 2;
+    // A 3 in gap is narrower than its pill on a phone, so each pill sits outside the group: the gaps
+    // across under it, the gap down left of it.
+    const low = oy + box.h + 1;
     const lx = l1.x + l1.w;
     const rx = big.x + big.w;
+    const vx = l1.x - 1.5;
     lines.push(
-      { x1: lx, y1: mid, x2: big.x, y2: mid },
-      { x1: rx, y1: mid, x2: r1.x, y2: mid },
-      { x1: l1.x + l1.w / 2, y1: l1.y + l1.h, x2: l1.x + l1.w / 2, y2: l2.y },
+      { x1: lx, y1: low, x2: big.x, y2: low },
+      { x1: rx, y1: low, x2: r1.x, y2: low },
+      { x1: vx, y1: l1.y + l1.h, x2: vx, y2: l2.y },
     );
     marks.push(
-      { x: (lx + big.x) / 2, y: mid - 2.6, inches: gap, tape: true },
-      { x: (rx + r1.x) / 2, y: mid - 2.6, inches: gap, tape: true },
-      { x: l1.x + l1.w / 2, y: l1.y + l1.h + gap / 2, inches: gap, tape: true },
+      { x: (lx + big.x) / 2, y: low, inches: gap, tape: true, place: "d" },
+      { x: (rx + r1.x) / 2, y: low, inches: gap, tape: true, place: "d" },
+      { x: vx, y: l1.y + l1.h + gap / 2, inches: gap, tape: true, place: "l" },
     );
   }
   return { frames: rects, lines, marks };
@@ -141,7 +164,7 @@ export function Closeup({ art }: { art: "frames" | "spacing" }) {
       {marks.map((m) => (
         <span
           key={`${m.x} ${m.y}`}
-          className={m.label ? "gg-lbl" : m.tape ? "gg-pill gg-pill-tape" : "gg-pill"}
+          className={`${m.label ? "gg-lbl" : m.tape ? "gg-pill gg-pill-tape" : "gg-pill"}${m.place ? ` gg-at-${m.place}` : ""}`}
           style={pc(m.x, m.y)}
         >
           {m.text ? (
