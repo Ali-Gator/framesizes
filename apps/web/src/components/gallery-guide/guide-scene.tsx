@@ -134,13 +134,14 @@ interface Mark {
   tape?: boolean;
   /** A grey label with no pill. */
   label?: boolean;
-  /** Beside its point instead of centred on it: see `PLACE`. */
+  /** Beside its point instead of centred on it: see `Place`. */
   place?: Place;
   /** Shown only where the drawing is wide enough for it (the centre line's label). */
   wide?: boolean;
 }
 
 /**
+ * {@link openspec/specs/gallery-wall-guide/spec.md#requirement-the-drawings-marks-keep-clear-of-each-other}
  * Where a mark sits against its point, so its pill keeps clear of the frames next to its line: `r`
  * right of it, `lu` above it and left of it. A pill is wider in cm than the inches it sits in on a
  * phone (about 2 px to the inch), so a height pill centred on a line 3.5 in from a frame would cover it.
@@ -184,7 +185,7 @@ export function GuideScene({
     lines.push({ x1: left, y1: top + 5, x2: right, y2: top + 5 });
     marks.push({ x: (left + right) / 2, y: top + 5, inches: box.w });
     lines.push({ x1: right + 3.5, y1: box.y, x2: right + 3.5, y2: top });
-    // On an open wall the pill sits low on its line, under the centre line's label.
+    // On an open wall the pill sits low on its line, below the dashed centre line and its label.
     marks.push({
       x: right + 3.5,
       y: box.y + box.h / (onSofa ? 2 : 4),
@@ -372,7 +373,7 @@ export function GuideScene({
       {marks.map((m) => (
         <span
           key={`${m.x} ${m.y}`}
-          className={`${m.label ? "gg-lbl" : m.tape ? "gg-pill gg-pill-tape" : "gg-pill"}${m.place ? ` gg-at-${m.place}` : ""}${m.wide ? " gg-wide" : ""}`}
+          className={`${m.label ? "gg-lbl" : m.tape ? "gg-pill gg-pill-tape" : "gg-pill"}${m.place ? ` gg-at-${m.place}` : ""}${m.wide ? " gg-lbl-wide" : ""}`}
           style={pc(m.x, m.y)}
         >
           {m.text ? (

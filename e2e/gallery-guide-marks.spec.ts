@@ -75,6 +75,14 @@ function misfits(page: Page) {
   });
 }
 
+/** Waits until the mini planner answers a pick: a click before hydration is lost. */
+async function hydrated(page: Page) {
+  await expect(async () => {
+    await mini(page).locator(`[aria-label="Gap between frames"] [data-value="2"]`).click();
+    await expect(page).toHaveURL(/gap=2/, { timeout: 1000 });
+  }).toPass();
+}
+
 /** Every layout, spot and gap in the mini planner, with what breaks the rule in each. */
 async function everyPick(page: Page) {
   const found: string[] = [];
@@ -85,6 +93,13 @@ async function everyPick(page: Page) {
         await mini(page).locator(`[aria-label="Where"] [data-value="${spot}"]`).click();
         await mini(page).locator(`[aria-label="Gap between frames"] [data-value="${gap}"]`).click();
         await expect(mini(page).locator(`.gg-tpl input[value="${layout}"]`)).toBeChecked();
+        for (const [group, value] of [
+          ["Where", spot],
+          ["Gap between frames", gap],
+        ])
+          await expect(
+            mini(page).locator(`[aria-label="${group}"] [data-value="${value}"]`),
+          ).toHaveAttribute("aria-checked", "true");
         for (const m of await misfits(page)) found.push(`${layout}/${spot}/${gap}: ${m}`);
       }
   return [...new Set(found)];
@@ -115,6 +130,7 @@ for (const [width, height] of [
       page,
     }) => {
       await page.goto(PATH);
+      await hydrated(page);
       expect(await everyPick(page)).toEqual([]);
       await toCm(page);
       expect(await everyPick(page)).toEqual([]);

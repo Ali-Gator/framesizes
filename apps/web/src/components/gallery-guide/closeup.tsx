@@ -25,7 +25,9 @@ interface Mark {
   text?: { in: string; cm: string };
   tape?: boolean;
   label?: boolean;
-  /** Beside its point, clear of the frames: `l`/`r` left/right of it, `u`/`d` above/below it. */
+  /**
+   * {@link openspec/specs/gallery-wall-guide/spec.md#requirement-the-drawings-marks-keep-clear-of-each-other}
+   * Beside its point, clear of the frames: `l`/`r` left/right of it, `u`/`d` above/below it. */
   place?: "l" | "r" | "u" | "d";
 }
 interface Line {
