@@ -24,7 +24,7 @@ Branch `t14-gallery-wall-guide`, cut from `main`. In every group, tests come fir
 - [x] 4.2 Write a markup test of the mini planner's server render and DOM tests: the `h3` title, "One big, two on each side" checked, "Above an 84 in sofa" and "3 in" picked, the drawing's label, the readout, the planner link to `/gallery-wall-planner` with the hint, and the foot line; picking "Two rows", "Open wall" and "2 in" updates the readout and the label and calls `replaceSearch` with the spec's query; picking "Grid of four" shows the small line; the readout region is `aria-live="polite"`. Build `mini-planner.tsx` and its CSS (design decision 3). Verify the tests pass.
 - [x] 4.3 Set G4 live in `site-map.ts` with the SEO guide's title, `h1` and description, `published` and `lastModified` set to the merge date. Verify `checkSiteMap` passes (title 54 characters, description 147). Build `page.tsx` and `guide.css` with the byline, the answer, the seven steps with their drawings and captions, the questions and the follow-up line and Related tools (design decision 5). Build `opengraph-image.tsx` (read `01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.md`) with `ogFonts` (design decision 7); verify `pnpm build` prerenders it at 1200 × 630, under 300 KB, and that `absoluteUrl(path + "/opengraph-image")` answers 200, or switch `articleJsonLd` to the built `og:image` URL.
 - [x] 4.4 Run `humanizer:humanizer` over all new visitor-facing text: the byline, the answer, the step paragraphs, the `dl` terms, the captions, the FAQ answers, the follow-up line, the mini planner's group labels, readout labels, fit lines, note, planner link and hint, foot line, every `aria-label` and the social image's alt. Keep every size, share, fact and SEO-guide keyword; leave the title, `h1`, description, the step `h2`s, the Questions `h2`, the four questions and the two keyword captions' keyword phrases verbatim. A rewording that changes what the canvas says goes to the owner, and the spec scenarios it touches are updated with it. Verify the unit and DOM tests still pass.
-- [ ] 4.5 Add `e2e/gallery-guide-content.spec.ts`:
+- [x] 4.5 Add `e2e/gallery-guide-content.spec.ts`:
   - the outline, the step ids and numbers, the byline and the answer paragraph;
   - the steps' numbers in both units and their links (each frame size to `/`, "frame size chart", the planner, the ideas page, how high to hang pictures);
   - every `role="img"` label, all different, and the two keyword captions;
@@ -38,7 +38,7 @@ Branch `t14-gallery-wall-guide`, cut from `main`. In every group, tests come fir
 
   Verify the tests pass, and that `e2e/updated-line.spec.ts`, the three-content-links check, and the shell's 320 px and accessibility checks pass on G4.
 
-- [ ] 4.6 Add `e2e/gallery-guide.spec.ts`:
+- [x] 4.6 Add `e2e/gallery-guide.spec.ts`:
   - at 1280 × 800: the readout right of the drawing, the two option groups side by side; pick Two rows, Open wall, 2 in and read the readout and the address (`?layout=two-rows&spot=open&gap=2`, history length unchanged);
   - back from the planner: pick, follow "Open in the planner", go back, and the picks are shown;
   - `?layout=spiral&spot=open&gap=2` opens on One big, two on each side, Open wall, 2 in;
@@ -49,7 +49,7 @@ Branch `t14-gallery-wall-guide`, cut from `main`. In every group, tests come fir
 
 ## 5. Live-page counts elsewhere and BL-165
 
-- [ ] 5.1 Re-point the approved tests to their new scenarios, each adding only G4:
+- [x] 5.1 Re-point the approved tests to their new scenarios, each adding only G4:
   - `e2e/gallery-wall-content.spec.ts` → `gallery-wall-planner` "The planner with F1, F2 and G1 to G4 live";
   - `e2e/gallery-ideas-content.spec.ts` → `gallery-wall-ideas` "F1 to F7, P1, P2 and G1 to G4 are live";
   - `e2e/hanging-height-content.spec.ts` → `hanging-height` "F1 to F7, P1, P2 and G1 to G4 are live";

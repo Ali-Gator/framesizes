@@ -178,7 +178,7 @@ test("the default layout is in the server HTML", async ({ page }) => {
   expect(distances).toEqual(["27", "8", "49", "49"]);
 });
 
-/** {@link openspec/specs/gallery-wall-planner/spec.md#scenario-the-planner-with-f1-f2-g1-g2-and-g3-live} */
+/** {@link openspec/specs/gallery-wall-planner/spec.md#scenario-the-planner-with-f1-f2-and-g1-to-g4-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, relatedGroups, hrefs, g3Links } = await serverHtml(page);
   expect(relatedGroups).toEqual(["Frames", "Gallery wall"]);
@@ -187,6 +187,7 @@ test("links only to live pages", async ({ page }) => {
     "/frame-sizes-on-wall",
     "/gallery-wall-ideas",
     "/how-high-to-hang-pictures",
+    "/guides/how-to-make-a-gallery-wall",
     "/extensions/gallery-wall-layout-generator",
   ]);
   expect(g3Links).toEqual(
@@ -195,7 +196,6 @@ test("links only to live pages", async ({ page }) => {
       ["hanging height calculator", "How high should a gallery wall hang?"],
     ]),
   );
-  expect(hrefs).not.toContain("/guides/how-to-make-a-gallery-wall");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });
 
