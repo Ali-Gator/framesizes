@@ -91,9 +91,10 @@ export function MiniPlanner() {
           <span className="gg-label">2 · Where</span>
           <SegmentedControl<Spot>
             label="Where"
+            className="gg-seg"
             options={[
               { value: "sofa", label: <U in={WHERE.in} cm={WHERE.cm} /> },
-              { value: "open", label: "Open wall" },
+              { value: "open", label: <span className="whitespace-nowrap">Open wall</span> },
             ]}
             value={picks.spot}
             onChange={(spot) => set({ ...picks, spot })}
@@ -103,6 +104,7 @@ export function MiniPlanner() {
           <span className="gg-label">3 · Gap between frames</span>
           <SegmentedControl
             label="Gap between frames"
+            className="gg-seg"
             options={GAP_OPTIONS.map((g) => ({
               value: String(g.gap),
               label: <U in={g.in} cm={g.cm} />,
