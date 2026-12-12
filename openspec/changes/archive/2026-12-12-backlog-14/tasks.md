@@ -13,4 +13,4 @@
 
 - [x] 3.1 pnpm fix, pnpm test
 - [x] 3.2 /code-review high in a fresh subagent; fix, log the rest as BL items
-- [ ] 3.3 archive (no Tracker); preflight, push, PR, auto-merge
+- [x] 3.3 archive (no Tracker); preflight, push, PR, auto-merge
