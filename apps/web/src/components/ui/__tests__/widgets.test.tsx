@@ -62,3 +62,20 @@ describe("FAQ", () => {
     ]);
   });
 });
+
+describe("WidgetCard level", () => {
+  /** {@link openspec/specs/gallery-wall-guide/spec.md#scenario-the-heading-outline-of-the-server-html} */
+  it("titles the card with an h3 under a step's h2, and keeps h2 by default", () => {
+    const h3 = parse(
+      renderToStaticMarkup(
+        <WidgetCard title="Try" level={3}>
+          body
+        </WidgetCard>,
+      ),
+    );
+    expect(h3.querySelector("h3.fs-widget-title")?.textContent).toBe("Try");
+    expect(h3.querySelector("h2")).toBeNull();
+    const h2 = parse(renderToStaticMarkup(<WidgetCard title="Try">body</WidgetCard>));
+    expect(h2.querySelector("h2.fs-widget-title")?.textContent).toBe("Try");
+  });
+});

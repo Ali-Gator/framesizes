@@ -88,13 +88,18 @@ function headTags(
 ): Metadata {
   const url = absoluteUrl(path);
   const languages = languageAlternates(target.path);
+  const { published, lastModified } = target.seo;
+  // {@link openspec/specs/seo-base/spec.md#requirement-a-guide-describes-itself-as-an-article}
+  const kind = published
+    ? { type: "article" as const, publishedTime: published, modifiedTime: lastModified }
+    : { type: "website" as const };
   return {
     ...(target.live ? {} : { robots: { index: false } }),
     // A title without the brand gets the layout's "%s | Frame Sizes" template.
     title: fullTitle(title) === title ? { absolute: title } : title,
     description,
     alternates: languages ? { canonical: url, languages } : { canonical: url },
-    openGraph: { title, description, url, type: "website", siteName: BRAND, locale },
+    openGraph: { title, description, url, ...kind, siteName: BRAND, locale },
     twitter: { card: "summary_large_image" },
   };
 }
@@ -278,6 +283,27 @@ export function breadcrumbJsonLd(
       name: item.name,
       item: item.url,
     })),
+  };
+}
+
+/**
+ * A guide's `Article`: its `h1`, its social image, its two site map dates, and the organization as
+ * author and publisher.
+ * {@link openspec/specs/seo-base/spec.md#requirement-a-guide-describes-itself-as-an-article}
+ */
+export function articleJsonLd(target: LivePage) {
+  const { h1, published, lastModified } = target.seo;
+  if (!published) throw new Error(`${target.id} has no published date`);
+  const org = { "@type": "Organization", name: BRAND, url: absoluteUrl("/") };
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: h1,
+    image: absoluteUrl(`${target.path}/opengraph-image`),
+    datePublished: published,
+    dateModified: lastModified,
+    author: org,
+    publisher: org,
   };
 }
 

@@ -297,6 +297,11 @@ Related tools SHALL list F1 and F2 under Frames, then the live Gallery wall page
 - **WHEN** `/gallery-wall-planner` is requested while F1, F2, G1, G2, G3 and the extension page X1 are live, and no other Gallery wall page is
 - **THEN** Related tools holds a "Frames" group with two cards linking to `/` and `/frame-sizes-on-wall`, then a "Gallery wall" group with three cards linking to `/gallery-wall-ideas`, `/how-high-to-hang-pictures` and `/extensions/gallery-wall-layout-generator` in that order; the Height rule's text and the answer to "How high should a gallery wall hang?" each link "hanging height calculator" to `/how-high-to-hang-pictures`; no link points to `/guides/how-to-make-a-gallery-wall`; and no `href` starts with `#`
 
+#### Scenario: The planner with F1, F2 and G1 to G4 live
+
+- **WHEN** `/gallery-wall-planner` is requested while F1, F2, G1, G2, G3, G4 and the extension page X1 are live
+- **THEN** Related tools holds a "Frames" group with two cards linking to `/` and `/frame-sizes-on-wall`, then a "Gallery wall" group with four cards linking to `/gallery-wall-ideas`, `/how-high-to-hang-pictures`, `/guides/how-to-make-a-gallery-wall` and `/extensions/gallery-wall-layout-generator` in that order; the Height rule's text and the answer to "How high should a gallery wall hang?" each link "hanging height calculator" to `/how-high-to-hang-pictures`; and no `href` starts with `#`
+
 ### Requirement: The planner's description matches the widget
 
 Every verb in the page's meta description (pick a template, set the spacing, nail positions) SHALL name a control or an output the widget has.

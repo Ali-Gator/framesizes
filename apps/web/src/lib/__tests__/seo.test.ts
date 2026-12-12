@@ -4,6 +4,7 @@ import { withLive } from "@/components/site/__tests__/fixtures";
 
 import {
   absoluteUrl,
+  articleJsonLd,
   breadcrumbJsonLd,
   breadcrumbTrail,
   companyPageJsonLd,
@@ -426,5 +427,53 @@ describe("llmsText", () => {
     expect(lines[quality + 2]).toBe(
       "- [Pixels to inches](https://framesizes.app/pixels-to-inches): Q1",
     );
+  });
+});
+
+/** A live guide with its published date, as G4's entry holds it. */
+const GUIDE: LivePage = {
+  ...page("G4"),
+  live: true,
+  seo: {
+    title: "How to Make a Gallery Wall, Step by Step | Frame Sizes",
+    h1: "How to Make a Gallery Wall",
+    description: "g".repeat(140),
+    published: "2026-12-10",
+    lastModified: "2026-12-12",
+  },
+};
+
+/** {@link openspec/specs/seo-base/spec.md#requirement-a-guide-describes-itself-as-an-article} */
+describe("a guide's article data", () => {
+  /** {@link openspec/specs/seo-base/spec.md#scenario-g4s-article-tags} */
+  it("gives a page with a published date og:type article and both times", () => {
+    expect(pageMetadata(GUIDE).openGraph).toMatchObject({
+      type: "article",
+      publishedTime: "2026-12-10",
+      modifiedTime: "2026-12-12",
+    });
+  });
+
+  /** {@link openspec/specs/seo-base/spec.md#scenario-a-tool-page-stays-a-website} */
+  it("keeps a tool page a website with no article times", () => {
+    const og = pageMetadata(livePage("G3")).openGraph;
+    expect(og).toMatchObject({ type: "website" });
+    expect(og).not.toHaveProperty("publishedTime");
+    expect(og).not.toHaveProperty("modifiedTime");
+  });
+
+  /** {@link openspec/specs/seo-base/spec.md#scenario-g4s-article-data} */
+  it("describes the guide as an Article by the organization", () => {
+    const org = { "@type": "Organization", name: "Frame Sizes", url: "https://framesizes.app" };
+    expect(articleJsonLd(GUIDE)).toEqual({
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: "How to Make a Gallery Wall",
+      image: "https://framesizes.app/guides/how-to-make-a-gallery-wall/opengraph-image",
+      datePublished: "2026-12-10",
+      dateModified: "2026-12-12",
+      author: org,
+      publisher: org,
+    });
   });
 });
