@@ -189,6 +189,7 @@ describe("the steps' numbers", () => {
       twoThirds: "56 in",
       half: "42 in",
       threeQuarters: "63 in",
+      fitRange: "42 to 63 in",
       moulding: "1 in",
       eight: "10 × 12 in",
       eighteen: "20 × 26 in",

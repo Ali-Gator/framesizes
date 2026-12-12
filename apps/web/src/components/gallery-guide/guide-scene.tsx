@@ -134,6 +134,8 @@ interface Mark {
   tape?: boolean;
   /** A grey label with no pill. */
   label?: boolean;
+  /** Anchored by its right end at x, so a long cm label stays inside the drawing. */
+  end?: boolean;
 }
 
 /**
@@ -164,6 +166,9 @@ export function GuideScene({
   const dots: { x: number; y: number }[] = [];
   const isBig = (id: string) => id === "18x24";
   const paper = (id: string) => art === "paper" || (art === "level" && !isBig(id));
+  // The "8 in above the sofa" line runs up to the right-most frame whose bottom is the group's bottom.
+  const low = frames.filter((f) => f.rect.y === box.y).sort((a, b) => b.rect.x - a.rect.x)[0];
+  const lowX = low ? low.rect.x + low.rect.w / 2 : (left + right) / 2;
 
   if (!art) {
     lines.push({ x1: left, y1: top + 3.5, x2: right, y2: top + 3.5 });
@@ -172,8 +177,8 @@ export function GuideScene({
     marks.push({ x: right + 3.5, y: box.y + box.h / 2, inches: box.h });
     if (onSofa) {
       const back = sofa.y + sofa.h;
-      lines.push({ x1: 72, y1: back, x2: 72, y2: box.y });
-      marks.push({ x: 72, y: (back + box.y) / 2, inches: ABOVE_SOFA });
+      lines.push({ x1: lowX, y1: back, x2: lowX, y2: box.y });
+      marks.push({ x: lowX, y: (back + box.y) / 2, inches: ABOVE_SOFA });
       lines.push({ x1: TAPE_X, y1: 0, x2: TAPE_X, y2: box.y });
       lines.push({ x1: TAPE_X, y1: box.y, x2: left, y2: box.y, dashed: true });
       marks.push({ x: TAPE_X, y: box.y / 2, inches: box.y });
@@ -193,10 +198,7 @@ export function GuideScene({
       {
         x: W / 2,
         y: 53.8,
-        text: {
-          in: `${STEP.half.in} to ${STEP.threeQuarters.in}`,
-          cm: `${STEP.half.cm} to ${STEP.threeQuarters.cm}`,
-        },
+        text: STEP.fitRange,
       },
     );
   }
@@ -218,8 +220,8 @@ export function GuideScene({
     tapes.push({ x: TAPE_X - 0.8, y: 0, w: 1.6, h: box.y });
     lines.push({ x1: TAPE_X, y1: box.y, x2: left, y2: box.y, dashed: true });
     marks.push({ x: TAPE_X, y: box.y + 3.4, inches: box.y, tape: true });
-    lines.push({ x1: 72, y1: back, x2: 72, y2: box.y });
-    marks.push({ x: 72, y: (back + box.y) / 2, inches: box.y - back });
+    lines.push({ x1: lowX, y1: back, x2: lowX, y2: box.y });
+    marks.push({ x: lowX, y: (back + box.y) / 2, inches: box.y - back });
   }
   if (art === "level") {
     const big = frames.find((f) => isBig(f.id));
@@ -237,7 +239,7 @@ export function GuideScene({
       : art === "height"
         ? lenText(CENTRE_LINE, "open wall", ": ")
         : null;
-    if (text) marks.push({ x: 124, y: CENTRE_LINE + 2.6, text, label: true });
+    if (text) marks.push({ x: W - 2, y: CENTRE_LINE + 2.6, text, label: true, end: true });
   }
   const big = frames.find((f) => isBig(f.id));
 
@@ -350,7 +352,7 @@ export function GuideScene({
       {marks.map((m) => (
         <span
           key={`${m.x} ${m.y}`}
-          className={m.label ? "gg-lbl" : m.tape ? "gg-pill gg-pill-tape" : "gg-pill"}
+          className={`${m.label ? "gg-lbl" : m.tape ? "gg-pill gg-pill-tape" : "gg-pill"}${m.end ? " gg-end" : ""}`}
           style={pc(m.x, m.y)}
         >
           {m.text ? (

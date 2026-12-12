@@ -76,7 +76,8 @@ export function framesLabel(id: string): string {
 }
 
 const share = (w: number) => Math.round((w / SOFA.width) * 100);
-const isSmall = (w: number) => w / SOFA.width < FIT.min;
+// Judged on the shown percent, so "about 50%" never reads "under half".
+const isSmall = (w: number) => share(w) < FIT.min * 100;
 const TWO_THIRDS = Math.round(SOFA.width * FIT.target);
 
 export const NOTE_OPEN = "On an open wall the group is centred across the wall.";
@@ -169,6 +170,7 @@ export const STEP = {
   twoThirds: both((u) => len(TWO_THIRDS, u)),
   half: both((u) => len(SOFA.width * FIT.min, u)),
   threeQuarters: both((u) => len(SOFA.width * FIT.max, u)),
+  fitRange: range(SOFA.width * FIT.min, SOFA.width * FIT.max),
   moulding: both((u) => len(MOULDING, u)),
   eight: outside("8x10"),
   eighteen: outside("18x24"),

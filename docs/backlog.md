@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-195**
+_Next id:_ **BL-196**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -94,6 +94,10 @@ when to add and when to fold items in.
   the preview card shows its own social image (checklist 7), the Rich Results Test passes its `Article`
   and `BreadcrumbList` (15), and URL Inspection shows it indexed with its own canonical.
   _Refs:_ On-page SEO guide, pre-publish checklist, t14-gallery-wall-guide · _Status:_ gated — the deploy of T14
+- **[BL-195] A pick on G4 or F1 drops the rest of the query** — `writePicks` (G4) and `chartSearch`
+  (F1) write only their own keys, so `?utm_source=…` is gone after one click. Set or delete only the
+  page's own keys on the current query.
+  _Refs:_ `apps/web/src/components/gallery-guide/picks.ts`, `apps/web/src/components/frame-chart/state.ts` · _Status:_ open — t14 review, 2026-12-12
 - **[BL-161] P2 "Print layout" on Safari and iOS** — CI prints in Chromium only. On macOS Safari and an
   iPhone, press Print layout and check one Letter page with the board prints, then print from the browser's
   menu and check the whole page prints with its margins (the `afterprint` and print-media fallback).

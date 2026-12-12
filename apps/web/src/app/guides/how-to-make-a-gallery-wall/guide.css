@@ -125,6 +125,9 @@
   transform: translate(-50%, -50%);
   white-space: nowrap;
 }
+.gg-end {
+  transform: translate(-100%, -50%);
+}
 .gg-pill {
   font-family: var(--font-mono);
   font-weight: 500;

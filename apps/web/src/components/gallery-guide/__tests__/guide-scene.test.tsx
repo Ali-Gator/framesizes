@@ -91,7 +91,7 @@ describe("the step drawings", () => {
       "144 in wall",
       "84 in sofa",
       "56 in, two-thirds",
-      "42 in to 63 in",
+      "42 to 63 in",
     ]);
     expect(root.getAttribute("aria-label")).toBe(
       "Measuring the sofa and the wall with a tape measure",
