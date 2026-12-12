@@ -323,6 +323,11 @@ The HTML the server returns for the home page SHALL hold one JSON-LD script whos
 - **WHEN** `/sitemap.xml` is requested while the home page, F2, F3, F4, F5, F6, F7, P1, P2, G1, G2, G3, the extension page X1 and the five company pages are live
 - **THEN** it holds 45 `url` entries: the home page's canonical URL, `https://framesizes.app/frame-sizes-on-wall`, `https://framesizes.app/how-big-is-8x10`, `https://framesizes.app/measure-picture-frame`, `https://framesizes.app/frame-mat-calculator`, `https://framesizes.app/poster-frame-sizes`, `https://framesizes.app/frame-mockup`, `https://framesizes.app/poster-sizes`, `https://framesizes.app/poster-board-sizes`, `https://framesizes.app/gallery-wall-planner`, `https://framesizes.app/gallery-wall-ideas`, `https://framesizes.app/how-high-to-hang-pictures`, `/about`, `/contact`, `/privacy-policy`, `/terms-of-use` and `/refund-policy` on `https://framesizes.app`, and X1's English URL with its 27 translated URLs, each with its own content date as `lastmod`, and no `priority` or `changefreq` element
 
+#### Scenario: The live tools with F3, F4, F5, F6, F7, P1, P2, G2, G3, G4 and the company pages
+
+- **WHEN** `/sitemap.xml` is requested while the home page, F2, F3, F4, F5, F6, F7, P1, P2, G1, G2, G3, G4, the extension page X1 and the five company pages are live
+- **THEN** it holds 46 `url` entries: the home page's canonical URL, `https://framesizes.app/frame-sizes-on-wall`, `https://framesizes.app/how-big-is-8x10`, `https://framesizes.app/measure-picture-frame`, `https://framesizes.app/frame-mat-calculator`, `https://framesizes.app/poster-frame-sizes`, `https://framesizes.app/frame-mockup`, `https://framesizes.app/poster-sizes`, `https://framesizes.app/poster-board-sizes`, `https://framesizes.app/gallery-wall-planner`, `https://framesizes.app/gallery-wall-ideas`, `https://framesizes.app/how-high-to-hang-pictures`, `https://framesizes.app/guides/how-to-make-a-gallery-wall`, `/about`, `/contact`, `/privacy-policy`, `/terms-of-use` and `/refund-policy` on `https://framesizes.app`, and X1's English URL with its 27 translated URLs, each with its own content date as `lastmod`, and no `priority` or `changefreq` element
+
 ### Requirement: Pages below the home page carry breadcrumbs
 
 A live page other than the home page, and a built page that is not live, SHALL show a breadcrumb trail above its `h1`, as a `nav` named "Breadcrumb". The trail SHALL start with "Home" linking to `/`, then, when the page is not its hub's head and that head is live and not the home page, the hub's name linking to the hub head, and end with the page's short name, marked as the current page and not linked. The page's server HTML SHALL hold one JSON-LD script with a `BreadcrumbList` that lists the same items, with absolute URLs on `https://framesizes.app`. The home page SHALL carry neither.
@@ -390,7 +395,7 @@ A page that has translated versions SHALL carry, in each version's server HTML, 
 
 ### Requirement: Every live page shows when it last changed
 
-Every live page SHALL end with one line that reads "Updated" and the content date from its site map entry, in a `time` element whose `datetime` is that date, written as "Month D, YYYY". It SHALL be the page's only "updated" date and SHALL be visible in every mode of the page. Adding the line SHALL NOT change any content date.
+Every live page SHALL end with one line that reads "Updated" and the content date from its site map entry, in a `time` element whose `datetime` is that date, written as "Month D, YYYY". A guide (`/guides/*`) SHALL carry that "Updated" date in its byline under the `h1` instead, in its own element that starts with "Updated". It SHALL be the page's only "updated" date and SHALL be visible in every mode of the page. Adding the line SHALL NOT change any content date.
 
 #### Scenario: A tool page's date
 
@@ -406,6 +411,11 @@ Every live page SHALL end with one line that reads "Updated" and the content dat
 
 - **WHEN** `/extensions/gallery-wall-layout-generator?pinned=0` is opened and the pin steps show
 - **THEN** the "Updated" line is visible
+
+#### Scenario: A guide's date sits in its byline
+
+- **WHEN** `/guides/how-to-make-a-gallery-wall` is requested
+- **THEN** its one "Updated" `time` element is inside the byline right after the `h1`, in an element whose text starts with "Updated", before Related tools
 
 ### Requirement: A translated version writes its date in its language
 
@@ -489,3 +499,27 @@ The response for `/` SHALL carry a `Link` header holding the link-value `</llms.
 
 - **WHEN** `/` is requested
 - **THEN** the response has a `Link` header that holds the link-value `</llms.txt>; rel="describedby"; type="text/plain"`, and no `X-Robots-Tag` header set by the app
+
+### Requirement: A guide describes itself as an article
+
+A live page under `/guides/` SHALL carry `og:type` "article" with `article:published_time` and `article:modified_time`, and one `Article` JSON-LD whose `headline` is its `h1`, whose `image` is its social image, whose `datePublished` and `dateModified` equal those two times, and whose `author` and `publisher` are the Frame Sizes organization. The two dates SHALL come from its site map entry. Other pages keep `og:type` "website".
+
+#### Scenario: G4's article tags
+
+- **WHEN** `/guides/how-to-make-a-gallery-wall` is requested
+- **THEN** `og:type` is "article", `article:published_time` equals G4's published date and `article:modified_time` its content date from the site map
+
+#### Scenario: G4's Article data
+
+- **WHEN** `/guides/how-to-make-a-gallery-wall` is requested
+- **THEN** it holds one `Article` JSON-LD with `headline` "How to Make a Gallery Wall", an `image` URL that answers 200 with `image/png`, `datePublished` equal to `article:published_time`, `dateModified` equal to `article:modified_time` and to the byline's `time`, and `author` and `publisher` an `Organization` named "Frame Sizes" with the URL `https://framesizes.app`
+
+#### Scenario: A tool page stays a website
+
+- **WHEN** `/how-high-to-hang-pictures` is requested
+- **THEN** `og:type` is "website", no `article:` tag is present, and no `Article` JSON-LD is present
+
+#### Scenario: A guide without a published date
+
+- **WHEN** the site map is checked with a live `/guides/` page that has no published date, or a published date after its content date
+- **THEN** the check reports that page
