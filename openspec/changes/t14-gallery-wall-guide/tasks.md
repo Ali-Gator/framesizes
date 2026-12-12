@@ -57,7 +57,7 @@ Branch `t14-gallery-wall-guide`, cut from `main`. In every group, tests come fir
 
   Verify they pass.
 
-- [ ] 5.2 BL-165: G1's `TWO_THIRDS` and `templateTable`'s `fits` read `FIT.target` (design decision 9). Verify G1's unit and e2e tests pass unchanged, and delete BL-165 from `docs/backlog.md`.
+- [x] 5.2 BL-165: G1's `TWO_THIRDS` and `templateTable`'s `fits` read `FIT.target` (design decision 9). Verify G1's unit and e2e tests pass unchanged, and delete BL-165 from `docs/backlog.md`.
 
 ## 6. Gate
 

@@ -48,10 +48,6 @@ when to add and when to fold items in.
 
 ## Site
 
-- **[BL-165] G1 writes the two-thirds rule twice** — `TWO_THIRDS` in `gallery-wall-planner/page.tsx`
-  and `fits: box.w * 1.5` in `gallery-wall/state.ts` both restate the rule the engine now holds as
-  `FIT.target`. Use the engine's value in both so a rule change lands once.
-  _Refs:_ `packages/sizes/src/gallery-ideas.ts` (`FIT`), t12-gallery-ideas-engine · _Status:_ open
 - **[BL-166] G2's tie rules have no test** — the fit step's "narrower wins" and the TV side
   column's "shorter wins" are never reached by a current size, so flipping either `<` to `<=`
   passes every test. Add a case when a size reaches a tie, or export the step choice to test it.

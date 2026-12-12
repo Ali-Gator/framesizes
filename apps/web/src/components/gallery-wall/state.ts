@@ -1,6 +1,7 @@
 import {
   centreGroup,
   DEMO_ROOM,
+  FIT,
   findFrame,
   GALLERY_GAP,
   groupDistances,
@@ -875,7 +876,7 @@ export function reducer(state: PlannerState, action: Action): PlannerState {
 
 /**
  * The template table: each template's size on the wall at the default gap, from the engine's
- * layout, and the furniture it suits, 1.5 times its width.
+ * layout, and the furniture it suits: its width over the engine's two-thirds target.
  * {@link openspec/specs/gallery-wall-planner/spec.md#requirement-the-template-table-lists-each-templates-size-on-the-wall}
  */
 export function templateTable(): {
@@ -887,6 +888,6 @@ export function templateTable(): {
 }[] {
   return TEMPLATES.flatMap((t) => {
     const box = layoutTemplate(t.stack, GALLERY_GAP, DEMO_ROOM.wall, null)?.box;
-    return box ? [{ id: t.id, name: t.name, w: box.w, h: box.h, fits: box.w * 1.5 }] : [];
+    return box ? [{ id: t.id, name: t.name, w: box.w, h: box.h, fits: box.w / FIT.target }] : [];
   });
 }

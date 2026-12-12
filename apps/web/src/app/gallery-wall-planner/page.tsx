@@ -2,6 +2,7 @@ import {
   ABOVE_FURNITURE,
   ABOVE_SOFA,
   CENTRE_LINE,
+  FIT,
   GALLERY_GAP,
   MOULDING,
   SOFA,
@@ -38,7 +39,7 @@ const GAP_TOP = ABOVE_FURNITURE.max;
 /** The usual gap between frames: from 2 in to the planner's default. */
 const GAP_LOW = 2;
 /** A group about two-thirds as wide as the furniture below it. */
-const TWO_THIRDS = Math.round((SOFA.width * 2) / 3);
+const TWO_THIRDS = Math.round(SOFA.width * FIT.target);
 
 const Mono = ({ children }: { children: ReactNode }) => (
   <span className="font-mono">{children}</span>
