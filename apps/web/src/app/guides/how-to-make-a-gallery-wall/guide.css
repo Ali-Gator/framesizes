@@ -1,0 +1,445 @@
+/* G4 How to make a gallery wall: the room drawing, the close-ups, the mini planner and the steps. */
+
+/* the drawing: an SVG in inches, marks as HTML pills in percent */
+.gg-scene {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--stage);
+}
+.gg-scene svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.gg-wall {
+  fill: var(--stage);
+}
+.gg-ceiling {
+  fill: var(--ink);
+  opacity: 0.06;
+}
+.gg-light {
+  fill: var(--tape);
+  opacity: 0.14;
+}
+.gg-base {
+  fill: var(--paper);
+}
+.gg-floor {
+  fill: var(--oak);
+  opacity: 0.55;
+}
+.gg-furn {
+  fill: var(--furniture);
+}
+.gg-shade {
+  fill: var(--paper);
+}
+.gg-leaf {
+  fill: var(--leaf);
+  opacity: 0.9;
+}
+.gg-pot {
+  fill: var(--oak);
+  opacity: 0.5;
+}
+.gg-cushion {
+  fill: var(--paper);
+  opacity: 0.14;
+}
+.gg-pillow {
+  fill: var(--oak);
+  opacity: 0.75;
+}
+.gg-pillow-2 {
+  fill: var(--leaf);
+}
+.gg-leg {
+  fill: var(--ink);
+  opacity: 0.55;
+}
+.gg-frame {
+  fill: var(--ink);
+}
+.gg-art {
+  fill: var(--paper);
+}
+.gg-paper {
+  fill: var(--paper);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+.gg-bit {
+  fill: var(--tape);
+  opacity: 0.9;
+}
+.gg-box {
+  fill: var(--tape);
+  fill-opacity: 0.12;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+}
+.gg-tape {
+  fill: var(--tape);
+  stroke: var(--ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.gg-level {
+  fill: var(--line);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.gg-bubble {
+  fill: var(--tape);
+  stroke: var(--ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.gg-dim,
+.gg-centre {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.gg-dash,
+.gg-centre {
+  stroke-dasharray: 6 4;
+}
+.gg-centre {
+  opacity: 0.55;
+}
+.gg-pill,
+.gg-dot,
+.gg-lbl {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+.gg-pill {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+.gg-pill-tape {
+  background: var(--tape);
+  color: var(--on-tape);
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+.gg-lbl {
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.gg-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--paper);
+}
+
+/* the mini planner: one DOM, laid out by the card's width */
+.gg-mini .fs-widget-body {
+  container-type: inline-size;
+  gap: 20px;
+}
+.gg-label {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.gg-tpls {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.gg-tpls legend {
+  padding: 0 0 8px;
+}
+.gg-tpl {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  cursor: pointer;
+}
+.gg-tpl:hover {
+  background: var(--stage);
+}
+.gg-tpl:has(input:checked) {
+  background: var(--tape-soft);
+  border: 2px solid var(--ink);
+  padding: 7.5px;
+}
+.gg-tpl:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.gg-tpl input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.gg-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-sm);
+  background: var(--stage);
+}
+.gg-thumb i {
+  position: absolute;
+  background: var(--tape);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.gg-tpl-n {
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 600;
+}
+.gg-row {
+  display: flex;
+  flex-direction: column;
+  gap: 16px 28px;
+}
+.gg-step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.gg-app {
+  display: flex;
+  flex-direction: column;
+  gap: 20px 28px;
+}
+.gg-main,
+.gg-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gg-read {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--wall);
+  border: 1px solid var(--line);
+}
+.gg-read-t {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+.gg-fit {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  padding-bottom: 2px;
+  border-bottom: 3px solid var(--tape);
+  align-self: flex-start;
+}
+/* Under half the sofa: a plain note, not an error. */
+.gg-fit.gg-small {
+  border-bottom-style: dashed;
+  border-bottom-color: var(--line-strong);
+}
+.gg-read-l {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 4px 16px;
+  margin: 0;
+}
+.gg-read-l div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gg-read-l dt {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--ink-muted);
+}
+.gg-read-l dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+}
+.gg-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.gg-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.gg-go .fs-btn svg {
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@container (min-width: 640px) {
+  .gg-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .gg-app {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .gg-main {
+    flex: 1 1 0;
+  }
+  .gg-side {
+    flex: 0 0 300px;
+  }
+}
+@container (min-width: 720px) {
+  .gg-tpls {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* the page: byline, numbered steps with their figures */
+.gg-by {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.gg-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px 40px;
+  align-items: start;
+  scroll-margin-top: 24px;
+}
+.gg-text {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.gg-h2 {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+.gg-n {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--tape);
+  color: var(--on-tape);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 800;
+  transform: translateY(-3px);
+}
+.gg-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+}
+.gg-facts div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.gg-facts dt {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--ink-muted);
+}
+.gg-facts dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+}
+.gg-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.gg-fig figcaption,
+.gg-src {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.gg-src {
+  margin: 0;
+}
+@media (min-width: 64rem) {
+  .gg-section {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .gg-section.gg-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

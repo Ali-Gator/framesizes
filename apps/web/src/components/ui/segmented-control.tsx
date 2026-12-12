@@ -1,10 +1,11 @@
 "use client";
 
-import { type KeyboardEvent, useRef } from "react";
+import { type KeyboardEvent, type ReactNode, useRef } from "react";
 
 export interface SegmentOption<T extends string> {
   value: T;
-  label: string;
+  /** Text, or both units' text (`<U>`) for a length. */
+  label: ReactNode;
   /** Not offered now: greyed out, skipped by the arrow keys. */
   disabled?: boolean;
   /** An element that says why, for a disabled option. */

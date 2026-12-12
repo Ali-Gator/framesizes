@@ -271,7 +271,15 @@ const PAGE_LIST = [
     hub: "gallery",
     name: "How to make a gallery wall",
     card: { question: "How do I make and hang a gallery wall?", ratio: [2, 3] },
-    live: false,
+    live: true,
+    seo: {
+      title: "How to Make a Gallery Wall, Step by Step | Frame Sizes",
+      h1: "How to Make a Gallery Wall",
+      description:
+        "How to make and hang a gallery wall, step by step: choose the frames, plan the layout, set the spacing and hang it straight. Try it in the planner.",
+      published: "2026-12-12",
+      lastModified: "2026-12-12",
+    },
   },
   {
     // The page the extension opens after install, in every store (Chrome, Edge, Opera). Live together with the store id
