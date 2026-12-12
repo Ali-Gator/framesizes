@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-194**
+_Next id:_ **BL-195**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -62,7 +62,7 @@ when to add and when to fold items in.
 - **[BL-51] Richer sample room on F2 and G1** — swap the flat sample room for the drawn v2 room
   (lamp light, baseboard, wood floor, cushioned sofa, plant) at the same 144 × 96 in geometry, so
   F2, G1 and the extension share one room. Adds plant and lamp-light colours to the design system.
-  _Refs:_ T23 canvas https://claude.ai/artifact/WUq26q5aNBxfiKUTYcaCwv (boards "Sample room v2"), `apps/web/src/components/frames-on-wall/`, `apps/web/src/components/gallery-ideas/room-scene.tsx`, `apps/web/src/components/hanging-height/hang-scene.tsx` · _Status:_ open — canvas approved 2026-11-17
+  _Refs:_ T23 canvas https://claude.ai/artifact/WUq26q5aNBxfiKUTYcaCwv (boards "Sample room v2"), `apps/web/src/components/frames-on-wall/`, `apps/web/src/components/gallery-ideas/room-scene.tsx`, `apps/web/src/components/hanging-height/hang-scene.tsx`, `apps/web/src/components/gallery-guide/guide-scene.tsx` · _Status:_ open — canvas approved 2026-11-17
 
 - **[BL-2] Dark theme** — the site ships light only; `tokens.css` has a dark theme, but no page
   was designed or reviewed in it. Add `[data-theme="dark"]` / `prefers-color-scheme` tokens once
@@ -90,6 +90,10 @@ when to add and when to fold items in.
   card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
   _Refs:_ On-page SEO guide, pre-publish checklist, t13-hanging-height · _Status:_ gated — Google has not crawled it yet: URL Inspection read "URL is unknown to Google" on 2026-12-07, while the social image and the Rich Results Test (BreadcrumbList) passed that day, and Request indexing was clicked that day (priority crawl queue); recheck URL Inspection only (backlog-11 triage)
+- **[BL-194] Post-launch checks for G4** — once `/guides/how-to-make-a-gallery-wall` is deployed:
+  the preview card shows its own social image (checklist 7), the Rich Results Test passes its `Article`
+  and `BreadcrumbList` (15), and URL Inspection shows it indexed with its own canonical.
+  _Refs:_ On-page SEO guide, pre-publish checklist, t14-gallery-wall-guide · _Status:_ gated — the deploy of T14
 - **[BL-161] P2 "Print layout" on Safari and iOS** — CI prints in Chromium only. On macOS Safari and an
   iPhone, press Print layout and check one Letter page with the board prints, then print from the browser's
   menu and check the whole page prints with its margins (the `afterprint` and print-media fallback).

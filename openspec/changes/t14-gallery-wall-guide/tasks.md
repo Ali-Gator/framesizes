@@ -61,8 +61,8 @@ Branch `t14-gallery-wall-guide`, cut from `main`. In every group, tests come fir
 
 ## 6. Gate
 
-- [ ] 6.1 Run `pnpm fix`, `pnpm test`, `pnpm build` and `openspec validate --all --no-interactive`. Verify each is green.
-- [ ] 6.2 Run the SEO guide's pre-publish checklist for G4 on the checks that can run before go-live (on the built HTML). Log the ones that need the live URL (preview card, Rich Results Test for `Article`, URL Inspection) as backlog items gated on the deploy, as BL-152 and BL-159 did for P1 and P2. Add a G4 note to the guide's "Ideas and guide" outline (the mini planner inside step 3, canvas Q1 A).
+- [x] 6.1 Run `pnpm fix`, `pnpm test`, `pnpm build` and `openspec validate --all --no-interactive`. Verify each is green.
+- [x] 6.2 Run the SEO guide's pre-publish checklist for G4 on the checks that can run before go-live (on the built HTML). Log the ones that need the live URL (preview card, Rich Results Test for `Article`, URL Inspection) as backlog items gated on the deploy, as BL-152 and BL-159 did for P1 and P2. Add a G4 note to the guide's "Ideas and guide" outline (the mini planner inside step 3, canvas Q1 A).
 
 ## Workflow follow-up
 
