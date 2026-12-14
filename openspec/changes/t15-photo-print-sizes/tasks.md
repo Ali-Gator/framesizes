@@ -4,14 +4,14 @@ Branch `t15-photo-print-sizes`, cut from `main` after the engine PR (#71) merged
 
 ## 1. Set-up
 
-- [ ] 1.1 Get the owner's approval for these, and record the date here. Approved 2026-12-14: the six listed test files, the two copy changes and the three off-canvas items, all as written. Before any edit, verify `pnpm test` is green on the branch.
+- [x] 1.1 Get the owner's approval for these, and record the date here. Approved 2026-12-14: the six listed test files, the two copy changes and the three off-canvas items, all as written. Before any edit, verify `pnpm test` is green on the branch.
   - Editing the existing tests named in the proposal's Impact (only those may change): `e2e/frame-chart-content.spec.ts`, `e2e/actual-size-content.spec.ts`, `e2e/measure-frame-content.spec.ts`, `e2e/seo-home.spec.ts`, `apps/web/src/lib/__tests__/site-map.test.ts`, `apps/web/src/lib/__tests__/seo.test.ts`. Any other test that fails when PH1 goes live goes to the owner before it is edited.
   - The two copy changes from the canvas ("4x6 is the standard print size at most labs" in the "Wallet to 5x7" paragraph and in the "normal picture sizes" answer).
   - The off-canvas items: no widget heading, Related tools grouped by hub (F1, F3, F7 now), the social image and its alt.
 
 ## 2. Engine clean-up (BL-196)
 
-- [ ] 2.1 In `packages/sizes/src/photo-prints.ts`, drop the local `positive` guard and move its requirement citation to `photoCrop`'s comment (design decision 9). Verify `packages/sizes` tests pass unedited, the "not a positive size" ones included.
+- [x] 2.1 In `packages/sizes/src/photo-prints.ts`, drop the local `positive` guard and move its requirement citation to `photoCrop`'s comment (design decision 9). Verify `packages/sizes` tests pass unedited, the "not a positive size" ones included.
 
 ## 3. Widget logic (`components/photo-prints/`)
 
