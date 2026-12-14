@@ -21,7 +21,7 @@ const readLines = (doc: ParentNode, unit: "in" | "cm" = "in") =>
 const tiles = (doc: ParentNode) =>
   [...doc.querySelectorAll(".ph-tile")].map((t) => [
     t.querySelector(".ph-cap b")?.textContent,
-    t.querySelector(".ph-cap span")?.textContent,
+    t.querySelector(".ph-cap > span:last-child")?.textContent,
   ]);
 const pressedTiles = (doc: ParentNode) =>
   [...doc.querySelectorAll('.ph-tile[aria-pressed="true"] .ph-cap b')].map((b) => b.textContent);
@@ -60,9 +60,11 @@ describe("the widget in the server HTML", () => {
       ["8×10", "6% cut"],
     ]);
     expect(pressedTiles(server)).toEqual(["4×6"]);
-    expect(server.querySelectorAll(".ph-tile .fs-sr")[1]?.textContent).toBe(
-      "4 by 6: cuts 11% of this photo. Show it large.",
-    );
+    // A tile is named by its caption alone: no label, nothing hidden (the e2e reads the name).
+    const tile = server.querySelectorAll(".ph-tile")[1];
+    expect(tile?.textContent).toBe("4×6 11% cut");
+    expect(tile?.hasAttribute("aria-label")).toBe(false);
+    expect(tile?.querySelector("[aria-hidden]")).toBeNull();
     expect(server.querySelector(".ph-chips h3")?.textContent).toBe("Every size");
     expect(chips(server)).toHaveLength(15);
     expect(pressedChips(server)).toEqual(["4×6"]);
@@ -127,10 +129,10 @@ const key = (k: string, shiftKey = false) =>
     );
   });
 const kept = () => q(".ph-kept")?.textContent ?? "";
-/** A tile by the start of its accessible name, its hidden sentence. */
+/** A tile by the size its name starts with. */
 const tileNamed = (name: string) =>
-  [...host.querySelectorAll(".ph-tile")].find((t) =>
-    t.querySelector(".fs-sr")?.textContent?.startsWith(`${name}:`),
+  [...host.querySelectorAll(".ph-tile")].find(
+    (t) => t.querySelector(".ph-cap b")?.textContent === name,
   );
 
 /** Image decoding in jsdom: a picked file decodes to the size set for its URL, or fails. */
@@ -193,7 +195,7 @@ describe("live regions", () => {
 describe("picking a size", () => {
   /** {@link openspec/specs/photo-print-sizes/spec.md#scenario-pressing-a-tile} */
   it("shows the pressed tile's size large", () => {
-    click(tileNamed("8 by 10"));
+    click(tileNamed("8×10"));
     expect(pressedTiles(host)).toEqual(["8×10"]);
     expect(pressedChips(host)).toEqual(["8×10"]);
     expect(readLines(host).slice(0, 2)).toEqual(["8x10 print, landscape", "10 × 8 in"]);
@@ -254,26 +256,27 @@ describe("moving the kept part", () => {
 
   /** {@link openspec/specs/photo-print-sizes/spec.md#scenario-moving-one-size-leaves-the-others} */
   it("moves only the size shown large", () => {
-    click(tileNamed("8 by 10"));
+    click(tileNamed("8×10"));
     key("Home");
-    click(tileNamed("4 by 6"));
+    click(tileNamed("4×6"));
     expect(kept().endsWith("168 px off the top, 168 px off the bottom.")).toBe(true);
-    click(tileNamed("8 by 10"));
+    click(tileNamed("8×10"));
     expect(kept()).toBe(
       "It prints 3780 × 3024 px of the photo’s 4032 × 3024 px: 0 px off the left, 252 px off the right.",
     );
   });
 
-  /** {@link openspec/specs/photo-print-sizes/spec.md#scenario-a-size-that-cuts-nothing} */
+  /**
+   * {@link openspec/specs/photo-print-sizes/spec.md#scenario-a-size-that-cuts-nothing}
+   * {@link openspec/specs/photo-print-sizes/spec.md#scenario-a-camera-photo}
+   */
   it("cannot move a camera photo's 4x6", async () => {
     const images = stubImages();
     images.next(6000, 4000);
     await choose(jpeg("DSC_0815.jpg"));
     expect(q<HTMLButtonElement>(".ph-big .ph-keep")?.disabled).toBe(true);
     expect(tiles(host)[1]).toEqual(["4×6", "Nothing cut"]);
-    expect(tileNamed("4 by 6")?.textContent).toContain(
-      "4 by 6: cuts nothing from this photo. Show it large.",
-    );
+    expect(tileNamed("4×6")?.textContent).toBe("4×6 Nothing cut");
     expect(q(".ph-hint")?.textContent).toBe("Nothing to move: the photo already has this shape.");
   });
 });

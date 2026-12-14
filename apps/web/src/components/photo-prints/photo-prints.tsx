@@ -197,7 +197,7 @@ export function PhotoPrints() {
           {TILES.map((id) => {
             const t = tileText(photo, id);
             return (
-              // The name is the sentence; the caption says the same in short, so it is hidden from it.
+              // Named by its caption: "4×6 11% cut".
               <button
                 key={id}
                 type="button"
@@ -206,11 +206,10 @@ export function PhotoPrints() {
                 onClick={() => dispatch({ type: "pick", id })}
               >
                 <CropView photo={photo} crop={cropView(photo, id, focusOf(state, id))} />
-                <span className="ph-cap" aria-hidden="true">
-                  <b>{t.name}</b>
+                <span className="ph-cap">
+                  <b>{t.name}</b>{" "}
                   <span className={t.cut === "Nothing cut" ? "ph-none" : undefined}>{t.cut}</span>
                 </span>
-                <span className="fs-sr">{t.label}</span>
               </button>
             );
           })}

@@ -75,7 +75,7 @@ async function serverHtml(page: Page) {
         ],
         tiles: [...(widget?.querySelectorAll(".ph-tile") ?? [])].map((t) => [
           text(t.querySelector(".ph-cap b")),
-          text(t.querySelector(".ph-cap span")),
+          text(t.querySelector(".ph-cap > span:last-child")),
           t.getAttribute("aria-pressed"),
         ]),
         chips: [...(widget?.querySelectorAll(".ph-chiprow button") ?? [])].map((b) => [

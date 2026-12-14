@@ -106,16 +106,12 @@ export function cropView(photo: Art, id: string, focus = 0.5): CropView {
 }
 
 /**
- * A tile's cut and accessible name.
+ * A tile's caption, which is also its name.
  * {@link openspec/specs/photo-print-sizes/spec.md#requirement-each-tile-shows-its-sizes-cut-and-opens-it-large}
  */
 export function tileText(photo: Art, id: string) {
   const { print, pct } = cropView(photo, id);
-  return {
-    name: chipLabel(print),
-    cut: pct === 0 ? "Nothing cut" : `${pct}% cut`,
-    label: `${spoken(print)}: ${pct === 0 ? "cuts nothing from this photo" : `cuts ${pct}% of this photo`}. Show it large.`,
-  };
+  return { name: chipLabel(print), cut: pct === 0 ? "Nothing cut" : `${pct}% cut` };
 }
 
 /**
