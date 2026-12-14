@@ -392,7 +392,7 @@ test.describe("at 1280", () => {
 test.describe("at 390", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  /** {@link openspec/specs/photo-print-sizes/spec.md#scenario-phone} */
+  /** {@link openspec/specs/photo-print-sizes/spec.md#scenario-the-chart-on-a-phone} */
   test("the chart's Size column stays put while it scrolls", async ({ page }) => {
     await page.goto(PATH);
     const wrap = page.locator(".ph-chart .fs-table-wrap");

@@ -87,6 +87,11 @@ The HTML the server returns for `/` SHALL hold the page's sections in this order
 - **WHEN** `/` is requested while F1 to F7, P1, G1 and the company pages are live
 - **THEN** the six `h2` headings are followed by "Related tools", whose `h3` headings are "Frames", "Posters" and "Gallery wall", in that order
 
+#### Scenario: The outline with P1, PH1 and G1 live
+
+- **WHEN** `/` is requested while F1 to F7, P1, P2, PH1, G1 to G4, X1 and the company pages are live
+- **THEN** the six `h2` headings are followed by "Related tools", whose `h3` headings are "Frames", "Posters", "Photo prints" and "Gallery wall", in that order
+
 ### Requirement: The first paragraph answers with the six common sizes
 
 The paragraph under the `h1` SHALL name the six most common sizes from the size engine, in inches, in the search form. On a phone the `h1`, this paragraph and the top of the widget SHALL be visible without scrolling.
@@ -426,6 +431,11 @@ The related tools section SHALL list the live pages of the page's own hub and th
 
 - **WHEN** `/` is requested while only the home page, F2 to F7, P1, P2, G1, G2, X1 and the company pages are live
 - **THEN** "Related tools" holds nine cards: the Frames group linking to `/frame-sizes-on-wall`, `/how-big-is-8x10`, `/measure-picture-frame`, `/frame-mat-calculator`, `/poster-frame-sizes` and `/frame-mockup`, the Posters group linking to `/poster-sizes` and `/poster-board-sizes`, and the Gallery wall group linking to `/gallery-wall-planner`, in that order, and no `href` starts with `#`
+
+#### Scenario: F2 to F7, P1, P2, PH1 and G1 are live besides the home page
+
+- **WHEN** `/` is requested while only the home page, F2 to F7, P1, P2, PH1, G1 to G4, X1 and the company pages are live
+- **THEN** the "Stay with a standard size" column ends with "Order the print in one of the standard photo print sizes." linking "standard photo print sizes" to `/photo-print-sizes`, and "Related tools" holds ten cards: the Frames group linking to `/frame-sizes-on-wall`, `/how-big-is-8x10`, `/measure-picture-frame`, `/frame-mat-calculator`, `/poster-frame-sizes` and `/frame-mockup`, the Posters group linking to `/poster-sizes` and `/poster-board-sizes`, the Photo prints group linking to `/photo-print-sizes`, and the Gallery wall group linking to `/gallery-wall-planner`, in that order, and no `href` starts with `#`
 
 ### Requirement: The description's sizes are the catalog's
 
