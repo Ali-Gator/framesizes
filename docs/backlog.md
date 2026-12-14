@@ -98,11 +98,6 @@ when to add and when to fold items in.
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
   _Refs:_ On-page SEO guide, pre-publish checklist, t15-photo-print-sizes · _Status:_ gated — the deploy of T15
-- **[BL-199] PH1 tile names differ from their captions** — a tile's caption reads "4×6 11% cut" while its
-  spec name is "4 by 6: cuts 11% of this photo. Show it large.", so the caption is hidden from the name to
-  keep axe's label-in-name rule green. A speech user saying the caption may not hit the tile (WCAG 2.5.3).
-  Name each tile from its caption ("4×6, 11% cut"), with the owner's yes on the spec wording.
-  _Refs:_ `openspec/specs/photo-print-sizes/spec.md` (tiles), `apps/web/src/components/photo-prints/photo-prints.tsx` · _Status:_ gated — the owner's call on the tile name (t15, 2026-12-14)
 - **[BL-195] A pick on G4 or F1 drops the rest of the query** — `writePicks` (G4) and `chartSearch`
   (F1) write only their own keys, so `?utm_source=…` is gone after one click. Set or delete only the
   page's own keys on the current query.

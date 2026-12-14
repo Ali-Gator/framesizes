@@ -7,7 +7,9 @@ const fixture = (name: string) => join(import.meta.dirname, "fixtures", name);
 
 const widget = (page: Page) => page.getByRole("region", { name: "Photo crop preview" });
 const tile = (page: Page, name: string) =>
-  widget(page).getByRole("button", { name: new RegExp(`^${name}:`) });
+  widget(page)
+    .locator(".ph-tiles")
+    .getByRole("button", { name: new RegExp(`^${name} `) });
 const outline = (page: Page) => widget(page).locator(".ph-big .ph-keep");
 const upload = (page: Page, name: string) =>
   widget(page).locator('input[type="file"]').setInputFiles(fixture(name));
@@ -28,6 +30,7 @@ test.describe("at 1280", () => {
     await page.goto(PATH);
     await expect(widget(page).getByText("Drop a photo here")).toBeVisible();
     await expect(widget(page).locator(".ph-priv")).toBeHidden();
+    await expect(tile(page, "4×6")).toHaveAccessibleName("4×6 11% cut");
     const tops = await Promise.all(
       (await widget(page).locator(".ph-tile").all()).map(async (t) => (await box(t)).y),
     );
@@ -52,7 +55,7 @@ test.describe("at 1280", () => {
     await drop.dispatchEvent("dragenter", { dataTransfer: data });
     await expect(drop).toContainText("Drop to use this file");
     await drop.dispatchEvent("drop", { dataTransfer: data });
-    await expect(tile(page, "4 by 6")).toContainText("Nothing cut");
+    await expect(tile(page, "4×6")).toHaveAccessibleName("4×6 Nothing cut");
     await expect(widget(page).locator(".ph-line")).toContainText("Your photo · DSC_0815.png");
     await expect(outline(page)).toBeDisabled();
   });
@@ -84,7 +87,7 @@ test.describe("at 1280", () => {
     });
     await upload(page, "photo-3024x4032.png");
     await expect(widget(page).locator(".ph-line")).toContainText("3024 × 4032 px");
-    await tile(page, "8 by 10").click();
+    await tile(page, "8×10").click();
     await outline(page).press("Home");
     for (const request of sent) {
       const body = request.postDataBuffer();

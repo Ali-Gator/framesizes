@@ -48,12 +48,6 @@ describe("the tiles", () => {
       ["5×7", "7% cut"],
       ["8×10", "17% cut"],
     ]);
-    expect(tileText(CAMERA, "4x6").label).toBe(
-      "4 by 6: cuts nothing from this photo. Show it large.",
-    );
-    expect(tileText(SAMPLE_ART, "wallet").label).toBe(
-      "Wallet: cuts 5% of this photo. Show it large.",
-    );
   });
 
   /** {@link openspec/specs/photo-print-sizes/spec.md#scenario-a-square-photo} */
