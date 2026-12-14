@@ -50,7 +50,7 @@ export interface CropView {
   /** The print turned to the photo. */
   turned: Size;
   pct: number;
-  /** Nothing to cut, so nothing to move. */
+  /** Nothing cut, so nothing to move. A cut under half a percent still moves. */
   still: boolean;
   axis: "x" | "y" | undefined;
   /** The kept part in whole pixels and what is cut off each side; the three add up to the side. */
@@ -81,20 +81,21 @@ export function cropView(photo: Art, id: string, focus = 0.5): CropView {
   let keptH = H;
   let before = 0;
   let after = 0;
+  // Kept side and offset may both end in .5 and round up together: clamp so no side goes below 0.
   if (axis === "x") {
     keptW = Math.round(kept.w);
-    before = Math.round(kept.x);
+    before = Math.min(Math.round(kept.x), W - keptW);
     after = W - keptW - before;
   } else if (axis === "y") {
     keptH = Math.round(kept.h);
-    before = Math.round(kept.y);
+    before = Math.min(Math.round(kept.y), H - keptH);
     after = H - keptH - before;
   }
   return {
     print,
     turned: crop.print,
     pct,
-    still: pct === 0,
+    still: !axis,
     axis,
     keptW,
     keptH,
@@ -163,14 +164,12 @@ export function readout(photo: Art, id: string, focus = 0.5) {
     title: `${name}${print.id === "wallet" ? "" : " print"}, ${orient}`,
     dims: { in: writeSize(turned, "in"), cm: writeSize(turned, "cm") },
     pixels: px ? `${px.w} × ${px.h} px at 300 DPI` : "",
-    cut:
-      v.still || !sides
-        ? `${name} cuts nothing from this photo.`
-        : `${name} cuts ${pct}% of this photo, from the ${sides[0]} and ${sides[1]}.`,
-    kept:
-      v.still || !sides
-        ? `It prints the whole photo, ${W} × ${H} px.`
-        : `It prints ${v.keptW} × ${v.keptH} px of the photo’s ${W} × ${H} px: ${v.before} px off the ${sides[0]}, ${v.after} px off the ${sides[1]}.`,
+    cut: !sides
+      ? `${name} cuts nothing from this photo.`
+      : `${name} cuts ${pct === 0 ? "under 1%" : `${pct}%`} of this photo, from the ${sides[0]} and ${sides[1]}.`,
+    kept: !sides
+      ? `It prints the whole photo, ${W} × ${H} px.`
+      : `It prints ${v.keptW} × ${v.keptH} px of the photo’s ${W} × ${H} px: ${v.before} px off the ${sides[0]}, ${v.after} px off the ${sides[1]}.`,
     hint: v.still
       ? "Nothing to move: the photo already has this shape."
       : `Drag the outline, or use the arrow keys, to choose what stays. Only ${print.id === "wallet" ? "the wallet" : print.id} moves.`,
@@ -195,7 +194,9 @@ const SHAPE_NOTES: Record<string, string> = {
 /** A photo's shape in the lowest whole numbers, or `1.33:1` when those run past 50. */
 export function photoShape({ width, height }: Art): string {
   const d = gcd(width, height);
-  return width / d > 50 ? `${(width / height).toFixed(2)}:1` : `${width / d}:${height / d}`;
+  return Math.max(width, height) / d > 50
+    ? `${(width / height).toFixed(2)}:1`
+    : `${width / d}:${height / d}`;
 }
 
 /**

@@ -97,7 +97,7 @@ export function PhotoPrints() {
   }
   function onDown(event: PointerEvent<HTMLButtonElement>) {
     const box = event.currentTarget.parentElement?.getBoundingClientRect();
-    if (view.still || !box || !view.axis) return;
+    if (event.button !== 0 || view.still || !box || !view.axis) return;
     const slack =
       view.axis === "x"
         ? (1 - view.keptW / photo.width) * box.width
@@ -297,7 +297,8 @@ export function PhotoPrints() {
               </div>
             ) : null}
           </div>
-          <div className="ph-read" aria-live="polite">
+          {/* Busy while dragging: one announcement when the drag ends, not one per pointer move. */}
+          <div className="ph-read" aria-live="polite" aria-busy={dragging}>
             <p className="ph-k">{big.title}</p>
             <p className="ph-v">
               <U in={big.dims.in} cm={big.dims.cm} />

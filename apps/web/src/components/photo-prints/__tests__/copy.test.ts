@@ -220,6 +220,27 @@ describe("the readout", () => {
     expect(readout(SAMPLE_ART, "4x6", 0.55 - 0.05).moved).toBe(false);
   });
 
+  /** {@link openspec/specs/photo-print-sizes/spec.md#scenario-a-size-that-does-not-divide-evenly} */
+  it("never writes a negative side when the kept side and the offset both end in .5", () => {
+    const odd = { width: 4000, height: 2001 };
+    expect(readout(odd, "4x6", 1).kept).toBe(
+      "It prints 3002 × 2001 px of the photo’s 4000 × 2001 px: 998 px off the left, 0 px off the right.",
+    );
+    expect(readout(odd, "4x6").kept.endsWith("499 px off the left, 499 px off the right.")).toBe(
+      true,
+    );
+  });
+
+  /** {@link openspec/specs/photo-print-sizes/spec.md#scenario-a-size-that-cuts-nothing} */
+  it("still moves and counts a cut under half a percent", () => {
+    const r = readout({ width: 6016, height: 4016 }, "4x6");
+    expect([r.cut, r.kept]).toEqual([
+      "4x6 cuts under 1% of this photo, from the top and bottom.",
+      "It prints 6016 × 4011 px of the photo’s 6016 × 4016 px: 3 px off the top, 2 px off the bottom.",
+    ]);
+    expect(r.view.still).toBe(false);
+  });
+
   /** {@link openspec/specs/photo-print-sizes/spec.md#scenario-the-outline-is-named} */
   it("names the outline and the hint", () => {
     const r = readout(SAMPLE_ART, "4x6");
@@ -269,6 +290,7 @@ describe("the photo line and the notes", () => {
 
   it("writes an odd shape as a ratio to one", () => {
     expect(photoShape({ width: 3025, height: 3024 })).toBe("1.00:1");
+    expect(photoShape({ width: 40, height: 2999 })).toBe("0.01:1");
     expect(photoShape({ width: 6000, height: 4000 })).toBe("3:2");
     expect(
       photoLine({ url: "blob:1", width: 1000, height: 731, name: "a.png", sample: false }).sub,
