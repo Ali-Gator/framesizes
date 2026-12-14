@@ -62,7 +62,7 @@ describe("the widget in the server HTML", () => {
     expect(pressedTiles(server)).toEqual(["4×6"]);
     // A tile is named by its caption alone: no label, nothing hidden (the e2e reads the name).
     const tile = server.querySelectorAll(".ph-tile")[1];
-    expect(tile?.textContent).toBe("4×611% cut");
+    expect(tile?.textContent).toBe("4×6 11% cut");
     expect(tile?.hasAttribute("aria-label")).toBe(false);
     expect(tile?.querySelector("[aria-hidden]")).toBeNull();
     expect(server.querySelector(".ph-chips h3")?.textContent).toBe("Every size");
@@ -276,7 +276,7 @@ describe("moving the kept part", () => {
     await choose(jpeg("DSC_0815.jpg"));
     expect(q<HTMLButtonElement>(".ph-big .ph-keep")?.disabled).toBe(true);
     expect(tiles(host)[1]).toEqual(["4×6", "Nothing cut"]);
-    expect(tileNamed("4×6")?.textContent).toBe("4×6Nothing cut");
+    expect(tileNamed("4×6")?.textContent).toBe("4×6 Nothing cut");
     expect(q(".ph-hint")?.textContent).toBe("Nothing to move: the photo already has this shape.");
   });
 });

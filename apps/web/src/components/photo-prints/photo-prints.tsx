@@ -207,7 +207,7 @@ export function PhotoPrints() {
               >
                 <CropView photo={photo} crop={cropView(photo, id, focusOf(state, id))} />
                 <span className="ph-cap">
-                  <b>{t.name}</b>
+                  <b>{t.name}</b>{" "}
                   <span className={t.cut === "Nothing cut" ? "ph-none" : undefined}>{t.cut}</span>
                 </span>
               </button>
