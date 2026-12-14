@@ -59,8 +59,8 @@ Branch `t15-photo-print-sizes`, cut from `main` after the engine PR (#71) merged
 
   Build `page.tsx` and `photo-print-sizes.css` (design decision 6). Verify the tests pass, and that `e2e/updated-line.spec.ts` and the shell's 320 px and accessibility checks pass on `/photo-print-sizes`.
 
-- [ ] 5.4 Build `opengraph-image.tsx` (read `01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.md`) with `ogFonts` (design decision 7). Verify `pnpm build` prerenders it at 1200 × 630, under 300 KB.
-- [ ] 5.5 Run `humanizer:humanizer` over all new visitor-facing text: the answer paragraph, section copy, card and shape notes, how-to steps, FAQ answers, the widget's notes, hints, photo lines, readout sentences, labels, alts and `aria-label`s. Keep every size, fact and SEO-guide keyword; leave the title, `h1`, description, the keyword headings and the keyword questions verbatim. A rewording that changes what the canvas says goes to the owner, and the spec scenarios and tests it touches are updated with it. Verify the unit, DOM and content tests still pass.
+- [x] 5.4 Build `opengraph-image.tsx` (read `01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.md`) with `ogFonts` (design decision 7). Verify `pnpm build` prerenders it at 1200 × 630, under 300 KB.
+- [x] 5.5 Run `humanizer:humanizer` over all new visitor-facing text: the answer paragraph, section copy, card and shape notes, how-to steps, FAQ answers, the widget's notes, hints, photo lines, readout sentences, labels, alts and `aria-label`s. Keep every size, fact and SEO-guide keyword; leave the title, `h1`, description, the keyword headings and the keyword questions verbatim. A rewording that changes what the canvas says goes to the owner, and the spec scenarios and tests it touches are updated with it. Verify the unit, DOM and content tests still pass.
 
 ## 6. Live-page counts elsewhere (approved test edits only)
 
@@ -74,8 +74,8 @@ Branch `t15-photo-print-sizes`, cut from `main` after the engine PR (#71) merged
 
 ## 7. Gate
 
-- [ ] 7.1 Run `pnpm fix`, `pnpm test`, `pnpm build` and `openspec validate --all --no-interactive`. Verify each is green.
-- [ ] 7.2 Run the SEO guide's pre-publish checklist for PH1 on the checks that can run before go-live (1–14 on the built HTML). Log the ones that need the live URL (preview card, Rich Results Test, URL Inspection) as one backlog item gated on deploy, as BL-178 and BL-194 did for G3 and G4.
+- [x] 7.1 Run `pnpm fix`, `pnpm test`, `pnpm build` and `openspec validate --all --no-interactive`. Verify each is green.
+- [x] 7.2 Run the SEO guide's pre-publish checklist for PH1 on the checks that can run before go-live (1–14 on the built HTML). Log the ones that need the live URL (preview card, Rich Results Test, URL Inspection) as one backlog item gated on deploy, as BL-178 and BL-194 did for G3 and G4.
 
 ## Workflow follow-up
 

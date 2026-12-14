@@ -33,7 +33,14 @@ export function CropView({
     <span className="ph-stage">
       <span className="ph-photo" style={photoBox(photo)}>
         {/* eslint-disable-next-line @next/next/no-img-element -- a blob: upload or the sample, drawn as is */}
-        <img className="ph-img" src={photo.url} alt={alt} draggable={false} />
+        <img
+          className="ph-img"
+          src={photo.url}
+          alt={alt}
+          width={photo.width}
+          height={photo.height}
+          draggable={false}
+        />
         {keep ?? <span className="ph-keep" style={crop.box} />}
         {children}
       </span>

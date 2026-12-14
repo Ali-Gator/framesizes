@@ -88,7 +88,7 @@ const FRAME_CHART = <PageLink id="F1">Frame size chart</PageLink>;
 const SHAPES: readonly [string, ReactNode][] = [
   [
     "2:3 prints: 4x6, 12x18, 16x24, 20x30",
-    `The same shape as a camera photo, so they cut ${cut(CAMERA, "4x6")} of it. From a phone photo they cut ${cut(PHONE, "4x6")}, a strip off two sides.`,
+    `They have the same shape as a camera photo, so they cut ${cut(CAMERA, "4x6")} of it. From a phone photo they cut ${cut(PHONE, "4x6")}, a strip off two sides.`,
   ],
   [
     "5:7 print sizes: wallet and 5x7",
@@ -96,7 +96,7 @@ const SHAPES: readonly [string, ReactNode][] = [
   ],
   [
     "4:5 prints: 8x10 and 16x20",
-    `Squarer than any photo. They cut ${cut(PHONE, "8x10")} of a phone photo and ${cut(CAMERA, "8x10")} of a camera photo.`,
+    `They are squarer than a phone or camera photo. They cut ${cut(PHONE, "8x10")} of a phone photo and ${cut(CAMERA, "8x10")} of a camera photo.`,
   ],
 ];
 
@@ -210,7 +210,7 @@ export default function PhotoPrintSizesPage() {
         <h1 className="display md:display-xl">{PH1.seo.h1}</h1>
         {/* {@link openspec/specs/photo-print-sizes/spec.md#requirement-the-answer-paragraph-names-the-head-keyword-with-numbers} */}
         <p className="max-w-prose md:body-lg">
-          The standard photo print sizes in the US are 4x6, the everyday snapshot, 5x7 and 8x10;
+          The standard photo print sizes in the US are 4x6 (the everyday snapshot), 5x7 and 8x10;
           wallets are <Size p={P("wallet")} /> and enlargements go up to 20x30. A 4x6 (2:3) cuts a
           strip off a phone photo (4:3) and fits a camera photo (3:2) exactly.
         </p>
@@ -221,9 +221,9 @@ export default function PhotoPrintSizesPage() {
       {/* {@link openspec/specs/photo-print-sizes/spec.md#requirement-the-chart-lists-every-photo-print-size} */}
       <Section title="Photo print sizes in inches, cm and pixels">
         <p className="max-w-prose">
-          Every size below in inches, centimetres and pixels at 300 DPI, the pixel count a lab needs
-          for a sharp print. Each size is written width first, upright; a landscape print is the
-          same size turned.
+          Every size below is given in inches, centimetres and pixels at 300 DPI, the pixel count a
+          lab needs for a sharp print. Sizes are written width first, upright; a landscape print is
+          the same size turned.
         </p>
         <div className="ph-table ph-chart">
           <SizeTable

@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-198**
+_Next id:_ **BL-200**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -94,6 +94,15 @@ when to add and when to fold items in.
   the preview card shows its own social image (checklist 7), the Rich Results Test passes its `Article`
   and `BreadcrumbList` (15), and URL Inspection shows it indexed with its own canonical.
   _Refs:_ On-page SEO guide, pre-publish checklist, t14-gallery-wall-guide · _Status:_ gated — the deploy of T14
+- **[BL-198] Post-launch checks for PH1** — once `/photo-print-sizes` is deployed: the preview card
+  shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
+  URL Inspection shows it indexed with its own canonical.
+  _Refs:_ On-page SEO guide, pre-publish checklist, t15-photo-print-sizes · _Status:_ gated — the deploy of T15
+- **[BL-199] PH1 tile names differ from their captions** — a tile's caption reads "4×6 11% cut" while its
+  spec name is "4 by 6: cuts 11% of this photo. Show it large.", so the caption is hidden from the name to
+  keep axe's label-in-name rule green. A speech user saying the caption may not hit the tile (WCAG 2.5.3).
+  Name each tile from its caption ("4×6, 11% cut"), with the owner's yes on the spec wording.
+  _Refs:_ `openspec/specs/photo-print-sizes/spec.md` (tiles), `apps/web/src/components/photo-prints/photo-prints.tsx` · _Status:_ gated — the owner's call on the tile name (t15, 2026-12-14)
 - **[BL-195] A pick on G4 or F1 drops the rest of the query** — `writePicks` (G4) and `chartSearch`
   (F1) write only their own keys, so `?utm_source=…` is gone after one click. Set or delete only the
   page's own keys on the current query.
@@ -205,7 +214,8 @@ when to add and when to fold items in.
   column and the table scrolled sideways at 1280. Add a scenario and one e2e that checks every
   `.fs-table` cell's `scrollWidth <= clientWidth` on each live page in both units at 1280. P1
   (`/poster-sizes`, t9-poster-sizes), P2 (`/poster-board-sizes`, t10-poster-board-sizes) and G2
-  (`/gallery-wall-ideas`, t12-gallery-ideas) have their own scenario and e2e; the other pages still need it.
+  (`/gallery-wall-ideas`, t12-gallery-ideas) and PH1 (`/photo-print-sizes`, t15-photo-print-sizes)
+  have their own scenario and e2e; the other pages still need it.
   _Refs:_ `apps/web/src/app/poster-frame-sizes/poster-frames.css`, `apps/web/src/components/ui/size-table.tsx` · _Status:_ open — F6 chart fix, 2026-11-24
 
 - **[BL-45] F2 drag should pass the wall to `snapFrame`** — F2's drag handler still snaps without
@@ -261,14 +271,3 @@ when to add and when to fold items in.
   horizontally in its box on a phone, add a visual hint that it scrolls (it may fade once the visitor
   starts scrolling). From the owner's note, 2026-11-23.
   _Refs:_ `apps/web/src/app/widgets.css`, size tables on F1, F4, F5 (and F6's chart) · _Status:_ open — owner's request
-- **[BL-196] Photo crop keeps its own positive-size guard** — `photoCrop` checks the photo and
-  print with a copy of `mockup.ts`'s private `positive` before the turn, though `visiblePart`
-  already refuses a bad photo or opening; if one copy changes, PH1 and F7 can disagree on edge
-  inputs. Export one helper or drop the guard (t15 phase review).
-  _Refs:_ `packages/sizes/src/photo-prints.ts`, `packages/sizes/src/mockup.ts` · _Status:_ open
-- **[BL-197] Photo crop turns only width and height** — `photoCrop<T extends Size>` spreads the
-  input and swaps `w` and `h`, so another orientation-bound field (a mockup size's `mat`) stays
-  unturned; and a photo one pixel wider than tall turns the print, unlike F7's near-square rule.
-  The spec covers exact squares only. Narrow the type to `PhotoPrint` and decide near-square in
-  the PH1 page change (t15 phase review).
-  _Refs:_ `packages/sizes/src/photo-prints.ts`, `openspec/changes/t15-photo-print-engine/design.md` · _Status:_ deferred — t15-photo-print-sizes

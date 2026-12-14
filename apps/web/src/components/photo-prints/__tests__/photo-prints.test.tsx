@@ -93,6 +93,9 @@ describe("the widget in the server HTML", () => {
       "Sample photo: green hills above a lake with a red sailboat",
     );
     expect(server.querySelector(".ph-tile img")?.getAttribute("alt")).toBe("");
+    // Checklist 12: the sample's intrinsic size is in the HTML.
+    expect(server.querySelector(".ph-big img")?.getAttribute("width")).toBe("4032");
+    expect(server.querySelector(".ph-big img")?.getAttribute("height")).toBe("3024");
   });
 
   /** {@link openspec/specs/photo-print-sizes/spec.md#scenario-the-outline-is-named} */
