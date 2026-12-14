@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-196**
+_Next id:_ **BL-198**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -261,3 +261,14 @@ when to add and when to fold items in.
   horizontally in its box on a phone, add a visual hint that it scrolls (it may fade once the visitor
   starts scrolling). From the owner's note, 2026-11-23.
   _Refs:_ `apps/web/src/app/widgets.css`, size tables on F1, F4, F5 (and F6's chart) · _Status:_ open — owner's request
+- **[BL-196] Photo crop keeps its own positive-size guard** — `photoCrop` checks the photo and
+  print with a copy of `mockup.ts`'s private `positive` before the turn, though `visiblePart`
+  already refuses a bad photo or opening; if one copy changes, PH1 and F7 can disagree on edge
+  inputs. Export one helper or drop the guard (t15 phase review).
+  _Refs:_ `packages/sizes/src/photo-prints.ts`, `packages/sizes/src/mockup.ts` · _Status:_ open
+- **[BL-197] Photo crop turns only width and height** — `photoCrop<T extends Size>` spreads the
+  input and swaps `w` and `h`, so another orientation-bound field (a mockup size's `mat`) stays
+  unturned; and a photo one pixel wider than tall turns the print, unlike F7's near-square rule.
+  The spec covers exact squares only. Narrow the type to `PhotoPrint` and decide near-square in
+  the PH1 page change (t15 phase review).
+  _Refs:_ `packages/sizes/src/photo-prints.ts`, `openspec/changes/t15-photo-print-engine/design.md` · _Status:_ deferred — t15-photo-print-sizes

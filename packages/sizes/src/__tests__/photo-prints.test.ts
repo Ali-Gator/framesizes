@@ -111,7 +111,7 @@ describe("the photo print chart", () => {
   /** {@link openspec/specs/size-engine/spec.md#scenario-the-other-lists-do-not-change} */
   it("leaves the catalog, the poster picker and the poster chart as they were", () => {
     const sizes = (list: readonly { id: string; w: number; h: number }[]) =>
-      list.map(({ id, w, h }) => `${id} ${w}x${h}`);
+      list.map(({ id, w, h }) => `${id} ${+w.toFixed(3)}x${+h.toFixed(3)}`);
     expect(sizes(CATALOG)).toEqual([
       "4x6 4x6",
       "5x7 5x7",
@@ -133,8 +133,36 @@ describe("the photo print chart", () => {
       "16x16 16x16",
       "20x20 20x20",
     ]);
-    expect(POSTERS).toHaveLength(10);
-    expect(POSTER_CHART).toHaveLength(16);
+    expect(sizes(POSTERS)).toEqual([
+      "11x17 11x17",
+      "12x18 12x18",
+      "16x20 16x20",
+      "18x24 18x24",
+      "20x30 20x30",
+      "24x36 24x36",
+      "27x40 27x40",
+      "A3 11.693x16.535",
+      "A2 16.535x23.386",
+      "A1 23.386x33.11",
+    ]);
+    expect(sizes(POSTER_CHART)).toEqual([
+      "8.5x11 8.5x11",
+      "11x17 11x17",
+      "12x18 12x18",
+      "16x20 16x20",
+      "18x24 18x24",
+      "20x30 20x30",
+      "24x30 24x30",
+      "24x36 24x36",
+      "27x40 27x40",
+      "30x40 30x40",
+      "36x48 36x48",
+      "A4 8.268x11.693",
+      "A3 11.693x16.535",
+      "A2 16.535x23.386",
+      "A1 23.386x33.11",
+      "A0 33.11x46.811",
+    ]);
   });
 });
 

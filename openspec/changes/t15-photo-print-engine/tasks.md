@@ -25,7 +25,7 @@ The PH1 canvas (https://claude.ai/artifact/1uS7VwHQHLduNNVDCdmdM2, version 17971
 ## 4. Exports and gate
 
 - [x] 4.1 Export `PHOTO_PRINTS`, `PHOTO_CHECK`, `photoCrop` and the `PhotoGroup`, `PhotoPrint` and `Crop` types from `packages/sizes/src/index.ts`, with a requirement citation on each export. Verify `pnpm typecheck` and `pnpm test:unit` (including the citation gate) pass, and that every new requirement is cited by at least one test.
-- [ ] 4.2 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green, and that `git diff --stat main` touches nothing under `apps/web`, no existing test file, and in `mockup.ts` only the `export` on `cutOf`.
+- [x] 4.2 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green, and that `git diff --stat main` touches nothing under `apps/web`, no existing test file, and in `mockup.ts` only the `export` on `cutOf`.
 
 ## Workflow follow-up
 

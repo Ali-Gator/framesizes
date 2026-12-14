@@ -88,7 +88,7 @@ export const PHOTO_CHECK = {
     { name: "Walgreens Photo", url: "https://photo.walgreens.com/store/prints" },
     { name: "Walmart Photo", url: "https://photos3.walmart.com/about/prints" },
     { name: "Snapfish", url: "https://www.snapfish.com/photo-prints" },
-    { name: "Nations Photo Lab", url: "https://www.nationsphotolab.com/products/prints-3-5x5" },
+    { name: "Nations Photo Lab", url: "https://www.nationsphotolab.com/products/glossy-prints" },
   ],
 } as const;
 

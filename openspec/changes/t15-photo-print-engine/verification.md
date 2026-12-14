@@ -33,6 +33,7 @@ Sources:
 - Walgreens Photo prints: https://photo.walgreens.com/store/prints
 - Walmart Photo prints: https://photos3.walmart.com/about/prints
 - Snapfish photo prints: https://www.snapfish.com/photo-prints
+- Nations Photo Lab glossy prints (sizes from 3.5x5 to 30x45): https://www.nationsphotolab.com/products/glossy-prints
 - Nations Photo Lab 3.5 x 5 prints: https://www.nationsphotolab.com/products/prints-3-5x5
 - Nations Photo Lab 8.5x11 prints: https://www.nationsphotolab.com/products/prints-8-5x11
 - Nations Photo Lab wallet prints: https://www.nationsphotolab.com/products/wallet-prints
