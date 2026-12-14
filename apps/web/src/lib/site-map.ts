@@ -178,7 +178,14 @@ const PAGE_LIST = [
     hub: "photo",
     name: "Photo print sizes",
     card: { question: "What are the standard photo print sizes?", ratio: [3, 2] },
-    live: false,
+    live: true,
+    seo: {
+      title: "Standard Photo Print Sizes: Inches, cm, Pixels",
+      h1: "Standard Photo Print Sizes",
+      description:
+        "Standard photo print sizes from wallet to 20x30, in inches, cm and pixels at 300 DPI. Upload a photo to preview the crop at 4x6, 5x7 and 8x10.",
+      lastModified: "2026-12-14",
+    },
   },
   {
     id: "PH2",

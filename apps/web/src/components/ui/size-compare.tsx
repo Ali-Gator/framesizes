@@ -109,11 +109,14 @@ export function SizeCompare({
   value,
   unit,
   onSelect,
+  name: prefix = "Standard frame sizes chart",
 }: {
   sizes: readonly CompareSize[];
   value: string;
   unit: Unit;
   onSelect?: (id: string) => void;
+  /** The drawing's accessible name before its range: PH1 names photo prints. */
+  name?: string;
 }) {
   const layout = compareLayout(sizes, value, unit);
   const { scale, x0, base, small, selected, labels } = layout;
@@ -126,7 +129,7 @@ export function SizeCompare({
   const first = small[0];
   const last = small.at(-1);
   const range = first && last ? ` from ${first.id} to ${last.id} inches` : "";
-  const name = `Standard frame sizes chart${range}${selected ? `, ${selected.id} highlighted` : ""}`;
+  const name = `${prefix}${range}${selected ? `, ${selected.id} highlighted` : ""}`;
   return (
     <figure className="fs-scale">
       <figcaption className="fs-scale-caption">Same scale</figcaption>

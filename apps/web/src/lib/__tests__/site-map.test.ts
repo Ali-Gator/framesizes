@@ -41,7 +41,7 @@ describe("the launch pages", () => {
 
   it("have the home page live", () => {
     expect(page("F1").live).toBe(true);
-    expect(() => livePage("PH1")).toThrow(/PH1/);
+    expect(() => livePage("PH2")).toThrow(/PH2/);
     expect(livePages().map((p) => p.id)).toContain("F1");
   });
 
@@ -68,7 +68,7 @@ describe("the gallery wall planner", () => {
       "Plan a gallery wall layout with real frame sizes: pick a template, set the spacing, and get exact measurements and nail positions for your wall.",
     );
     expect(fullTitle(g1.seo.title)).toHaveLength(53);
-    expect(liveHubHeads().map((h) => h.id)).toEqual(["frames", "posters", "gallery"]);
+    expect(liveHubHeads().map((h) => h.id)).toEqual(["frames", "posters", "photo", "gallery"]);
   });
 });
 
@@ -151,7 +151,7 @@ describe("builtPage", () => {
   });
 
   it("throws on a page with no head values, naming it", () => {
-    expect(() => builtPage("PH1")).toThrow(/PH1/);
+    expect(() => builtPage("PH2")).toThrow(/PH2/);
   });
 });
 

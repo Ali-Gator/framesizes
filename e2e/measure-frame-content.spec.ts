@@ -147,7 +147,7 @@ test("no affiliate links", async ({ page }) => {
   expect(outline.join()).not.toContain("Where to buy");
 });
 
-/** {@link openspec/specs/measure-frame/spec.md#scenario-f1-f2-f3-f4-f5-f6-f7-and-g1-are-live} */
+/** {@link openspec/specs/measure-frame/spec.md#scenario-f1-to-f7-and-ph1-are-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, hrefs } = await serverHtml(page);
   expect(related).toEqual([
@@ -157,8 +157,8 @@ test("links only to live pages", async ({ page }) => {
     "/frame-mat-calculator",
     "/poster-frame-sizes",
     "/frame-mockup",
+    "/photo-print-sizes",
   ]);
-  expect(hrefs).not.toContain("/photo-print-sizes");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });
 

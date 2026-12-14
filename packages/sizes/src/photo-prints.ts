@@ -92,21 +92,19 @@ export const PHOTO_CHECK = {
   ],
 } as const;
 
-/** {@link openspec/specs/size-engine/spec.md#requirement-a-photo-or-print-that-is-not-a-positive-size-gets-no-crop-answer} */
-const positive = (n: number) => Number.isFinite(n) && n > 0;
-
 /**
  * The print turned to the photo (landscape for a wider photo, else upright), the share of the
  * photo it cuts and the part it keeps; `focus` (0..1, 0.5 by default) slides the kept part.
  * {@link openspec/specs/size-engine/spec.md#requirement-a-photo-print-size-says-how-much-of-a-photo-it-cuts}
  * {@link openspec/specs/size-engine/spec.md#requirement-the-part-of-a-photo-a-print-keeps-is-centred-and-follows-a-focus-point}
+ * `visiblePart` refuses a photo or a turned print whose side is not positive and finite.
+ * {@link openspec/specs/size-engine/spec.md#requirement-a-photo-or-print-that-is-not-a-positive-size-gets-no-crop-answer}
  */
 export function photoCrop<T extends Size>(
   photo: Art,
   print: T,
   focus?: number,
 ): Crop<T> | undefined {
-  if (![photo.width, photo.height, print.w, print.h].every(positive)) return undefined;
   const long = Math.max(print.w, print.h);
   const short = Math.min(print.w, print.h);
   const turned: T =
