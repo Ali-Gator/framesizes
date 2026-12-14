@@ -1,0 +1,478 @@
+/* PH1: the crop preview and the page's parts, from the approved canvas's ph1.css. Builds on F5's frame-mat.css and F7's frame-mockup.css. */
+
+/* The widget: one column on a phone; from 768px of widget width the desktop grid. */
+.ph {
+  container: ph / inline-size;
+}
+.ph-in {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.ph-drop-icon,
+.ph-drop-t {
+  display: none;
+}
+.ph-choose {
+  width: 100%;
+}
+.ph-priv {
+  margin: -6px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.ph-status:empty {
+  display: none;
+}
+.ph-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+.ph-h {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+/* tiles */
+.ph-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ph-tile {
+  font: inherit;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+.ph-tile:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+.ph-tile:hover .ph-stage {
+  box-shadow: 0 0 0 2px var(--line-strong);
+}
+.ph-tile[aria-pressed="true"] .ph-stage {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.ph-cap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 18px;
+}
+.ph-cap b {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 15px;
+}
+.ph-cap span {
+  color: var(--ink-muted);
+}
+.ph-cap .ph-none {
+  color: var(--good);
+  font-weight: 600;
+}
+
+/* a photo on its stage, the kept part outlined, the cut part shaded */
+.ph-stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--stage);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.ph-photo {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+.ph-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+}
+.ph-keep {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--tape);
+  box-shadow:
+    0 0 0 1px var(--ink),
+    0 0 0 2000px rgba(20, 24, 28, 0.58);
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+}
+.ph-big .ph-keep {
+  border-width: 3px;
+  cursor: grab;
+}
+.ph-big .ph-keep:disabled {
+  cursor: default;
+}
+.ph-big .ph-keep.is-drag {
+  cursor: grabbing;
+  border-style: dashed;
+}
+.ph-keep:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: -6px;
+}
+.ph-pill {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* chips: one row that scrolls sideways on a phone */
+.ph-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.ph-chiprow {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 2px 16px 8px;
+  scrollbar-width: thin;
+}
+/* F7 stretches its chips into a grid on a desktop; here they keep their own width. */
+.ph-chiprow .mk-chip {
+  flex: none;
+  width: auto;
+  padding: 6px 12px;
+}
+
+/* the large view */
+.ph-big {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ph-big-pic {
+  position: relative;
+}
+.ph-read {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.ph-read p {
+  margin: 0;
+}
+.ph-k {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.ph-v {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 30px;
+}
+.ph-px {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.ph-read .ph-cut {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  align-self: flex-start;
+  padding-bottom: 4px;
+  border-bottom: 3px solid var(--tape);
+}
+.ph-kept {
+  font-size: 15px;
+  line-height: 22px;
+}
+.ph-hint {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.ph-busy {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(243, 244, 239, 0.72);
+}
+.ph-busy span {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@container ph (width >= 768px) {
+  .ph-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "drop line"
+      "drop status"
+      "tiles tiles"
+      "chips chips"
+      "big big";
+    grid-template-rows: auto 1fr auto auto auto;
+    gap: 0 16px;
+    padding: 24px;
+  }
+  .ph-drop {
+    grid-area: drop;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 14px;
+    padding: 16px;
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--wall);
+  }
+  .ph-drop.is-over {
+    border-color: var(--ink);
+    background: var(--tape-soft);
+  }
+  .ph-drop.is-busy {
+    border-style: solid;
+    cursor: progress;
+  }
+  .ph-drop-icon {
+    display: flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+  .ph-drop-t {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+  .ph-priv {
+    display: none;
+  }
+  .ph-line {
+    grid-area: line;
+    align-self: end;
+  }
+  .ph-status {
+    grid-area: status;
+    align-self: start;
+    margin-top: 8px;
+  }
+  .ph-tiles {
+    grid-area: tiles;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .ph-chips {
+    grid-area: chips;
+    margin-top: 20px;
+  }
+  .ph-chiprow {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin: 0;
+    padding: 2px;
+  }
+  .ph-big {
+    grid-area: big;
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .ph-big .ph-stage {
+    border-radius: var(--radius-md);
+  }
+}
+
+/* Forced colors drop box-shadow: the pressed tile gets an outline, the kept part a Highlight border. */
+@media (forced-colors: active) {
+  .ph-tile[aria-pressed="true"] .ph-stage {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+  .ph-keep {
+    border-color: Highlight;
+  }
+  .ph-chiprow .mk-chip[aria-pressed="true"] {
+    border: 3px solid Highlight;
+  }
+}
+
+/* page parts */
+.ph-src {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.ph-table tr:has(.ph-grp) > * {
+  background: var(--wall);
+  padding-top: 12px;
+  padding-bottom: 6px;
+}
+.ph-grp {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.ph-chart .fs-table {
+  min-width: 860px;
+}
+.ph-chart .fs-table col.fs-col-num:nth-child(2) {
+  width: 132px;
+}
+.ph-chart .fs-table col.fs-col-num:nth-child(3) {
+  width: 156px;
+}
+.ph-chart .fs-table col.fs-col-num:nth-child(4) {
+  width: 184px;
+}
+.ph-chart .fs-table col.fs-col-num:nth-child(5) {
+  width: 92px;
+}
+.ph-table .fs-table tbody th {
+  white-space: nowrap;
+}
+.ph-table .fs-table td.fs-num {
+  white-space: nowrap;
+}
+/* A phone: the table scrolls in its box and the size column stays put. */
+@media (width < 48rem) {
+  .ph-table .fs-table :is(thead th:first-child, tbody th) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--paper);
+  }
+  .ph-table .fs-table thead th:first-child,
+  .ph-table .fs-table tr:has(.ph-grp) > th {
+    background: var(--wall);
+  }
+}
+.ph-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+.ph-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.ph-card h3 {
+  margin: 0 0 2px;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.ph-card .d {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 22px;
+}
+.ph-card .p,
+.ph-card .u {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.ph-card .p {
+  font-family: var(--font-mono);
+}
+.ph-card.wide h3 {
+  font-size: 18px;
+  line-height: 24px;
+}
+.ph-card.wide p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+}
+.ph-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ph-fig-draw {
+  max-width: 760px;
+}
+.ph-fig figcaption {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}

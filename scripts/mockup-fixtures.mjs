@@ -1,4 +1,4 @@
-// Writes F7's e2e fixtures: flat grey PNGs of known sizes, a PDF and a PNG that does not decode.
+// Writes F7's and PH1's e2e fixtures: flat grey PNGs of known sizes, a PDF and a PNG that does not decode.
 // Run once with `node scripts/mockup-fixtures.mjs`; the files are committed under e2e/fixtures/.
 import { Buffer } from "node:buffer";
 import { writeFileSync } from "node:fs";
@@ -49,6 +49,12 @@ for (const [w, h] of [
   [3000, 4000],
 ])
   writeFileSync(join(DIR, `art-${w}x${h}.png`), png(w, h));
+// PH1: a camera photo (3:2) and a phone photo held upright (3:4).
+for (const [w, h] of [
+  [6000, 4000],
+  [3024, 4032],
+])
+  writeFileSync(join(DIR, `photo-${w}x${h}.png`), png(w, h));
 // A PNG's signature and then nothing a decoder can read.
 writeFileSync(
   join(DIR, "art-broken.png"),

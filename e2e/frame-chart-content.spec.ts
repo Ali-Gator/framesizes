@@ -65,7 +65,7 @@ async function serverHtml(page: Page) {
   }, source);
 }
 
-/** {@link openspec/specs/frame-size-chart/spec.md#scenario-the-outline-with-p1-and-g1-live} */
+/** {@link openspec/specs/frame-size-chart/spec.md#scenario-the-outline-with-p1-ph1-and-g1-live} */
 test("the server HTML follows the approved outline", async ({ page }) => {
   const { headings, details } = await serverHtml(page);
   expect(headings.filter((h) => h.startsWith("h1") || h.startsWith("h2"))).toEqual([
@@ -84,9 +84,9 @@ test("the server HTML follows the approved outline", async ({ page }) => {
     "Square frame sizes",
     "Horizontal frame sizes",
   ]);
-  expect(h3s).toHaveLength(3 + 3 + details.length + 3);
-  expect(h3s.slice(6, -3)).toEqual(details.map((d) => d.question));
-  expect(h3s.slice(-3)).toEqual(["Frames", "Posters", "Gallery wall"]);
+  expect(h3s).toHaveLength(3 + 3 + details.length + 4);
+  expect(h3s.slice(6, -4)).toEqual(details.map((d) => d.question));
+  expect(h3s.slice(-4)).toEqual(["Frames", "Posters", "Photo prints", "Gallery wall"]);
 });
 
 /** {@link openspec/specs/frame-size-chart/spec.md#scenario-the-answer-in-the-server-html} */
@@ -152,8 +152,8 @@ test("the widget footer says where the sizes come from", async ({ page }) => {
   expect(widgetFooter).toContain(`last checked ${checked}`);
 });
 
-/** {@link openspec/specs/frame-size-chart/spec.md#scenario-f2-to-f7-p1-p2-g1-g2-and-x1-are-live-besides-the-home-page} */
-test("links to F2 to F7, P1, P2 and G1 and to no page that is not live", async ({ page }) => {
+/** {@link openspec/specs/frame-size-chart/spec.md#scenario-f2-to-f7-p1-p2-ph1-and-g1-are-live-besides-the-home-page} */
+test("links to F2 to F7, P1, P2, PH1 and G1 and to no page that is not live", async ({ page }) => {
   const { headings, hrefs, links, related, large } = await serverHtml(page);
   expect(large?.endsWith("See all poster sizes.")).toBe(true);
   expect(large?.match(/See all/g)).toHaveLength(1);
@@ -170,8 +170,10 @@ test("links to F2 to F7, P1, P2 and G1 and to no page that is not live", async (
     "/frame-mockup",
     "/poster-sizes",
     "/poster-board-sizes",
+    "/photo-print-sizes",
     "/gallery-wall-planner",
   ]);
   expect(links).toContain("poster sizes");
+  expect(links).toContain("standard photo print sizes");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });
