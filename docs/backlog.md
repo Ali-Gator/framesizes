@@ -237,12 +237,15 @@ when to add and when to fold items in.
   check. Rechecked 2026-11-23 (t6 `verification.md`): 20x30 matted for 16x24 is mostly one maker,
   27x40 matted for 24x36 one listing; no change. Rechecked 2026-11-30 (t9 `verification.md`): 20x30
   for 16x24 still mostly Craig Frames plus one Target size chart, 27x40 for 24x36 none; no change.
+  Rechecked 2026-12-14 (t15 `verification.md`): Target's page 1 shows 20x30 matted to 11x14 only,
+  27x40 for 24x36 none; no change.
   _Refs:_ `packages/sizes/src/frames.ts` · _Status:_ deferred — the next size data check
 - **[BL-119] Check 24x30 and 30x40 frames at retail** — they would give 18x24 and 24x36 posters an
   even mat on F6 (3¼ / 3¼ in; 3¼ / 2¼ in), but the 19-size catalog stops at 27x40 and adding them
   changes F1, F2 (descriptions "4x6 to 27x40", "all 19"), F4 and F5. F6 canvas Q5 chose "not now".
   Checked 2026-11-30 (t9 `verification.md`): both sold at Target and Walmart, mostly by frame makers
-  selling there; no change yet. P1 lists both as poster sizes (not frames).
+  selling there; no change yet. P1 lists both as poster sizes (not frames). Rechecked 2026-12-14
+  (t15 `verification.md`): same picture, Walmart and Target, mostly frame makers; no change.
   _Refs:_ `packages/sizes/src/frames.ts`, `openspec/changes/t6-poster-frame-engine/design.md` · _Status:_ deferred — the next size data check
 - **[BL-20] Phone picker in the design system** — backlog-1 added a phone block (stacked size
   rows, 44px filters, compact legend) to `widgets.css`, a diffable port of the design-system

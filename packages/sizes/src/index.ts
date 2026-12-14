@@ -155,6 +155,13 @@ export { type Hung, posterScene } from "./poster-sizes";
 /** {@link openspec/specs/size-engine/spec.md#requirement-compared-posters-say-how-much-bigger-each-one-is} */
 export { type Compared, comparePosters } from "./poster-sizes";
 
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-photo-print-chart-lists-standard-photo-print-sizes-from-wallet-to-20x30} */
+export { PHOTO_PRINTS, type PhotoGroup, type PhotoPrint } from "./photo-prints";
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-photo-print-chart-says-when-and-against-what-it-was-checked} */
+export { PHOTO_CHECK } from "./photo-prints";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-photo-print-size-says-how-much-of-a-photo-it-cuts} */
+export { type Crop, photoCrop } from "./photo-prints";
+
 /** {@link openspec/specs/size-engine/spec.md#requirement-the-poster-board-chart-lists-poster-foam-and-tri-fold-boards} */
 export { type Board, type BoardKind, POSTER_BOARDS } from "./poster-board";
 /** {@link openspec/specs/size-engine/spec.md#requirement-the-poster-board-chart-says-when-and-against-what-it-was-checked} */

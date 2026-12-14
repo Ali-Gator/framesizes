@@ -97,7 +97,7 @@ export function mockupOpening(size: MockupSize, mat: boolean): Size | undefined 
   return opening.w > 0 && opening.h > 0 ? opening : undefined;
 }
 
-const cutOf = (art: Art, opening: Size) => {
+export const cutOf = (art: Art, opening: Size) => {
   const ra = art.width / art.height;
   const ro = opening.w / opening.h;
   return 1 - Math.min(ra / ro, ro / ra);
