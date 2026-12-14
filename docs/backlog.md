@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-196**
+_Next id:_ **BL-198**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -237,12 +237,15 @@ when to add and when to fold items in.
   check. Rechecked 2026-11-23 (t6 `verification.md`): 20x30 matted for 16x24 is mostly one maker,
   27x40 matted for 24x36 one listing; no change. Rechecked 2026-11-30 (t9 `verification.md`): 20x30
   for 16x24 still mostly Craig Frames plus one Target size chart, 27x40 for 24x36 none; no change.
+  Rechecked 2026-12-14 (t15 `verification.md`): Target's page 1 shows 20x30 matted to 11x14 only,
+  27x40 for 24x36 none; no change.
   _Refs:_ `packages/sizes/src/frames.ts` · _Status:_ deferred — the next size data check
 - **[BL-119] Check 24x30 and 30x40 frames at retail** — they would give 18x24 and 24x36 posters an
   even mat on F6 (3¼ / 3¼ in; 3¼ / 2¼ in), but the 19-size catalog stops at 27x40 and adding them
   changes F1, F2 (descriptions "4x6 to 27x40", "all 19"), F4 and F5. F6 canvas Q5 chose "not now".
   Checked 2026-11-30 (t9 `verification.md`): both sold at Target and Walmart, mostly by frame makers
-  selling there; no change yet. P1 lists both as poster sizes (not frames).
+  selling there; no change yet. P1 lists both as poster sizes (not frames). Rechecked 2026-12-14
+  (t15 `verification.md`): same picture, Walmart and Target, mostly frame makers; no change.
   _Refs:_ `packages/sizes/src/frames.ts`, `openspec/changes/t6-poster-frame-engine/design.md` · _Status:_ deferred — the next size data check
 - **[BL-20] Phone picker in the design system** — backlog-1 added a phone block (stacked size
   rows, 44px filters, compact legend) to `widgets.css`, a diffable port of the design-system
@@ -258,3 +261,14 @@ when to add and when to fold items in.
   horizontally in its box on a phone, add a visual hint that it scrolls (it may fade once the visitor
   starts scrolling). From the owner's note, 2026-11-23.
   _Refs:_ `apps/web/src/app/widgets.css`, size tables on F1, F4, F5 (and F6's chart) · _Status:_ open — owner's request
+- **[BL-196] Photo crop keeps its own positive-size guard** — `photoCrop` checks the photo and
+  print with a copy of `mockup.ts`'s private `positive` before the turn, though `visiblePart`
+  already refuses a bad photo or opening; if one copy changes, PH1 and F7 can disagree on edge
+  inputs. Export one helper or drop the guard (t15 phase review).
+  _Refs:_ `packages/sizes/src/photo-prints.ts`, `packages/sizes/src/mockup.ts` · _Status:_ open
+- **[BL-197] Photo crop turns only width and height** — `photoCrop<T extends Size>` spreads the
+  input and swaps `w` and `h`, so another orientation-bound field (a mockup size's `mat`) stays
+  unturned; and a photo one pixel wider than tall turns the print, unlike F7's near-square rule.
+  The spec covers exact squares only. Narrow the type to `PhotoPrint` and decide near-square in
+  the PH1 page change (t15 phase review).
+  _Refs:_ `packages/sizes/src/photo-prints.ts`, `openspec/changes/t15-photo-print-engine/design.md` · _Status:_ deferred — t15-photo-print-sizes
