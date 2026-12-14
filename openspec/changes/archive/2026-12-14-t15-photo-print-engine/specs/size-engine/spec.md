@@ -11,17 +11,17 @@ The engine SHALL list the photo print chart's sizes, upright, each with a short 
 - **WHEN** the chart's photo print sizes are read
 - **THEN** they are wallet, 3.5x5, 4x6 and 5x7 in the small group, then 8x10, 8.5x11, 11x14, 12x18, 16x20, 16x24 and 20x30 in the enlargement group, then 4x4, 5x5, 8x8 and 12x12 in the square group, in that order, each with a use
 
-#### Scenario: The chart's use lines
+#### Scenario: The photo chart's use lines
 
 - **WHEN** the chart's photo print sizes' uses are read
 - **THEN** they are, in order: "Wallets, school photos and keepsakes", "Small album prints and photo cards", "The everyday snapshot print", "Cards, invitations and small frames", "Classic portraits and school photos", "Letter-size prints from a home printer", "Portraits for a wall", "Enlargements of camera photos", "Family portraits and wall prints", "Large prints of camera photos", "Statement prints for a large wall", "Small square prints of square photos", "Square prints for albums and gifts", "Square prints for frames and photo books" and "Large square wall prints"
 
-#### Scenario: The chart's use lines are its own
+#### Scenario: The photo chart's use lines are its own
 
 - **WHEN** the chart's use lines are compared with the frame catalog's, the poster frame picker's and the poster size chart's use lines
 - **THEN** none of the chart's lines appears in any of those lists
 
-#### Scenario: Shared sizes have one value
+#### Scenario: Photo sizes the catalog holds have one value
 
 - **WHEN** 4x6, 5x7, 8x10, 8.5x11, 11x14, 12x18, 16x20, 20x30, 8x8 and 12x12 are looked up in the frame catalog
 - **THEN** each is found at the same width and height as in the chart's list
@@ -31,7 +31,7 @@ The engine SHALL list the photo print chart's sizes, upright, each with a short 
 - **WHEN** wallet, 3.5x5, 16x24, 4x4 and 5x5 are written in the inch and centimetre forms
 - **THEN** the results are `2.5 × 3.5 in` and `6.4 × 8.9 cm`, `3.5 × 5 in` and `8.9 × 12.7 cm`, `16 × 24 in` and `40.6 × 61 cm`, `4 × 4 in` and `10.2 × 10.2 cm`, `5 × 5 in` and `12.7 × 12.7 cm`, and none of the five is a catalog frame size
 
-#### Scenario: The other lists do not change
+#### Scenario: The other lists do not change with the photo list
 
 - **WHEN** the frame catalog, the poster frame picker's sizes and the poster size chart are read after the photo print list is added
 - **THEN** they still hold nineteen, ten and sixteen sizes, each with the same id, width and height in the same order
@@ -49,7 +49,7 @@ The engine SHALL give each of the chart's photo print sizes its width-to-height 
 
 The engine SHALL expose the date the chart's photo print sizes were last checked and the photo labs they were checked against, so a page can show both.
 
-#### Scenario: The chart's check record
+#### Scenario: The photo chart's check record
 
 - **WHEN** the chart's check record is read
 - **THEN** it holds a calendar date that is not in the future and at least two named photo labs with a URL
@@ -87,7 +87,7 @@ For a photo and a print size, the engine SHALL give the part of the photo the tu
 - **WHEN** the kept part is asked for a 4032 by 3024 pixel photo at 4x6
 - **THEN** it is 4032 by 2688 pixels with its top edge at 168
 
-#### Scenario: The focus point moves it
+#### Scenario: The focus point moves a photo's kept part
 
 - **WHEN** the same part is asked with the focus at 0, and then at 1
 - **THEN** its top edge is at 0, and then at 336

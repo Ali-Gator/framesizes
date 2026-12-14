@@ -54,7 +54,7 @@ describe("the photo print chart", () => {
     }
   });
 
-  /** {@link openspec/specs/size-engine/spec.md#scenario-the-charts-use-lines} */
+  /** {@link openspec/specs/size-engine/spec.md#scenario-the-photo-charts-use-lines} */
   it("gives each size its use", () => {
     expect(PHOTO_PRINTS.map((p) => p.use)).toEqual([
       "Wallets, school photos and keepsakes",
@@ -75,13 +75,13 @@ describe("the photo print chart", () => {
     ]);
   });
 
-  /** {@link openspec/specs/size-engine/spec.md#scenario-the-charts-use-lines-are-its-own} */
+  /** {@link openspec/specs/size-engine/spec.md#scenario-the-photo-charts-use-lines-are-its-own} */
   it("shares no use line with the frame catalog, the poster picker or the poster chart", () => {
     const others = new Set([...CATALOG, ...POSTERS, ...POSTER_CHART].map((s) => s.use));
     for (const p of PHOTO_PRINTS) expect(others.has(p.use), p.use).toBe(false);
   });
 
-  /** {@link openspec/specs/size-engine/spec.md#scenario-shared-sizes-have-one-value} */
+  /** {@link openspec/specs/size-engine/spec.md#scenario-photo-sizes-the-catalog-holds-have-one-value} */
   it("takes the catalog's width and height for the sizes it holds", () => {
     for (const id of SHARED) {
       const frame = findFrame(id);
@@ -108,7 +108,7 @@ describe("the photo print chart", () => {
     }
   });
 
-  /** {@link openspec/specs/size-engine/spec.md#scenario-the-other-lists-do-not-change} */
+  /** {@link openspec/specs/size-engine/spec.md#scenario-the-other-lists-do-not-change-with-the-photo-list} */
   it("leaves the catalog, the poster picker and the poster chart as they were", () => {
     const sizes = (list: readonly { id: string; w: number; h: number }[]) =>
       list.map(({ id, w, h }) => `${id} ${+w.toFixed(3)}x${+h.toFixed(3)}`);
@@ -192,7 +192,7 @@ describe("shapes", () => {
 
 /** {@link openspec/specs/size-engine/spec.md#requirement-the-photo-print-chart-says-when-and-against-what-it-was-checked} */
 describe("the check record", () => {
-  /** {@link openspec/specs/size-engine/spec.md#scenario-the-charts-check-record} */
+  /** {@link openspec/specs/size-engine/spec.md#scenario-the-photo-charts-check-record} */
   it("holds a past date and two or more photo labs with URLs", () => {
     expect(PHOTO_CHECK.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(PHOTO_CHECK.date <= latestToday()).toBe(true);
@@ -274,7 +274,7 @@ describe("the kept part", () => {
     expect(photoCrop(PHONE, chart("4x6"))?.kept).toEqual({ x: 0, y: 168, w: 4032, h: 2688 });
   });
 
-  /** {@link openspec/specs/size-engine/spec.md#scenario-the-focus-point-moves-it} */
+  /** {@link openspec/specs/size-engine/spec.md#scenario-the-focus-point-moves-a-photos-kept-part} */
   it("slides it with the focus point", () => {
     expect(photoCrop(PHONE, chart("4x6"), 0)?.kept.y).toBe(0);
     expect(photoCrop(PHONE, chart("4x6"), 1)?.kept.y).toBe(336);
