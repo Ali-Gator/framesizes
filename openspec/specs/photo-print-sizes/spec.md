@@ -37,7 +37,7 @@ function reducer(state: State, action: Action): State;
 // copy.ts (pure): every string the widget and the two tables show
 function cropView(photo: Art, id: string, focus?: number): CropView; // whole-pixel split
 function readout(photo: Art, id: string, focus?: number): Readout;
-function tileText(photo: Art, id: string): { name: string; cut: string; label: string };
+function tileText(photo: Art, id: string): { name: string; cut: string }; // also the tile's name
 function chipText(photo: Art, id: string): { name: string; cut: string };
 function chartRows(): ChartRow[];
 function cutRows(): { id: string; label: string; cells: readonly string[] }[];
@@ -56,7 +56,7 @@ The server renders the widget on the sample with 4x6 large; lengths go through `
 
 Every number comes from the engine: `PHOTO_PRINTS`, `photoCrop` (the print turned to the photo, the exact cut and the kept rect), `pixelSize` at 300 DPI and `writeSize`. Tiles, chips and the readout share one whole-percent rule (`round(cut × 100 + 1e-9)`); the cut table rounds to one decimal with a trailing .0 dropped. The readout's kept side and first cut-off side are rounded and the second is the rest, clamped so no side goes below 0; the three always add up to the photo's side.
 
-One DOM serves both layouts, phone order first; a container query at 768 px of widget width makes the desktop grid (drop box and photo line, four tiles in a row, wrapping chips, the large view beside its readout). Tiles are named by a visually hidden sentence, their short caption hidden from the name. Dragging marks the readout busy so a screen reader hears the result once.
+One DOM serves both layouts, phone order first; a container query at 768 px of widget width makes the desktop grid (drop box and photo line, four tiles in a row, wrapping chips, the large view beside its readout). Each tile is named by its caption alone ("4×6 11% cut"), with a real space between size and cut. Dragging marks the readout busy so a screen reader hears the result once.
 
 ## Edge Cases
 
@@ -170,12 +170,12 @@ Every print SHALL be shown landscape when the photo is wider than tall, and upri
 
 ### Requirement: Each tile shows its size's cut and opens it large
 
-The four tiles SHALL be wallet, 4x6, 5x7 and 8x10, each showing the whole photo with the cut strips shaded and the kept part outlined, and its cut in whole percent, or "Nothing cut" when it cuts nothing. A tile SHALL be a toggle button, pressed when its size is the large one; pressing it SHALL show that size large.
+The four tiles SHALL be wallet, 4x6, 5x7 and 8x10, each showing the whole photo with the cut strips shaded and the kept part outlined, and its cut in whole percent, or "Nothing cut" when it cuts nothing. A tile SHALL be a toggle button named by its caption, its size and its cut, pressed when its size is the large one; pressing it SHALL show that size large.
 
 #### Scenario: A camera photo
 
 - **WHEN** the photo is 6000 × 4000
-- **THEN** the tiles read "Wallet" "7% cut", "4×6" "Nothing cut", "5×7" "7% cut" and "8×10" "17% cut", and the 4x6 tile is named "4 by 6: cuts nothing from this photo. Show it large."
+- **THEN** the tiles read "Wallet" "7% cut", "4×6" "Nothing cut", "5×7" "7% cut" and "8×10" "17% cut", and the 4x6 tile is named "4×6 Nothing cut"
 
 #### Scenario: Pressing a tile
 
