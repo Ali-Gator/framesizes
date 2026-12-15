@@ -181,12 +181,17 @@ Beside the lists on a wide widget and under them on a narrow one, a drawing SHAL
 #### Scenario: The default drawing
 
 - **WHEN** `/art-print-sizes` is requested
-- **THEN** the drawing, under the label "All sizes in this shape", is named starting "Sizes that fit 2:3, from one corner", shows 4x6, 8x12, 12x18, 16x24, 20x30 and 24x36 with 4x6 highlighted, and its caption reads "Every size that fits 2:3 shares one corner and one diagonal: one file prints at all of them."
+- **THEN** the drawing, under the label "All sizes in this shape", is named "Art print sizes that fit 2:3, drawn from one corner, 4x6 highlighted", shows 4x6, 8x12, 12x18, 16x24, 20x30 and 24x36 with 4x6 highlighted, and its caption reads "Every size that fits 2:3 shares one corner and one diagonal: one file prints at all of them."
 
 #### Scenario: The drawing with nothing fitting
 
 - **WHEN** the visitor types 1080 and 1920
-- **THEN** the drawing is named starting "Least-cut sizes for 9:16", shows 11x17, and its caption reads "These sizes have another shape, so each one cuts a strip off your artwork."
+- **THEN** the drawing is named "Least-cut art print sizes for 9:16, drawn from one corner, 11x17 highlighted", shows 11x17, and its caption reads "These sizes have another shape, so each one cuts a strip off your artwork."
+
+#### Scenario: The drawing of a landscape artwork
+
+- **WHEN** the visitor types 6000 and 4000
+- **THEN** the drawing shows the six 2:3 sizes wider than tall, from one corner, with 4x6 highlighted
 
 #### Scenario: Picking in the drawing
 
@@ -248,7 +253,7 @@ On load, a ratio equal to a chip's lowest terms SHALL press that chip; another u
 
 ### Requirement: Lengths follow the unit and pixels do not
 
-Every length in the widget, the chart and the shape sections SHALL be in the HTML in both units, with the header's in/cm switch showing one. Inches SHALL be whole or one decimal for A sizes and eighths for borders; centimetres SHALL have one decimal with no trailing ".0". Pixels, cuts, ratios and size names SHALL not change with the unit.
+Every length in the widget, the chart and the shape sections SHALL be in the HTML in both units, with the header's in/cm switch showing one. Inches SHALL be whole or half inches for US sizes, one decimal for A sizes and eighths for borders; centimetres SHALL have one decimal with no trailing ".0". Pixels, cuts, ratios and size names SHALL not change with the unit.
 
 #### Scenario: 8x12 in cm
 

@@ -49,7 +49,7 @@ The PH2 canvas (https://claude.ai/artifact/YNpLbZvnmrtHvFWYkakAVr) was approved 
 
   F5's, F7's and PH1's `lastModified` stay as they are: they gain a link and a card, not content (T6, T9 and T15 did the same).
 
-- **No engine change.** Every number comes from phase 1's exports.
+- **No engine change.** Every number comes from phase 1's exports. `SizeCompare` takes an optional whole name, since its built-in range reads "from A5 to A1 inches".
 
 For the owner before commit:
 
@@ -58,6 +58,8 @@ For the owner before commit:
 3. **Related tools grouped by hub.** The canvas draws one flat row (PH1, F6, F5, F7, then Q2 and C1 once live) with its own card questions. The shared `RelatedTools` groups by hub and takes card questions from the site map, so PH2 shows Frames (F5, F6, F7), then Photo prints (PH1), then Canvas and Print quality as C1 and Q2 go live.
 4. **The social image** and its alt (table above).
 5. **The canvas's mock header** links hubs that are not live; the page uses the real header.
+6. **"Frame of its own size" wording in the chart.** The canvas's chart writes a US size alone ("4x6", "11x17") and an A size as "A4 frame", while its widget rows write "4x6 frame". The page writes "4x6 frame" in both places.
+7. **Board n's address.** The canvas keeps `?ratio=2:3` after the default's open size is closed. The page drops the query there, since that state is the default and the default has no query (board a). Picking the 2:3 chip still writes `?ratio=2:3`.
 
 ## Capabilities
 
@@ -80,7 +82,7 @@ For the owner before commit:
   - `apps/web/src/app/art-print-sizes/` (page, Open Graph image, CSS);
   - `apps/web/src/components/art-prints/` (state, words, query, widget, frames panel, tests);
   - `e2e/art-prints.spec.ts` and `e2e/art-prints-content.spec.ts`.
-- Changed: `apps/web/src/lib/site-map.ts` (PH2 live).
+- Changed: `apps/web/src/lib/site-map.ts` (PH2 live); `apps/web/src/components/ui/size-compare.tsx` (an optional whole accessible name; F1 and PH1 keep theirs).
 - **Existing tests to edit (needs the owner's approval).** Each only adds PH2, or swaps PH2 out as the example of a page that is not live:
   - `apps/web/src/lib/__tests__/site-map.test.ts`: the "not live" (line 44) and "not built" (line 154) examples use C1 instead of PH2;
   - `e2e/frame-mockup-content.spec.ts`: the "no print page that is not live" test expects the Art print sizes link and still no `/dpi-checker` link;
