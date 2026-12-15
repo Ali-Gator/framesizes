@@ -12,27 +12,27 @@ The PH2 canvas (https://claude.ai/artifact/YNpLbZvnmrtHvFWYkakAVr, version 17973
 
 ## 2. Art print list and check record (`packages/sizes/src/art-prints.ts`)
 
-- [ ] 2.1 Write `packages/sizes/src/__tests__/art-prints.test.ts` for the list: the 32 sizes in order and group; the eight group labels and uses verbatim; no use shared with `CATALOG`, `PHOTO_PRINTS`, `POSTERS`, `POSTER_CHART` or `POSTER_BOARDS`; the sizes held elsewhere equal to their records; 8x12, 6x8, 9x12, 4x5, 10x14, 20x28 and A5 in both forms and not in the catalog; the other lists still 19, 15, 10, 16 and 8 long. Implement `ArtGroup`, `ArtPrint`, `ART_GROUPS` and `ART_PRINTS` (design decisions 2 and 3). The group uses are visitor-facing: take them verbatim from the spec (as the canvas settled them) and run `humanizer:humanizer` over them before the commit that adds them; a rewording goes to the user first. Verify the tests pass.
-- [ ] 2.2 Add the check record test (a date not in the future, two or more sellers with URLs). Implement `ART_CHECK` from `verification.md` (decision 8). Verify the test passes.
+- [x] 2.1 Write `packages/sizes/src/__tests__/art-prints.test.ts` for the list: the 32 sizes in order and group; the eight group labels and uses verbatim; no use shared with `CATALOG`, `PHOTO_PRINTS`, `POSTERS`, `POSTER_CHART` or `POSTER_BOARDS`; the sizes held elsewhere equal to their records; 8x12, 6x8, 9x12, 4x5, 10x14, 20x28 and A5 in both forms and not in the catalog; the other lists still 19, 15, 10, 16 and 8 long. Implement `ArtGroup`, `ArtPrint`, `ART_GROUPS` and `ART_PRINTS` (design decisions 2 and 3). The group uses are visitor-facing: take them verbatim from the spec (as the canvas settled them) and run `humanizer:humanizer` over them before the commit that adds them; a rewording goes to the user first. Verify the tests pass.
+- [x] 2.2 Add the check record test (a date not in the future, two or more sellers with URLs). Implement `ART_CHECK` from `verification.md` (decision 8). Verify the test passes.
 
 ## 3. Fit, close and closest
 
-- [ ] 3.1 Add tests for fitting sizes: the 2000 × 3000, 6000 × 4000 (turned), 3000 × 4000, 2400 × 3000, 3000 × 3000 and 2480 × 3508 artworks, and the 1000 × 1494 / 1000 × 1490 edge, with the spec's sizes and shares (`toBeCloseTo` at one decimal of a percent). Implement `ART_FIT`, the turn and `artFits`'s `fit` list on `cutOf` (decision 4). Verify the tests pass.
-- [ ] 3.2 Add tests for close sizes: the four common shapes, 8.5x11 past close for 4:5, 1000 × 1490, and 2550 × 3300 smallest first. Implement `ART_CLOSE` and the `close` list, smallest area first. Verify the tests pass.
-- [ ] 3.3 Add tests for the sizes that cut least: 1080 × 1920 (11x17 at 13.1%), 1000 × 2000 (11x17 at 22.7%), 1000 × 5000 least cut first (11x17 at 69.1%, then the 2:3 sizes at 70.0%), none for 2000 × 3000. Implement `closest` with F7's `TIE`, least cut first. Verify the tests pass.
+- [x] 3.1 Add tests for fitting sizes: the 2000 × 3000, 6000 × 4000 (turned), 3000 × 4000, 2400 × 3000, 3000 × 3000 and 2480 × 3508 artworks, and the 1000 × 1494 / 1000 × 1490 edge, with the spec's sizes and shares (`toBeCloseTo` at one decimal of a percent). Implement `ART_FIT`, the turn and `artFits`'s `fit` list on `cutOf` (decision 4). Verify the tests pass.
+- [x] 3.2 Add tests for close sizes: the four common shapes, 8.5x11 past close for 4:5, 1000 × 1490, and 2550 × 3300 smallest first. Implement `ART_CLOSE` and the `close` list, smallest area first. Verify the tests pass.
+- [x] 3.3 Add tests for the sizes that cut least: 1080 × 1920 (11x17 at 13.1%), 1000 × 2000 (11x17 at 22.7%), 1000 × 5000 least cut first (11x17 at 69.1%, then the 2:3 sizes at 70.0%), none for 2000 × 3000. Implement `closest` with F7's `TIE`, least cut first. Verify the tests pass.
 
 ## 4. Ratio name and refusals
 
-- [ ] 4.1 Add tests for `ratioName`: the six whole-number names and the four decimal names in the spec. Implement it (decision 5). Verify the tests pass.
-- [ ] 4.2 Add tests for no answer: 0 × 3000, 2000 × NaN, −2 × 3, 2 × Infinity, 1 × 11 get none from `artFits` and `ratioName`; 1 × 10 gets an answer with empty `fit` and `close`. Implement the guard and `ART_LONGEST` (decision 7). Verify the tests pass.
+- [x] 4.1 Add tests for `ratioName`: the six whole-number names and the four decimal names in the spec. Implement it (decision 5). Verify the tests pass.
+- [x] 4.2 Add tests for no answer: 0 × 3000, 2000 × NaN, −2 × 3, 2 × Infinity, 1 × 11 get none from `artFits` and `ratioName`; 1 × 10 gets an answer with empty `fit` and `close`. Implement the guard and `ART_LONGEST` (decision 7). Verify the tests pass.
 
 ## 5. Frames to match
 
-- [ ] 5.1 Add tests for `artFrames`: 8x12 (no own frame; 11x14, 11x17 pre-cut, 12x16, 12x18 with their borders), 12x18 upright and turned, A4, A2 and A5, 24x30 and 30x40 (custom 27.5 × 33.5 and 33.5 × 43.5), a size that is not positive, and, for every art print size upright and turned, `matted` equal to `posterFrames(size).matted`. Implement `artFrames` (decision 6). Verify the tests pass and `poster.test.ts` passes unedited.
+- [x] 5.1 Add tests for `artFrames`: 8x12 (no own frame; 11x14, 11x17 pre-cut, 12x16, 12x18 with their borders), 12x18 upright and turned, A4, A2 and A5, 24x30 and 30x40 (custom 27.5 × 33.5 and 33.5 × 43.5), a size that is not positive, and, for every art print size upright and turned, `matted` equal to `posterFrames(size).matted`. Implement `artFrames` (decision 6). Verify the tests pass and `poster.test.ts` passes unedited.
 
 ## 6. Exports and gate
 
-- [ ] 6.1 Export `ART_GROUPS`, `ART_PRINTS`, `ART_CHECK`, `ART_FIT`, `ART_CLOSE`, `ART_LONGEST`, `artFits`, `ratioName`, `artFrames` and the `ArtGroup`, `ArtPrint`, `ArtFit`, `ArtFits` and `ArtFrames` types from `packages/sizes/src/index.ts`, with a requirement citation on each export. Verify `pnpm typecheck` and `pnpm test:unit` (including the citation gate) pass, and that every new requirement is cited by at least one test.
+- [x] 6.1 Export `ART_GROUPS`, `ART_PRINTS`, `ART_CHECK`, `ART_FIT`, `ART_CLOSE`, `ART_LONGEST`, `artFits`, `ratioName`, `artFrames` and the `ArtGroup`, `ArtPrint`, `ArtFit`, `ArtFits` and `ArtFrames` types from `packages/sizes/src/index.ts`, with a requirement citation on each export. Verify `pnpm typecheck` and `pnpm test:unit` (including the citation gate) pass, and that every new requirement is cited by at least one test.
 - [ ] 6.2 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green, and that `git diff --stat main` touches nothing under `apps/web` and no existing test or source file except `index.ts` (and `docs/backlog.md` from 1.3).
 
 ## Workflow follow-up

@@ -39,7 +39,7 @@ Checked 2026-12-15 (tasks 1.2 and 1.3). Rule: each size is sold or offered as an
 | 8.5x11 | CustomPictureFrames ("letter"), La Boo Studio ("Letter-size format"), img2go, Printkeg (prose)                             | Keep   |
 | 11x17  | Printkeg, Podbase ("Poster standards")                                                                                     | Keep   |
 
-"(search result)" marks a line taken from a search result's title or snippet: the Printkeg product pages returned 429 (rate limit) when fetched. 10x10 rests on one fetched source (CustomPictureFrames) plus the Printkeg product title and WHCC (summary); every square group read lists the square sizes from 8x8 to 20x20 together, so it is kept.
+"(search result)" marks a line taken from a search result's title or snippet: the Printkeg product pages returned 429 (rate limit) when fetched. 10x10 rests on one fetched source (CustomPictureFrames) plus the Printkeg product title and WHCC (summary); it sits between 8x8 and 12x12, which every square group read lists, and is a catalog frame size, so it is kept.
 
 Every size in the spec's list has a line; none fails. No size is dropped.
 
