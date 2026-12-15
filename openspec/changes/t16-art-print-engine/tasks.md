@@ -23,7 +23,7 @@ The PH2 canvas (https://claude.ai/artifact/YNpLbZvnmrtHvFWYkakAVr, version 17973
 
 ## 4. Ratio name and refusals
 
-- [x] 4.1 Add tests for `ratioName`: the six whole-number names and the four decimal names in the spec. Implement it (decision 5). Verify the tests pass.
+- [x] 4.1 Add tests for `ratioName`: the eight whole-number names and the five decimal names in the spec. Implement it (decision 5). Verify the tests pass.
 - [x] 4.2 Add tests for no answer: 0 × 3000, 2000 × NaN, −2 × 3, 2 × Infinity, 1 × 11 get none from `artFits` and `ratioName`; 1 × 10 gets an answer with empty `fit` and `close`. Implement the guard and `ART_LONGEST` (decision 7). Verify the tests pass.
 
 ## 5. Frames to match
@@ -33,7 +33,7 @@ The PH2 canvas (https://claude.ai/artifact/YNpLbZvnmrtHvFWYkakAVr, version 17973
 ## 6. Exports and gate
 
 - [x] 6.1 Export `ART_GROUPS`, `ART_PRINTS`, `ART_CHECK`, `ART_FIT`, `ART_CLOSE`, `ART_LONGEST`, `artFits`, `ratioName`, `artFrames` and the `ArtGroup`, `ArtPrint`, `ArtFit`, `ArtFits` and `ArtFrames` types from `packages/sizes/src/index.ts`, with a requirement citation on each export. Verify `pnpm typecheck` and `pnpm test:unit` (including the citation gate) pass, and that every new requirement is cited by at least one test.
-- [ ] 6.2 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green, and that `git diff --stat main` touches nothing under `apps/web` and no existing test or source file except `index.ts` (and `docs/backlog.md` from 1.3).
+- [x] 6.2 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green, and that `git diff --stat main` touches nothing under `apps/web` and no existing test or source file except `index.ts` (and `docs/backlog.md` from 1.3).
 
 ## Workflow follow-up
 

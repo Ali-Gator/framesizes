@@ -39,6 +39,8 @@ Checked 2026-12-15 (tasks 1.2 and 1.3). Rule: each size is sold or offered as an
 | 8.5x11 | CustomPictureFrames ("letter"), La Boo Studio ("Letter-size format"), img2go, Printkeg (prose)                             | Keep   |
 | 11x17  | Printkeg, Podbase ("Poster standards")                                                                                     | Keep   |
 
+Frame It Easy and CustomPictureFrames are framers' aspect-ratio guides, not print listings; RatioReady is a seller-tool guide on a `pages.dev` host. They count toward the rule, but 10x14 and 20x28 lean on them: 10x14 has Bulk Mockup as its one printable-art source, 20x28 has Podbase as its one seller. Both are the 5:7 shape of 5x7, so they stay.
+
 "(search result)" marks a line taken from a search result's title or snippet: the Printkeg product pages returned 429 (rate limit) when fetched. 10x10 rests on one fetched source (CustomPictureFrames) plus the Printkeg product title and WHCC (summary); it sits between 8x8 and 12x12, which every square group read lists, and is a catalog frame size, so it is kept.
 
 Every size in the spec's list has a line; none fails. No size is dropped.

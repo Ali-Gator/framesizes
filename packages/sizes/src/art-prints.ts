@@ -126,7 +126,7 @@ export const ART_CHECK = {
   ],
 } as const;
 
-/** The cut that still counts as no crop: A sizes rounded to the millimetre are up to 0.31% off. */
+/** The cut that still counts as no crop: A sizes rounded to the millimetre cut up to 0.34% of each other. */
 export const ART_FIT = 0.005;
 /** The cut up to which a size counts as close. */
 export const ART_CLOSE = 0.03;

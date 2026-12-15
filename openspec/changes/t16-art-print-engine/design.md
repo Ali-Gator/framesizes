@@ -93,7 +93,7 @@ function artFrames(print: ArtPrint): ArtFrames | undefined;
 ### 4. Fit thresholds
 
 - `cutOf(art, turned)` for every size; the turn is `photoCrop`'s: landscape when the artwork's width is greater than its height, else upright.
-- Fit at `cut <= 0.005`. The A-series sizes, rounded to the millimetre, are up to 0.31% off 1:√2 (A5, against an A4 file), and should fit an A-series file. 0.5% of a 24 in side is ⅛ in, half the ¼ in a frame's lip covers anyway. The next shapes apart are 1.0% (5:7 against ISO), so no other group fits by accident.
+- Fit at `cut <= 0.005`. The A-series sizes, rounded to the millimetre, cut up to 0.34% of each other (A5 cuts 0.33% of an A4 file, A3 0.34% of an A5 file), and should fit an A-series file. 0.5% of a 24 in side is ⅛ in, half the ¼ in a frame's lip covers anyway. The next shapes apart are 1.0% (5:7 against ISO), so no other group fits by accident.
 - Close at `0.005 < cut <= 0.03`. It catches the near pairs sellers mention (11x14 for 4:5 at 1.8%, 5:7 for ISO at 1.0%, 11x17 for 2:3 and 8.5x11 for 3:4 at 2.9%) and stops before 3:4 against 11:14 (4.5%) or 4:5 against 8.5x11 (3.4%).
 - Closest: only when `fit` and `close` are both empty, the sizes within F7's `TIE` (one percentage point) of the least cut. A 16:9 artwork gets 11x17 at 13.1%; the 2:3 sizes at 15.6% are out.
 - Order, as the approved canvas lists them: `fit` and `close` smallest area first, ties in the list's order (a 17:22 file's close sizes mix the 11:14 and 3:4 groups: 6x8, 9x12, 11x14, 12x16, 18x24, 22x28, 30x40); `closest` least cut first, ties smallest first.

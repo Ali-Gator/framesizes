@@ -444,6 +444,8 @@ describe("frames to match", () => {
       "12x16 2.25/2.25",
       "12x18 2.25/3.25",
     ]);
+    const preCut = frames(list("8x12")).matted.find((m) => m.preCut);
+    expect(preCut?.print).toEqual({ w: 8, h: 12 });
   });
 
   /** {@link openspec/specs/size-engine/spec.md#scenario-a-size-with-its-own-frame} */
