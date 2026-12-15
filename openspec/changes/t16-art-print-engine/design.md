@@ -102,11 +102,14 @@ function artFrames(print: ArtPrint): ArtFrames | undefined;
 
 ### 5. Ratio name
 
-Width and height as given. When both are integers, divide by their greatest common divisor; if neither term is over 30, write `w:h`. Otherwise scale so the shorter side is 1 and write the other to two decimals, width first (`1:1.41`, `1.41:1`). A square writes `1:1` either way. 30 keeps 11:14, 17:22, 16:9 and 21:9 whole and turns 620:877 (an A4 file) into `1:1.41`.
+Width and height as given. When both have at most two decimals, scale both by 100 (rounding away float noise such as `0.29 * 100`) and divide by their greatest common divisor; if neither term is over 30, write `w:h`. Otherwise scale so the shorter side is 1 and write the other to two decimals with a trailing zero dropped, width first (`1:1.41`, `1.41:1`, `1:1.4`). A square writes `1:1` either way. 30 keeps 11:14, 17:22, 16:9 and 21:9 whole and turns 620:877 (an A4 file) into `1:1.41`.
+
+- Two decimals count as whole so that 8.5 × 11 in is `17:22`, the shape PH1's chart gives 8.5x11, and 2550 × 3300 px names the same shape. A third decimal (8.267 × 11.693, A4 in inches) falls to the decimal form.
 
 ### 6. Frames
 
-- `own`: the frame catalog entry with the print's id in its orientation (`findFrame` handles `12x8`); else A4 or A3 from `METRIC_FRAMES` or A2 or A1 from `A_FRAMES`, matched by `id`, turned for a landscape print; else `null`.
+- A turned print keeps its upright `id` (`12x18` with `w` 18, `h` 12), as PH1 keeps names upright and writes the turned size in the readout. The orientation comes from `w > h`.
+- `own`: the frame catalog entry of the print's size in its orientation (`findFrame(`${w}x${h}`)`, which resolves `18x12`); else A4 or A3 from `METRIC_FRAMES` or A2 or A1 from `A_FRAMES`, matched by `id`, turned for a landscape print; else `null`.
 - `matted` and `customFrame`: `posterFrames(print)` unchanged. Its `bare` and `aFrame` are not used.
 - Alternative: reuse `posterFrames(...).bare`. Rejected: it names the nearest frame within ⅜ in (the A4 frame for 8x12), which answers the measuring question, not the framing one.
 - Alternative: own frame for 24x30 and 30x40 because retailers sell them. Rejected for now: that is BL-119's question for the whole catalog; the data check records it (tasks 1.3) and the user decides.

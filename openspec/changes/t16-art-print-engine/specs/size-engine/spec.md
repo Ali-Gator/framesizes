@@ -114,17 +114,17 @@ When no turned art print size fits an artwork or comes close, the engine SHALL n
 
 ### Requirement: An artwork's ratio has a name
 
-For an artwork, the engine SHALL name its width-to-height ratio in the lowest whole numbers when both sides are whole numbers and neither reduced term is more than 30, and otherwise as the short side 1 and the long side to two decimals, width first.
+For an artwork, the engine SHALL name its width-to-height ratio, width first, in the lowest whole numbers when both sides have at most two decimals (scaled to whole numbers) and neither reduced term is more than 30, and otherwise as the short side 1 and the long side to two decimals with a trailing zero dropped.
 
 #### Scenario: Whole-number ratios
 
-- **WHEN** the ratio is named for 2000 by 3000, 6000 by 4000, 1920 by 1080, 3024 by 4032, 2550 by 3300 and 3000 by 3000
-- **THEN** the names are `2:3`, `3:2`, `16:9`, `3:4`, `17:22` and `1:1`
+- **WHEN** the ratio is named for 2000 by 3000, 6000 by 4000, 1920 by 1080, 3024 by 4032, 2550 by 3300, 3000 by 3000, 8.5 by 11 and 4.5 by 6
+- **THEN** the names are `2:3`, `3:2`, `16:9`, `3:4`, `17:22`, `1:1`, `17:22` and `3:4`
 
 #### Scenario: Ratios written with decimals
 
-- **WHEN** the ratio is named for 2480 by 3508, 3508 by 2480, 8.5 by 11 and 1000 by 1494
-- **THEN** the names are `1:1.41`, `1.41:1`, `1:1.29` and `1:1.49`
+- **WHEN** the ratio is named for 2480 by 3508, 3508 by 2480, 1000 by 1494, 1000 by 1403 and 8.267 by 11.693
+- **THEN** the names are `1:1.41`, `1.41:1`, `1:1.49`, `1:1.4` and `1:1.41`
 
 ### Requirement: An art print size names the frames that match it
 
