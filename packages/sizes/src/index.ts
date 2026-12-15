@@ -208,3 +208,16 @@ export { type NoHang, whyNoHang } from "./hanging";
 export { hangPlace } from "./hanging";
 /** {@link openspec/specs/size-engine/spec.md#requirement-the-hanging-rules-say-when-and-against-what-they-were-checked} */
 export { HANGING_CHECK } from "./hanging";
+
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-art-print-list-groups-standard-art-print-sizes-by-shape} */
+export { ART_GROUPS, ART_PRINTS, type ArtGroup, type ArtPrint } from "./art-prints";
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-art-print-list-says-when-and-against-what-it-was-checked} */
+export { ART_CHECK } from "./art-prints";
+/** {@link openspec/specs/size-engine/spec.md#requirement-an-artwork-gets-the-art-print-sizes-that-fit-it-without-cropping} */
+export { ART_CLOSE, ART_FIT, type ArtFit, artFits, type ArtFits } from "./art-prints";
+/** {@link openspec/specs/size-engine/spec.md#requirement-an-artwork-that-is-not-a-usable-size-gets-no-art-print-answer} */
+export { ART_LONGEST } from "./art-prints";
+/** {@link openspec/specs/size-engine/spec.md#requirement-an-artworks-ratio-has-a-name} */
+export { ratioName } from "./art-prints";
+/** {@link openspec/specs/size-engine/spec.md#requirement-an-art-print-size-names-the-frames-that-match-it} */
+export { artFrames, type ArtFrames } from "./art-prints";
