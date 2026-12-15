@@ -14,7 +14,7 @@ The engine SHALL list the art print sizes, upright, in eight groups by shape, ea
 #### Scenario: The art print groups
 
 - **WHEN** the art print groups are read
-- **THEN** they are, in order, labelled "2:3", "3:4", "4:5", "11:14", "5:7", "ISO A", "Square" and "US paper", with the uses "Camera photos and most printable art", "Phone photos and digital paintings", "Portraits and the classic 8x10", "Mid-size portrait and art prints", "Cards and small art prints", "Metric paper sizes, A5 to A1", "Square art and square photos" and "Letter and tabloid prints from a home or office printer"
+- **THEN** they are, in order, labelled "2:3", "3:4", "4:5", "11:14", "5:7", "ISO A", "Square" and "US paper", with the uses "Camera photos and most printable art", "Phone photos and digital paintings", "Portraits and the classic 8x10", "Mid-size portrait and art prints", "Cards and small art prints", "Metric paper sizes, A5 to A1", "Square art and square photos" and "Letter and tabloid from a home or office printer"
 
 #### Scenario: The art print uses are their own
 
@@ -47,7 +47,7 @@ The engine SHALL expose the date the art print sizes were last checked and the a
 
 ### Requirement: An artwork gets the art print sizes that fit it without cropping
 
-For an artwork given as a width and a height in any one unit, the engine SHALL turn every art print size to it, landscape when the artwork is wider than it is tall and upright otherwise, give each turned size's cut by the rule a mockup size uses, and name the sizes that cut at most 0.5% as fitting without cropping, in the list's order.
+For an artwork given as a width and a height in any one unit, the engine SHALL turn every art print size to it, landscape when the artwork is wider than it is tall and upright otherwise, give each turned size's cut by the rule a mockup size uses, and name the sizes that cut at most 0.5% as fitting without cropping, smallest first, ties in the list's order.
 
 #### Scenario: A 2:3 artwork
 
@@ -76,7 +76,7 @@ For an artwork given as a width and a height in any one unit, the engine SHALL t
 
 ### Requirement: An artwork gets the art print sizes that come close
 
-For an artwork, the engine SHALL name the turned art print sizes that cut more than 0.5% and at most 3% as close, each with its cut, in the list's order.
+For an artwork, the engine SHALL name the turned art print sizes that cut more than 0.5% and at most 3% as close, each with its cut, smallest first, ties in the list's order.
 
 #### Scenario: Close sizes for common shapes
 
@@ -88,6 +88,11 @@ For an artwork, the engine SHALL name the turned art print sizes that cut more t
 - **WHEN** the close sizes are asked for a 2400 by 3000 artwork
 - **THEN** 8.5x11, which cuts 3.4% of it, is not among them
 
+#### Scenario: Close sizes from several shapes, smallest first
+
+- **WHEN** the close sizes are asked for a 2550 by 3300 artwork
+- **THEN** they are 6x8, 9x12, 11x14, 12x16, 18x24, 22x28 and 30x40, in that order, 11x14 and 22x28 cutting 1.7% and the others 2.9%, each to one decimal
+
 #### Scenario: A 1000 by 1490 artwork
 
 - **WHEN** the close sizes are asked for a 1000 by 1490 artwork
@@ -95,7 +100,7 @@ For an artwork, the engine SHALL name the turned art print sizes that cut more t
 
 ### Requirement: An artwork that nothing fits gets the sizes that cut least
 
-When no turned art print size fits an artwork or comes close, the engine SHALL name the sizes whose cut is within one percentage point of the least cut, each with its cut, in the list's order; when a size fits or comes close, it SHALL name none.
+When no turned art print size fits an artwork or comes close, the engine SHALL name the sizes whose cut is within one percentage point of the least cut, each with its cut, least cut first, ties smallest first; when a size fits or comes close, it SHALL name none.
 
 #### Scenario: A 16:9 artwork
 
@@ -106,6 +111,11 @@ When no turned art print size fits an artwork or comes close, the engine SHALL n
 
 - **WHEN** the sizes that cut least are asked for a 1000 by 2000 artwork
 - **THEN** 11x17 is named, cutting 22.7% to one decimal
+
+#### Scenario: Least-cut sizes, least cut first
+
+- **WHEN** the sizes that cut least are asked for a 1000 by 5000 artwork
+- **THEN** they are 11x17, cutting 69.1%, then 4x6, 8x12, 12x18, 16x24, 20x30 and 24x36, each cutting 70.0%, to one decimal
 
 #### Scenario: An artwork with a fit
 

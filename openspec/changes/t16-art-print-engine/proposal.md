@@ -9,7 +9,7 @@ PH2 has no approved design yet, so it ships in two phases, as CLAUDE.md's "A pag
 1. This one, `t16-art-print-engine`: PH2's art print sizes grouped by shape, a check record, the rule for which sizes fit an artwork without cropping, the name of an artwork's ratio, and the frames that match each size, in the size engine, with no UI and no page.
 2. A page change, `t16-art-print-sizes`, proposed once the canvas is approved and this change is applied. It covers the widget, the copy, the SEO head values and PH2 going live.
 
-The designer prompt for the canvas is `designer-prompt.md` in this change.
+The designer prompt for the canvas is `designer-prompt.md` in this change. The canvas (https://claude.ai/artifact/YNpLbZvnmrtHvFWYkakAVr, version 1797316799-eb87) was approved 2026-12-15 with option A on every question; it settled the group lines and the order of the lists (design.md, "Canvas answers").
 
 Some of it exists. The frame catalog holds most US sizes (`findFrame`), PH1 holds 16x24, P1 holds 24x30 and 30x40, P2 holds 22x28, the A-series sizes A4 to A1 exist (`ACTUAL_SIZES`, `A_FRAMES`, `fromMm`), `cutOf` (F7, shared with PH1) gives how much a shape cuts, `pixelSize` gives pixels at 300 DPI, and `posterFrames` (F6) names the standard frames that hold a print with a mat. What is missing is PH2's own list (8x12, 6x8, 9x12, 4x5, 10x14, 20x28 and A5 are in no list), the fit rule, the ratio name, and a "frame of the print's own size" rule: F6's frame without a mat matches the print as a measured inside size within ⅜ in, so it names an A4 frame (11.7 in tall) for an 8x12 print (12 in tall), which cannot hold it.
 

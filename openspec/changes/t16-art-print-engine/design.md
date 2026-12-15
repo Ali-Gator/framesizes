@@ -96,7 +96,7 @@ function artFrames(print: ArtPrint): ArtFrames | undefined;
 - Fit at `cut <= 0.005`. The A-series sizes, rounded to the millimetre, are up to 0.31% off 1:√2 (A5, against an A4 file), and should fit an A-series file. 0.5% of a 24 in side is ⅛ in, half the ¼ in a frame's lip covers anyway. The next shapes apart are 1.0% (5:7 against ISO), so no other group fits by accident.
 - Close at `0.005 < cut <= 0.03`. It catches the near pairs sellers mention (11x14 for 4:5 at 1.8%, 5:7 for ISO at 1.0%, 11x17 for 2:3 and 8.5x11 for 3:4 at 2.9%) and stops before 3:4 against 11:14 (4.5%) or 4:5 against 8.5x11 (3.4%).
 - Closest: only when `fit` and `close` are both empty, the sizes within F7's `TIE` (one percentage point) of the least cut. A 16:9 artwork gets 11x17 at 13.1%; the 2:3 sizes at 15.6% are out.
-- Every list keeps the art print list's order; the page can sort.
+- Order, as the approved canvas lists them: `fit` and `close` smallest area first, ties in the list's order (a 17:22 file's close sizes mix the 11:14 and 3:4 groups: 6x8, 9x12, 11x14, 12x16, 18x24, 22x28, 30x40); `closest` least cut first, ties smallest first.
 - Floats: shares computed from pixel files land on exact equality only by luck, so the edge scenarios use 0.4% and 0.7%, not 0.5%.
 - Alternative: exact equality of reduced ratios. Rejected: it fails every A-series size and every file a pixel off its shape.
 
@@ -121,6 +121,22 @@ Width and height as given. When both have at most two decimals, scale both by 10
 ### 8. Check record
 
 `ART_CHECK` mirrors `PHOTO_CHECK`: the date of this change's `verification.md` and two or more US art print sellers with a URL (for example Society6, Fine Art America, Desenio, Printful, Etsy's printable-art size guidance, Mpix). A separate record because the list is checked against art sellers on its own date.
+
+## Canvas answers
+
+The PH2 canvas (https://claude.ai/artifact/YNpLbZvnmrtHvFWYkakAVr, version 1797316799-eb87) was approved 2026-12-15 with option A on Q1–Q13 and is recorded under "Design source" in CLAUDE.md. What the answers mean for the engine:
+
+- Q1 A: the 32 sizes as drafted. No list change.
+- Q2 A: shape chips and two number fields; the page passes two numbers. The "A sizes" chip passes 210 × 297, which `ratioName` writes `1:1.41`. No text reader in the engine.
+- Q3 A: opens on 2:3 portrait. Page state.
+- Q4 A, Q7 A: one row per size, tap to open its frames: `artFrames` as designed. A ★ frame whose mat is cut for another print names it from `MattedFrame.print` (A4 in 11x17: "mat cut for 8x12"). Borders assume the ¼ in overlap, as F6.
+- Q5 A, Q6 A: close sizes up to 3% and the least-cut sizes when nothing fits, as `artFits` gives them. The canvas lists fit and close sizes smallest first and least-cut sizes by cut (decision 4).
+- Q8 A: no quality verdict; `pixelSize` at 300 DPI only. No "prints up to" rule.
+- Q9 A: sizes turn to the artwork, names stay upright (decision 6).
+- Q10 A: one line per shape. The canvas's US paper row reads "Letter and tabloid from a home or office printer"; the spec carries it.
+- Q11 A, Q12 A: one grouped chart table and F1's SizeCompare of the fitting (or least-cut) sizes. No engine code.
+- Q13 A: `?ratio=2:3&size=8x12` written with `replaceState`; typed pixels write their ratio name. Reading `ratio=` back (split on `:`, then `artFits`'s guard) is page code.
+- The canvas copy adds two facts for the data check (tasks 1.2): many sellers export one file per shape; most print shops also print custom sizes.
 
 ## Risks / Trade-offs
 
