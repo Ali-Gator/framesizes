@@ -4,7 +4,7 @@ Branch `t16-art-print-sizes`, cut from `main` after the engine PR (#74) merged. 
 
 ## 1. Set-up
 
-- [ ] 1.1 Get the owner's approval for these, and record the date and the answers here. Before any edit, verify `pnpm test` is green on the branch.
+- [ ] 1.1 Get the owner's approval for these, and record the date and the answers here. Approved 2026-12-15, all as written: the five listed test files, the copy edit, lowest whole terms for the address, and proposal items 3–7. Before any edit, verify `pnpm test` is green on the branch.
   - Editing the existing tests named in the proposal's Impact (only those may change): `apps/web/src/lib/__tests__/site-map.test.ts`, `e2e/frame-mockup-content.spec.ts`, `e2e/frame-mat-content.spec.ts`, `e2e/photo-prints-content.spec.ts`, `e2e/seo-home.spec.ts`. Any other test that fails when PH2 goes live goes to the owner before it is edited.
   - The copy edit "Many print shops also print custom sizes…" (proposal item 1).
   - The address for a decimal ratio: lowest whole terms (`ratio=620:877`, `ratio=70:99`), recommended, or the ratio name as drawn (proposal item 2). If the owner picks the name, update the address requirements, `query.ts` decisions and the tests in 2.3 before writing them.
