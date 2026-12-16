@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-201**
+_Next id:_ **BL-205**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -176,6 +176,25 @@ when to add and when to fold items in.
   _Refs:_ `apps/web/src/app/[locale]/extensions/gallery-wall-layout-generator/opengraph-image.tsx` · _Status:_ deferred — whole-site translation
 
 ## Widgets
+
+- **[BL-201] PH2 drawing names close sizes "least-cut"** — when nothing fits but sizes come close
+  (25 × 34, 1:1.36), the drawing shows the close sizes yet is named "Least-cut art print sizes for
+  1:1.36…" and captioned as if nothing were close. The canvas had no wording for this state. Owner to
+  approve wording, e.g. "Art print sizes close to 1:1.36, drawn from one corner, 5x7 highlighted",
+  then key name and caption on `least` with a scenario and test.
+  _Refs:_ `apps/web/src/components/art-prints/copy.ts` (`answer`), `openspec/specs/art-print-sizes/spec.md` (drawing) · _Status:_ gated — owner's wording, t16 review, 2026-12-16
+- **[BL-202] PH2 address keeps a query it could not use** — `?ratio=abc` or `?ratio=2:3&size=8x10`
+  stays in the bar after the widget shows the default or opens nothing, so it gets shared on. After a
+  `load`, replace the address with `writeQuery(loaded)` when it differs.
+  _Refs:_ `apps/web/src/components/art-prints/art-prints.tsx`, `query.ts` · _Status:_ open — t16 review, 2026-12-16
+- **[BL-203] PH2 query writes exponent form for tiny or huge sides** — `String(n)` gives `1e-7`, which
+  `readSide` refuses, so a link for 0.0000001 × 0.00000015 opens on the default. Write sides without
+  exponents, or refuse sides outside a sane range.
+  _Refs:_ `apps/web/src/components/art-prints/query.ts` (`plain`) · _Status:_ open — t16 review, 2026-12-16
+- **[BL-204] PH2 frame claims in page copy are typed by hand** — the 3:4, 4:5 and square paragraphs
+  and FAQ 5 name which sizes have a frame of their own size or need a mat; they match `artFrames`
+  today but no test ties them to it. Build them in `copy.ts` or pin them in `copy.test.ts`.
+  _Refs:_ `apps/web/src/app/art-print-sizes/page.tsx` · _Status:_ open — t16 review, 2026-12-16
 
 - **[BL-193] F3's note contradicts itself when the made-up guess is typed** — on a screen where no listed
   size fits (coarse 501 × 501), typing the named guess "7.1" and leaving the field reads "This screen can't

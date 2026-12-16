@@ -171,7 +171,8 @@ for (const width of [1280, 390])
 test("links to no print page that is not live", async ({ page }) => {
   const { hrefs, shapesText } = await serverHtml(page);
   expect(shapesText).toContain("To pick a print size for your file, see Art print sizes.");
-  expect(hrefs.filter((h) => /art-print-sizes|dpi-checker/.test(h))).toEqual(["/art-print-sizes"]);
+  expect(hrefs).toContain("/art-print-sizes");
+  expect(hrefs).not.toContain("/dpi-checker");
   expect(shapesText).not.toContain("DPI checker");
 });
 

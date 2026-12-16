@@ -311,6 +311,7 @@ describe("picking a shape", () => {
     expect(rows(host, 1)).toEqual(DEFAULT_CLOSE);
     /** {@link openspec/specs/art-print-sizes/spec.md#scenario-clearing-the-fields} */
     await click(q(".ap-clear"));
+    expect(document.activeElement).toBe(input("Width"));
     expect(fields()).toEqual(["", ""]);
     expect([input("Width")?.placeholder, input("Height")?.placeholder]).toEqual(["2", "3"]);
     expect(pressed(host)).toEqual(["2:3"]);
@@ -512,6 +513,16 @@ describe("the address", () => {
     await click(q(".ap-clear"));
     expect(window.location.search).toBe("");
     expect(window.history.length).toBe(length);
+  });
+
+  it("follows a new address while a field shows an error", async () => {
+    await mount();
+    await both("3000", "abc");
+    await act(async () => {
+      window.history.pushState(null, "", "/art-print-sizes?ratio=4:5&size=16x20");
+    });
+    expect(fields()).toEqual(["4", "5"]);
+    expect(expanded(host)).toEqual(["16x20"]);
   });
 
   it("keeps what was typed once the address reads the lowest terms", async () => {

@@ -93,7 +93,8 @@ export function readSide(text: string): { n: number } | { error: "number" | "pos
   if (t === "") return { error: "empty" };
   let digits: string | undefined;
   if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) digits = t.replace(/,/g, "");
-  else if (/^\d*\.?\d+$/.test(t)) digits = t;
+  // "8." is a number still being typed: it reads as 8, so typing 8.5 never flashes an error.
+  else if (/^\d*\.?\d+$|^\d+\.$/.test(t)) digits = t;
   else if (/^-\s*(\d{1,3}(,\d{3})+(\.\d+)?|\d*\.?\d+)$/.test(t)) return { error: "positive" };
   if (digits === undefined) return { error: "number" };
   const n = Number(digits);

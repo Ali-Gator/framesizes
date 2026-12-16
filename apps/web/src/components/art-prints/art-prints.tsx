@@ -66,10 +66,11 @@ export function ArtPrints() {
   });
 
   // A shared link, a reload or a soft navigation: follow the address when it differs from what
-  // the state writes. Our own writes match it, so typed 3000 × 4500 stays as typed.
+  // the state writes. Our own writes match it, so typed 3000 × 4500 stays as typed. While a field
+  // shows an error the widget writes nothing, so any change of address then comes from outside.
   useEffect(() => {
     const own = writeQuery(current.current);
-    if (own === undefined || own === search.replace(/^\?/, "")) return;
+    if (own === search.replace(/^\?/, "")) return;
     dispatch({ type: "load", state: readQuery(search) });
   }, [search]);
 
@@ -174,7 +175,15 @@ export function ArtPrints() {
             </span>
             {field("h")}
             {empty ? null : (
-              <button type="button" className="ap-clear" onClick={() => act({ type: "clear" })}>
+              <button
+                type="button"
+                className="ap-clear"
+                onClick={() => {
+                  act({ type: "clear" });
+                  // The button leaves with the text: keep the focus in the widget.
+                  document.getElementById(`${id}-w`)?.focus();
+                }}
+              >
                 Clear
               </button>
             )}

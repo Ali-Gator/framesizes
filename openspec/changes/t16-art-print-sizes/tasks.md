@@ -52,7 +52,7 @@ Branch `t16-art-print-sizes`, cut from `main` after the engine PR (#74) merged. 
 
   Build `page.tsx` and `art-print-sizes.css` (design decision 5). Verify the tests pass, and that `e2e/updated-line.spec.ts` and the shell's 320 px and accessibility checks pass on `/art-print-sizes`.
 
-- [ ] 4.3 Build `opengraph-image.tsx` (read `01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.md`) with `ogFonts` (design decision 6). Verify `pnpm build` prerenders it at 1200 × 630, under 300 KB.
+- [x] 4.3 Build `opengraph-image.tsx` (read `01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.md`) with `ogFonts` (design decision 6). Verify `pnpm build` prerenders it at 1200 × 630, under 300 KB.
 - [x] 4.4 Run `humanizer:humanizer` over all new visitor-facing text: the answer paragraph, the chart sentence, the shape section paragraphs, the cut section, the how-to steps, the FAQ answers, the widget's hint, shape lines, phone line, notes, errors, frame notes, custom-frame and custom-print lines, labels, captions, alts and `aria-label`s. Keep every size, number, fact and SEO-guide keyword; leave the title, `h1`, description and the keyword headings ("Standard art print sizes in inches, cm and pixels", step 2's `h3`) verbatim. A rewording that changes what the canvas says goes to the owner, and the spec scenarios and tests it touches are updated with it. Verify the unit, DOM and content tests still pass.
 
 ## 5. Live-page links elsewhere (approved test edits only)
@@ -67,8 +67,8 @@ Branch `t16-art-print-sizes`, cut from `main` after the engine PR (#74) merged. 
 
 ## 6. Gate
 
-- [ ] 6.1 Run `pnpm fix`, `pnpm test`, `pnpm build` and `openspec validate --all --no-interactive`. Verify each is green.
-- [ ] 6.2 Run the SEO guide's pre-publish checklist for PH2 on the checks that can run before go-live (1–6 and 8–14 on the built HTML; 16 does not apply). Log the ones that need the live URL (7's preview card, 15's Rich Results Test, URL Inspection) as one backlog item gated on deploy, as for G3, G4 and PH1.
+- [x] 6.1 Run `pnpm fix`, `pnpm test`, `pnpm build` and `openspec validate --all --no-interactive`. Verify each is green.
+- [x] 6.2 Run the SEO guide's pre-publish checklist for PH2 on the checks that can run before go-live (1–6 and 8–14 on the built HTML; 16 does not apply). Log the ones that need the live URL (7's preview card, 15's Rich Results Test, URL Inspection) as one backlog item gated on deploy, as for G3, G4 and PH1.
 
 ## Workflow follow-up
 

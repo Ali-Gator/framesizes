@@ -73,6 +73,7 @@ describe("reading a field", () => {
     expect(readSide("3000")).toEqual({ n: 3000 });
     expect(readSide("8.5")).toEqual({ n: 8.5 });
     expect(readSide(".5")).toEqual({ n: 0.5 });
+    expect(readSide("8.")).toEqual({ n: 8 });
     expect(readSide(" 3,000 ")).toEqual({ n: 3000 });
     expect(readSide("12,000,000")).toEqual({ n: 12000000 });
   });
