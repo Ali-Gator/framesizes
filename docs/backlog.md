@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-205**
+_Next id:_ **BL-207**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -106,6 +106,10 @@ when to add and when to fold items in.
   (F1) write only their own keys, so `?utm_source=…` is gone after one click. Set or delete only the
   page's own keys on the current query.
   _Refs:_ `apps/web/src/components/gallery-guide/picks.ts`, `apps/web/src/components/frame-chart/state.ts` · _Status:_ open — t14 review, 2026-12-12
+- **[BL-206] F1's `ref` key collides with referral tags** — F1 owns `?ref=` for its reference object,
+  so a landing like `?ref=producthunt` is read as an unknown reference and overwritten or deleted on the
+  first pick, even once foreign keys are kept (BL-195). Rename F1's key or ignore values it does not know.
+  _Refs:_ `apps/web/src/components/frame-chart/state.ts`, `openspec/specs/frame-size-chart/spec.md` · _Status:_ open — backlog-16 triage, 2026-12-16
 - **[BL-161] P2 "Print layout" on Safari and iOS** — CI prints in Chromium only. On macOS Safari and an
   iPhone, press Print layout and check one Letter page with the board prints, then print from the browser's
   menu and check the whole page prints with its margins (the `afterprint` and print-media fallback).
@@ -185,6 +189,10 @@ when to add and when to fold items in.
   `readSide` refuses, so a link for 0.0000001 × 0.00000015 opens on the default. Write sides without
   exponents, or refuse sides outside a sane range.
   _Refs:_ `apps/web/src/components/art-prints/query.ts` (`plain`) · _Status:_ open — t16 review, 2026-12-16
+- **[BL-205] PH2 accepts an infinite side** — a side of 309 or more digits parses to `Infinity`, and
+  `readSide` checks only `n > 0`; with both sides infinite `read()` passes (the ratio is `NaN`), the lists
+  come out empty and the address gets `ratio=Infinity:Infinity`. Add a finite check in `readSide`.
+  _Refs:_ `apps/web/src/components/art-prints/state.ts` (`readSide`) · _Status:_ open — backlog-16 triage, 2026-12-16
 - **[BL-204] PH2 frame claims in page copy are typed by hand** — the 3:4, 4:5 and square paragraphs
   and FAQ 5 name which sizes have a frame of their own size or need a mat; they match `artFrames`
   today but no test ties them to it. Build them in `copy.ts` or pin them in `copy.test.ts`.
