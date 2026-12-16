@@ -60,22 +60,22 @@ export function ModeSwitch({
       document.getElementById(mode)?.querySelector<HTMLElement>("h2");
 
     // A setTimeout chained after each answer, so a slow reply never overlaps the next question.
+    // A hidden tab arms nothing; showing it runs `apply()` again, which asks at once.
     const poll = async (token: number) => {
-      if (document.visibilityState === "visible") {
-        const status = await askExtensions(ids);
-        if (token !== run) return;
-        if (status.installed && status.pinned) {
-          stop();
-          const hadFocus = document.getElementById("pin")?.contains(document.activeElement);
-          html.dataset.extMode = "usage";
-          const url = new URL(location.href);
-          url.searchParams.delete("pinned");
-          // null, not history.state: Next then copies its own state in and updates the router.
-          history.replaceState(null, "", url);
-          // The pin section is about to vanish under the focus; carry it to the shown heading.
-          if (hadFocus) heading("usage")?.focus();
-          return;
-        }
+      if (document.visibilityState !== "visible") return;
+      const status = await askExtensions(ids);
+      if (token !== run) return;
+      if (status.installed && status.pinned) {
+        stop();
+        const hadFocus = document.getElementById("pin")?.contains(document.activeElement);
+        html.dataset.extMode = "usage";
+        const url = new URL(location.href);
+        url.searchParams.delete("pinned");
+        // null, not history.state: Next then copies its own state in and updates the router.
+        history.replaceState(null, "", url);
+        // The pin section is about to vanish under the focus; carry it to the shown heading.
+        if (hadFocus) heading("usage")?.focus();
+        return;
       }
       timer = setTimeout(() => void poll(token), POLL_MS);
     };
@@ -96,10 +96,16 @@ export function ModeSwitch({
       // A switch link moves focus to the shown section; a hash cleared by Back does not.
       if (from === "hash") heading(mode)?.focus();
     };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") apply();
+      else stop();
+    };
     window.addEventListener("hashchange", onHash);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       stop();
       window.removeEventListener("hashchange", onHash);
+      document.removeEventListener("visibilitychange", onVisibility);
       delete html.dataset.extMode;
     };
   }, [extensionId, edgeId, oId]);
