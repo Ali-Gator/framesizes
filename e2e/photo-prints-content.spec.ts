@@ -291,14 +291,16 @@ test("six questions, the first open", async ({ page }) => {
   for (const q of questions) expect(q.a).not.toMatch(/unless/);
 });
 
-/** {@link openspec/specs/photo-print-sizes/spec.md#scenario-ph1-live-with-q1-q2-and-ph2-not-live} */
+/** {@link openspec/specs/photo-print-sizes/spec.md#scenario-ph1-and-ph2-live-with-q1-and-q2-not-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, largeLinks, steps, hrefs } = await serverHtml(page);
-  expect(related).toEqual([{ group: "Frames", links: ["/", "/how-big-is-8x10", "/frame-mockup"] }]);
+  expect(related).toEqual([
+    { group: "Frames", links: ["/", "/how-big-is-8x10", "/frame-mockup"] },
+    { group: "Photo prints", links: ["/art-print-sizes"] },
+  ]);
   expect(largeLinks).toEqual([["Frame size chart", "/"]]);
   expect(steps[0]?.links).toEqual([["Frame size chart", "/"]]);
-  for (const path of ["/dpi-checker", "/art-print-sizes", "/pixels-to-inches"])
-    expect(hrefs).not.toContain(path);
+  for (const path of ["/dpi-checker", "/pixels-to-inches"]) expect(hrefs).not.toContain(path);
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });
 

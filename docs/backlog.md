@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-200**
+_Next id:_ **BL-201**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -98,6 +98,10 @@ when to add and when to fold items in.
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
   _Refs:_ On-page SEO guide, pre-publish checklist, t15-photo-print-sizes · _Status:_ gated — the deploy of T15
+- **[BL-200] Post-launch checks for PH2** — once `/art-print-sizes` is deployed: the preview card
+  shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
+  URL Inspection shows it indexed with its own canonical.
+  _Refs:_ On-page SEO guide, pre-publish checklist, t16-art-print-sizes · _Status:_ gated — the deploy of T16
 - **[BL-195] A pick on G4 or F1 drops the rest of the query** — `writePicks` (G4) and `chartSearch`
   (F1) write only their own keys, so `?utm_source=…` is gone after one click. Set or delete only the
   page's own keys on the current query.
@@ -209,8 +213,8 @@ when to add and when to fold items in.
   column and the table scrolled sideways at 1280. Add a scenario and one e2e that checks every
   `.fs-table` cell's `scrollWidth <= clientWidth` on each live page in both units at 1280. P1
   (`/poster-sizes`, t9-poster-sizes), P2 (`/poster-board-sizes`, t10-poster-board-sizes) and G2
-  (`/gallery-wall-ideas`, t12-gallery-ideas) and PH1 (`/photo-print-sizes`, t15-photo-print-sizes)
-  have their own scenario and e2e; the other pages still need it.
+  (`/gallery-wall-ideas`, t12-gallery-ideas), PH1 (`/photo-print-sizes`, t15-photo-print-sizes) and
+  PH2 (`/art-print-sizes`, t16-art-print-sizes) have their own scenario and e2e; the other pages still need it.
   _Refs:_ `apps/web/src/app/poster-frame-sizes/poster-frames.css`, `apps/web/src/components/ui/size-table.tsx` · _Status:_ open — F6 chart fix, 2026-11-24
 
 - **[BL-45] F2 drag should pass the wall to `snapFrame`** — F2's drag handler still snaps without

@@ -41,7 +41,7 @@ describe("the launch pages", () => {
 
   it("have the home page live", () => {
     expect(page("F1").live).toBe(true);
-    expect(() => livePage("PH2")).toThrow(/PH2/);
+    expect(() => livePage("C1")).toThrow(/C1/);
     expect(livePages().map((p) => p.id)).toContain("F1");
   });
 
@@ -151,7 +151,7 @@ describe("builtPage", () => {
   });
 
   it("throws on a page with no head values, naming it", () => {
-    expect(() => builtPage("PH2")).toThrow(/PH2/);
+    expect(() => builtPage("C1")).toThrow(/C1/);
   });
 });
 

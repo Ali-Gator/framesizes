@@ -1,8 +1,12 @@
-import { toWholeCm, writeSize, type Frame, type Unit } from "@framesizes/sizes";
+import { oneDecimal, toWholeCm, writeSize, type Frame, type Unit } from "@framesizes/sizes";
 
 import { STAGE } from "./scale-preview";
 
 type CompareSize = Pick<Frame, "id" | "w" | "h" | "major">;
+
+/** A size in one unit, inches to one decimal at most: A4 is `8.3 × 11.7 in`, 8x10 `8 × 10 in`. */
+const written = (z: CompareSize, unit: Unit) =>
+  unit === "cm" ? writeSize(z, "cm") : `${oneDecimal(z.w)} × ${oneDecimal(z.h)} in`;
 
 /**
  * Labels are laid out for their largest size in stage units: the phone rule (`@container card`)
@@ -66,7 +70,10 @@ export function compareLayout(
   const height = 0.72 * LABEL_FONT;
   const labels: Label[] = [];
   for (const z of order) {
-    const text = unit === "cm" ? `${toWholeCm(z.w)}×${toWholeCm(z.h)}` : `${z.w}×${z.h}`;
+    const text =
+      unit === "cm"
+        ? `${toWholeCm(z.w)}×${toWholeCm(z.h)}`
+        : `${oneDecimal(z.w)}×${oneDecimal(z.h)}`;
     const width = text.length * 0.6 * LABEL_FONT;
     const end = x0 + z.w * scale - INSET;
     const shift = end - width < x0 + INSET;
@@ -110,6 +117,7 @@ export function SizeCompare({
   unit,
   onSelect,
   name: prefix = "Standard frame sizes chart",
+  label,
 }: {
   sizes: readonly CompareSize[];
   value: string;
@@ -117,6 +125,8 @@ export function SizeCompare({
   onSelect?: (id: string) => void;
   /** The drawing's accessible name before its range: PH1 names photo prints. */
   name?: string;
+  /** The whole accessible name, in place of the prefix, range and highlight: PH2's A sizes. */
+  label?: string;
 }) {
   const layout = compareLayout(sizes, value, unit);
   const { scale, x0, base, small, selected, labels } = layout;
@@ -129,7 +139,7 @@ export function SizeCompare({
   const first = small[0];
   const last = small.at(-1);
   const range = first && last ? ` from ${first.id} to ${last.id} inches` : "";
-  const name = `${prefix}${range}${selected ? `, ${selected.id} highlighted` : ""}`;
+  const name = label ?? `${prefix}${range}${selected ? `, ${selected.id} highlighted` : ""}`;
   return (
     <figure className="fs-scale">
       <figcaption className="fs-scale-caption">Same scale</figcaption>
@@ -177,8 +187,8 @@ export function SizeCompare({
       <div className="fs-scale-legend">
         {selected ? (
           <span className="fs-scale-size">
-            {writeSize(selected, unit)}
-            <span>{writeSize(selected, unit === "cm" ? "in" : "cm")}</span>
+            {written(selected, unit)}
+            <span>{written(selected, unit === "cm" ? "in" : "cm")}</span>
           </span>
         ) : null}
         <span className="fs-scale-ref">{sizes.length} sizes from one corner, same scale</span>
