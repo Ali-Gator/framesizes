@@ -538,6 +538,21 @@ describe("the address", () => {
     expect(pressed(host)).toEqual([]);
   });
 
+  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-a-pick-keeps-another-key} */
+  it("keeps another key before its own", async () => {
+    await mount("/art-print-sizes?utm_source=news");
+    await click(chip("4:5"));
+    expect(window.location.search).toBe("?utm_source=news&ratio=4:5");
+  });
+
+  it("keeps what was typed beside another key", async () => {
+    await mount("/art-print-sizes?utm_source=news");
+    await both("3000", "4500");
+    expect(window.location.search).toBe("?utm_source=news&ratio=2:3");
+    expect(fields()).toEqual(["3000", "4500"]);
+    expect(pressed(host)).toEqual([]);
+  });
+
   /** {@link openspec/specs/art-print-sizes/spec.md#scenario-opening-a-shared-link} */
   it("opens a shared link", async () => {
     await mount("/art-print-sizes?ratio=4:5&size=16x20");

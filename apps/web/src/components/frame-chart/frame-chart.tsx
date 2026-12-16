@@ -81,7 +81,11 @@ export function FrameChart({ footer }: { footer: ReactNode }) {
   const frame = selectedFrame(state);
   // Built from the live URL at the moment of the write, never from a stale render.
   const set = (next: Partial<ChartState>) =>
-    replaceSearch(chartSearch({ ...parseChartState(currentSearch()), ...next }));
+    replaceSearch(chartSearch({ ...parseChartState(currentSearch()), ...next }), [
+      "size",
+      "view",
+      "ref",
+    ]);
 
   // Marks the widget as interactive (the e2e tests wait for it before clicking).
   useEffect(() => {

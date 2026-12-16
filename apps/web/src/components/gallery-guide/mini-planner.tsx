@@ -55,7 +55,7 @@ export function MiniPlanner() {
   const picks = readPicks(useSearch());
   const unit = useUnit();
   const uid = useId();
-  const set = (next: Picks) => replaceSearch(writePicks(next));
+  const set = (next: Picks) => replaceSearch(writePicks(next), ["layout", "spot", "gap"]);
   const a = readout(picks);
 
   return (

@@ -53,9 +53,19 @@ export function useSearch(): string {
   return useSyncExternalStore(subscribe, currentSearch, serverSnapshot);
 }
 
-/** Replaces the query string (`search` without `?`; `""` clears it) without a history entry. */
-export function replaceSearch(search: string) {
-  const next = search ? `?${search}` : "";
+/**
+ * Replaces the caller's own `keys` in the query string with `search` (without `?`; `""` deletes
+ * them all), without a history entry. Every other key stays, before the caller's keys.
+ * {@link openspec/specs/frame-size-chart/spec.md#requirement-the-widgets-state-lives-in-the-url}
+ */
+export function replaceSearch(search: string, keys: readonly string[]) {
+  // Pairs kept as written: URLSearchParams would re-encode them (`4:5` as `4%3A5`).
+  const kept = currentSearch()
+    .replace(/^\?/, "")
+    .split("&")
+    .filter((pair) => pair && !keys.includes(new URLSearchParams(pair).keys().next().value ?? ""));
+  const query = [...kept, search].filter(Boolean).join("&");
+  const next = query ? `?${query}` : "";
   if (next === currentSearch()) return;
   const { pathname, hash } = window.location;
   try {

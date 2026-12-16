@@ -166,3 +166,33 @@ describe("picking in the mini planner", () => {
     expect(window.location.search).toBe("");
   });
 });
+
+describe("picking with another key in the address", () => {
+  let host: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(async () => {
+    window.history.replaceState(null, "", "/guides/how-to-make-a-gallery-wall?utm_source=news");
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () => root.render(<MiniPlanner />));
+  });
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    host.remove();
+  });
+
+  /** {@link openspec/specs/gallery-wall-guide/spec.md#scenario-a-pick-keeps-another-key} */
+  it("keeps utm_source before the picks", async () => {
+    await act(async () =>
+      host.querySelector<HTMLInputElement>('.gg-tpl input[value="two-rows"]')?.click(),
+    );
+    for (const value of ["open", "2"])
+      await act(async () =>
+        host.querySelector<HTMLButtonElement>(`[role="radio"][data-value="${value}"]`)?.click(),
+      );
+    expect(window.location.pathname).toBe("/guides/how-to-make-a-gallery-wall");
+    expect(window.location.search).toBe("?utm_source=news&layout=two-rows&spot=open&gap=2");
+  });
+});
