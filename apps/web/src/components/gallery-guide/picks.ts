@@ -33,6 +33,9 @@ export function readPicks(search: string): Picks {
   };
 }
 
+/** The picks' own query keys, in the order `writePicks` writes them. */
+export const PICK_KEYS = ["layout", "spot", "gap"] as const;
+
 export function writePicks({ layout, spot, gap }: Picks): string {
   const d = DEFAULT_PICKS;
   if (layout === d.layout && spot === d.spot && gap === d.gap) return "";

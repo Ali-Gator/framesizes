@@ -51,3 +51,13 @@ it("keeps another key before the new keys and deletes only the named keys", () =
   replaceSearch("", keys);
   expect(written()).toEqual(["?utm_source=news", "?utm_source=news"]);
 });
+
+/** {@link openspec/specs/frame-size-chart/spec.md#scenario-a-choice-keeps-another-key} */
+it("leaves the address alone when the caller's keys already read as asked", () => {
+  window.history.replaceState(null, "", "/?size=11x14&utm_source=news");
+  replaceSearch("size=11x14", ["size", "view", "ref"]);
+  expect([window.location.search, currentSearch()]).toEqual([
+    "?size=11x14&utm_source=news",
+    "?size=11x14&utm_source=news",
+  ]);
+});

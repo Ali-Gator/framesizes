@@ -60,10 +60,11 @@ export function useSearch(): string {
  */
 export function replaceSearch(search: string, keys: readonly string[]) {
   // Pairs kept as written: URLSearchParams would re-encode them (`4:5` as `4%3A5`).
-  const kept = currentSearch()
-    .replace(/^\?/, "")
-    .split("&")
-    .filter((pair) => pair && !keys.includes(new URLSearchParams(pair).keys().next().value ?? ""));
+  const pairs = currentSearch().replace(/^\?/, "").split("&").filter(Boolean);
+  const own = (pair: string) => keys.includes(new URLSearchParams(pair).keys().next().value ?? "");
+  // Own pairs already as `search` asks: nothing to write, wherever they sit among other keys.
+  if (pairs.filter(own).join("&") === search) return;
+  const kept = pairs.filter((pair) => !own(pair));
   const query = [...kept, search].filter(Boolean).join("&");
   const next = query ? `?${query}` : "";
   if (next === currentSearch()) return;

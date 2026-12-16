@@ -655,6 +655,17 @@ describe("a guess the touch slider can show", () => {
   });
 
   /** {@link openspec/specs/actual-size/spec.md#scenario-no-listed-size-fits} */
+  it("saves the range's end when the rounded made-up guess lands just inside the range", () => {
+    // hypot(504, 504) / 7.1 ≈ 100.4: the rounded guess fits, but nothing was picked.
+    stubScreen({ w: 504, h: 504, phone: true });
+    mount();
+    pickScreenSize();
+    expect(chips()).toEqual([]);
+    click(button("Use 7.1 in"));
+    expect(saved()).toBe(100);
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-no-listed-size-fits} */
   it("saves the range's end again when the made-up guess is used a second time", () => {
     stubScreen({ w: 501, h: 501, phone: true });
     mount();

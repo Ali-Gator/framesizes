@@ -643,4 +643,11 @@ describe("the address", () => {
     expect(pressed(host)).toEqual(["2:3"]);
     expect(window.location.search).toBe("?utm_source=news");
   });
+
+  /** {@link openspec/specs/art-print-sizes/spec.md#requirement-a-shared-address-opens-its-state} */
+  it("cleans a repeated own key from the address", async () => {
+    await mount("/art-print-sizes?ratio=4:5&ratio=abc");
+    expect(pressed(host)).toEqual(["4:5"]);
+    expect(window.location.search).toBe("?ratio=4:5");
+  });
 });

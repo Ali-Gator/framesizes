@@ -11,7 +11,7 @@ import { replaceSearch, useSearch } from "@/lib/url-state";
 
 import { drawingLabel, FOOT, GAP_OPTIONS, groupOf, PLANNER, readout, WHERE } from "./answer";
 import { GuideScene } from "./guide-scene";
-import { type Gap, type Picks, readPicks, type Spot, writePicks } from "./picks";
+import { type Gap, type Picks, PICK_KEYS, readPicks, type Spot, writePicks } from "./picks";
 
 const Arrow = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -55,7 +55,7 @@ export function MiniPlanner() {
   const picks = readPicks(useSearch());
   const unit = useUnit();
   const uid = useId();
-  const set = (next: Picks) => replaceSearch(writePicks(next), ["layout", "spot", "gap"]);
+  const set = (next: Picks) => replaceSearch(writePicks(next), PICK_KEYS);
   const a = readout(picks);
 
   return (

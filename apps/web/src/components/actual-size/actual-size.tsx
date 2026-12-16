@@ -486,14 +486,14 @@ export function ActualSizeViewer() {
     // can have, worked out again since a slider on another tab may have moved the scale since, else
     // the guess's own scale (the range's end itself when no listed size fits, not one worked out
     // from the rounded size). A made-up guess is not a size the screen can have, so it is not kept.
-    const used = sizeInUse(state, step);
-    const kept = step.fits(used);
-    const diagonal = state.mode === "screen" ? (kept ? used : null) : undefined;
+    const picked = state.diagonal !== null && step.fits(state.diagonal) ? state.diagonal : null;
+    const diagonal =
+      state.mode === "screen" ? (picked ?? (step.fits(step.guess) ? step.guess : null)) : undefined;
     const scale =
       state.mode !== "screen"
         ? state.scale
-        : kept
-          ? (scaleFromDiagonal(screen.w, screen.h, used) ?? step.scale)
+        : picked !== null
+          ? (scaleFromDiagonal(screen.w, screen.h, picked) ?? step.scale)
           : step.scale;
     setStored(saveCheck({ scale, method: state.mode }, screen));
     dispatch({ type: "done", scale, diagonal });

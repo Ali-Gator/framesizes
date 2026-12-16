@@ -48,6 +48,8 @@ const KEYS = ["ratio", "size"];
 /** The address's own pairs in `writeQuery`'s order (`ratio=4:5&size=16x20`), other keys left out. */
 function ownQuery(search: string) {
   const q = new URLSearchParams(search);
+  // A repeated own key (`ratio=4:5&ratio=abc`) is never what the state writes, so it is cleaned.
+  if (KEYS.some((k) => q.getAll(k).length > 1)) return "\u0000repeated";
   return KEYS.filter((k) => q.has(k))
     .map((k) => `${k}=${q.get(k)}`)
     .join("&");

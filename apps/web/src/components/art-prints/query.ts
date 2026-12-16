@@ -12,9 +12,19 @@ function hundredths(n: number): number | undefined {
   const scaled = Math.round(n * 100);
   return Math.abs(n * 100 - scaled) < 1e-6 ? scaled : undefined;
 }
-/** A side as typed, trailing zeros dropped and never in exponent form: `1.125`, `0.0000001`. */
-const plain = (n: number) =>
-  n.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 100 });
+/**
+ * A side as typed, trailing zeros dropped and never in exponent form: `1.125`, `0.0000001`.
+ * Expands `String(n)`'s exponent by hand: `toLocaleString` with more than 20 fraction digits
+ * throws in browsers before Intl.NumberFormat v3 (Firefox 115).
+ */
+function plain(n: number): string {
+  const s = String(n);
+  const m = /^(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(s);
+  if (!m) return s;
+  const digits = m[1] + (m[2] ?? "");
+  const e = Number(m[3]);
+  return e > 0 ? digits.padEnd(e + 1, "0") : `0.${"0".repeat(-e - 1)}${digits}`;
+}
 
 /** Two sides in lowest whole terms when both have at most two decimals, else as they are. */
 export function terms(width: number, height: number): string {
