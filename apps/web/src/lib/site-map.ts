@@ -193,7 +193,14 @@ const PAGE_LIST = [
     hub: "photo",
     name: "Art print sizes",
     card: { question: "Which print sizes fit my artwork without cropping?", ratio: [3, 4] },
-    live: false,
+    live: true,
+    seo: {
+      title: "Art Print Sizes: Find the Fit for Your Ratio",
+      h1: "Art Print Sizes",
+      description:
+        "Enter your artwork's aspect ratio or pixel size and get the standard art print sizes that fit without cropping, with frame sizes to match.",
+      lastModified: "2026-12-16",
+    },
   },
   {
     id: "C1",

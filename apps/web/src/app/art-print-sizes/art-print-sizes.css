@@ -1,0 +1,625 @@
+/* PH2: the fit finder and the page's parts, from the approved canvas's ph2.css. Builds on F5's frame-mat.css, F7's frame-mockup.css and F6's poster-frames.css. */
+
+/* The widget: one column on a phone; from 768px of widget width the desktop grid. */
+.ap {
+  container: ap / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  min-width: 0;
+}
+.ap-k {
+  margin: 0;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.ap-h {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+}
+.ap-top,
+.ap-in {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.ap-top {
+  gap: 12px;
+}
+/* Kept for screen readers on a phone, so the first screen reaches the fields. */
+.ap-title,
+.ap-shape {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ap-dk {
+  display: none;
+}
+.ap-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 -16px;
+  padding: 2px 16px 6px;
+  scrollbar-width: thin;
+}
+.ap-chips .mk-chip {
+  flex: none;
+  width: auto;
+  padding: 6px 12px;
+}
+.ap-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+}
+.ap-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.ap .mc-input {
+  padding: 0 12px;
+}
+/* The fields hold no length: the unit switch never hides what was typed. */
+[data-unit-pending] .ap .mc-input {
+  color: var(--ink) !important;
+}
+.ap-x {
+  margin-top: 22px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  color: var(--ink-muted);
+}
+.ap-clear {
+  margin-top: 22px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 600 15px/20px var(--font-sans);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ap-clear:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.ap-hint,
+.ap-cnt,
+.ap-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.ap-shape {
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--wall);
+  border: 1px solid var(--line);
+}
+.ap-ratio {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 34px;
+  align-self: flex-start;
+  border-bottom: 3px solid var(--tape);
+}
+.ap-ori {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.ap-warn {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--fair-soft);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.ap-warn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--fair);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ap-warn small {
+  display: block;
+  font-weight: 400;
+  font-size: 14px;
+}
+.ap-empty,
+.ap-custom {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--wall);
+  font-size: 14px;
+  line-height: 20px;
+}
+.ap-empty {
+  border: 1px dashed var(--line-strong);
+  color: var(--ink-muted);
+}
+.ap-custom {
+  border: 1px solid var(--line);
+}
+
+/* results */
+.ap-res,
+.ap-lists {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.ap-res {
+  gap: 20px;
+}
+.ap-gl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ap-gh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.ap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.ap-list > li + li {
+  border-top: 1px solid var(--line);
+}
+.ap-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) minmax(0, auto) 20px;
+  grid-template-areas: "n d v" "p f v";
+  gap: 2px 10px;
+  align-items: center;
+  min-height: 52px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ap-row:hover {
+  background: var(--stage);
+}
+.ap-row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.ap-row[aria-expanded="true"] {
+  background: var(--tape-soft);
+  box-shadow: inset 4px 0 0 var(--ink);
+}
+.ap-n {
+  grid-area: n;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 20px;
+}
+.ap-n small {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.ap-d {
+  grid-area: d;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 20px;
+}
+.ap-p {
+  grid-area: p;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.ap-f {
+  grid-area: f;
+  text-align: right;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.ap-f.no {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.ap-chev {
+  grid-area: v;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s;
+}
+.ap-row[aria-expanded="true"] .ap-chev {
+  transform: rotate(180deg);
+  stroke: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-chev {
+    transition: none;
+  }
+}
+
+/* an opened size: its frames */
+.ap-open {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px 14px;
+  background: var(--paper);
+  border-top: 1px dashed var(--line-strong);
+}
+.ap-fr {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ap-mats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ap-mats li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: center;
+  padding: 8px 0;
+}
+.ap-mats li + li {
+  border-top: 1px solid var(--line);
+}
+.ap-bdr {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.ap-bdr b {
+  font-weight: 600;
+}
+.ap-frc {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  min-height: 34px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+}
+.ap-own {
+  border: 2px solid var(--ink);
+  background: var(--tape);
+  color: var(--on-tape);
+}
+.ap-none {
+  color: var(--ink-muted);
+}
+.ap-frc.ap-none {
+  border: 2px dashed var(--line-strong);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 14px;
+}
+.ap-cust {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--line-strong);
+  font-size: 14px;
+  line-height: 20px;
+}
+.ap-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.ap-links a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* drawing */
+.ap-draw {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.ap-draw > figcaption {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+@container ap (width >= 768px) {
+  .ap-title {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .ap-shape {
+    position: static;
+    display: flex;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .ap-dk {
+    display: block;
+  }
+  .ap-cnt .ap-dk {
+    display: inline;
+  }
+  .ap-ph {
+    display: none;
+  }
+  .ap-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 32px;
+    align-items: end;
+  }
+  .ap-chips {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin: 0;
+    padding: 2px;
+  }
+  .ap-fields {
+    grid-template-columns: 180px 20px 180px auto;
+    justify-content: start;
+  }
+  .ap-res {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 32px;
+    align-items: start;
+  }
+  .ap-row {
+    grid-template-columns: 96px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.3fr) 20px;
+    grid-template-areas: "n d p f v";
+    gap: 12px;
+    padding: 8px 14px;
+  }
+  .ap-n {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ap-d,
+  .ap-f {
+    text-align: left;
+  }
+}
+/* The widget's own padding grows with the desktop grid: a container query cannot style the container. */
+@media (width >= 52rem) {
+  .ap {
+    padding: 24px;
+    gap: 24px;
+  }
+  .ap-chips {
+    margin: 0;
+    padding: 2px;
+  }
+}
+
+/* Forced colors drop box-shadow: the open row and the pressed chip get a Highlight border. */
+@media (forced-colors: active) {
+  .ap-row[aria-expanded="true"] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  .ap-chips .mk-chip[aria-pressed="true"] {
+    border: 3px solid Highlight;
+  }
+}
+
+/* page parts */
+.ap-sz {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.ap-sz li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.ap-sz .k {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 22px;
+}
+.ap-sz .v {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+}
+.ap-sz .p {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-muted);
+}
+.ap-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ap-facts li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.ap-facts .k {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.ap-src {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+/* chart: PH1's rules, copied so PH1 stays untouched */
+.ap-table tr:has(.ap-gl) > * {
+  background: var(--wall);
+  padding-top: 12px;
+  padding-bottom: 6px;
+}
+.ap-gl {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+/* The group line spans the row without widening the Size column. */
+.ap-table tr:has(.ap-gl) > :first-child {
+  position: relative;
+  height: 40px;
+}
+.ap-table .ap-gl {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  bottom: 8px;
+}
+.ap-table .fs-table {
+  min-width: 760px;
+}
+.ap-table .fs-table col.fs-col-num:nth-child(2) {
+  width: 152px;
+}
+.ap-table .fs-table col.fs-col-num:nth-child(3) {
+  width: 156px;
+}
+.ap-table .fs-table col.fs-col-num:nth-child(4) {
+  width: 168px;
+}
+.ap-table .fs-table tbody th,
+.ap-table .fs-table td {
+  white-space: nowrap;
+}
+/* A phone: the table scrolls in its box and the size column stays put. */
+@media (width < 48rem) {
+  .ap-table .fs-table :is(thead th:first-child, tbody th) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--paper);
+  }
+  .ap-table .fs-table thead th:first-child,
+  .ap-table .fs-table tr:has(.ap-gl) > th {
+    background: var(--wall);
+  }
+}
