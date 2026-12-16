@@ -595,4 +595,52 @@ describe("the address", () => {
     }
     await mount();
   });
+
+  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-opening-a-shared-link} */
+  it("leaves a shared link's address as it was", async () => {
+    const length = window.history.length;
+    await mount("/art-print-sizes?ratio=4:5&size=16x20");
+    expect(window.location.search).toBe("?ratio=4:5&size=16x20");
+    expect(window.history.length).toBe(length);
+  });
+
+  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-a-link-with-a-size-that-is-not-listed} */
+  it("drops a size the ratio does not list from the address", async () => {
+    const length = window.history.length;
+    await mount("/art-print-sizes?ratio=2:3&size=8x10");
+    expect(window.location.search).toBe("?ratio=2:3");
+    expect(window.history.length).toBe(length);
+  });
+
+  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-a-link-that-is-not-usable} */
+  it("clears the address of a link it cannot use", async () => {
+    for (const path of ["/art-print-sizes?ratio=1:50", "/art-print-sizes?ratio=abc"]) {
+      await mount(path);
+      expect(window.location.search).toBe("");
+      await act(async () => root.unmount());
+      host.remove();
+    }
+    await mount();
+  });
+
+  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-a-link-whose-ratio-is-not-in-lowest-terms} */
+  it("writes a link's ratio in lowest terms", async () => {
+    await mount("/art-print-sizes?ratio=8:10");
+    expect(pressed(host)).toEqual(["4:5"]);
+    expect(window.location.search).toBe("?ratio=4:5");
+  });
+
+  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-a-link-that-is-not-usable-keeps-another-key} */
+  it("keeps another key when it clears a link it cannot use", async () => {
+    await mount("/art-print-sizes?ratio=abc&utm_source=news");
+    expect(pressed(host)).toEqual(["2:3"]);
+    expect(window.location.search).toBe("?utm_source=news");
+  });
+
+  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-a-campaign-link-with-no-widget-keys} */
+  it("leaves a campaign link with no widget keys as it was", async () => {
+    await mount("/art-print-sizes?utm_source=news");
+    expect(pressed(host)).toEqual(["2:3"]);
+    expect(window.location.search).toBe("?utm_source=news");
+  });
 });

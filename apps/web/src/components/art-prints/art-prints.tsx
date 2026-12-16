@@ -76,11 +76,20 @@ export function ArtPrints() {
   // A shared link, a reload or a soft navigation: follow the address when its own keys differ from
   // what the state writes (other keys never count). Our own writes match it, so typed 3000 × 4500
   // stays as typed. While a field shows an error the widget writes nothing, so any change of
-  // address then comes from outside.
+  // address then comes from outside. When the loaded state writes its own keys differently (an
+  // unlisted size, a ratio not in lowest terms, a link it cannot use), the address takes what it
+  // writes; `current` first, so the re-render does not load again.
+  // {@link openspec/specs/art-print-sizes/spec.md#requirement-a-shared-address-opens-its-state}
   useEffect(() => {
     const own = writeQuery(current.current);
-    if (own === ownQuery(search)) return;
-    dispatch({ type: "load", state: readQuery(search) });
+    const theirs = ownQuery(search);
+    if (own === theirs) return;
+    const loaded = readQuery(search);
+    dispatch({ type: "load", state: loaded });
+    const q = writeQuery(loaded);
+    if (q === undefined || q === theirs) return;
+    current.current = loaded;
+    replaceSearch(q, KEYS);
   }, [search]);
 
   function act(action: Action) {
