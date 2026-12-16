@@ -134,6 +134,20 @@ describe("the saved wall's keys", () => {
     expect(bare && framesOf(bare).at(-1)?.print).toEqual({ ...PRINT, art: undefined });
   });
 
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
+  it("keeps the picture URL the page holds for a print whose bytes were not read (BL-65)", () => {
+    const added = reducer(initialState(), { type: "addPrint", print: PRINT, id: "a1" });
+    const { current } = toStored(wall(added), null, stamp);
+    const back = fromSaved(
+      clone(current),
+      () => "blob:never",
+      { photo: null, art: {} },
+      () => "blob:wrong",
+      (frame) => (frame === "a1" ? "blob:held-a1" : undefined),
+    );
+    expect(back && framesOf(back).at(-1)?.print).toEqual({ ...PRINT, art: "blob:held-a1" });
+  });
+
   /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-an-older-saved-print} */
   it("loads a print saved under an older id with its picture", () => {
     const added = reducer(initialState(), { type: "addPrint", print: PRINT, id: "a1" });
