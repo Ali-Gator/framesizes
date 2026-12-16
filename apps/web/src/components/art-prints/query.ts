@@ -12,8 +12,9 @@ function hundredths(n: number): number | undefined {
   const scaled = Math.round(n * 100);
   return Math.abs(n * 100 - scaled) < 1e-6 ? scaled : undefined;
 }
-/** A side as typed, trailing zeros dropped: `1.125`. */
-const plain = (n: number) => String(n);
+/** A side as typed, trailing zeros dropped and never in exponent form: `1.125`, `0.0000001`. */
+const plain = (n: number) =>
+  n.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 100 });
 
 /** Two sides in lowest whole terms when both have at most two decimals, else as they are. */
 export function terms(width: number, height: number): string {
@@ -21,7 +22,7 @@ export function terms(width: number, height: number): string {
   const h = hundredths(height);
   if (w === undefined || h === undefined) return `${plain(width)}:${plain(height)}`;
   const d = gcd(w, h);
-  return `${w / d}:${h / d}`;
+  return `${plain(w / d)}:${plain(h / d)}`;
 }
 
 /**
