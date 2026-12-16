@@ -35,10 +35,13 @@ export function parseChartState(search: string): ChartState {
   };
 }
 
+/** The widget's own query keys, in the order `chartSearch` writes them. */
+export const CHART_KEYS = ["size", "view", "ref"] as const;
+
 /** The query string for a state, without `?`: defaults left out, always `size`, `view`, `ref`. */
 export function chartSearch(state: ChartState): string {
   const params = new URLSearchParams();
-  for (const key of ["size", "view", "ref"] as const) {
+  for (const key of CHART_KEYS) {
     if (state[key] !== DEFAULT_STATE[key]) params.set(key, state[key]);
   }
   return params.toString();

@@ -137,7 +137,12 @@ export function useWall() {
     try {
       // A page that closed with a change still to write left it in the journal.
       if (await replayJournal()) channel.current?.postMessage({ from: pageId.current });
-      ({ record: saved, blobs } = await readWall());
+      // Only the pictures this page lacks: one it holds keeps its URL (BL-65).
+      const known = new Set(artUrls.current.keys());
+      ({ record: saved, blobs } = await readWall(known));
+      // Another load dropped a held URL meanwhile: its bytes are needed after all.
+      if ([...known].some((id) => !artUrls.current.has(id)))
+        ({ record: saved, blobs } = await readWall());
     } catch {
       // Storage blocked: the planner starts fresh and nothing is kept.
     }
@@ -149,7 +154,7 @@ export function useWall() {
       shown && madeFromStore.current.has(shown) && samePhoto(before, toWall(saved, blobs)?.photo)
         ? shown
         : makeUrl(blob);
-    const planner = fromSaved(saved, urlFor, blobs, artUrlFor);
+    const planner = fromSaved(saved, urlFor, blobs, artUrlFor, (id) => artUrls.current.get(id));
     record.current = planner ? toWall(saved, blobs) : null;
     // Pictures of prints no longer on the wall.
     const prints = new Set(planner?.added.map((a) => a.id));

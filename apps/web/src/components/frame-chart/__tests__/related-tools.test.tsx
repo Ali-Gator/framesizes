@@ -44,7 +44,11 @@ describe("RelatedTools", () => {
 
 describe("RelatedTools on F2", () => {
   const on = (pages: SitePage[]) =>
-    parse(renderToStaticMarkup(<RelatedTools pages={pages} current="F2" outside={["C1", "G1"]} />));
+    parse(
+      renderToStaticMarkup(
+        <RelatedTools pages={pages} current="F2" outside={["C1", "G1", "G2", "X1"]} />,
+      ),
+    );
 
   /** {@link openspec/specs/frames-on-wall/spec.md#scenario-only-the-home-page-and-f2-are-live} */
   it("lists the frame size chart and leaves F2 out", () => {
@@ -53,17 +57,67 @@ describe("RelatedTools on F2", () => {
     expect([...doc.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/"]);
   });
 
-  it("adds C1 and G1 when live, but not the home page's other cross-hub pages", () => {
-    const doc = on(withLive("F1", "F2", "C1", "G1", "P1"));
+  it("adds C1, G1, G2 and X1 when live, but not the home page's other cross-hub pages", () => {
+    const doc = on(withLive("F1", "F2", "C1", "G1", "G2", "X1", "P1"));
     expect([...doc.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([
       "/",
       "/canvas-sizes",
       "/gallery-wall-planner",
+      "/gallery-wall-ideas",
+      "/extensions/gallery-wall-layout-generator",
+    ]);
+  });
+
+  /** {@link openspec/specs/frames-on-wall/spec.md#scenario-f1-to-f7-p1-p2-g1-g2-and-x1-are-live} */
+  it("lists F1 and F3 to F7 under Frames, then G1, G2 and X1 under Gallery wall", () => {
+    const doc = on(
+      withLive("F1", "F2", "F3", "F4", "F5", "F6", "F7", "P1", "P2", "G1", "G2", "X1"),
+    );
+    expect([...doc.querySelectorAll("h3")].map((h) => h.textContent)).toEqual([
+      "Frames",
+      "Gallery wall",
+    ]);
+    expect([...doc.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([
+      "/",
+      "/how-big-is-8x10",
+      "/measure-picture-frame",
+      "/frame-mat-calculator",
+      "/poster-frame-sizes",
+      "/frame-mockup",
+      "/gallery-wall-planner",
+      "/gallery-wall-ideas",
+      "/extensions/gallery-wall-layout-generator",
     ]);
   });
 
   it("renders nothing while no related page is live", () => {
     expect(renderToStaticMarkup(<RelatedTools pages={withLive("F2")} current="F2" />)).toBe("");
+  });
+});
+
+describe("RelatedTools on F6", () => {
+  const on = (pages: SitePage[]) =>
+    parse(renderToStaticMarkup(<RelatedTools pages={pages} current="F6" outside={["P1", "P2"]} />));
+
+  /** {@link openspec/specs/poster-frame-sizes/spec.md#scenario-f1-to-f7-p1-p2-g1-g2-and-x1-are-live} */
+  it("lists the other Frames pages, then P1 and P2 under Posters, and no gallery page", () => {
+    const doc = on(
+      withLive("F1", "F2", "F3", "F4", "F5", "F6", "F7", "P1", "P2", "G1", "G2", "X1"),
+    );
+    expect([...doc.querySelectorAll("h3")].map((h) => h.textContent)).toEqual([
+      "Frames",
+      "Posters",
+    ]);
+    expect([...doc.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([
+      "/",
+      "/frame-sizes-on-wall",
+      "/how-big-is-8x10",
+      "/measure-picture-frame",
+      "/frame-mat-calculator",
+      "/frame-mockup",
+      "/poster-sizes",
+      "/poster-board-sizes",
+    ]);
   });
 });
 
@@ -96,6 +150,33 @@ describe("RelatedTools on the home page", () => {
     ]);
     expect([...doc.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([
       "/frame-sizes-on-wall",
+      "/gallery-wall-planner",
+    ]);
+  });
+
+  /** {@link openspec/specs/frame-size-chart/spec.md#scenario-f2-to-f7-p1-p2-g1-g2-and-x1-are-live-besides-the-home-page} */
+  it("lists F2 to F7 under Frames, P1 and P2 under Posters, then only G1 under Gallery wall", () => {
+    const doc = parse(
+      renderToStaticMarkup(
+        <RelatedTools
+          pages={withLive("F1", "F2", "F3", "F4", "F5", "F6", "F7", "P1", "P2", "G1", "G2", "X1")}
+        />,
+      ),
+    );
+    expect([...doc.querySelectorAll("h3")].map((h) => h.textContent)).toEqual([
+      "Frames",
+      "Posters",
+      "Gallery wall",
+    ]);
+    expect([...doc.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([
+      "/frame-sizes-on-wall",
+      "/how-big-is-8x10",
+      "/measure-picture-frame",
+      "/frame-mat-calculator",
+      "/poster-frame-sizes",
+      "/frame-mockup",
+      "/poster-sizes",
+      "/poster-board-sizes",
       "/gallery-wall-planner",
     ]);
   });

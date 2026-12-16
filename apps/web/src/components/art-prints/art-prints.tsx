@@ -44,6 +44,16 @@ const ErrorIcon = () => (
 );
 
 const LABELS: Record<Side, string> = { w: "Width", h: "Height" };
+const KEYS = ["ratio", "size"];
+/** The address's own pairs in `writeQuery`'s order (`ratio=4:5&size=16x20`), other keys left out. */
+function ownQuery(search: string) {
+  const q = new URLSearchParams(search);
+  // A repeated own key (`ratio=4:5&ratio=abc`) is never what the state writes, so it is cleaned.
+  if (KEYS.some((k) => q.getAll(k).length > 1)) return "\u0000repeated";
+  return KEYS.filter((k) => q.has(k))
+    .map((k) => `${k}=${q.get(k)}`)
+    .join("&");
+}
 
 /**
  * PH2's fit finder: shape chips and two fields, the sizes that fit without cropping and those that
@@ -65,13 +75,23 @@ export function ArtPrints() {
     current.current = state;
   });
 
-  // A shared link, a reload or a soft navigation: follow the address when it differs from what
-  // the state writes. Our own writes match it, so typed 3000 × 4500 stays as typed. While a field
-  // shows an error the widget writes nothing, so any change of address then comes from outside.
+  // A shared link, a reload or a soft navigation: follow the address when its own keys differ from
+  // what the state writes (other keys never count). Our own writes match it, so typed 3000 × 4500
+  // stays as typed. While a field shows an error the widget writes nothing, so any change of
+  // address then comes from outside. When the loaded state writes its own keys differently (an
+  // unlisted size, a ratio not in lowest terms, a link it cannot use), the address takes what it
+  // writes; `current` first, so the re-render does not load again.
+  // {@link openspec/specs/art-print-sizes/spec.md#requirement-a-shared-address-opens-its-state}
   useEffect(() => {
     const own = writeQuery(current.current);
-    if (own === search.replace(/^\?/, "")) return;
-    dispatch({ type: "load", state: readQuery(search) });
+    const theirs = ownQuery(search);
+    if (own === theirs) return;
+    const loaded = readQuery(search);
+    dispatch({ type: "load", state: loaded });
+    const q = writeQuery(loaded);
+    if (q === undefined || q === theirs) return;
+    current.current = loaded;
+    replaceSearch(q, KEYS);
   }, [search]);
 
   function act(action: Action) {
@@ -79,7 +99,7 @@ export function ArtPrints() {
     current.current = next;
     dispatch(action);
     const q = writeQuery(next);
-    if (q !== undefined) replaceSearch(q);
+    if (q !== undefined) replaceSearch(q, KEYS);
   }
 
   const r = read(state);

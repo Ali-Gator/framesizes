@@ -38,6 +38,13 @@ async function mount(url: string, extensionId = ID) {
 
 const wait = (ms: number) => act(async () => vi.advanceTimersByTimeAsync(ms));
 
+/** Hides or shows the tab, firing `visibilitychange` as a browser does. */
+const setVisibility = (state: DocumentVisibilityState) =>
+  act(async () => {
+    visibility = state;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+
 beforeEach(() => {
   vi.useFakeTimers();
   visibility = "visible";
@@ -116,15 +123,31 @@ describe("ModeSwitch", () => {
 
   /** {@link openspec/specs/extension-site/spec.md#requirement-pin-mode-switches-itself-once-the-button-is-pinned} */
   it("asks nothing while the tab is hidden, then resumes", async () => {
-    visibility = "hidden";
+    await setVisibility("hidden");
     const send = fakeExtension(true);
     await mount(`${PATH}?pinned=0`);
     await wait(6000);
     expect(send).not.toHaveBeenCalled();
     expect(mode()).toBe("pin");
-    visibility = "visible";
+    await setVisibility("visible");
     await wait(2000);
     expect(send).toHaveBeenCalledTimes(1);
+    expect(mode()).toBe("usage");
+  });
+
+  /** {@link openspec/specs/extension-site/spec.md#scenario-a-hidden-tab-waits-then-asks-on-show} */
+  it("keeps no timer while hidden and asks at once on show", async () => {
+    const send = fakeExtension(false);
+    await mount(`${PATH}?pinned=0`);
+    expect(send).toHaveBeenCalledTimes(1);
+    await setVisibility("hidden");
+    expect(vi.getTimerCount()).toBe(0);
+    await wait(6000);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+    const pinned = fakeExtension(true);
+    await setVisibility("visible");
+    expect(pinned).toHaveBeenCalledTimes(1);
     expect(mode()).toBe("usage");
   });
 

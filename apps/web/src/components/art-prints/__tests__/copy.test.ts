@@ -1,3 +1,4 @@
+import type { ArtGroup } from "@framesizes/sizes";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -374,5 +375,37 @@ describe("the page's numbers", () => {
     expect(FACTS.pxA4).toBe("2480 × 3508 px");
     expect(FACTS.a5).toEqual({ in: "5.8 × 8.3 in", cm: "14.8 × 21 cm" });
     expect(FACTS.cut5x7onA4).toBe("1%");
+  });
+
+  /**
+   * {@link openspec/specs/art-print-sizes/spec.md#scenario-the-shape-sections-in-the-server-html}
+   * {@link openspec/specs/art-print-sizes/spec.md#scenario-the-questions-in-the-server-html}
+   */
+  it("backs the copy's frame claims", () => {
+    const own = (group: ArtGroup) =>
+      chartRows().flatMap((r) =>
+        r.group === undefined && r.own && artPrint(r.id).group === group ? [r.id] : [],
+      );
+    const matsOnly = (id: string) => {
+      const f = frames(artPrint(id));
+      return f.own === null && f.mats.length > 0;
+    };
+    const custom = (id: string) => {
+      const f = frames(artPrint(id));
+      return f.own === null && f.mats.length === 0 && f.custom !== null;
+    };
+    expect(own("3:4")).toEqual(["12x16", "18x24"]);
+    expect([matsOnly("6x8"), matsOnly("9x12"), custom("30x40")]).toEqual([true, true, true]);
+    expect(own("4:5")).toEqual(expect.arrayContaining(["8x10", "16x20"]));
+    expect(custom("24x30")).toBe(true);
+    expect(own("square")).toEqual(groupSizes("square").map((p) => p.id));
+    const f = frames(artPrint("8x12"));
+    expect(f.own).toBeNull();
+    expect(f.mats.map((m) => [m.frame, m.preCut])).toEqual([
+      ["11x14", false],
+      ["11x17", true],
+      ["12x16", false],
+      ["12x18", false],
+    ]);
   });
 });

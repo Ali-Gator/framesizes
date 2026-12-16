@@ -50,8 +50,11 @@ export type ViewerAction =
    */
   | { type: "diagonal"; value: number | string; w: number; h: number; range?: Range }
   | { type: "sheet"; sheet: Sheet }
-  /** `scale` is the one saved, when the component worked it out (the screen-size check). */
-  | { type: "done"; scale?: number; diagonal?: number }
+  /**
+   * `scale` is the one saved, when the component worked it out (the screen-size check);
+   * `diagonal` is the size it used, `null` for none, left out to keep the picked one.
+   */
+  | { type: "done"; scale?: number; diagonal?: number | null }
   | { type: "skip" }
   | { type: "cancel" }
   | { type: "close" };
@@ -118,7 +121,12 @@ export function reducer(state: ViewerState, action: ViewerAction): ViewerState {
         mode: state.next,
         next: "view",
         // A diagonal stays only when it set the scale.
-        diagonal: state.mode === "screen" ? (action.diagonal ?? state.diagonal) : null,
+        diagonal:
+          state.mode === "screen"
+            ? action.diagonal === undefined
+              ? state.diagonal
+              : action.diagonal
+            : null,
       };
     case "skip":
       return {

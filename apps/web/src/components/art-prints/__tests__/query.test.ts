@@ -70,3 +70,17 @@ describe("reading the address", () => {
       expect(readQuery(`?${writeQuery(state) ?? ""}`)).toEqual(state);
   });
 });
+
+describe("plain decimals in the address", () => {
+  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-tiny-typed-sides-read-back} */
+  it("writes tiny typed sides as plain decimals and reads them back", () => {
+    expect(writeQuery(s("0.0000001", "0.00000015"))).toBe("ratio=0.0000001:0.00000015");
+    expect(readQuery("?ratio=0.0000001:0.00000015")).toEqual(s("0.0000001", "0.00000015"));
+  });
+
+  it("writes and fills a side of 1e21 with no exponent", () => {
+    const big = s("1000000000000000000000", "1300000000000000000000");
+    expect(writeQuery(big)).not.toMatch(/e/);
+    expect(readQuery("?ratio=1000000000000000000000:1300000000000000000000")).toEqual(big);
+  });
+});

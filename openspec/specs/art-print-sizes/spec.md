@@ -58,7 +58,7 @@ function readQuery(search: string): State;
 
 The server renders the widget on the 2:3 chip with empty fields and nothing open. Every number comes from the engine: `artFits` (fit, close and least-cut lists, prints turned to the artwork), `ratioName`, `artFrames`, `pixelSize` at 300 DPI, `photoCrop` for cuts outside the lists, `oneDecimal`, `toCm` and `inEighths`. Lengths go through `<U>` in both units; pixels, cuts, ratios and names do not change with the unit.
 
-The query holds the shape in lowest whole terms and the open size, written with `replaceState` from the event that changes the state, never from an effect. An effect follows the address only when it differs from what the state writes, so the widget's own writes never come back as a load and typed values stay as typed; while a field shows an error the widget writes nothing, so any change of address then is followed. Hydration renders the default, then the query applies.
+The query holds the shape in lowest whole terms and the open size, written with `replaceState` from the event that changes the state; other keys stay, before the widget's own. An effect follows the address only when its `ratio` and `size` differ from what the state writes (other keys never count; a repeated own key always differs), so the widget's own writes never come back as a load and typed values stay as typed; while a field shows an error the widget writes nothing, so any change of address then is followed. Hydration renders the default, then the query applies; when the loaded state writes other own keys than the address holds, the effect replaces them once without a history entry (an address with no `ratio` or `size` is never rewritten). Sides are written as plain decimals, never in exponent form.
 
 One DOM serves both layouts, phone order first; a container query at 768 px of widget width makes the desktop grid. On a phone the widget's `h2` and the shape line are visually hidden but kept for screen readers, and the fits heading names the ratio and the count instead. Clear moves the focus to the Width field.
 
@@ -66,7 +66,7 @@ One DOM serves both layouts, phone order first; a container query at 768 px of w
 
 - "8." reads as 8 while the visitor types 8.5; "8,5", "3," and letters are errors; "3,000" is 3000.
 - A ratio from the address that equals a chip's lowest terms presses that chip (`70:99` the A sizes); any other fills the fields with its terms as written.
-- A size in the address that the ratio does not list opens nothing; the address is left as it was.
+- A size in the address that the ratio does not list opens nothing and is dropped from the address; other keys stay.
 - A fitting row shows its cut only when it rounds to 0.1% or more; close and least-cut rows always do.
 - A pre-cut mat cut for another print names that print and the axis it overlaps least (A4 in 11x17, mat cut for 8x12).
 - When nothing fits but sizes come close, the drawing shows the close sizes and is named "Art print sizes close to …".
@@ -272,17 +272,28 @@ Beside the lists on a wide widget and under them on a narrow one, a drawing SHAL
 
 ### Requirement: The shape and the open size live in the address
 
-The widget SHALL keep its state in the query, `ratio=<w>:<h>` and `size=<id>`, replacing the address without a history entry. No query SHALL mean the default (2:3, empty fields, nothing open). The ratio SHALL be written in the lowest whole terms of the two sides when both have at most two decimals, else as typed. While a field shows an error, the query SHALL stay as it was.
+The widget SHALL keep its state in the query, `ratio=<w>:<h>` and `size=<id>`, replacing the address without a history entry. It SHALL set or delete only those two keys: every other key SHALL stay as it was, in its place, with the widget's keys after it. No `ratio` or `size` SHALL mean the default (2:3, empty fields, nothing open). The ratio SHALL be written in the lowest whole terms of the two sides when both have at most two decimals, else as typed; a number SHALL be written in plain decimal form, never in exponent form. While a field shows an error, the query SHALL stay as it was.
 
 #### Scenario: Picking a chip and opening a size
 
 - **WHEN** the visitor presses "4:5" and opens 16x20
 - **THEN** the address reads `/art-print-sizes?ratio=4:5&size=16x20` and the browser history has no new entry
 
+#### Scenario: A pick keeps another key
+
+- **GIVEN** the page is open at `/art-print-sizes?utm_source=news`
+- **WHEN** the visitor presses "4:5"
+- **THEN** the address reads `/art-print-sizes?utm_source=news&ratio=4:5`
+
 #### Scenario: Typed pixels write their lowest terms
 
 - **WHEN** the visitor types 3000 and 4500, then 2480 and 3508
 - **THEN** the address reads `?ratio=2:3`, then `?ratio=620:877`
+
+#### Scenario: Tiny typed sides read back
+
+- **WHEN** the visitor types 0.0000001 and 0.00000015
+- **THEN** the address reads `?ratio=0.0000001:0.00000015`, and opening that address fills the fields with 0.0000001 and 0.00000015
 
 #### Scenario: The A sizes chip writes its lowest terms
 
@@ -296,12 +307,12 @@ The widget SHALL keep its state in the query, `ratio=<w>:<h>` and `size=<id>`, r
 
 ### Requirement: A shared address opens its state
 
-On load, a ratio equal to a chip's lowest terms SHALL press that chip; another usable ratio SHALL fill the fields with its two terms; a size SHALL open only if it is listed for that ratio. A query that is not usable SHALL give the default.
+On load, a ratio equal to a chip's lowest terms SHALL press that chip; another usable ratio SHALL fill the fields with its two terms; a size SHALL open only if it is listed for that ratio. A query that is not usable SHALL give the default. When the address carries `ratio` or `size` and the loaded state would write different values for them, the widget SHALL replace its own two keys with what the loaded state writes, deleting any it does not write, without a history entry; every other key SHALL stay.
 
 #### Scenario: Opening a shared link
 
 - **WHEN** `/art-print-sizes?ratio=4:5&size=16x20` is opened
-- **THEN** "4:5" is pressed, the fields read 4 and 5, and the 16x20 row is expanded
+- **THEN** "4:5" is pressed, the fields read 4 and 5, the 16x20 row is expanded, and the address is unchanged
 
 #### Scenario: Opening a shared link for an A4 file
 
@@ -316,12 +327,27 @@ On load, a ratio equal to a chip's lowest terms SHALL press that chip; another u
 #### Scenario: A link with a size that is not listed
 
 - **WHEN** `/art-print-sizes?ratio=2:3&size=8x10` is opened
-- **THEN** the 2:3 rows show and no row is expanded
+- **THEN** the 2:3 rows show, no row is expanded, and the address reads `/art-print-sizes?ratio=2:3` with no new history entry
 
 #### Scenario: A link that is not usable
 
 - **WHEN** `/art-print-sizes?ratio=1:50` or `/art-print-sizes?ratio=abc` is opened
-- **THEN** the widget shows the default
+- **THEN** the widget shows the default and the address has no query
+
+#### Scenario: A link whose ratio is not in lowest terms
+
+- **WHEN** `/art-print-sizes?ratio=8:10` is opened
+- **THEN** "4:5" is pressed and the address reads `/art-print-sizes?ratio=4:5`
+
+#### Scenario: A link that is not usable keeps another key
+
+- **WHEN** `/art-print-sizes?ratio=abc&utm_source=news` is opened
+- **THEN** the widget shows the default and the address reads `/art-print-sizes?utm_source=news`
+
+#### Scenario: A campaign link with no widget keys
+
+- **WHEN** `/art-print-sizes?utm_source=news` is opened
+- **THEN** the widget shows the default and the address is unchanged
 
 ### Requirement: Lengths follow the unit and pixels do not
 

@@ -311,3 +311,19 @@ describe("the touch slider's range", () => {
     expect(s.diagonal).toBe(23);
   });
 });
+
+describe("a picked size the layout shown cannot use", () => {
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-picked-size-the-narrower-layout-cannot-use} */
+  it("is cleared when the check finishes on the guess", () => {
+    const s = run(
+      [
+        { type: "open", method: "screen" },
+        { type: "diagonal", value: 13, w: 600, h: 1024 },
+        { type: "done", scale: 107.9, diagonal: null },
+      ],
+      guessed,
+    );
+    expect(s.diagonal).toBeNull();
+    expect(s.scale).toBe(107.9);
+  });
+});

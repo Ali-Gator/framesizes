@@ -125,12 +125,14 @@ export const restoreAction = (photo: SavedPhoto, url: string): RestorePhoto => (
 /**
  * The planner a record brings back, every dialog closed, or `null` for a record of another
  * version. `makeUrl` turns the stored photo into an object URL, only when the photo is shown.
+ * `held` is the URL the page already holds for a print whose bytes were not read (BL-65).
  */
 export function fromSaved(
   record: unknown,
   makeUrl: (blob: Blob) => string,
   blobs: StoredBlobs = { photo: null, art: {} },
   artUrl: (frameId: string, blob: Blob) => string = (_, blob) => makeUrl(blob),
+  held: (frameId: string) => string | undefined = () => undefined,
 ): PlannerState | null {
   const r = toWall(record, blobs);
   if (!r) return null;
@@ -140,7 +142,7 @@ export function fromSaved(
     added: saved.added.map((a) => {
       if (!a.print) return a;
       const bytes = blobs.art[a.id];
-      const print: Print = { ...a.print, art: bytes ? artUrl(a.id, bytes) : undefined };
+      const print: Print = { ...a.print, art: bytes ? artUrl(a.id, bytes) : held(a.id) };
       return { ...a, print };
     }),
   };
@@ -230,15 +232,19 @@ export const needsWrite = (state: PlannerState, applied: PlannerState | null) =>
 export const needsBlob = (url: string | undefined, madeFromStore: ReadonlySet<string>) =>
   url !== undefined && !madeFromStore.has(url);
 
-/** `current`, the photo's bytes and every print's picture, read in one transaction. */
-export const readWall = () =>
+/**
+ * `current`, the photo's bytes and each print's picture, read in one transaction. A picture under
+ * a `known` id is not read: the page holds its URL, and a picture never changes under its id.
+ */
+export const readWall = (known: ReadonlySet<string> = new Set()) =>
   transact("readonly", async (store) => {
     const record = await done<unknown>(store.get(CURRENT));
     const photo = await done<unknown>(store.get(PHOTO));
     const keys = await done(store.getAllKeys());
     const art: Record<string, Blob> = {};
     for (const key of keys) {
-      if (typeof key !== "string" || !key.startsWith(ART)) continue;
+      if (typeof key !== "string" || !key.startsWith(ART) || known.has(key.slice(ART.length)))
+        continue;
       const blob = await done<unknown>(store.get(key));
       if (blob instanceof Blob) art[key.slice(ART.length)] = blob;
     }
@@ -316,7 +322,7 @@ export async function replayJournal(): Promise<boolean> {
   let wrote = false;
   try {
     const journaled = JSON.parse(text) as StoredRecord;
-    const { record } = await readWall();
+    const record = await transact("readonly", (store) => done<unknown>(store.get(CURRENT)));
     const at = (record as Partial<StoredRecord> | null)?.at ?? 0;
     if (journaled.v === 2 && (journaled.at ?? 0) > at) {
       await writeWall(journaled, null, new Map());
