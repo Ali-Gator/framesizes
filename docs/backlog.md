@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-207**
+_Next id:_ **BL-208**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -26,11 +26,6 @@ and defects or gaps found along the way that are worth fixing later. CLAUDE.md (
 when to add and when to fold items in.
 
 ## Tooling
-
-- **[BL-172] Related tools unit test uses F2's old list** — `related-tools.test.tsx` renders F2 with
-  `outside={["C1","G1"]}`; the page now passes `["C1","G1","G2","X1"]`, and P2 on F1 and F6 is only
-  checked in e2e. Update the helper and add those cases (edits an existing test).
-  _Refs:_ `apps/web/src/components/frame-chart/__tests__/related-tools.test.tsx` · _Status:_ open — t22 review, 2026-12-05
 
 - **[BL-75] One shared IndexedDB reader for the extension e2e** — `storedKeys`, `storedPrints` and the
   copies in `extension.spec.ts` and `extension-races.spec.ts` each open `gallery-wall` v1 with no
@@ -52,10 +47,6 @@ when to add and when to fold items in.
   column's "shorter wins" are never reached by a current size, so flipping either `<` to `<=`
   passes every test. Add a case when a size reaches a tie, or export the step choice to test it.
   _Refs:_ `packages/sizes/src/gallery-ideas.ts` (`fitStep`, `beside`) · _Status:_ deferred — a room size that ties, t12 review 2026-12-04
-- **[BL-87] Write the company-page widget exemption into CLAUDE.md** — CLAUDE.md says every page
-  carries its own widget; A1–A5 carry none by design (t26 proposal and design). Add the exemption
-  to its Conventions so a later review does not flag it.
-  _Refs:_ `CLAUDE.md`, `openspec/specs/company-pages/spec.md` · _Status:_ open — owner's file, t26 review, 2026-11-21
 - **[BL-49] G1 re-lays out the template on every drag move** — `dragFrame` calls `framesOf` per
   pointer move; pass the frames the view already has. No visible lag at 12 frames yet.
   _Refs:_ `apps/web/src/components/gallery-wall/state.ts` (`dragFrame`) · _Status:_ deferred — lag on a slow phone
@@ -102,10 +93,6 @@ when to add and when to fold items in.
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
   _Refs:_ On-page SEO guide, pre-publish checklist, t16-art-print-sizes · _Status:_ gated — the deploy of T16
-- **[BL-195] A pick on G4 or F1 drops the rest of the query** — `writePicks` (G4) and `chartSearch`
-  (F1) write only their own keys, so `?utm_source=…` is gone after one click. Set or delete only the
-  page's own keys on the current query.
-  _Refs:_ `apps/web/src/components/gallery-guide/picks.ts`, `apps/web/src/components/frame-chart/state.ts` · _Status:_ open — t14 review, 2026-12-12
 - **[BL-206] F1's `ref` key collides with referral tags** — F1 owns `?ref=` for its reference object,
   so a landing like `?ref=producthunt` is read as an unknown reference and overwritten or deleted on the
   first pick, even once foreign keys are kept (BL-195). Rename F1's key or ignore values it does not know.
@@ -137,11 +124,6 @@ when to add and when to fold items in.
   (`pnpm --filter extension zip`); once the store passes it, a first install in Chrome set to
   Russian opens `/ru/…`, and in Filipino `/tl/…`.
   _Refs:_ `apps/extension/src/background.ts` `howToUrl` · _Status:_ gated — a person does a first store install in Chrome set to Russian, then Filipino (backlog-8 triage, 2026-11-26)
-- **[BL-105] The English first-install e2e fails on a Mac set to another language** — Chromium
-  ignores `--lang` on macOS, so since 0.1.1 the install tab follows the system language and "a first
-  install opens one how-to tab with pinned=0" expects English. CI (Linux) passes; on darwin accept
-  any `/<code>/` prefix. Edits an existing test, so it needs the owner's yes.
-  _Refs:_ `e2e/extension.spec.ts` · _Status:_ open — t24-go-live review, 2026-11-22
 - **[BL-57] Extension imports apps/web internals** — the panel and the tab import G1, F2 and the unit
   toggle from `apps/web/src` through an alias; a moved file or a new Next-only import breaks the
   extension build, caught only by e2e. Move the shared planner code under `packages/` when a third
@@ -152,19 +134,12 @@ when to add and when to fold items in.
   after `sidePanel.open` narrows the page, so the crop can be off. Measure what happens on real shops
   (task 9.2 ran on Society6, whose picture came from the fetch, so the crop is still unmeasured) and, if it bites, capture before opening or crop from the box measured after the reflow.
   _Refs:_ `apps/extension/src/background.ts` (`onMenuClick`), `apps/extension/src/read-page.ts` · _Status:_ open — t23-try-on-my-wall review, 2026-11-19
-- **[BL-65] Every load reads every print picture** — `readWall` reads all `art:` Blobs on each load
-  (twice when a journal is replayed), though a page reuses the URLs it holds. Read only the ids it has
-  no URL for.
-  _Refs:_ `apps/extension/src/saved-wall.ts` (`readWall`, `replayJournal`) · _Status:_ open — t23-try-on-my-wall review, 2026-11-19
 - **[BL-66] A panel reopened right after a close can stay blank** — CI run 44619165253 failed
   `extension-try` "a print added just before the panel closes keeps its picture": the reopened panel
   drew its header but `load()` never settled, so `MAIN` stayed empty for 30 s. The rerun passed and 86
   local runs on macOS did not reproduce it. Suspect an IndexedDB transaction from the closing page
   holding the store; reproduce on Linux (Playwright Docker image) before changing code.
   _Refs:_ `apps/extension/src/use-wall.ts` (`load`, `flush`), `apps/extension/src/store.ts` (`transact`), `e2e/extension-try.spec.ts` · _Status:_ open — CI flake, 2026-11-20
-- **[BL-69] The pin poll wakes every 2 s in a hidden tab** — it sends nothing while hidden but keeps
-  its timer running; pausing on `visibilitychange` would stop the wake-ups. Polish.
-  _Refs:_ `apps/web/src/components/extension/mode-switch.tsx` · _Status:_ open — t24 phase review, 2026-11-20
 - **[BL-70] The pin picture is hard to read on a phone** — the 880-wide toolbar drawing scales to
   about 360 px, so its menu text is near 5 px. Pin mode is rare on a phone (extensions need a
   computer), so a cropped phone variant of the menu is optional. Translated labels are longer:
@@ -181,37 +156,20 @@ when to add and when to fold items in.
 
 ## Widgets
 
-- **[BL-202] PH2 address keeps a query it could not use** — `?ratio=abc` or `?ratio=2:3&size=8x10`
-  stays in the bar after the widget shows the default or opens nothing, so it gets shared on. After a
-  `load`, replace the address with `writeQuery(loaded)` when it differs.
-  _Refs:_ `apps/web/src/components/art-prints/art-prints.tsx`, `query.ts` · _Status:_ open — t16 review, 2026-12-16
-- **[BL-203] PH2 query writes exponent form for tiny or huge sides** — `String(n)` gives `1e-7`, which
-  `readSide` refuses, so a link for 0.0000001 × 0.00000015 opens on the default. Write sides without
-  exponents, or refuse sides outside a sane range.
-  _Refs:_ `apps/web/src/components/art-prints/query.ts` (`plain`) · _Status:_ open — t16 review, 2026-12-16
 - **[BL-205] PH2 accepts an infinite side** — a side of 309 or more digits parses to `Infinity`, and
   `readSide` checks only `n > 0`; with both sides infinite `read()` passes (the ratio is `NaN`), the lists
   come out empty and the address gets `ratio=Infinity:Infinity`. Add a finite check in `readSide`.
   _Refs:_ `apps/web/src/components/art-prints/state.ts` (`readSide`) · _Status:_ open — backlog-16 triage, 2026-12-16
-- **[BL-204] PH2 frame claims in page copy are typed by hand** — the 3:4, 4:5 and square paragraphs
-  and FAQ 5 name which sizes have a frame of their own size or need a mat; they match `artFrames`
-  today but no test ties them to it. Build them in `copy.ts` or pin them in `copy.test.ts`.
-  _Refs:_ `apps/web/src/app/art-print-sizes/page.tsx` · _Status:_ open — t16 review, 2026-12-16
+- **[BL-207] PH2 writes odd terms for huge typed sides** — typed 1e21 × 1.5e21 writes
+  `ratio=2980232238769531:4470348358154297`, not `2:3`: the hundredths scaling in the lowest-terms
+  step loses precision past 2^53. Reduce with a precision-safe step or cap the side length.
+  _Refs:_ `apps/web/src/components/art-prints/query.ts` (`writeQuery`) · _Status:_ open — backlog-16 BL-203 fix, 2026-12-16
 
 - **[BL-193] F3's note contradicts itself when the made-up guess is typed** — on a screen where no listed
   size fits (coarse 501 × 501), typing the named guess "7.1" and leaving the field reads "This screen can't
   be 7.1 in. The check uses 7.1 in.", since 7.1 in gives 99.8 px/in. The spec requires the note there.
   Owner to choose: stay quiet for the guess, or new wording.
   _Refs:_ `apps/web/src/components/actual-size/check.tsx` note, `openspec/specs/actual-size/spec.md` · _Status:_ gated — owner decision (backlog-13 review)
-- **[BL-190] F3 saves a picked size without checking the range shown now** — `done` re-derives the scale
-  from `state.diagonal`, which the reducer checked only against the range of the layout it was picked in.
-  A coarse tablet that picks a ~90 px/in size in the desktop layout and narrows to the phone layout saves
-  90, under the touch minimum of 100. Fall back to the step's guess (and its label) when `!step.fits`.
-  _Refs:_ `apps/web/src/components/actual-size/actual-size.tsx` `done` · _Status:_ open — backlog-13 review, 2026-12-11
-- **[BL-191] F3's sheet check is not clamped into its slider's range on open** — backlog-13 clamps only card
-  and ruler checks (the spec names those two). A desktop sheet check on a screen whose guess is above
-  240 px/in starts and saves out of range. Rare screen; add a scenario, then add `"sheet"` to the clamp.
-  _Refs:_ `actual-size.tsx` clamp effect, `openspec/specs/actual-size/spec.md` · _Status:_ open — backlog-13 review, 2026-12-11
 - **[BL-192] G3's "N in apart" pill can land back on a pill after the stage clamp** — the pill is pushed
   past the pills it meets, then clamped up into the stage with no second overlap check. Very low furniture
   plus a small two-D-ring frame could put it back on "8 in" or "Bottom", against the spec's no-overlap rule
@@ -224,11 +182,6 @@ when to add and when to fold items in.
   a 37–39 px case.
   _Refs:_ `apps/web/src/app/frame-mat-calculator/frame-mat.css`, `apps/web/src/app/how-big-is-8x10/actual-size.css` · _Status:_ open — backlog-10 review, 2026-12-03
 
-- **[BL-168] G2 spec: which frame sizes in the copy link to `/`** — the requirement says every frame
-  size named in the copy links to `/`, but the page links only the first or main size in a passage
-  (the loveseat's 8x10, the grid's narrow size, the bed FAQ's sizes stay plain text) and the scenarios
-  test only those links. Narrow the requirement to the links the scenarios name, or link every size.
-  _Refs:_ `openspec/specs/gallery-wall-ideas/spec.md` (Related tools and links), `apps/web/src/app/gallery-wall-ideas/page.tsx` · _Status:_ open — t12 review, 2026-12-05
 - **[BL-128] E2e guard: no size-table cell spills into the next column** — F6's chart shipped with
   matted cells (up to 328 px in cm) in the shared 146 px `num` column, so text overlapped the next
   column and the table scrolled sideways at 1280. Add a scenario and one e2e that checks every

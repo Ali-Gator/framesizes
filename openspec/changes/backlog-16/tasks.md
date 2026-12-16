@@ -32,7 +32,7 @@ Approved existing-test edits are only those in proposal.md "Approved test edits"
 
 ## 3. Verify, delete, review, archive, ship
 
-- [ ] 3.1 pnpm fix, pnpm test
-- [ ] 3.2 delete shipped bullets BL-195, BL-202, BL-203, BL-190, BL-191, BL-204, BL-69, BL-65, BL-168, BL-87, BL-172, BL-105 from docs/backlog.md (BL-205, BL-206 stay)
+- [x] 3.1 pnpm fix, pnpm test
+- [x] 3.2 delete shipped bullets BL-195, BL-202, BL-203, BL-190, BL-191, BL-204, BL-69, BL-65, BL-168, BL-87, BL-172, BL-105 from docs/backlog.md (BL-205, BL-206 stay)
 - [ ] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
 - [ ] 3.4 archive (/opsx:archive flow, no Tracker); then by hand: `openspec/specs/frame-size-chart/spec.md:26` Public Interface `replaceSearch` signature (now takes the caller's keys; merges into the current query); `openspec/specs/actual-size/spec.md:78` Behavior ("a card or ruler check" becomes card, ruler or sheet; Done uses the step's guess when the pick does not fit the layout shown); `openspec/specs/art-print-sizes/spec.md:61` Behavior "never from an effect" and `:69` Edge Case "the address is left as it was" (now: own keys cleaned on load, other keys kept); `openspec/specs/extension-site/spec.md:76` Edge Cases line on the hidden tab (now: the poll pauses, asks at once on show); `openspec/specs/gallery-wall-extension/spec.md:101,107` interface sketch for `fromSaved` and `readWall` if their signatures changed; preflight, push, PR, auto-merge
