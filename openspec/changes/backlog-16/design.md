@@ -95,7 +95,7 @@ Test only, `e2e/extension.spec.ts:105-115`. On `process.platform === "darwin"` w
 
 - **Options:** (a) merge in `replaceSearch` and let PH2 rewrite its own keys on load when they differ; (b) merge only, close BL-202 as won't-fix; (c) neither now.
 - **Trade-off:** (a) fixes the shared-junk problem and keeps utm, but reverses the spec's "the address is left as it was" and "never from an effect"; (b) is smaller but leaves `?ratio=abc` to be shared on.
-- **Recommendation:** (a). The merge makes the load rewrite safe for campaign keys, and the rewrite is one guarded call in one effect. Approves the call changes in `url-state.test.tsx` and the address assertions added to the two `art-prints.test.tsx` link tests.
+- **Recommendation:** (a). The merge makes the load rewrite safe for campaign keys, and the rewrite is one guarded call in one effect. Approves the call changes in `url-state.test.tsx` (assertions unchanged). The address checks for the link scenarios go in new tests; the existing `art-prints.test.tsx` link tests stay as they are.
 - **Answer:** (a) merge + clean on load (owner, 2026-12-16).
 
 ### Decision 2 — BL-87: scope of the CLAUDE.md exemption
@@ -116,7 +116,7 @@ Test only, `e2e/extension.spec.ts:105-115`. On `process.platform === "darwin"` w
 
 - **Options:** (a) pause while hidden, ask at once on show; (b) pause, wait 2 s on show; (c) won't fix.
 - **Trade-off:** (a) switches soonest and reuses `apply()`; (b) is slower for no gain; (c) keeps a pointless timer.
-- **Recommendation:** (a). Edits "asks nothing while the tab is hidden, then resumes" (`mode-switch.test.tsx:117-130`) to dispatch `visibilitychange` on hide and show; its `send` assertions stay, and it may add `vi.getTimerCount() === 0` while hidden.
+- **Recommendation:** (a). Edits "asks nothing while the tab is hidden, then resumes" (`mode-switch.test.tsx:117-130`) to dispatch `visibilitychange` on hide and show; its `send` assertions stay. The "no timer while hidden" check goes in a new test.
 - **Answer:** (a) pause, ask on show; test edit approved (owner, 2026-12-16).
 
 ### Decision 5 — BL-105: how strict the e2e stays

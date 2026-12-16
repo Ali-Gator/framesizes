@@ -45,7 +45,6 @@
 **Approved test edits** (the owner, 2026-12-16):
 
 - `apps/web/src/lib/__tests__/url-state.test.tsx`: the `replaceSearch` calls pass the caller's own keys; assertions unchanged (Decision 1).
-- `apps/web/src/components/art-prints/__tests__/art-prints.test.tsx`: "opens no size the ratio does not list" and "shows the default for a link it cannot use" gain address assertions (Decision 1).
 - `apps/web/src/components/extension/__tests__/mode-switch.test.tsx`: "asks nothing while the tab is hidden, then resumes" dispatches `visibilitychange` on hide and show (Decision 4).
 - `e2e/extension.spec.ts`: "a first install opens one how-to tab with pinned=0" branches on `process.platform === "darwin"` (Decision 5).
 - `apps/web/src/components/frame-chart/__tests__/related-tools.test.tsx`: the F2 helper's `outside` and the "adds C1 and G1 when live" case (Decision 6).
