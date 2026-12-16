@@ -28,7 +28,7 @@ Approved existing-test edits are only those in proposal.md "Approved test edits"
 - [x] 2.13 BL-65 — `apps/extension/src/saved-wall.ts`: `readWall(known)` skips held ids; `replayJournal` reads only the current record; `fromSaved` falls back to the held URL via an optional lookup. `use-wall.ts:140` passes `artUrls.current`'s keys, `:152` the lookup. Done when 2.12 passes and `saved-wall-keys.test.ts` (including `:133-134`), `saved-wall.test.ts` and `e2e/extension*.spec.ts` pass unedited
 - [x] 2.14 BL-172 — approved edit (Decision 6): `apps/web/src/components/frame-chart/__tests__/related-tools.test.tsx` F2 helper and the "adds C1 and G1 when live" case grow to G2 and X1; new F1 and F6 cases per design.md, citing the three anchors listed there. Test-only; the component is unchanged
 - [x] 2.15 BL-105 — approved edit (Decision 5): `e2e/extension.spec.ts` "a first install opens one how-to tab with pinned=0" branches on `process.platform === "darwin"` per design.md. Run it locally on macOS
-- [ ] 2.16 BL-87 — `CLAUDE.md:71`: replace "Every page targets one search intent and carries its own widget variant (research artifact, Plan tab)." with "Every page targets one search intent; every tool page also carries its own widget variant (research artifact, Plan tab)." (Decision 2). Plain text, rest of the line unchanged
+- [x] 2.16 BL-87 — `CLAUDE.md:71`: replace "Every page targets one search intent and carries its own widget variant (research artifact, Plan tab)." with "Every page targets one search intent; every tool page also carries its own widget variant (research artifact, Plan tab)." (Decision 2). Plain text, rest of the line unchanged
 
 ## 3. Verify, delete, review, archive, ship
 
