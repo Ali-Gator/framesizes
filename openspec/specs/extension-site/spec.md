@@ -73,7 +73,7 @@ The store lives on `<html data-ext-store>`. X1 renders `storeScript(true)` (`?st
 
 - No JS with `#pin`: the pin steps show through `:target`, with the usage sections still below them.
 - A click on a switch link before hydration: the mode follows the hash on mount, without moving focus.
-- A hidden tab: the poll timer keeps running but sends nothing (BL-69).
+- A hidden tab: the poll keeps no timer; on show it asks at once, and a reply in flight across a hide is dropped by the run token.
 - Figures draw the current flat sample room; BL-51 swaps it with F2 and G1.
 - Translated versions share the English social image and its English alt (BL-77).
 - Opera on iOS (`OPT/`, `OPX/`) runs no extensions and gets Chrome's lines, like Safari.
@@ -145,13 +145,19 @@ Pin mode SHALL end with "Already pinned? See how to use it", linking to `#usage`
 
 ### Requirement: Pin mode switches itself once the button is pinned
 
-While the page is in pin mode because of `?pinned=0`, has no hash, and knows at least one store id, it SHALL ask the extension for its status every 2 seconds while the tab is visible. It asks each set store id, Chrome's first. When any reply says pinned, it SHALL do three things: switch to usage mode, stop asking, and drop `pinned` from the address without adding a history entry. Every other parameter and any hash stay, so a reload opens in usage mode. A mode picked by a hash SHALL never switch by itself.
+While the page is in pin mode because of `?pinned=0`, has no hash, and knows at least one store id, it SHALL ask the extension for its status every 2 seconds while the tab is visible. While the tab is hidden it SHALL keep no timer running; when the tab becomes visible again it SHALL ask at once, then every 2 seconds. It asks each set store id, Chrome's first. When any reply says pinned, it SHALL do three things: switch to usage mode, stop asking, and drop `pinned` from the address without adding a history entry. Every other parameter and any hash stay, so a reload opens in usage mode. A mode picked by a hash SHALL never switch by itself.
 
 #### Scenario: The visitor pins the button
 
 - **GIVEN** the page is open at `?pinned=0` and the extension replies not pinned
 - **WHEN** the extension's next reply says pinned
 - **THEN** within 2 seconds the page is in usage mode and it sends no further status message
+
+#### Scenario: A hidden tab waits, then asks on show
+
+- **GIVEN** the page is open at `?pinned=0` and the extension replies not pinned
+- **WHEN** the tab is hidden for 6 seconds, the extension starts to reply pinned, and the tab is shown again
+- **THEN** no status message is sent and no timer is pending while the tab is hidden, and the page is in usage mode as soon as the first reply after showing arrives, without waiting 2 seconds
 
 #### Scenario: The visitor asked for the pin steps
 

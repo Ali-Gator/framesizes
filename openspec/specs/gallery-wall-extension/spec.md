@@ -98,13 +98,13 @@ type SavedPlanner = Pick<
 > & { wall: "sample" | "photo" };
 function toSaved(state): SavedPlanner;
 function savedPhoto(state, kept, blob, fromStore?): SavedPhoto | null;
-function fromSaved(record: unknown, makeUrl, blobs?: StoredBlobs, artUrl?): PlannerState | null; // v1 or v2
+function fromSaved(record: unknown, makeUrl, blobs?: StoredBlobs, artUrl?, held?): PlannerState | null; // v1 or v2; held: the URL the page already has for a print whose bytes were not read
 function toStored(
   next: WallRecord,
   before: WallRecord | null,
 ): { current; photo; putPhoto: Blob | null };
 function artChanges(keys, planner, pending): { put: [id, Blob][]; remove: string[] };
-function readWall(): Promise<{ record: unknown; blobs: StoredBlobs }>;
+function readWall(known?: ReadonlySet<string>): Promise<{ record: unknown; blobs: StoredBlobs }>; // skips the art bytes of ids in known
 function writeWall(current: StoredRecord, putPhoto: Blob | null, pending): Promise<string[]>;
 function writeArt(frameId: string, picture: Blob): Promise<void>;
 const JOURNAL = "gallery-wall-closing"; // localStorage: a closing page's last StoredRecord

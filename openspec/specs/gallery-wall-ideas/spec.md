@@ -348,7 +348,7 @@ The page SHALL hold five questions with their answers in the server HTML, the fi
 
 ### Requirement: The page links only to live pages
 
-Related tools SHALL list the live Gallery wall pages other than G2 and F1, grouped by hub in header order, and SHALL be left out, heading included, while none is live. Frame sizes named in the copy SHALL link to `/`; links to G3 and G4 SHALL appear only while those pages are live.
+Related tools SHALL list the live Gallery wall pages other than G2 and F1, grouped by hub in header order, and SHALL be left out, heading included, while none is live. The answer paragraph's "16x20 frames" and the family section's first "8x10" SHALL link to `/`; other frame sizes named in the copy MAY link to `/` or stay plain text. Links to G3 and G4 SHALL appear only while those pages are live.
 
 #### Scenario: F1 to F7, P1, P2, G1 and G2 are live
 
