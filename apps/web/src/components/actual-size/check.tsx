@@ -68,6 +68,13 @@ export function screenStep(screen: ScreenSnap) {
 
 export type ScreenStep = ReturnType<typeof screenStep>;
 
+/**
+ * The size the check uses: the picked one if the layout shown can have it, else the step's guess.
+ * {@link openspec/specs/actual-size/spec.md#requirement-the-screen-size-can-set-the-scale}
+ */
+export const sizeInUse = (state: ViewerState, step: ScreenStep) =>
+  state.diagonal !== null && step.fits(state.diagonal) ? state.diagonal : step.guess;
+
 export function Slider({
   scale,
   coarse,
@@ -129,8 +136,10 @@ export function Diagonals({
   dispatch: Dispatch<ViewerAction>;
 }) {
   const { phone, range, fits, list, guess } = step;
-  // The field shows what was typed, and follows a picked chip.
-  const [draft, setDraft] = useState(state.diagonal === null ? "" : String(state.diagonal));
+  // The field shows what was typed, and follows a picked chip; a pick this layout can't use is none.
+  const [draft, setDraft] = useState(
+    state.diagonal !== null && fits(state.diagonal) ? String(state.diagonal) : "",
+  );
   // A typed size counts once the field is left or Enter is pressed; the next edit forgets it.
   const [committed, setCommitted] = useState("");
   const commit = () => {
@@ -140,7 +149,7 @@ export function Diagonals({
   const typed = committed.trim() === "" ? Number.NaN : Number(committed);
   const note =
     typed > 0 && !fits(typed)
-      ? `This screen can't be ${typed} in. The check uses ${state.diagonal ?? guess} in.`
+      ? `This screen can't be ${typed} in. The check uses ${sizeInUse(state, step)} in.`
       : "";
   return (
     <>

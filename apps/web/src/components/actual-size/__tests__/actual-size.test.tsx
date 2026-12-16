@@ -678,3 +678,47 @@ describe("a guess the touch slider can show", () => {
     expect(saved()).toBe(100);
   });
 });
+
+describe("a check that stays inside the range shown", () => {
+  const saved = () =>
+    loadCheck({ w: window.screen.width, h: window.screen.height, dpr: window.devicePixelRatio })
+      ?.scale;
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-picked-size-the-narrower-layout-cannot-use} */
+  it("uses the phone layout's guess when the size picked on the desktop layout does not fit", () => {
+    // Its own stub: a coarse pointer always; only the layout query flips.
+    let phone = false;
+    vi.spyOn(window.screen, "width", "get").mockReturnValue(600);
+    vi.spyOn(window.screen, "height", "get").mockReturnValue(1024);
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("width <") ? phone : query.includes("coarse"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    mount();
+    click(button("Screen size"));
+    click(button("13 in"));
+    phone = true;
+    act(() => {
+      window.dispatchEvent(new Event("resize"));
+    });
+    expect(host.querySelector("h2")?.textContent).toBe("Pick your screen size");
+    expect(host.querySelector<HTMLInputElement>('input[type="number"]')?.value).toBe("");
+    click(button("Use 11 in"));
+    expect(saved()).toBeCloseTo(Math.hypot(600, 1024) / 11, 6);
+    expect(saved()).toBeCloseTo(107.9, 1);
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-sheet-check-starts-inside-its-range} */
+  it("starts the sheet check at the desktop range's end", () => {
+    stubScreen({ w: 5120, h: 2880, phone: false });
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(2400);
+    mount();
+    click(button("Sheet of paper"));
+    expect(host.querySelector<HTMLInputElement>('input[type="range"]')?.value).toBe("240");
+    expect(px(host.querySelector<HTMLElement>(".as-ref")?.style.width)).toBeCloseTo(8.5 * 240, 3);
+    click(button("Done, it matches"));
+    expect(saved()).toBe(240);
+  });
+});

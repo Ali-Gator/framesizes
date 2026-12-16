@@ -15,7 +15,15 @@ import { type Dispatch, useEffect, useId, useReducer, useRef, useState } from "r
 import { Button } from "@/components/ui/button";
 import { useUnit } from "@/lib/unit";
 
-import { Diagonals, PhoneLines, RulerMark, type ScreenStep, screenStep, Slider } from "./check";
+import {
+  Diagonals,
+  PhoneLines,
+  RulerMark,
+  type ScreenStep,
+  screenStep,
+  sizeInUse,
+  Slider,
+} from "./check";
 import { Dims, SizeMap, Stage } from "./drawing";
 import { FullView } from "./full-view";
 import { checkStored, loadCheck, saveCheck, screenKey } from "./saved";
@@ -303,7 +311,7 @@ function Desk({
           <div className="as-acts">
             <Button onClick={onDone}>
               {state.mode === "screen" && step
-                ? `Use ${state.diagonal ?? step.guess} in`
+                ? `Use ${sizeInUse(state, step)} in`
                 : "Done, it matches"}
             </Button>
             <Button variant="ghost" onClick={() => dispatch({ type: "cancel" })}>
@@ -451,9 +459,10 @@ export function ActualSizeViewer() {
   const step = screen ? screenStep(screen) : null;
   const range = step?.range;
 
-  // A card or ruler check that opens with the scale outside its slider's range starts at the nearer end.
+  // A card, ruler or sheet check that opens with the scale outside its slider's range starts at the
+  // nearer end (the sheet exists only in the desktop layout, whose range this is).
   useEffect(() => {
-    if (range && (state.mode === "card" || state.mode === "ruler")) {
+    if (range && (state.mode === "card" || state.mode === "ruler" || state.mode === "sheet")) {
       if (state.scale < range[0] || state.scale > range[1]) {
         dispatch({ type: "slide", scale: state.scale, range });
       }
@@ -473,20 +482,19 @@ export function ActualSizeViewer() {
 
   const done = () => {
     if (!screen || !step || !isMethod(state.mode)) return;
-    // The screen-size check saves the scale of the size its button names: the picked one worked out
-    // again, since a slider on another tab may have moved the scale since, or the guess's own scale
-    // (the range's end itself when no listed size fits, not one worked out from the rounded size).
-    // A made-up guess (no listed size fits) is not a size the screen can have, so it is not kept.
-    const diagonal =
-      state.mode === "screen"
-        ? (state.diagonal ?? (step.fits(step.guess) ? step.guess : undefined))
-        : undefined;
+    // The screen-size check saves the scale of the size its button names: a pick the layout shown
+    // can have, worked out again since a slider on another tab may have moved the scale since, else
+    // the guess's own scale (the range's end itself when no listed size fits, not one worked out
+    // from the rounded size). A made-up guess is not a size the screen can have, so it is not kept.
+    const used = sizeInUse(state, step);
+    const kept = step.fits(used);
+    const diagonal = state.mode === "screen" ? (kept ? used : null) : undefined;
     const scale =
       state.mode !== "screen"
         ? state.scale
-        : state.diagonal === null
-          ? step.scale
-          : (scaleFromDiagonal(screen.w, screen.h, state.diagonal) ?? state.scale);
+        : kept
+          ? (scaleFromDiagonal(screen.w, screen.h, used) ?? step.scale)
+          : step.scale;
     setStored(saveCheck({ scale, method: state.mode }, screen));
     dispatch({ type: "done", scale, diagonal });
   };
@@ -519,7 +527,7 @@ export function ActualSizeViewer() {
                 A card is more exact. Screen size works when the page isn&apos;t zoomed.
               </p>
               <Button className="fs-btn-lg fs-btn-block" onClick={done}>
-                Use {state.diagonal ?? step.guess} in
+                Use {sizeInUse(state, step)} in
               </Button>
               <div className="as-links">
                 <Button variant="ghost" onClick={() => dispatch({ type: "open", method: "card" })}>
