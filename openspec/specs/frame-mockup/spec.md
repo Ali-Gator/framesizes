@@ -413,6 +413,11 @@ The sentence sending the visitor to Art print sizes and the DPI checker SHALL ap
 - **WHEN** `/frame-mockup` is requested while PH2 and Q2 are not live
 - **THEN** no link points to `/art-print-sizes` or `/dpi-checker`
 
+#### Scenario: PH2 live and Q2 not live
+
+- **WHEN** `/frame-mockup` is requested while PH2 is live and Q2 is not
+- **THEN** the reference section holds the sentence "To pick a print size for your file, see Art print sizes." with "Art print sizes" linking to `/art-print-sizes`, and no link points to `/dpi-checker`
+
 ### Requirement: Each secondary keyword has its own section with a drawing
 
 "Frame mockup: a close-up of the frame", "Picture frame mockup for a photo" and "Wall art mockup in a room" SHALL each show a static true-scale mockup drawing and a short text with its numbers from the size engine. The wall art section SHALL link to F2 and G1.

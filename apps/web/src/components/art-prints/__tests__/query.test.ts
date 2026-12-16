@@ -30,7 +30,7 @@ describe("writing the address", () => {
     expect(writeQuery(s("1.125", "2"))).toBe("ratio=1.125:2");
   });
 
-  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-the-a-sizes-chip} */
+  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-the-a-sizes-chip-writes-its-lowest-terms} */
   it("writes the A sizes chip as 70:99", () => {
     expect(writeQuery(s("210", "297"))).toBe("ratio=70:99");
   });

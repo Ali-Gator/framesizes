@@ -498,7 +498,7 @@ describe("the address", () => {
     expect(window.location.search).toBe("?ratio=4:5");
     await click(row("16x20"));
     expect(window.location.search).toBe("?ratio=4:5&size=16x20");
-    /** {@link openspec/specs/art-print-sizes/spec.md#scenario-the-a-sizes-chip} */
+    /** {@link openspec/specs/art-print-sizes/spec.md#scenario-the-a-sizes-chip-writes-its-lowest-terms} */
     await click(chip("A sizes"));
     expect(window.location.search).toBe("?ratio=70:99");
     /** {@link openspec/specs/art-print-sizes/spec.md#scenario-typed-pixels-write-their-lowest-terms} */
