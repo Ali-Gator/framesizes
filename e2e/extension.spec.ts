@@ -104,14 +104,23 @@ async function scaleFromSofa(page: Page) {
 /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-fresh-install-with-the-button-not-pinned} */
 test("a first install opens one how-to tab with pinned=0", async ({ context, extensionId }) => {
   expect(extensionId).toMatch(/^[a-p]{32}$/);
+  // Chromium on macOS ignores --lang and follows the system language, so the tab may open on
+  // a translated how-to (/ru/, /zh-hans/). CI keeps the exact English match.
+  const mac = process.platform === "darwin";
   await expect
     .poll(() =>
       context
         .pages()
-        .filter((p) => p.url().startsWith(HOW_TO))
-        .map((p) => p.url()),
+        .map((p) => p.url())
+        .filter((u) => u.startsWith(mac ? "https://framesizes.app/" : HOW_TO)),
     )
-    .toEqual([`${HOW_TO}?pinned=0`]);
+    .toEqual([
+      mac
+        ? expect.stringMatching(
+            /^https:\/\/framesizes\.app\/(?:[a-z]+(?:-[a-z]+)?\/)?extensions\/gallery-wall-layout-generator\?pinned=0$/,
+          )
+        : `${HOW_TO}?pinned=0`,
+    ]);
 });
 
 /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-fresh-install-in-another-language} */
