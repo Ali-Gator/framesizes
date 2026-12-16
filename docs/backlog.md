@@ -177,12 +177,6 @@ when to add and when to fold items in.
 
 ## Widgets
 
-- **[BL-201] PH2 drawing names close sizes "least-cut"** — when nothing fits but sizes come close
-  (25 × 34, 1:1.36), the drawing shows the close sizes yet is named "Least-cut art print sizes for
-  1:1.36…" and captioned as if nothing were close. The canvas had no wording for this state. Owner to
-  approve wording, e.g. "Art print sizes close to 1:1.36, drawn from one corner, 5x7 highlighted",
-  then key name and caption on `least` with a scenario and test.
-  _Refs:_ `apps/web/src/components/art-prints/copy.ts` (`answer`), `openspec/specs/art-print-sizes/spec.md` (drawing) · _Status:_ gated — owner's wording, t16 review, 2026-12-16
 - **[BL-202] PH2 address keeps a query it could not use** — `?ratio=abc` or `?ratio=2:3&size=8x10`
   stays in the bar after the widget shows the default or opens nothing, so it gets shared on. After a
   `load`, replace the address with `writeQuery(loaded)` when it differs.

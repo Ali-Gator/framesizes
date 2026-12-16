@@ -207,6 +207,27 @@ describe("the drawing", () => {
     );
   });
 
+  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-the-drawing-with-only-close-sizes} */
+  it("names the drawing of close sizes", () => {
+    const a = answer({ width: 25, height: 34 });
+    expect(a.drawn.map((p) => p.id)).toEqual([
+      "5x7",
+      "6x8",
+      "9x12",
+      "10x14",
+      "12x16",
+      "18x24",
+      "20x28",
+      "30x40",
+    ]);
+    expect(a.drawingName("5x7")).toBe(
+      "Art print sizes close to 1:1.36, drawn from one corner, 5x7 highlighted",
+    );
+    expect(a.caption).toBe(
+      "These sizes have another shape, so each one cuts up to 3% off your artwork.",
+    );
+  });
+
   /** {@link openspec/specs/art-print-sizes/spec.md#scenario-the-drawing-of-a-landscape-artwork} */
   it("draws turned sizes", () => {
     const a = answer({ width: 6000, height: 4000 });

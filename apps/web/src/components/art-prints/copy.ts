@@ -189,10 +189,12 @@ export function answer(art: Art): Answer {
     noFit: `No standard size fits ${ratio}.`,
     drawn,
     drawingName: (h) =>
-      `${n ? `Art print sizes that fit ${ratio}` : `Least-cut art print sizes for ${ratio}`}, drawn from one corner, ${h} highlighted`,
+      `${n ? `Art print sizes that fit ${ratio}` : least ? `Least-cut art print sizes for ${ratio}` : `Art print sizes close to ${ratio}`}, drawn from one corner, ${h} highlighted`,
     caption: n
       ? `Every size that fits ${ratio} shares one corner and one diagonal: one file prints at all of them.`
-      : "These sizes have another shape, so each one cuts a strip off your artwork.",
+      : least
+        ? "These sizes have another shape, so each one cuts a strip off your artwork."
+        : "These sizes have another shape, so each one cuts up to 3% off your artwork.",
   };
 }
 

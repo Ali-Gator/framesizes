@@ -69,7 +69,7 @@ One DOM serves both layouts, phone order first; a container query at 768 px of w
 - A size in the address that the ratio does not list opens nothing; the address is left as it was.
 - A fitting row shows its cut only when it rounds to 0.1% or more; close and least-cut rows always do.
 - A pre-cut mat cut for another print names that print and the axis it overlaps least (A4 in 11x17, mat cut for 8x12).
-- When nothing fits but sizes come close, the drawing shows the close sizes (its wording is BL-201).
+- When nothing fits but sizes come close, the drawing shows the close sizes and is named "Art print sizes close to …".
 
 ## Requirements
 
@@ -243,7 +243,7 @@ The open frames SHALL show the frame of its own size, or "No ready-made frame"; 
 
 ### Requirement: The drawing shows the listed sizes from one corner
 
-Beside the lists on a wide widget and under them on a narrow one, a drawing SHALL show the fitting sizes, or the least-cut sizes when none fit, turned to the artwork, from one corner at one scale. The open size SHALL be highlighted, else the first listed; picking a size in the drawing SHALL open it.
+Beside the lists on a wide widget and under them on a narrow one, a drawing SHALL show the fitting sizes, else the close sizes, else the least-cut sizes, turned to the artwork, from one corner at one scale. The open size SHALL be highlighted, else the first listed; picking a size in the drawing SHALL open it.
 
 #### Scenario: The default drawing
 
@@ -254,6 +254,11 @@ Beside the lists on a wide widget and under them on a narrow one, a drawing SHAL
 
 - **WHEN** the visitor types 1080 and 1920
 - **THEN** the drawing is named "Least-cut art print sizes for 9:16, drawn from one corner, 11x17 highlighted", shows 11x17, and its caption reads "These sizes have another shape, so each one cuts a strip off your artwork."
+
+#### Scenario: The drawing with only close sizes
+
+- **WHEN** the visitor types 25 and 34
+- **THEN** the drawing is named "Art print sizes close to 1:1.36, drawn from one corner, 5x7 highlighted", shows 5x7, 6x8, 9x12, 10x14, 12x16, 18x24, 20x28 and 30x40, and its caption reads "These sizes have another shape, so each one cuts up to 3% off your artwork."
 
 #### Scenario: The drawing of a landscape artwork
 
