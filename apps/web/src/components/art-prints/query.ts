@@ -26,10 +26,14 @@ function plain(n: number): string {
   return e > 0 ? digits.padEnd(e + 1, "0") : `0.${"0".repeat(-e - 1)}${digits}`;
 }
 
-/** Two sides in lowest whole terms when both have at most two decimals, else as they are. */
+/**
+ * Two sides in lowest whole terms when both have at most two decimals, else as they are. Whole
+ * sides reduce unscaled: ×100 rounds from about 1e21, while `%` on whole doubles is exact.
+ */
 export function terms(width: number, height: number): string {
-  const w = hundredths(width);
-  const h = hundredths(height);
+  const whole = Number.isInteger(width) && Number.isInteger(height);
+  const w = whole ? width : hundredths(width);
+  const h = whole ? height : hundredths(height);
   if (w === undefined || h === undefined) return `${plain(width)}:${plain(height)}`;
   const d = gcd(w, h);
   return `${plain(w / d)}:${plain(h / d)}`;

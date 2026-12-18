@@ -34,6 +34,12 @@ describe("writing the address", () => {
   it("writes the A sizes chip as 70:99", () => {
     expect(writeQuery(s("210", "297"))).toBe("ratio=70:99");
   });
+
+  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-huge-typed-sides-write-their-lowest-terms} */
+  it("writes huge typed sides in exact lowest terms", () => {
+    expect(writeQuery(s("1000000000000000000000", "1500000000000000000000"))).toBe("ratio=2:3");
+    expect(writeQuery(s("1000000000000000000000", "1300000000000000000000"))).toBe("ratio=10:13");
+  });
 });
 
 describe("reading the address", () => {
@@ -57,6 +63,11 @@ describe("reading the address", () => {
   /** {@link openspec/specs/art-print-sizes/spec.md#scenario-a-link-with-a-size-that-is-not-listed} */
   it("opens no size the ratio does not list", () => {
     expect(readQuery("?ratio=2:3&size=8x10")).toEqual(s("2", "3"));
+  });
+
+  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-a-link-with-huge-sides-presses-its-chip} */
+  it("presses the 2:3 chip for a link with huge sides", () => {
+    expect(readQuery("?ratio=1000000000000000000000:1500000000000000000000")).toEqual(s("2", "3"));
   });
 
   /** {@link openspec/specs/art-print-sizes/spec.md#scenario-a-link-that-is-not-usable} */
