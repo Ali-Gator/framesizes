@@ -75,7 +75,7 @@ const Bare = ({ text }: { text: string }) => {
   return (
     <>
       {text.slice(0, cut)}
-      <span className="f3-wide">{text.slice(cut)}</span>
+      <span className="max-md:hidden">{text.slice(cut)}</span>
     </>
   );
 };
@@ -105,7 +105,7 @@ const SHEET_ROWS: [ReactNode, (s: (typeof SHEETS)[number]) => ReactNode][] = [
   [
     <>
       Size
-      <span className="f3-phone">
+      <span className="md:hidden">
         , <U in="inches" cm="centimetres" />
       </span>
     </>,
@@ -288,7 +288,7 @@ export default function HowBigIs8x10() {
                 <span className="fs-table-title" id="f3-sheets-title">
                   8x10 next to Letter and A4 paper
                 </span>
-                <span className="f3-sheets-tag f3-wide" aria-hidden="true">
+                <span className="label text-ink-muted max-md:hidden" aria-hidden="true">
                   Sheet sizes
                 </span>
               </span>
@@ -304,7 +304,7 @@ export default function HowBigIs8x10() {
                     className={s.cur ? "is-cur" : undefined}
                   >
                     {s.name}
-                    {s.wide && <span className="f3-wide">{s.wide}</span>}
+                    {s.wide && <span className="max-md:hidden">{s.wide}</span>}
                   </th>
                 ))}
               </tr>
@@ -312,7 +312,7 @@ export default function HowBigIs8x10() {
             <tbody role="rowgroup">
               {SHEET_ROWS.map(([label, cell], i) => (
                 <tr key={i} role="row">
-                  <th scope="row" role="rowheader">
+                  <th scope="row" role="rowheader" className="max-md:label">
                     {label}
                   </th>
                   {SHEETS.map((s) => (

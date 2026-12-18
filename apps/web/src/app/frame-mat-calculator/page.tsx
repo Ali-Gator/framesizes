@@ -401,14 +401,16 @@ export default function FrameMatCalculator() {
                   {frames.map((f) => f.id).join(" or ")} frame
                 </span>
                 <table className="f5-cmp">
-                  <caption>{pid} print: two ways to mat it</caption>
+                  <caption className="label text-ink-muted">
+                    {pid} print: two ways to mat it
+                  </caption>
                   <thead>
                     <tr>
                       <th scope="col" id={`f5-${pid}-pre`}>
                         Pre-cut mat
                       </th>
                       <th scope="col" id={`f5-${pid}-cut`}>
-                        <span className="f5-cmp-wide">Mat </span>
+                        <span className="max-md:hidden">Mat </span>
                         <span className="f5-cmp-cut">cut</span> to order, <L inches={MAT_WIDTH} />
                       </th>
                     </tr>
@@ -416,7 +418,12 @@ export default function FrameMatCalculator() {
                   {groups.map(([label, pre, cut], i) => (
                     <tbody key={label}>
                       <tr className="f5-cmp-k">
-                        <th scope="rowgroup" colSpan={2} id={`f5-${pid}-row${i}`}>
+                        <th
+                          scope="rowgroup"
+                          colSpan={2}
+                          id={`f5-${pid}-row${i}`}
+                          className="label text-ink-muted"
+                        >
                           {label}
                         </th>
                       </tr>
