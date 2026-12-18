@@ -19,7 +19,7 @@ import { useUnit } from "@/lib/unit";
 import { currentSearch, replaceSearch, useSearch } from "@/lib/url-state";
 
 import {
-  CHART_KEYS,
+  chartKeys,
   type ChartState,
   chartSearch,
   parseChartState,
@@ -81,8 +81,11 @@ export function FrameChart({ footer }: { footer: ReactNode }) {
   const state = parseChartState(useSearch());
   const frame = selectedFrame(state);
   // Built from the live URL at the moment of the write, never from a stale render.
-  const set = (next: Partial<ChartState>) =>
-    replaceSearch(chartSearch({ ...parseChartState(currentSearch()), ...next }), CHART_KEYS);
+  const set = (next: Partial<ChartState>) => {
+    const search = currentSearch();
+    const nextState = { ...parseChartState(search), ...next };
+    replaceSearch(chartSearch(nextState), chartKeys(search, nextState));
+  };
 
   // Marks the widget as interactive (the e2e tests wait for it before clicking).
   useEffect(() => {
