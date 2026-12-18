@@ -98,6 +98,8 @@ export function readSide(text: string): { n: number } | { error: "number" | "pos
   else if (/^-\s*(\d{1,3}(,\d{3})+(\.\d+)?|\d*\.?\d+)$/.test(t)) return { error: "positive" };
   if (digits === undefined) return { error: "number" };
   const n = Number(digits);
+  // A side too long to hold overflows to Infinity: not a number.
+  if (!Number.isFinite(n)) return { error: "number" };
   return n > 0 ? { n } : { error: "positive" };
 }
 
