@@ -692,3 +692,8 @@
     padding-right: 10px;
   }
 }
+
+/* "Mat border (sides / top)" outgrows the shared 146 px column; it wraps like G1's headers (BL-128). */
+.fs-table-wrap[aria-label="Mat board sizes"] thead th {
+  white-space: normal;
+}
