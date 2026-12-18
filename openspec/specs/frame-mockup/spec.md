@@ -119,7 +119,7 @@ function useArtwork(
 function makePng(stage: HTMLElement, s: Scene, crop: PixelRect, px: Size): Promise<Blob | null>;
 function save(blob: Blob, name: string): void;
 
-// apps/web/src/components/ui/sample-room.tsx (server or client): the v2 room, shared
+// apps/web/src/components/ui/sample-room.tsx (server or client): the v2 room, shared with F2, G1 and the extension
 function SampleRoom(props: { sofa: boolean; className?: string }): JSX.Element; // svg[data-room]
 ```
 

@@ -66,6 +66,7 @@ One DOM serves both layouts, phone order first; a container query at 768 px of w
 
 - "8." reads as 8 while the visitor types 8.5; "8,5", "3," and letters are errors; "3,000" is 3000.
 - A ratio from the address that equals a chip's lowest terms presses that chip (`70:99` the A sizes); any other fills the fields with its terms as written.
+- Two whole sides reduce exactly at any size (1e21 × 1.5e21 is 2:3); sides with decimals are scaled by 100 first. A side too long to hold (309 or more digits) is "not a number".
 - A size in the address that the ratio does not list opens nothing and is dropped from the address; other keys stay.
 - A fitting row shows its cut only when it rounds to 0.1% or more; close and least-cut rows always do.
 - A pre-cut mat cut for another print names that print and the axis it overlaps least (A4 in 11x17, mat cut for 8x12).
@@ -165,7 +166,7 @@ When no size fits or comes close, the widget SHALL say so with the ratio's name,
 
 ### Requirement: Bad input is named at its field
 
-A field that is empty while the other holds text, holds anything but a number, or holds zero or less SHALL show its own error, and the lists and the drawing SHALL give way to "Enter both sides of your artwork to see the sizes that fit it." An artwork whose long side is more than 10 times its short side SHALL get the same, with the error at the long side's field. A comma between groups of three digits SHALL read as a thousands separator; any other comma SHALL be an error.
+A field that is empty while the other holds text, holds anything but a number, or holds zero or less SHALL show its own error; a number too long to hold, one that overflows to infinity, SHALL count as not a number; and the lists and the drawing SHALL give way to "Enter both sides of your artwork to see the sizes that fit it." An artwork whose long side is more than 10 times its short side SHALL get the same, with the error at the long side's field. A comma between groups of three digits SHALL read as a thousands separator; any other comma SHALL be an error.
 
 #### Scenario: One field empty
 
@@ -196,6 +197,11 @@ A field that is empty while the other holds text, holds anything but a number, o
 
 - **WHEN** the visitor types "8,5" in Width
 - **THEN** Width shows "Enter a number, like 3000 or 8.5."
+
+#### Scenario: A side too long to hold
+
+- **WHEN** the visitor types 3000 in Width and a 1 followed by 309 zeros in Height
+- **THEN** Height shows "Enter a number, like 3000 or 8.5.", no list is shown and the address is unchanged
 
 ### Requirement: A size opens its frames
 
@@ -295,6 +301,11 @@ The widget SHALL keep its state in the query, `ratio=<w>:<h>` and `size=<id>`, r
 - **WHEN** the visitor types 0.0000001 and 0.00000015
 - **THEN** the address reads `?ratio=0.0000001:0.00000015`, and opening that address fills the fields with 0.0000001 and 0.00000015
 
+#### Scenario: Huge typed sides write their lowest terms
+
+- **WHEN** the visitor types 1000000000000000000000 and 1500000000000000000000
+- **THEN** the address reads `?ratio=2:3`
+
 #### Scenario: The A sizes chip writes its lowest terms
 
 - **WHEN** the visitor presses "A sizes"
@@ -348,6 +359,11 @@ On load, a ratio equal to a chip's lowest terms SHALL press that chip; another u
 
 - **WHEN** `/art-print-sizes?utm_source=news` is opened
 - **THEN** the widget shows the default and the address is unchanged
+
+#### Scenario: A link with huge sides presses its chip
+
+- **WHEN** `/art-print-sizes?ratio=1000000000000000000000:1500000000000000000000` is opened
+- **THEN** "2:3" is pressed and the address reads `/art-print-sizes?ratio=2:3`
 
 ### Requirement: Lengths follow the unit and pixels do not
 

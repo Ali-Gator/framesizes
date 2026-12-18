@@ -74,7 +74,7 @@ The store lives on `<html data-ext-store>`. X1 renders `storeScript(true)` (`?st
 - No JS with `#pin`: the pin steps show through `:target`, with the usage sections still below them.
 - A click on a switch link before hydration: the mode follows the hash on mount, without moving focus.
 - A hidden tab: the poll keeps no timer; on show it asks at once, and a reply in flight across a hide is dropped by the run token.
-- Figures draw the current flat sample room; BL-51 swaps it with F2 and G1.
+- Figures draw the shared v2 sample room (`ui/sample-room.tsx`), the same room as F2 and G1.
 - Translated versions share the English social image and its English alt (BL-77).
 - Opera on iOS (`OPT/`, `OPX/`) runs no extensions and gets Chrome's lines, like Safari.
 - Opera GX gets the Opera drawing; only Opera itself was checked.
