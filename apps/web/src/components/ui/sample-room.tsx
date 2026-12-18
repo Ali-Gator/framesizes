@@ -29,7 +29,8 @@ const patch = (x: number, y: number, w: number, h: number, rx: number, opacity: 
 
 /**
  * The v2 sample room (F7 canvas, Scene): a 144 × 96 in wall with a lamp, a plant, the floor and,
- * when asked, the sofa. One SVG stretched over its box; the site's colour tokens paint it.
+ * when asked, the sofa. One SVG stretched over its box; the site's colour tokens paint it. Drawn by F7,
+ * F2 and G1's wall stage (also the extension's) and the extension figures.
  * {@link openspec/specs/frame-mockup/spec.md#requirement-the-frame-hangs-on-one-of-two-walls-seen-whole-or-close-up}
  */
 export function SampleRoom({ sofa, className }: { sofa: boolean; className?: string }) {

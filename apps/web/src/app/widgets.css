@@ -529,6 +529,10 @@
   flex-direction: column;
   gap: 16px;
 }
+/* F1 only: "Image with a mat" outgrows the 146 px column with Linux fonts; wrap it like G1's headers. */
+.fc .fs-table thead th {
+  white-space: normal;
+}
 .fc-filters {
   display: flex;
   flex-wrap: wrap;
@@ -940,9 +944,6 @@
 }
 .ext-fig-wall {
   fill: var(--stage);
-}
-.ext-fig-furn {
-  fill: var(--furniture);
 }
 .ext-fig-frame,
 .ext-fig-print {

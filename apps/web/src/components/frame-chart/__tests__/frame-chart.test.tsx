@@ -43,3 +43,22 @@ describe("the query string with another key", () => {
     expect(window.location.search).toBe("?utm_source=news");
   });
 });
+
+describe("a referral tag in ref", () => {
+  /** {@link openspec/specs/frame-size-chart/spec.md#scenario-a-referral-tag-in-ref-stays} */
+  it("keeps ref=producthunt in its place when a size is picked, with the sofa shown", async () => {
+    await mount("/?ref=producthunt");
+    await select("11x14");
+    expect(window.location.search).toBe("?ref=producthunt&size=11x14");
+    expect(host.querySelector('[aria-label$="next to a three-seat sofa"]')).not.toBeNull();
+  });
+
+  /** {@link openspec/specs/frame-size-chart/spec.md#scenario-picking-a-reference-replaces-a-referral-tag} */
+  it("replaces ref=producthunt with ref=door when Door is chosen", async () => {
+    await mount("/?ref=producthunt");
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>('[role="radio"][data-value="door"]')?.click();
+    });
+    expect(window.location.search).toBe("?ref=door");
+  });
+});

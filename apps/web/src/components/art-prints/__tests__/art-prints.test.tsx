@@ -355,6 +355,18 @@ describe("bad input", () => {
     expect(q(".ap-empty")?.textContent).toBe(EMPTY);
     expect(q(".ap-list")).toBeNull();
   });
+
+  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-a-side-too-long-to-hold} */
+  it("names a side too long to hold and keeps the address", async () => {
+    await both("3000", "4500");
+    expect(window.location.search).toBe("?ratio=2:3");
+    await type("Height", "1" + "0".repeat(309));
+    expect(errorOf("Height")).toEqual(["true", "Enter a number, like 3000 or 8.5."]);
+    expect(errorOf("Width")).toEqual([null, null]);
+    expect(q(".ap-empty")?.textContent).toBe(EMPTY);
+    expect(q(".ap-list")).toBeNull();
+    expect(window.location.search).toBe("?ratio=2:3");
+  });
 });
 
 describe("opening a size", () => {

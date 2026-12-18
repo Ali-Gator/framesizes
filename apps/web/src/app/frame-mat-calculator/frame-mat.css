@@ -632,17 +632,8 @@
   font-size: 14px;
   line-height: 20px;
 }
-.f5-cmp caption,
-.f5-cmp-k th {
-  text-align: left;
-  font-size: 13px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
 .f5-cmp caption {
+  text-align: left;
   padding-bottom: 6px;
 }
 .f5-cmp th,
@@ -675,9 +666,6 @@
 }
 /* One text for crawlers ("Mat cut to order"); a phone drops "Mat " and capitalises "cut". */
 @media (width < 48rem) {
-  .f5-cmp-wide {
-    display: none;
-  }
   .f5-cmp-cut {
     display: inline-block;
   }
@@ -691,4 +679,9 @@
     padding-left: 10px;
     padding-right: 10px;
   }
+}
+
+/* "Mat border (sides / top)" outgrows the shared 146 px column; it wraps like G1's headers (BL-128). */
+.fs-table-wrap[aria-label="Mat board sizes"] thead th {
+  white-space: normal;
 }

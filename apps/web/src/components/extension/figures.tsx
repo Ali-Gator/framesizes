@@ -8,7 +8,7 @@ import {
   TEMPLATES,
 } from "@framesizes/sizes";
 
-import { SOFA_PARTS } from "@/components/frames-on-wall/display";
+import { SampleRoom } from "@/components/ui/sample-room";
 
 import { EDGE_LABELS } from "./edge-pin-picture";
 import { OPERA_LABELS } from "./opera-pin-picture";
@@ -16,7 +16,7 @@ import type { SiteStore } from "./store";
 
 /**
  * Figures for the extension page and section, drawn at true scale from the size engine's sample room
- * (the current flat room; BL-51 swaps it). Wall inches have y up from the floor; SVG y runs down.
+ * (the shared v2 room from `ui/sample-room.tsx`). Wall inches have y up from the floor; SVG y runs down.
  * {@link openspec/specs/extension-site/spec.md#requirement-the-extension-pages-server-html-is-the-how-to}
  */
 
@@ -44,22 +44,6 @@ const svgRect = (r: Rect, top = WALL.h) => ({
   height: r.h,
 });
 
-function Room() {
-  return (
-    <>
-      <rect width={WALL.w} height={WALL.h} className="ext-fig-wall" />
-      {SOFA_PARTS.map((p) => (
-        <rect
-          key={`${p.x}-${p.y}`}
-          {...svgRect({ x: SOFA.x + p.x, y: SOFA.y + p.y, w: p.w, h: p.h })}
-          rx={p.r}
-          className="ext-fig-furn"
-        />
-      ))}
-    </>
-  );
-}
-
 /** An abstract poster: sun, hills and water, drawn in a 24 × 36 box. */
 export function PrintArt(props: Record<string, number | string>) {
   return (
@@ -76,7 +60,7 @@ export function PrintArt(props: Record<string, number | string>) {
 export function PrintFigure({ label }: { label: string }) {
   return (
     <svg viewBox={`0 0 ${WALL.w} ${WALL.h}`} role="img" aria-label={label} className="ext-fig">
-      <Room />
+      <SampleRoom sofa />
       <PrintArt {...svgRect(PRINT)} className="ext-fig-print" />
     </svg>
   );
@@ -86,7 +70,7 @@ export function PrintFigure({ label }: { label: string }) {
 export function LayoutFigure({ label }: { label: string }) {
   return (
     <svg viewBox={`0 0 ${WALL.w} ${WALL.h}`} role="img" aria-label={label} className="ext-fig">
-      <Room />
+      <SampleRoom sofa />
       {FRAMES.map((f) => (
         <g key={`${f.x}-${f.y}`} className="ext-fig-frame">
           <rect {...svgRect(f)} className="ext-fig-moulding" />

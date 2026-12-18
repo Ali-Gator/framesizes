@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { forgetCheck, loadCheck, saveCheck } from "../saved";
-import { checkStored } from "../saved";
+import { checkStored, forgetCheck, loadCheck, saveCheck } from "../saved";
 
 const SCREEN = { w: 393, h: 852, dpr: 2 };
 

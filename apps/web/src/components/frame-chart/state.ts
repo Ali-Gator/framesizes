@@ -38,6 +38,19 @@ export function parseChartState(search: string): ChartState {
 /** The widget's own query keys, in the order `chartSearch` writes them. */
 export const CHART_KEYS = ["size", "view", "ref"] as const;
 
+/**
+ * The keys a write may replace in `search`: all three, except `ref` while the address holds a value
+ * the widget does not know (a referral tag) and `state` keeps the default reference.
+ * {@link openspec/specs/frame-size-chart/spec.md#requirement-the-widgets-state-lives-in-the-url}
+ */
+export function chartKeys(search: string, state: ChartState): readonly string[] {
+  const ref = new URLSearchParams(search).get("ref");
+  const foreign = ref !== null && !oneOf(REFERENCE_IDS, ref);
+  return foreign && state.ref === DEFAULT_STATE.ref
+    ? CHART_KEYS.filter((key) => key !== "ref")
+    : CHART_KEYS;
+}
+
 /** The query string for a state, without `?`: defaults left out, always `size`, `view`, `ref`. */
 export function chartSearch(state: ChartState): string {
   const params = new URLSearchParams();

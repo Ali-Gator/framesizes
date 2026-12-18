@@ -2,6 +2,8 @@ import path from "node:path";
 
 import { type BrowserContext, chromium, expect, type Page, test as base } from "@playwright/test";
 
+import { wallGet } from "./fixtures/wall-db";
+
 /*
  * The saved wall's write races (BL-59) and the Wall select in the upload step (BL-56): a panel
  * closed before its 300 ms write, two pages edited at once, and back to the saved photo from
@@ -48,20 +50,8 @@ const gap = (page: Page) => field(page, "Gap between frames");
 const wallSelect = (page: Page) => page.getByRole("combobox", { name: "Wall" });
 
 /** The stored gap, read in the page. */
-const storedGap = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<number | null>((resolve) => {
-        const request = indexedDB.open("gallery-wall", 1);
-        request.onsuccess = () => {
-          const get = request.result.transaction("wall").objectStore("wall").get("current");
-          get.onsuccess = () => {
-            request.result.close();
-            resolve(get.result?.planner?.gap ?? null);
-          };
-        };
-      }),
-  );
+const storedGap = async (page: Page) =>
+  (await wallGet<{ planner?: { gap?: number } }>(page, "current"))?.planner?.gap ?? null;
 
 /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-changed-layout-survives-a-reload} */
 test("a panel closed inside 300 ms keeps its change", async ({ context, extensionId }) => {
@@ -142,22 +132,14 @@ test("the Wall select reads New wall photo in the upload step and goes back", as
 });
 
 /** The saved wall's added frames: each frame id and size, read in the page; null before any write. */
-const storedAdded = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<{ id: string; size: string }[] | null>((resolve) => {
-        const request = indexedDB.open("gallery-wall", 1);
-        request.onsuccess = () => {
-          const get = request.result.transaction("wall").objectStore("wall").get("current");
-          get.onsuccess = () => {
-            request.result.close();
-            // No record yet: null, so a wait for the first write can tell.
-            const added: { id: string; size: string }[] | undefined = get.result?.planner?.added;
-            resolve(added?.map(({ id, size }) => ({ id, size })) ?? null);
-          };
-        };
-      }),
+const storedAdded = async (page: Page) => {
+  const current = await wallGet<{ planner?: { added?: { id: string; size: string }[] } }>(
+    page,
+    "current",
   );
+  // No record yet: null, so a wait for the first write can tell.
+  return current?.planner?.added?.map(({ id, size }) => ({ id, size })) ?? null;
+};
 
 /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-stale-page-adds-a-frame} */
 test("a stale page's added frame gets its own id", async ({ context, extensionId }) => {

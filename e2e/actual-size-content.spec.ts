@@ -124,7 +124,7 @@ async function sheetSection(page: Page, unit: "in" | "cm") {
       const read = (el: Element | null | undefined) => {
         const copy = el?.cloneNode(true) as Element | undefined;
         copy
-          ?.querySelectorAll(`${unit === "in" ? ".u-cm" : ".u-in"}, .f3-phone`)
+          ?.querySelectorAll(`${unit === "in" ? ".u-cm" : ".u-in"}, .md\\:hidden`)
           .forEach((n) => n.remove());
         return copy?.textContent?.replace(/\s+/g, " ").trim();
       };

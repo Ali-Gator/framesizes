@@ -115,6 +115,15 @@ describe("reading a field", () => {
     expect("art" in read(typed("1", "10"))).toBe(true);
   });
 
+  /** {@link openspec/specs/art-print-sizes/spec.md#scenario-a-side-too-long-to-hold} */
+  it("refuses a side too long to hold", () => {
+    const huge = "1" + "0".repeat(309);
+    const NUMBER = "Enter a number, like 3000 or 8.5.";
+    expect(readSide(huge)).toEqual({ error: "number" });
+    expect(read(typed("3000", huge))).toEqual({ errors: { h: NUMBER }, chip: null });
+    expect(read(typed(huge, huge))).toEqual({ errors: { w: NUMBER, h: NUMBER }, chip: null });
+  });
+
   /** {@link openspec/specs/art-print-sizes/spec.md#scenario-a-link-with-a-size-that-is-not-listed} */
   it("reads an open id the lists do not show as closed", () => {
     expect(openOf({ ...INITIAL, open: "8x12" })).toBe("8x12");

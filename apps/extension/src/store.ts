@@ -7,8 +7,9 @@ import type { FoundSize } from "./find-sizes";
  * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device}
  */
 
-const DB = "gallery-wall";
-const STORE = "wall";
+export const DB = "gallery-wall";
+export const DB_VERSION = 1;
+export const STORE = "wall";
 
 export const CURRENT = "current";
 export const PHOTO = "photo";
@@ -39,7 +40,7 @@ export interface TryRecord {
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB, 1);
+    const request = indexedDB.open(DB, DB_VERSION);
     request.onupgradeneeded = () => request.result.createObjectStore(STORE);
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
