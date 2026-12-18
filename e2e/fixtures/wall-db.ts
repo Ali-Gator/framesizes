@@ -37,7 +37,8 @@ function run(page: Page, op: Op): Promise<unknown> {
               db.close();
               resolve(request.result);
             };
-            tx.onerror = tx.onabort = () => fail(tx.error);
+            // An error always ends in an abort, so one handler is enough.
+            tx.onabort = () => fail(tx.error);
           } catch (error) {
             fail(error);
           }

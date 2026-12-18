@@ -1,13 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
 /** Every `.fs-table` cell, headers included, and every `.fs-table-wrap` that is wider than its box. */
-async function spills(page: import("@playwright/test").Page, path: string) {
+async function spills(page: Page, path: string) {
   const out: string[] = [];
   for (const unit of ["in", "cm"] as const) {
-    await page.addInitScript((stored) => localStorage.setItem("unit", stored), unit);
     await page.goto(path);
+    await page.evaluate((stored) => localStorage.setItem("unit", stored), unit);
+    await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-unit", unit);
     await page.evaluate(() => document.fonts.ready);
     expect(await page.locator(".fs-table").count(), "a size table").toBeGreaterThan(0);

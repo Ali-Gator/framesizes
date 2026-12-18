@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-208**
+_Next id:_ **BL-209**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -134,6 +134,11 @@ when to add and when to fold items in.
 
 ## Widgets
 
+- **[BL-208] F4/F5 header wrap rules key on the table title** — `.fs-table-wrap[aria-label="…"] thead th`
+  matches the visible table title, which `SizeTable` sets as `aria-label` only when not selectable. A reworded
+  title or a selectable table silently drops the wrap; `e2e/table-spill.spec.ts` then goes red. Give
+  `SizeTable` a `className` (or wrap it, minding F5's `.fs-table-wrap ~ p` e2e selector) and target that.
+  _Refs:_ `apps/web/src/app/measure-picture-frame/measure-frame.css`, `apps/web/src/app/frame-mat-calculator/frame-mat.css`, `apps/web/src/components/ui/size-table.tsx` · _Status:_ open (backlog-17 review)
 - **[BL-193] F3's note contradicts itself when the made-up guess is typed** — on a screen where no listed
   size fits (coarse 501 × 501), typing the named guess "7.1" and leaving the field reads "This screen can't
   be 7.1 in. The check uses 7.1 in.", since 7.1 in gives 99.8 px/in. The spec requires the note there.
