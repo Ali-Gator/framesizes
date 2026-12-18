@@ -50,6 +50,11 @@ The engine SHALL write a converted length rounded to the nearest hundredth, half
 - **WHEN** 1 by 1 pixel is converted at 300 DPI and written
 - **THEN** it reads `under 0.01 × under 0.01 in` in inches and `0.01 × 0.01 cm` in centimetres, and the single length 0.004 in reads `under 0.01 in`
 
+#### Scenario: A half hundredth rounds up
+
+- **WHEN** 54 pixels is converted at 72 DPI and written as one length in centimetres
+- **THEN** it reads `1.91 cm`, since the exact length is 1.905 cm
+
 ### Requirement: A size typed in centimetres converts to pixels through inches
 
 For a size given in centimetres and a resolution, the engine SHALL divide each side by 2.54 and give the pixel size by the rule a size in inches uses at a print resolution, so a size in either unit gets the same pixels.
@@ -117,7 +122,7 @@ The engine SHALL expose the date the DPI preset uses were last checked and the s
 
 ### Requirement: Pixels that are not whole or a resolution that is not positive get no print size
 
-The engine SHALL give no print size for a pixel side that is not a whole number of at least 1 or for a resolution that is not a positive finite number, and SHALL give no pixel size for a centimetre size or a resolution that is not a positive finite number.
+The engine SHALL give no print size for a pixel side that is not a whole number of at least 1 or for a resolution that is not a positive finite number, and SHALL give no pixel size for a centimetre size or a resolution that is not a positive finite number, or for a size with a side under half a pixel.
 
 #### Scenario: No print size for bad pixels
 
@@ -134,9 +139,14 @@ The engine SHALL give no print size for a pixel side that is not a whole number 
 - **WHEN** a pixel size is asked at 300 DPI for 0 by 29.7 cm, −21 by 29.7 cm or 21 by `NaN` cm, or for 21 by 29.7 cm at 0 DPI
 - **THEN** there is no answer
 
+#### Scenario: No pixel size for a side under half a pixel
+
+- **WHEN** a pixel size is asked at 300 DPI for 0.001 by 5 inches or 0.001 by 12.7 cm
+- **THEN** there is no answer, since 0.001 in is 0.3 px
+
 ### Requirement: A typed pixel count is read as whole pixels
 
-The engine SHALL read a typed pixel count, spaces around it ignored, as a whole number of at least 1. Digits grouped in threes by commas (`1,920`) SHALL be read without the commas and marked as read that way. An empty text, a value under 1, a value with a fraction and anything else SHALL each get its own refusal; the fraction refusal SHALL name the whole numbers below and above it.
+The engine SHALL read a typed pixel count, spaces around it ignored, as a whole number of at least 1. Digits grouped in threes by commas (`1,920`) SHALL be read without the commas and marked as read that way. An empty text, a value under 1, a value with a fraction and anything else, a value too large to count exactly included, SHALL each get its own refusal; the fraction refusal SHALL name the whole numbers below and above it.
 
 #### Scenario: Plain and grouped pixel counts
 
@@ -152,3 +162,8 @@ The engine SHALL read a typed pixel count, spaces around it ignored, as a whole 
 
 - **WHEN** an empty text, `0`, `0.4`, `abc`, `1,92`, `-10` and `1e3` are read
 - **THEN** the empty text is refused as empty, `0` and `0.4` as under one pixel, and `abc`, `1,92`, `-10` and `1e3` as not a number
+
+#### Scenario: A pixel count too large to count
+
+- **WHEN** a count above 9,007,199,254,740,991 is read, such as 400 nines
+- **THEN** it is refused as not a number

@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-209**
+_Next id:_ **BL-210**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -133,6 +133,9 @@ when to add and when to fold items in.
   _Refs:_ `apps/web/src/app/[locale]/extensions/gallery-wall-layout-generator/opengraph-image.tsx` · _Status:_ deferred — whole-site translation
 
 ## Widgets
+
+- **[BL-209] `pixelSize` misrounds a binary half** — `Math.round(size.w * dpi)` turns 1.13 in at 150 DPI (169.4999… in floating point, 169.5 exact) into 169 px, not 170, against the requirement's "half up". Round at 12 significant digits as `pixels.ts`'s `toHundredths` does, with a scenario; it changes P1, P2, PH1, PH2 and Q1, so check their charts' pixels stay the same.
+  _Refs:_ `packages/sizes/src/poster-sizes.ts` `pixelSize` · `openspec/specs/size-engine/spec.md` (a size at a print resolution gives its pixel size) · t17-pixels-inches-engine phase review · _Status:_ open
 
 - **[BL-208] F4/F5 header wrap rules key on the table title** — `.fs-table-wrap[aria-label="…"] thead th`
   matches the visible table title, which `SizeTable` sets as `aria-label` only when not selectable. A reworded

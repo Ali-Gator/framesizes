@@ -85,11 +85,15 @@ export function printSize({ w, h }: Size, dpi: number, unit: Unit): Size | undef
  * {@link openspec/specs/size-engine/spec.md#requirement-a-size-typed-in-centimetres-converts-to-pixels-through-inches}
  */
 export function pixelsOf(size: Size, dpi: number, unit: Unit): Size | undefined {
-  if (unit === "in") return pixelSize(size, dpi);
-  return pixelSize({ w: size.w / CM_PER_INCH, h: size.h / CM_PER_INCH }, dpi);
+  const px = unit === "in" ? pixelSize(size, dpi) : pixelSize(scale(size, 1 / CM_PER_INCH), dpi);
+  // A side under half a pixel rounds to 0 px, which no pixel size can be.
+  return px && px.w >= 1 && px.h >= 1 ? px : undefined;
 }
 
-const toHundredths = (n: number) => Math.round(n * 100) / 100;
+const scale = ({ w, h }: Size, k: number): Size => ({ w: w * k, h: h * k });
+
+/** Half up on the decimal value: 12 significant digits drop the binary error in 1.905 → 190.49999…. */
+const toHundredths = (n: number) => Math.round(Number((n * 100).toPrecision(12))) / 100;
 const lengthNumber = (n: number) => (n < 0.005 ? "under 0.01" : String(toHundredths(n)));
 
 /**
@@ -125,6 +129,7 @@ export function readPixels(text: string): PixelRead {
   const plain = grouped ? t.replaceAll(",", "") : t;
   if (!/^\d+(\.\d+)?$/.test(plain)) return { error: "notNumber" };
   const n = Number(plain);
+  if (n > Number.MAX_SAFE_INTEGER) return { error: "notNumber" };
   if (n < 1) return { error: "under1" };
   if (!Number.isInteger(n)) return { error: "notWhole", below: Math.floor(n), above: Math.ceil(n) };
   return { px: n, grouped };

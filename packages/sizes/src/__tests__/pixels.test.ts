@@ -92,6 +92,11 @@ describe("writeLength and writeConverted", () => {
     expect(at300(1, 1, "cm")).toBe("0.01 × 0.01 cm");
     expect(writeLength(0.004, "in")).toBe("under 0.01 in");
   });
+
+  /** {@link openspec/specs/size-engine/spec.md#scenario-a-half-hundredth-rounds-up} */
+  it("rounds 1.905 cm half up to 1.91 cm", () => {
+    expect(writeLength(size(printSize(px(54, 54), 72, "cm")).w, "cm")).toBe("1.91 cm");
+  });
 });
 
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-size-typed-in-centimetres-converts-to-pixels-through-inches} */
@@ -198,6 +203,12 @@ describe("refusals", () => {
       expect(pixelsOf(s, 300, "cm")).toBeUndefined();
     expect(pixelsOf(px(21, 29.7), 0, "cm")).toBeUndefined();
   });
+
+  /** {@link openspec/specs/size-engine/spec.md#scenario-no-pixel-size-for-a-side-under-half-a-pixel} */
+  it("gives no pixel size for a side under half a pixel", () => {
+    expect(pixelsOf(px(0.001, 5), 300, "in")).toBeUndefined();
+    expect(pixelsOf(px(0.001, 12.7), 300, "cm")).toBeUndefined();
+  });
 });
 
 /** {@link openspec/specs/size-engine/spec.md#requirement-the-converters-chart-lists-its-pixel-lengths} */
@@ -239,5 +250,12 @@ describe("readPixels", () => {
     for (const t of ["0", "0.4"]) expect(readPixels(t)).toEqual({ error: "under1" });
     for (const t of ["abc", "1,92", "-10", "1e3"])
       expect(readPixels(t)).toEqual({ error: "notNumber" });
+  });
+
+  /** {@link openspec/specs/size-engine/spec.md#scenario-a-pixel-count-too-large-to-count} */
+  it("refuses a count too large to count exactly", () => {
+    expect(readPixels("9".repeat(400))).toEqual({ error: "notNumber" });
+    expect(readPixels("9007199254740992")).toEqual({ error: "notNumber" });
+    expect(readPixels("9007199254740991")).toEqual({ px: 9007199254740991, grouped: false });
   });
 });

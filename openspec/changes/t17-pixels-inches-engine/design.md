@@ -61,7 +61,7 @@ function readPixels(text: string): PixelRead;
 
 `toHundredths` stays inside `pixels.ts`: `writeLength` is the one public writer of a length, so a page cannot write a tiny length as `0`.
 
-`printSize` divides each side by the DPI and multiplies by `CM_PER_INCH` for `"cm"`. `pixelsOf` divides a cm size by `CM_PER_INCH`, then calls `pixelSize`; for `"in"` it is `pixelSize` itself.
+`printSize` divides each side by the DPI and multiplies by `CM_PER_INCH` for `"cm"`. `pixelsOf` divides a cm size by `CM_PER_INCH`, then calls `pixelSize`; for `"in"` it is `pixelSize` itself. A side that rounds to 0 px gets no answer, so a Swap never hands `printSize` a size it refuses without a reason (added after the phase review).
 
 - Alternative: scalar functions (`pixelsToInches(px, dpi)`). Rejected: the research's widget and the key "1800 x 600 pixels to inches" are width × height, `pixelSize` is already a `Size` function, and the canvas took width and height (Q1 A).
 - Alternative: let the page divide by 2.54. Rejected: the round-trip and A4 scenarios need the cm path inside the tested engine.
@@ -74,7 +74,7 @@ function readPixels(text: string): PixelRead;
 
 ### 4. Hundredths, half up
 
-`toHundredths(n)` is `Math.round(n * 100) / 100`. A decimal half such as `1.005` is stored as 1.00499… and rounds down; no epsilon fix is added, since a written length never feeds back (decision 3). `writeLength` prints `String(toHundredths(n))` and the unit, which drops trailing zeros (`6.5 in`, `6 in`); `writeConverted` writes each side that way, the unit once. A length under 0.005 writes `under 0.01` (canvas board e), so 1 × 1 px at 300 DPI reads `under 0.01 × under 0.01 in`. The page sets that result in a smaller size; it tells by comparing the exact length with 0.005.
+`toHundredths(n)` is `Math.round` of `n * 100` taken to 12 significant digits, then over 100. The 12 digits drop the binary error, so 54 px at 72 DPI (exactly 1.905 cm, stored as 1.90499…) writes `1.91 cm`, half up as the spec says (added after the phase review). `writeLength` prints `String(toHundredths(n))` and the unit, which drops trailing zeros (`6.5 in`, `6 in`); `writeConverted` writes each side that way, the unit once. A length under 0.005 writes `under 0.01` (canvas board e), so 1 × 1 px at 300 DPI reads `under 0.01 × under 0.01 in`. The page sets that result in a smaller size; it tells by comparing the exact length with 0.005.
 
 - Alternative: `toCm`'s one decimal for cm. Rejected: a converter is read for precision; 1 px at 300 DPI would be 0 cm.
 - Alternative: eighths (`inEighths`) for inches beside the decimal. Rejected: the canvas took decimals only (Q4 A).
@@ -118,8 +118,9 @@ The uses state what each DPI is commonly used for, not whether a given file is g
 2. digits grouped in threes by commas (`/^\d{1,3}(,\d{3})+$/`): the commas go, `grouped: true` (canvas board q, hint "Read as 1920 px.");
 3. not plain digits with an optional decimal part (`/^\d+(\.\d+)?$/`): `notNumber` (`abc`, `1,92`, `-10`, `1e3`);
 4. under 1: `under1` (`0`, `0.4`);
-5. not whole: `notWhole` with `Math.floor` and `Math.ceil` (canvas board o: "Pixels are whole numbers. Use 1200 or 1201.");
-6. else `{ px, grouped }`.
+5. above `Number.MAX_SAFE_INTEGER`: `notNumber` (400 digits would read as `Infinity`);
+6. not whole: `notWhole` with `Math.floor` and `Math.ceil` (canvas board o: "Pixels are whole numbers. Use 1200 or 1201.");
+7. else `{ px, grouped }`.
 
 The engine returns kinds, not copy: the error words are the page's ("Page decisions from the canvas"), as F5's are. `0.4` is `under1`, not `notWhole`, so the page never offers "Use 0 or 1". `readLength` stays as it is: a comma there is a decimal point, which is why pixels need their own reader.
 
@@ -152,7 +153,7 @@ For the page change, `t17-pixels-to-inches`. These are page rules, not engine re
 
 - [The data check finds that most top converters default to 96 DPI] → it did (`verification.md`); the user added 96 as a desktop-only preset (decision 6). The default stays 300.
 - [A use line reads as a quality verdict, stepping on Q2] → the uses describe viewing distance and purpose, and the humanizer pass keeps them factual; the phase review checks the boundary.
-- [`Math.round(n * 100) / 100` misrounds a binary half] → spec values are exact; the rounding only shows, never feeds back, because state keeps exact values (decision 3).
+- [A binary half misrounds] → `toHundredths` rounds at 12 significant digits (decision 4). `pixelSize` itself still rounds `1.13 in × 150` (169.4999…) to 169 instead of 170; it is shared by P1, P2, PH1 and PH2, so the fix is BL-209.
 
 ## Migration Plan
 
