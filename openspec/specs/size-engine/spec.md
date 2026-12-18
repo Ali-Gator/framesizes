@@ -523,6 +523,26 @@ interface ArtFrames {
   customFrame?: Size; // posterFrames(print).customFrame
 }
 function artFrames(print: ArtPrint): ArtFrames | undefined;
+
+// pixels.ts (Q1); pixels are whole, lengths in the Unit asked for
+interface DpiPreset {
+  dpi: number;
+  use: string; // "Photo and art prints seen up close"
+  desktopOnly: boolean; // true for 96 only: the page hides its chip below 48 rem
+}
+const DPI_PRESETS: readonly DpiPreset[]; // 72, 96, 150, 300
+const DEFAULT_DPI = 300;
+const DPI_CHECK: { date: string; sources: readonly { name: string; url: string }[] };
+const PIXEL_CHART: readonly number[]; // 600 … 6000, twelve lengths
+type PixelRead =
+  | { px: number; grouped: boolean } // grouped: read "1,920" as 1920
+  | { error: "empty" | "under1" | "notNumber" }
+  | { error: "notWhole"; below: number; above: number }; // "1200.5": 1200, 1201
+function printSize(pixels: Size, dpi: number, unit: Unit): Size | undefined; // unrounded
+function pixelsOf(size: Size, dpi: number, unit: Unit): Size | undefined; // whole px, half up
+function writeLength(n: number, unit: Unit): string; // "6.4 in", "under 0.01 in"
+function writeConverted(size: Size, unit: Unit): string; // "6.67 × 4 in"
+function readPixels(text: string): PixelRead;
 ```
 
 `apps/web` depends on it with `workspace:*` and lists it in `transpilePackages`. There is no build step.
@@ -558,6 +578,8 @@ The hanging height engine (`hanging.ts`, G3) uses `scene.ts`'s coordinates: inch
 The photo print chart (`photo-prints.ts`, PH1) works in inches, photos in pixels. `PHOTO_PRINTS` takes 4x6, 5x7, 8x10, 8.5x11, 11x14, 12x18, 16x20, 20x30, 8x8 and 12x12 from `findFrame` and holds wallet (2.5 × 3.5), 3.5x5, 16x24, 4x4 and 5x5 itself; a missing record throws at import. Its use lines are its own (none is the catalog's, F6's or P1's). `shape` doubles both sides (every size is a whole or half inch), divides by their greatest common divisor and writes `short:long`. `photoCrop` turns the print landscape when the photo is wider than tall, else upright (a square photo keeps it upright), then gives `cutOf` and `visiblePart` from `mockup.ts` on the turned print, so F7 and PH1 share one cut rule and the kept part matches the cut to within half a pixel. Pixel sizes come from `pixelSize`. The sizes' lab sources, wallet's stated size, the canvas copy's three facts and the BL-17 and BL-119 rechecks are in `openspec/changes/archive/2026-12-14-t15-photo-print-engine/verification.md`.
 
 The art print list (`art-prints.ts`, PH2) works in inches. `ART_PRINTS` takes its sizes from the records that already hold them (`findFrame`, `PHOTO_PRINTS` for 16x24, `POSTER_CHART` for 24x30 and 30x40, `POSTER_BOARDS` for 22x28, `ACTUAL_SIZES` and `A_FRAMES` for A4 to A1) and holds 8x12, 6x8, 9x12, 4x5, 10x14, 20x28 and A5 (`fromMm`) itself; a missing record throws at import. Use lines live on the group (`ART_GROUPS`), not on each size. `artFits` turns every size to the artwork (landscape when it is wider than tall), takes each cut by F7's `cutOf`, and sorts fit and close sizes by area (stable, so ties keep the list's order); the least-cut sizes are those within F7's `TIE` of the least cut, least cut first, equal cuts (within 1e-9) smallest first. `ratioName` scales sides with at most two decimals to whole numbers and reduces them; past 30 in either term, or with a third decimal, it writes the short side as 1 and the long side to two decimals. `artFrames` finds the own frame by name: the catalog entry `${w}x${h}` in the print's orientation, else A4 or A3 (`METRIC_FRAMES`) or A2 or A1 (`A_FRAMES`) by `id`, turned; `matted` and `customFrame` are `posterFrames`' unchanged (its `bare` is a measuring match within ⅜ in and is not used).
+
+The pixels converter (`pixels.ts`, Q1) keeps exact values and rounds only when it writes. `printSize` divides each pixel side by the DPI, times `CM_PER_INCH` for cm. `pixelsOf` divides a cm size by `CM_PER_INCH`, then calls `pixelSize`, so P1, P2, PH1, PH2 and Q1 share one rounding rule; a whole pixel count comes back unchanged through either unit at any DPI checked (72, 96, 150, 300, 299.7), while a written length need not (3.33 in at 300 DPI is 999 px). `writeLength` and `writeConverted` round half up to the hundredth at 12 significant digits (so 1.905 cm writes `1.91`), drop trailing zeros and write `under 0.01` below 0.005. `readPixels` trims, takes digits grouped in threes by commas as `grouped`, and refuses anything else that is not plain digits with an optional decimal part. The preset uses' sources, and the converters checked for their default DPI, are in `openspec/changes/archive/2026-12-18-t17-pixels-inches-engine/verification.md`.
 
 ## Edge Cases
 
@@ -620,6 +642,9 @@ The art print list (`art-prints.ts`, PH2) works in inches. `ART_PRINTS` takes it
 - A sizes rounded to the millimetre cut up to 0.34% of each other (A5 of an A4 file 0.33%), inside `ART_FIT`; the next shapes apart (5:7 against ISO) cut 1.0%.
 - 8x12, 6x8, 9x12, 4x5, 10x14, 20x28 and A5 are art print sizes, not catalog frames: `artFrames` gives them no own frame. 24x30 and 30x40 get no own frame either, though retailers sell both (BL-119); their `customFrame` is 27.5 × 33.5 and 33.5 × 43.5.
 - A frame's `own.id` turns with the print (`18x12`) while `print.id` stays upright (`12x18`); a page names the print by its upright id.
+- `printSize` returns `undefined` for a pixel side that is not a whole number of at least 1 or a DPI that is not positive and finite. `pixelsOf` returns `undefined` where `pixelSize` does, and for a side that rounds to 0 px (0.001 in at 300 DPI), so a swap never meets a silent refusal.
+- `readPixels` refuses `0.4` as `under1`, not `notWhole`, so a page never offers "Use 0 or 1"; a count above `Number.MAX_SAFE_INTEGER` is `notNumber`. A comma is a thousands separator here and a decimal point in `readLength`.
+- 96 DPI is a preset on wide screens only (`desktopOnly`); the chart prints at 72, 150 and 300. `pixelSize` itself still rounds a binary half down (1.13 in at 150 DPI gives 169, BL-209).
 
 ## Requirements
 
@@ -3059,3 +3084,169 @@ The engine SHALL give no fitting, close or least-cut sizes and no ratio name for
 
 - **WHEN** fitting sizes are asked for a 1 by 11 artwork, and then for a 1 by 10 artwork
 - **THEN** the first gets no answer, and the second gets an answer in which no size fits or comes close
+
+### Requirement: A pixel size at a print resolution gives its print size in inches or centimetres
+
+For a pixel width and height and a resolution in dots per inch, the engine SHALL give the print size in inches, each side the pixels divided by the resolution, unrounded, and the same size in centimetres when asked, each inch side times 2.54.
+
+#### Scenario: A wide banner at the three presets
+
+- **WHEN** 1800 by 600 pixels is converted at 300, 150 and 72 DPI
+- **THEN** the print sizes are 6 by 2 inches, 12 by 4 inches, and 25 by 8.333… inches
+
+#### Scenario: A camera photo at 300 DPI
+
+- **WHEN** 6000 by 4000 pixels is converted at 300 DPI
+- **THEN** the print size is 20 by 13.333… inches, and in centimetres 50.8 by 33.866… cm
+
+#### Scenario: An A4 file at 300 DPI
+
+- **WHEN** 2480 by 3508 pixels is converted at 300 DPI
+- **THEN** the print size is 8.266… by 11.693… inches, which writes as `8.27 × 11.69 in` and `21 × 29.7 cm`, the A4 sheet
+
+#### Scenario: A typed resolution
+
+- **WHEN** 1800 by 600 pixels is converted at 96 DPI
+- **THEN** the print size is 18.75 by 6.25 inches
+
+### Requirement: A converted length is written to the hundredth
+
+The engine SHALL write a converted length rounded to the nearest hundredth, half up, with trailing zeros dropped, followed by its unit; a pair of lengths SHALL be written width first as `W × H` with the unit once. A length under half a hundredth SHALL be written as `under 0.01`, followed by its unit.
+
+#### Scenario: One written length
+
+- **WHEN** 1920 pixels is converted at 300 DPI and written as one length in inches, and in centimetres
+- **THEN** it reads `6.4 in` and `16.26 cm`
+
+#### Scenario: Written lengths in inches
+
+- **WHEN** 1000 by 1000 pixels, 1800 by 600 pixels and 1950 by 1200 pixels are converted at 300 DPI and written in inches
+- **THEN** they read `3.33 × 3.33 in`, `6 × 2 in` and `6.5 × 4 in`
+
+#### Scenario: Written lengths in centimetres
+
+- **WHEN** 1000 by 1000 pixels and 1800 by 600 pixels are converted at 300 DPI and written in centimetres
+- **THEN** they read `8.47 × 8.47 cm` and `15.24 × 5.08 cm`
+
+#### Scenario: A length under a hundredth
+
+- **WHEN** 1 by 1 pixel is converted at 300 DPI and written
+- **THEN** it reads `under 0.01 × under 0.01 in` in inches and `0.01 × 0.01 cm` in centimetres, and the single length 0.004 in reads `under 0.01 in`
+
+#### Scenario: A half hundredth rounds up
+
+- **WHEN** 54 pixels is converted at 72 DPI and written as one length in centimetres
+- **THEN** it reads `1.91 cm`, since the exact length is 1.905 cm
+
+### Requirement: A size typed in centimetres converts to pixels through inches
+
+For a size given in centimetres and a resolution, the engine SHALL divide each side by 2.54 and give the pixel size by the rule a size in inches uses at a print resolution, so a size in either unit gets the same pixels.
+
+#### Scenario: A4 typed in centimetres
+
+- **WHEN** 21 by 29.7 cm is converted to pixels at 300 DPI
+- **THEN** the pixel size is 2480 × 3508, the same as A4 in inches
+
+#### Scenario: 4x6 in both units
+
+- **WHEN** 4 by 6 inches and 10.16 by 15.24 cm are converted to pixels at 300 DPI
+- **THEN** both give 1200 × 1800
+
+### Requirement: A pixel size converts to inches and back unchanged
+
+The engine SHALL give back the same whole pixels when a pixel size's exact print size is converted to pixels again at the same resolution, in inches or in centimetres. The written length is for reading only: converting it back MAY give other pixels.
+
+#### Scenario: The round trip at the presets and a typed resolution
+
+- **WHEN** every whole pixel count from 1 to 20000 is converted to inches and to centimetres at 72, 96, 150, 300 and 299.7 DPI, and each exact result is converted back to pixels at the same resolution
+- **THEN** every result is the pixel count it started from
+
+#### Scenario: The written length does not round-trip
+
+- **WHEN** 1000 pixels at 300 DPI is written as 3.33 inches and 3.33 inches is converted to pixels at 300 DPI
+- **THEN** the result is 999 pixels, while the exact length gives back 1000
+
+### Requirement: The converter offers DPI presets with a use each and 300 DPI as the default
+
+The engine SHALL list the DPI presets 72, 96, 150 and 300, in that order, each with a short use, SHALL mark 96 DPI as a preset for wide screens only, and SHALL name 300 DPI as the default.
+
+#### Scenario: The DPI presets
+
+- **WHEN** the DPI presets are read
+- **THEN** they are 72, 96, 150 and 300 DPI with the uses "The old screen default, still in many web images", "The CSS pixel and the Windows screen default", "Large prints seen from a few feet away" and "Photo and art prints seen up close", only 96 is marked for wide screens only, and the default is 300
+
+#### Scenario: The preset uses are their own
+
+- **WHEN** the preset uses are compared with the frame catalog's, the photo print chart's, the art print groups', the poster frame picker's, the poster size chart's and the poster boards' use lines
+- **THEN** none of the preset uses appears in any of those lists
+
+### Requirement: The converter's chart lists its pixel lengths
+
+The engine SHALL list the pixel lengths of the converter's chart, 600, 800, 1024, 1080, 1200, 1500, 1920, 2400, 3000, 3840, 4000 and 6000, in that order, so a page can print each at the DPI presets.
+
+#### Scenario: The chart's pixel lengths
+
+- **WHEN** the chart's pixel lengths are read
+- **THEN** they are 600, 800, 1024, 1080, 1200, 1500, 1920, 2400, 3000, 3840, 4000 and 6000, in that order
+
+#### Scenario: A chart row at the presets
+
+- **WHEN** 1920 pixels is converted at 72, 150 and 300 DPI and written in inches
+- **THEN** it reads `26.67 in`, `12.8 in` and `6.4 in`
+
+### Requirement: The DPI presets say when and against what they were checked
+
+The engine SHALL expose the date the DPI preset uses were last checked and the sources they were checked against, so a page can show both.
+
+#### Scenario: The DPI check record
+
+- **WHEN** the DPI check record is read
+- **THEN** it holds a calendar date that is not in the future and at least two named sources with a URL
+
+### Requirement: Pixels that are not whole or a resolution that is not positive get no print size
+
+The engine SHALL give no print size for a pixel side that is not a whole number of at least 1 or for a resolution that is not a positive finite number, and SHALL give no pixel size for a centimetre size or a resolution that is not a positive finite number, or for a size with a side under half a pixel.
+
+#### Scenario: No print size for bad pixels
+
+- **WHEN** a print size is asked at 300 DPI for 1200.5 by 800 pixels, 0 by 800, −10 by 800, `NaN` by 800 or 1800 by `Infinity`
+- **THEN** there is no answer
+
+#### Scenario: No print size for a bad resolution
+
+- **WHEN** a print size is asked for 1800 by 600 pixels at 0, −72, `NaN` or `Infinity` DPI
+- **THEN** there is no answer
+
+#### Scenario: No pixel size for a bad centimetre size
+
+- **WHEN** a pixel size is asked at 300 DPI for 0 by 29.7 cm, −21 by 29.7 cm or 21 by `NaN` cm, or for 21 by 29.7 cm at 0 DPI
+- **THEN** there is no answer
+
+#### Scenario: No pixel size for a side under half a pixel
+
+- **WHEN** a pixel size is asked at 300 DPI for 0.001 by 5 inches or 0.001 by 12.7 cm
+- **THEN** there is no answer, since 0.001 in is 0.3 px
+
+### Requirement: A typed pixel count is read as whole pixels
+
+The engine SHALL read a typed pixel count, spaces around it ignored, as a whole number of at least 1. Digits grouped in threes by commas (`1,920`) SHALL be read without the commas and marked as read that way. An empty text, a value under 1, a value with a fraction and anything else, a value too large to count exactly included, SHALL each get its own refusal; the fraction refusal SHALL name the whole numbers below and above it.
+
+#### Scenario: Plain and grouped pixel counts
+
+- **WHEN** `1920`, `1920`, `1,920` and `10,000` are read
+- **THEN** they give 1920, 1920, 1920 and 10000 pixels, and only `1,920` and `10,000` are marked as read without commas
+
+#### Scenario: A pixel count with a fraction
+
+- **WHEN** `1200.5` is read
+- **THEN** it is refused as not whole, naming 1200 below and 1201 above
+
+#### Scenario: Empty, under one and not a number
+
+- **WHEN** an empty text, `0`, `0.4`, `abc`, `1,92`, `-10` and `1e3` are read
+- **THEN** the empty text is refused as empty, `0` and `0.4` as under one pixel, and `abc`, `1,92`, `-10` and `1e3` as not a number
+
+#### Scenario: A pixel count too large to count
+
+- **WHEN** a count above 9,007,199,254,740,991 is read, such as 400 nines
+- **THEN** it is refused as not a number
