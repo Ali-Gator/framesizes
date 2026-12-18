@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 
+import { SampleRoom } from "@/components/ui/sample-room";
 import { U } from "@/components/ui/u";
 
 import { writeDistance } from "./display";
@@ -46,23 +47,6 @@ export interface StageFrame {
 export interface Dimension {
   side: "left" | "right" | "above" | "below";
   value: number;
-}
-
-/** The sample room's sofa and floor, drawn on DEMO_ROOM's 144 × 96 in wall (top-left origin). */
-function SampleRoom() {
-  return (
-    <svg className="wf-scene" viewBox="0 0 144 96" preserveAspectRatio="none" aria-hidden="true">
-      <rect x="0" y="93.5" width="144" height="2.5" fill="var(--line)" />
-      <g fill="var(--furniture)">
-        <rect x="30" y="62" width="84" height="20" rx="3" />
-        <rect x="33" y="74" width="78" height="14" rx="2" />
-        <rect x="30" y="69" width="7" height="19" rx="2.5" />
-        <rect x="107" y="69" width="7" height="19" rx="2.5" />
-        <rect x="33" y="88" width="2.5" height="5.5" />
-        <rect x="108.5" y="88" width="2.5" height="5.5" />
-      </g>
-    </svg>
-  );
 }
 
 /** The selected frame's distance lines and their labels, in wall inches. */
@@ -203,7 +187,7 @@ export function WallStage({
           // eslint-disable-next-line @next/next/no-img-element
           <img className="wf-scene" src={photo.url} alt="Your wall photo" draggable={false} />
         ) : (
-          <SampleRoom />
+          <SampleRoom sofa className="wf-scene" />
         )}
         {floor ? (
           <div className="wf-floor" style={{ bottom: pc(floor.inches, area.h) }}>

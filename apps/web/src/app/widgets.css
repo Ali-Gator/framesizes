@@ -941,9 +941,6 @@
 .ext-fig-wall {
   fill: var(--stage);
 }
-.ext-fig-furn {
-  fill: var(--furniture);
-}
 .ext-fig-frame,
 .ext-fig-print {
   filter: drop-shadow(0 0.6px 1.2px rgba(20, 24, 28, 0.25));

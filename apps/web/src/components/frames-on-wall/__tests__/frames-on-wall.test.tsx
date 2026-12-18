@@ -62,4 +62,12 @@ describe("the sample room in the server HTML", () => {
     expect(drawing?.querySelectorAll("button, input, a, select, textarea")).toHaveLength(0);
     expect(drawing?.parentElement?.querySelector(".wf-layer button")).not.toBeNull();
   });
+
+  /** {@link openspec/specs/frames-on-wall/spec.md#scenario-the-drawn-room-in-the-server-html} */
+  it("draws the shared sample room with its sofa and no flat sofa of its own", () => {
+    const scenes = [...(doc.querySelector(".wf-stage")?.querySelectorAll("svg.wf-scene") ?? [])];
+    expect(scenes.map((s) => s.hasAttribute("data-room"))).toEqual([true]);
+    expect(scenes[0]?.getAttribute("aria-hidden")).toBe("true");
+    expect(scenes[0]?.querySelector("[data-sofa]")).not.toBeNull();
+  });
 });
