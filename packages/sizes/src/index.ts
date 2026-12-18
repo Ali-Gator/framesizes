@@ -221,3 +221,18 @@ export { ART_LONGEST } from "./art-prints";
 export { ratioName } from "./art-prints";
 /** {@link openspec/specs/size-engine/spec.md#requirement-an-art-print-size-names-the-frames-that-match-it} */
 export { artFrames, type ArtFrames } from "./art-prints";
+
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-pixel-size-at-a-print-resolution-gives-its-print-size-in-inches-or-centimetres} */
+export { printSize } from "./pixels";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-converted-length-is-written-to-the-hundredth} */
+export { writeConverted, writeLength } from "./pixels";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-size-typed-in-centimetres-converts-to-pixels-through-inches} */
+export { pixelsOf } from "./pixels";
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-converter-offers-dpi-presets-with-a-use-each-and-300-dpi-as-the-default} */
+export { DEFAULT_DPI, DPI_PRESETS, type DpiPreset } from "./pixels";
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-dpi-presets-say-when-and-against-what-they-were-checked} */
+export { DPI_CHECK } from "./pixels";
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-converters-chart-lists-its-pixel-lengths} */
+export { PIXEL_CHART } from "./pixels";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-typed-pixel-count-is-read-as-whole-pixels} */
+export { type PixelRead, readPixels } from "./pixels";
