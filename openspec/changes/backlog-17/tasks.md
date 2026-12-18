@@ -28,7 +28,7 @@ Approved existing-test edits are only those in proposal.md "Approved test edits"
 
 ## 3. Verify, delete, review, archive, ship
 
-- [ ] 3.1 pnpm fix, pnpm test
-- [ ] 3.2 delete shipped bullets BL-205, BL-207, BL-206, BL-51, BL-128, BL-164, BL-75, BL-99 and retired BL-70 from docs/backlog.md (BL-118, BL-20 stay)
+- [x] 3.1 pnpm fix, pnpm test
+- [x] 3.2 delete shipped bullets BL-205, BL-207, BL-206, BL-51, BL-128, BL-164, BL-75, BL-99 and retired BL-70 from docs/backlog.md (BL-118, BL-20 stay)
 - [ ] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
 - [ ] 3.4 archive (/opsx:archive flow, no Tracker); then by hand: `openspec/specs/extension-site/spec.md:77` Edge Cases line ("Figures draw the current flat sample room; BL-51 swaps it with F2 and G1." becomes: figures draw the shared v2 room); `openspec/specs/frame-mockup/spec.md` shared `SampleRoom` interface note if it names F7 as its only user; `openspec/specs/art-print-sizes/spec.md` Behavior/Edge Cases if they describe the lowest-terms step; preflight, push, PR, auto-merge

@@ -27,14 +27,6 @@ when to add and when to fold items in.
 
 ## Tooling
 
-- **[BL-75] One shared IndexedDB reader for the extension e2e** — `storedKeys`, `storedPrints` and the
-  copies in `extension.spec.ts` and `extension-races.spec.ts` each open `gallery-wall` v1 with no
-  `onerror`, so a schema bump missed in one copy hangs that test until timeout. Move them to one
-  helper in `e2e/fixtures` (edits existing tests).
-  _Refs:_ `e2e/extension-try.spec.ts`, `e2e/extension.spec.ts`, `e2e/extension-races.spec.ts` · _Status:_ open — backlog-5 review, 2026-11-20
-- **[BL-99] One import from `../saved` in saved.test.ts** — backlog-7 added `checkStored` on a
-  second import line; merge it into the first next time the file's tests may be edited.
-  _Refs:_ `apps/web/src/components/actual-size/__tests__/saved.test.ts` · _Status:_ deferred — an approved edit there (backlog-7 review, 2026-11-22)
 - **[BL-1] Drop the TypeScript 6 alias** — `typescript` is aliased to `@typescript/typescript6` only because
   typescript-eslint lacks TS 7 support; once it ships, depend on plain `typescript@^7` and remove
   `@typescript/native`, so `tsc`, Next.js and eslint use one compiler.
@@ -50,11 +42,6 @@ when to add and when to fold items in.
 - **[BL-49] G1 re-lays out the template on every drag move** — `dragFrame` calls `framesOf` per
   pointer move; pass the frames the view already has. No visible lag at 12 frames yet.
   _Refs:_ `apps/web/src/components/gallery-wall/state.ts` (`dragFrame`) · _Status:_ deferred — lag on a slow phone
-- **[BL-51] Richer sample room on F2 and G1** — swap the flat sample room for the drawn v2 room
-  (lamp light, baseboard, wood floor, cushioned sofa, plant) at the same 144 × 96 in geometry, so
-  F2, G1 and the extension share one room. Adds plant and lamp-light colours to the design system.
-  _Refs:_ T23 canvas https://claude.ai/artifact/WUq26q5aNBxfiKUTYcaCwv (boards "Sample room v2"), `apps/web/src/components/frames-on-wall/`, `apps/web/src/components/gallery-ideas/room-scene.tsx`, `apps/web/src/components/hanging-height/hang-scene.tsx`, `apps/web/src/components/gallery-guide/guide-scene.tsx` · _Status:_ open — canvas approved 2026-11-17
-
 - **[BL-2] Dark theme** — the site ships light only; `tokens.css` has a dark theme, but no page
   was designed or reviewed in it. Add `[data-theme="dark"]` / `prefers-color-scheme` tokens once
   a dark design is approved.
@@ -93,10 +80,6 @@ when to add and when to fold items in.
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
   _Refs:_ On-page SEO guide, pre-publish checklist, t16-art-print-sizes · _Status:_ gated — the deploy of T16
-- **[BL-206] F1's `ref` key collides with referral tags** — F1 owns `?ref=` for its reference object,
-  so a landing like `?ref=producthunt` is read as an unknown reference and overwritten or deleted on the
-  first pick, even once foreign keys are kept (BL-195). Rename F1's key or ignore values it does not know.
-  _Refs:_ `apps/web/src/components/frame-chart/state.ts`, `openspec/specs/frame-size-chart/spec.md` · _Status:_ open — backlog-16 triage, 2026-12-16
 - **[BL-161] P2 "Print layout" on Safari and iOS** — CI prints in Chromium only. On macOS Safari and an
   iPhone, press Print layout and check one Letter page with the board prints, then print from the browser's
   menu and check the whole page prints with its margins (the `afterprint` and print-media fallback).
@@ -140,11 +123,6 @@ when to add and when to fold items in.
   local runs on macOS did not reproduce it. Suspect an IndexedDB transaction from the closing page
   holding the store; reproduce on Linux (Playwright Docker image) before changing code.
   _Refs:_ `apps/extension/src/use-wall.ts` (`load`, `flush`), `apps/extension/src/store.ts` (`transact`), `e2e/extension-try.spec.ts` · _Status:_ open — CI flake, 2026-11-20
-- **[BL-70] The pin picture is hard to read on a phone** — the 880-wide toolbar drawing scales to
-  about 360 px, so its menu text is near 5 px. Pin mode is rare on a phone (extensions need a
-  computer), so a cropped phone variant of the menu is optional. Translated labels are longer:
-  the menu's grey lines shrink below 11.5 px in Hungarian, Greek and Russian (t25).
-  _Refs:_ `apps/web/src/components/extension/pin-picture.tsx` · _Status:_ open — t24 apply, 2026-11-20
 - **[BL-78] `<html lang>` stays English on translated pages** — only X1's content wrapper carries
   `lang`/`dir`, so assistive tech announces the translated `<title>` and the document as English.
   Fix with a per-language root layout (route groups) when the shell is translated.
@@ -156,15 +134,6 @@ when to add and when to fold items in.
 
 ## Widgets
 
-- **[BL-205] PH2 accepts an infinite side** — a side of 309 or more digits parses to `Infinity`, and
-  `readSide` checks only `n > 0`; with both sides infinite `read()` passes (the ratio is `NaN`), the lists
-  come out empty and the address gets `ratio=Infinity:Infinity`. Add a finite check in `readSide`.
-  _Refs:_ `apps/web/src/components/art-prints/state.ts` (`readSide`) · _Status:_ open — backlog-16 triage, 2026-12-16
-- **[BL-207] PH2 writes odd terms for huge typed sides** — typed 1e21 × 1.5e21 writes
-  `ratio=2980232238769531:4470348358154297`, not `2:3`: the hundredths scaling in the lowest-terms
-  step loses precision past 2^53. Reduce with a precision-safe step or cap the side length.
-  _Refs:_ `apps/web/src/components/art-prints/query.ts` (`writeQuery`) · _Status:_ open — backlog-16 BL-203 fix, 2026-12-16
-
 - **[BL-193] F3's note contradicts itself when the made-up guess is typed** — on a screen where no listed
   size fits (coarse 501 × 501), typing the named guess "7.1" and leaving the field reads "This screen can't
   be 7.1 in. The check uses 7.1 in.", since 7.1 in gives 99.8 px/in. The spec requires the note there.
@@ -175,22 +144,6 @@ when to add and when to fold items in.
   plus a small two-D-ring frame could put it back on "8 in" or "Bottom", against the spec's no-overlap rule
   (design.md Risks names it). Needs a board: flip above the D-rings' line (Decision 4 option b) or similar.
   _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx` fit, backlog-13 `design.md` · _Status:_ gated — no board for the clamped case (backlog-13 review)
-- **[BL-164] One wide/phone text switch and one muted label class** — `.f3-wide`/`.f3-phone` and
-  `.f5-cmp-wide` repeat the same 48rem show/hide, and the uppercase muted label style is declared
-  again in `.f5-cmp caption`, `.f3-sheets-tag` and F3's phone row labels. Move both to
-  `globals.css`. Also: F5's "Print" cutoff is 36 px, but the e2e covers only 40–51 px openings; add
-  a 37–39 px case.
-  _Refs:_ `apps/web/src/app/frame-mat-calculator/frame-mat.css`, `apps/web/src/app/how-big-is-8x10/actual-size.css` · _Status:_ open — backlog-10 review, 2026-12-03
-
-- **[BL-128] E2e guard: no size-table cell spills into the next column** — F6's chart shipped with
-  matted cells (up to 328 px in cm) in the shared 146 px `num` column, so text overlapped the next
-  column and the table scrolled sideways at 1280. Add a scenario and one e2e that checks every
-  `.fs-table` cell's `scrollWidth <= clientWidth` on each live page in both units at 1280. P1
-  (`/poster-sizes`, t9-poster-sizes), P2 (`/poster-board-sizes`, t10-poster-board-sizes) and G2
-  (`/gallery-wall-ideas`, t12-gallery-ideas), PH1 (`/photo-print-sizes`, t15-photo-print-sizes) and
-  PH2 (`/art-print-sizes`, t16-art-print-sizes) have their own scenario and e2e; the other pages still need it.
-  _Refs:_ `apps/web/src/app/poster-frame-sizes/poster-frames.css`, `apps/web/src/components/ui/size-table.tsx` · _Status:_ open — F6 chart fix, 2026-11-24
-
 - **[BL-45] F2 drag should pass the wall to `snapFrame`** — F2's drag handler still snaps without
   the wall and clamps afterwards, so a snap that would leave the bounds is dropped instead of the
   nearest in-bounds one winning. Pass the wall when the F2 drag code is next touched.
