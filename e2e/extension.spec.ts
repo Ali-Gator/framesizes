@@ -3,6 +3,8 @@ import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { type BrowserContext, chromium, expect, type Page, test as base } from "@playwright/test";
 
+import { wallGet } from "./fixtures/wall-db";
+
 /*
  * The Chrome extension, loaded unpacked from apps/extension/dist (the root `test:e2e` builds it
  * first) into a fresh persistent Chromium profile per test: a first install every time.
@@ -69,22 +71,11 @@ async function setField(page: Page, name: string, value: string) {
 }
 
 /** The record IndexedDB holds, read in the page. */
-const savedRecord = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<{ planner?: { gap?: number; template?: string }; photo?: unknown } | null>(
-        (resolve) => {
-          const request = indexedDB.open("gallery-wall", 1);
-          request.onupgradeneeded = () => request.result.createObjectStore("wall");
-          request.onsuccess = () => {
-            const get = request.result.transaction("wall").objectStore("wall").get("current");
-            get.onsuccess = () => resolve(get.result ?? null);
-            get.onerror = () => resolve(null);
-          };
-          request.onerror = () => resolve(null);
-        },
-      ),
-  );
+const savedRecord = async (page: Page) =>
+  (await wallGet<{ planner?: { gap?: number; template?: string }; photo?: unknown }>(
+    page,
+    "current",
+  ).catch(() => null)) ?? null;
 
 /** Picks the fixture photo and sets the scale from the marked sofa. */
 async function scaleFromSofa(page: Page) {

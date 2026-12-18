@@ -3,6 +3,8 @@ import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { type BrowserContext, chromium, expect, type Page, test as base } from "@playwright/test";
 
+import { wallGet, wallKeys, wallPut } from "./fixtures/wall-db";
+
 /*
  * "Try on my wall" in the side panel. Playwright cannot click Chrome's context menu or get an
  * activeTab grant, so each test writes the try record the worker would write, then pings the
@@ -50,61 +52,34 @@ async function openPanel(context: BrowserContext, id: string, page?: Page) {
 
 /** Writes the try record as the worker does, with a plain picture, and pings the panel. */
 async function seedTry(page: Page, sizes: Found[], shape = { w: 300, h: 450 }) {
-  await page.evaluate(
-    async ({ sizes, shape }) => {
-      const canvas = new OffscreenCanvas(shape.w, shape.h);
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        ctx.fillStyle = "#2F4B5A";
-        ctx.fillRect(0, 0, shape.w, shape.h);
-      }
-      const image = await canvas.convertToBlob({ type: "image/png" });
-      await new Promise<void>((resolve, reject) => {
-        const open = indexedDB.open("gallery-wall", 1);
-        open.onupgradeneeded = () => open.result.createObjectStore("wall");
-        open.onerror = () => reject(open.error);
-        open.onsuccess = () => {
-          const tx = open.result.transaction("wall", "readwrite");
-          const record = {
-            v: 1,
-            id: crypto.randomUUID(),
-            image,
-            title: "Abstract Sunset",
-            host: "shop.example",
-            sizes,
-          };
-          tx.objectStore("wall").put(record, "try");
-          tx.oncomplete = () => {
-            open.result.close();
-            resolve();
-          };
-          tx.onerror = () => reject(tx.error);
-        };
-      });
-      const bus = new BroadcastChannel("gallery-wall");
-      bus.postMessage({ from: "worker", try: true });
-      bus.close();
-    },
-    { sizes, shape },
-  );
+  const image = await page.evaluateHandle(async (shape) => {
+    const canvas = new OffscreenCanvas(shape.w, shape.h);
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = "#2F4B5A";
+      ctx.fillRect(0, 0, shape.w, shape.h);
+    }
+    return canvas.convertToBlob({ type: "image/png" });
+  }, shape);
+  await wallPut(page, "try", {
+    v: 1,
+    id: crypto.randomUUID(),
+    image,
+    title: "Abstract Sunset",
+    host: "shop.example",
+    sizes,
+  });
+  await image.dispose();
+  await page.evaluate(() => {
+    const bus = new BroadcastChannel("gallery-wall");
+    bus.postMessage({ from: "worker", try: true });
+    bus.close();
+  });
   await expect(page.getByRole("heading", { name: "What size is it?" })).toBeVisible();
 }
 
 /** The keys IndexedDB holds, read in the page. */
-const storedKeys = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<string[]>((resolve) => {
-        const open = indexedDB.open("gallery-wall", 1);
-        open.onsuccess = () => {
-          const keys = open.result.transaction("wall").objectStore("wall").getAllKeys();
-          keys.onsuccess = () => {
-            open.result.close();
-            resolve(keys.result.map(String).sort());
-          };
-        };
-      }),
-  );
+const storedKeys = async (page: Page) => (await wallKeys(page)).map(String).sort();
 
 const chips = (page: Page) => page.getByRole("group", { name: "Print size" });
 const hangButton = (page: Page) => page.getByRole("button", { name: "Hang it on my wall" });
@@ -306,21 +281,14 @@ test("a print added just before the panel closes keeps its picture", async ({
 });
 
 /** The saved wall's prints: each frame id and the print's width, read in the page. */
-const storedPrints = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<{ id: string; w: number }[]>((resolve) => {
-        const open = indexedDB.open("gallery-wall", 1);
-        open.onsuccess = () => {
-          const get = open.result.transaction("wall").objectStore("wall").get("current");
-          get.onsuccess = () => {
-            open.result.close();
-            const added: { id: string; print?: { w: number } }[] = get.result?.planner?.added ?? [];
-            resolve(added.flatMap((a) => (a.print ? [{ id: a.id, w: a.print.w }] : [])));
-          };
-        };
-      }),
+const storedPrints = async (page: Page) => {
+  const current = await wallGet<{ planner?: { added?: { id: string; print?: { w: number } }[] } }>(
+    page,
+    "current",
   );
+  const added = current?.planner?.added ?? [];
+  return added.flatMap((a) => (a.print ? [{ id: a.id, w: a.print.w }] : []));
+};
 
 /** Whether each shown print's picture runs landscape. */
 const shownArt = (page: Page) =>
