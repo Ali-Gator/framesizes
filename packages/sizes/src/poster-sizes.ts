@@ -110,8 +110,11 @@ const positiveSize = ({ w, h }: Size) => positive(w) && positive(h);
  */
 export function pixelSize(size: Size, dpi: number): Size | undefined {
   if (!positiveSize(size) || !positive(dpi)) return undefined;
-  return { w: Math.round(size.w * dpi), h: Math.round(size.h * dpi) };
+  return { w: wholePixels(size.w * dpi), h: wholePixels(size.h * dpi) };
 }
+
+/** Half up on the decimal value: 12 significant digits drop the binary error in 1.13 × 150 → 169.49999…. */
+const wholePixels = (n: number) => Math.round(Number(n.toPrecision(12)));
 
 /** A poster on the wall: `rect` in inches, `x` from the scene's centre line, `y` above the floor. */
 export type Hung<T extends Size> = T & { rect: Rect };

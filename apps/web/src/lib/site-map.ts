@@ -216,7 +216,14 @@ const PAGE_LIST = [
     hub: "quality",
     name: "Pixels to inches",
     card: { question: "How many inches is my image at a given DPI?", ratio: [3, 2] },
-    live: false,
+    live: true,
+    seo: {
+      title: "Pixels to Inches Converter & Calculator",
+      h1: "Pixels to Inches Converter",
+      description:
+        "Convert pixels to inches and inches to pixels at any DPI. Type a size, choose 72, 150 or 300 DPI, and swap the direction with one button.",
+      lastModified: "2026-12-19",
+    },
   },
   {
     id: "Q2",

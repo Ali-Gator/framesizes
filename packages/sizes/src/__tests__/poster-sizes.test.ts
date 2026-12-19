@@ -227,6 +227,11 @@ describe("pixel sizes", () => {
     expect(px({ w: 36, h: 24 })).toBe("10800 × 7200");
   });
 
+  /** {@link openspec/specs/size-engine/spec.md#scenario-a-binary-half-rounds-up} */
+  it("rounds a side that is exactly half a pixel up, despite the binary error", () => {
+    expect(px({ w: 1.13, h: 1.13 }, 150)).toBe("170 × 170");
+  });
+
   /** {@link openspec/specs/size-engine/spec.md#scenario-no-pixel-size} */
   it("gives no pixel size for a size or resolution that is not positive", () => {
     expect(pixelSize({ w: 0, h: 36 }, 300)).toBeUndefined();

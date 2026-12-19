@@ -1,0 +1,333 @@
+/* Q1: the converter and the page's parts, from the approved canvas's q1.css. Builds on F5's frame-mat.css. */
+
+/* The widget: one column on a phone; from 48rem of widget width the result sits beside the inputs. */
+.q1 {
+  container: q1 / inline-size;
+  min-width: 0;
+}
+.q1-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  min-width: 0;
+}
+.q1-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.q1-t {
+  margin: 0;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.q1-swap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 15px/20px var(--font-sans);
+  cursor: pointer;
+  flex: none;
+}
+.q1-swap:hover {
+  background: var(--stage);
+}
+.q1-swap:active {
+  transform: translateY(1px);
+}
+.q1-swap:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.q1-swap svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.q1-body,
+.q1-in {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.q1-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+}
+.q1-x {
+  height: 48px;
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  color: var(--ink-muted);
+}
+.q1-f,
+.q1-dpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.q1 .mc-input {
+  padding-right: 44px;
+}
+.q1 .mc-hint {
+  margin: 0;
+}
+.q1-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.q1 .q1-chip {
+  min-width: 60px;
+  padding: 0 12px;
+  flex: none;
+}
+.q1 .q1-chip.q1-dk {
+  display: none;
+}
+.q1-other {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.q1-other .mc-input {
+  height: 44px;
+  font-size: 16px;
+}
+.q1-use {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.q1-use b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.q1-res {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px 12px;
+  border-radius: var(--radius-md);
+  background: var(--wall);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.q1-res.is-empty {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: var(--paper);
+}
+.q1-k {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding-right: 56px;
+}
+.q1-v {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 26px;
+  line-height: 32px;
+  border-bottom: 3px solid var(--tape);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.q1-v .is-tiny {
+  font-size: 17px;
+  line-height: 24px;
+}
+.q1-how {
+  display: none;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+.q1-empty {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.q1-clear {
+  position: absolute;
+  top: 4px;
+  right: 10px;
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px/20px var(--font-sans);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.q1-clear:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@container q1 (width >= 48rem) {
+  .q1-box {
+    padding: 24px;
+    gap: 20px;
+  }
+  .q1-t {
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .q1-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 32px;
+    align-items: stretch;
+  }
+  .q1-in {
+    gap: 20px;
+  }
+  .q1-fields {
+    grid-template-columns: 220px 20px 220px;
+    gap: 8px;
+  }
+  .q1 .q1-chip.q1-dk {
+    display: inline-flex;
+  }
+  .q1-other {
+    flex: 0 0 150px;
+  }
+  .q1-res {
+    padding: 20px 24px;
+    gap: 8px;
+    justify-content: center;
+  }
+  .q1-k {
+    padding-right: 0;
+  }
+  /* 36px, not the canvas's 40: a cm result such as "15.24 × 5.08 cm" stays on one line in 400px. */
+  .q1-v {
+    font-size: 36px;
+    line-height: 44px;
+  }
+  .q1-v .is-tiny {
+    font-size: 28px;
+    line-height: 36px;
+  }
+  .q1-how {
+    display: block;
+  }
+  .q1-clear {
+    position: static;
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 0;
+  }
+}
+
+/* The page's parts. */
+.q1-mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.q1-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  max-width: 680px;
+}
+.q1-uses {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  max-width: none;
+}
+.q1-ex {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.q1-ex li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.q1-ex .k {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 22px;
+}
+.q1-ex .v {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+}
+.q1-ex .p {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  align-self: flex-start;
+  border-bottom: 2px solid var(--tape);
+}
+.q1-ex .o {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-muted);
+}
+.q1-src {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+/* Four short columns fit 390px, so the chart drops the shared 600px floor and never scrolls sideways. */
+.q1-table .fs-table {
+  min-width: 0;
+}
+.q1-table .fs-table col.fs-col-num {
+  width: auto;
+}
+.q1-table .fs-table col:first-child {
+  width: 22%;
+}
+.q1-table .fs-table th,
+.q1-table .fs-table td {
+  padding-left: 8px;
+  padding-right: 8px;
+}

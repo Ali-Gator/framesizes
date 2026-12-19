@@ -59,3 +59,8 @@ test("no cell of F6's chart table spills at 1280, in inches or cm", async ({ pag
 test("no cell of G1's template table spills at 1280, in inches or cm", async ({ page }) => {
   expect(await spills(page, "/gallery-wall-planner")).toEqual([]);
 });
+
+/** {@link openspec/specs/pixels-to-inches/spec.md#scenario-no-cell-spills-at-1280} */
+test("no cell of Q1's pixels to inches chart spills at 1280, in inches or cm", async ({ page }) => {
+  expect(await spills(page, "/pixels-to-inches")).toEqual([]);
+});

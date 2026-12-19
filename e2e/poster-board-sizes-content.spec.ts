@@ -248,17 +248,21 @@ test("the board groups", async ({ page }) => {
   expect(card).toContain("Folded 24 × 36 in");
 });
 
-/** {@link openspec/specs/poster-board-sizes/spec.md#scenario-step-3-before-pixels-to-inches-is-live} */
+/** {@link openspec/specs/poster-board-sizes/spec.md#scenario-step-3-with-pixels-to-inches-live} */
 test("step 3 gives page counts and pixel sizes", async ({ page }) => {
   const { steps, hrefs } = await serverHtml(page);
   const step = steps[2];
   expect(step?.in).toContain(
     "Letter pages that fit: 1 on 14x22 or 16x20, 4 on 22x28 or 20x30, 6 on 24x36, 9 on 30x40, 8 on the 40x28 tri-fold and 12 on the 48x36.",
   );
-  expect(step?.links).toEqual([["poster sizes", "/poster-sizes"]]);
+  expect(step?.links).toEqual([
+    ["poster sizes", "/poster-sizes"],
+    ["Pixels to inches", "/pixels-to-inches"],
+  ]);
   expect(step?.in).toContain("6600 × 8400 px");
   expect(step?.in).toContain("14400 × 10800 px");
-  expect(hrefs).not.toContain("/pixels-to-inches");
+  expect(step?.in).toMatch(/Convert other sizes with Pixels to inches\.$/);
+  expect(hrefs).toContain("/pixels-to-inches");
 });
 
 /** {@link openspec/specs/poster-board-sizes/spec.md#scenario-the-five-questions} */
@@ -275,14 +279,14 @@ test("five questions, each answered in the HTML, the first open", async ({ page 
   expect(questions.map((q) => q.open)).toEqual([true, false, false, false, false]);
 });
 
-/** {@link openspec/specs/poster-board-sizes/spec.md#scenario-f1-to-f7-p1-p2-and-g1-are-live} */
+/** {@link openspec/specs/poster-board-sizes/spec.md#scenario-f1-to-f7-p1-p2-g1-and-q1-are-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, hrefs } = await serverHtml(page);
   expect(related).toEqual([
     { group: "Frames", links: ["/", "/poster-frame-sizes"] },
     { group: "Posters", links: ["/poster-sizes"] },
+    { group: "Print quality", links: ["/pixels-to-inches"] },
   ]);
-  expect(hrefs).not.toContain("/pixels-to-inches");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });
 
