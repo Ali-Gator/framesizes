@@ -220,14 +220,14 @@ test("the home page sends a Link header to llms.txt", async ({ request }) => {
   expect(response.headers()["x-robots-tag"]).toBeUndefined();
 });
 
-/** {@link openspec/specs/seo-base/spec.md#scenario-the-live-tools-with-f3-f4-f5-f6-f7-p1-p2-ph1-ph2-g2-g3-g4-and-the-company-pages} */
-test("sitemap.xml lists the home page, F2, F3, F4, F5, F6, F7, P1, P2, PH1, PH2, G1, G2, G3, G4, X1 with its translations and the company pages", async ({
+/** {@link openspec/specs/seo-base/spec.md#scenario-the-live-tools-with-f3-f4-f5-f6-f7-p1-p2-ph1-ph2-q1-g2-g3-g4-and-the-company-pages} */
+test("sitemap.xml lists the home page, F2, F3, F4, F5, F6, F7, P1, P2, PH1, PH2, Q1, G1, G2, G3, G4, X1 with its translations and the company pages", async ({
   request,
 }) => {
   const response = await request.get("/sitemap.xml");
   expect(response.status()).toBe(200);
   const body = await response.text();
-  expect(body.match(/<url>/g)).toHaveLength(48);
+  expect(body.match(/<url>/g)).toHaveLength(49);
   const x1 = livePage("X1");
   for (const prefix of ["", "/ru"]) {
     expect(body).toContain(
@@ -262,6 +262,8 @@ test("sitemap.xml lists the home page, F2, F3, F4, F5, F6, F7, P1, P2, PH1, PH2,
   expect(body).toContain(`<lastmod>${livePage("PH1").seo.lastModified}</lastmod>`);
   expect(body).toContain(`<loc>${CANONICAL}/art-print-sizes</loc>`);
   expect(body).toContain(`<lastmod>${livePage("PH2").seo.lastModified}</lastmod>`);
+  expect(body).toContain(`<loc>${CANONICAL}/pixels-to-inches</loc>`);
+  expect(body).toContain(`<lastmod>${livePage("Q1").seo.lastModified}</lastmod>`);
   expect(body).toContain(`<loc>${CANONICAL}/gallery-wall-planner</loc>`);
   expect(body).toContain(`<lastmod>${livePage("G1").seo.lastModified}</lastmod>`);
   expect(body).toContain(`<loc>${CANONICAL}/gallery-wall-ideas</loc>`);

@@ -314,6 +314,11 @@ Step 3 of "How to choose a poster board" SHALL list the Letter pages each board 
 - **WHEN** `/poster-board-sizes` is requested while Q1 is not live
 - **THEN** step 3 reads "Letter pages that fit: 1 on 14x22 or 16x20, 4 on 22x28 or 20x30, 6 on 24x36, 9 on 30x40, 8 on the 40x28 tri-fold and 12 on the 48x36.", links "poster sizes" to `/poster-sizes`, says a 22x28 print is 6600 × 8400 px and the open 48x36 is 14400 × 10800 px at 300 DPI, and holds no link to `/pixels-to-inches`
 
+#### Scenario: Step 3 with Pixels to inches live
+
+- **WHEN** `/poster-board-sizes` is requested while Q1 is live
+- **THEN** step 3 reads "Letter pages that fit: 1 on 14x22 or 16x20, 4 on 22x28 or 20x30, 6 on 24x36, 9 on 30x40, 8 on the 40x28 tri-fold and 12 on the 48x36.", links "poster sizes" to `/poster-sizes`, says a 22x28 print is 6600 × 8400 px and the open 48x36 is 14400 × 10800 px at 300 DPI, and ends with "Convert other sizes with Pixels to inches.", linking "Pixels to inches" to `/pixels-to-inches`
+
 ### Requirement: The questions answer in the server HTML
 
 "Questions about poster boards" SHALL hold five questions with their answers in the server HTML, the first open, lengths in the site's unit.
@@ -331,6 +336,11 @@ Related tools SHALL list the live Posters pages other than P2 and the live pages
 
 - **WHEN** `/poster-board-sizes` is requested while only F1 to F7, P1, P2, G1, X1 and the company pages are live
 - **THEN** Related tools holds two groups, "Frames" with cards linking to `/` and `/poster-frame-sizes` in that order, then "Posters" with one card linking to `/poster-sizes`; how-to step 3 links "poster sizes" to `/poster-sizes`; no link points to `/pixels-to-inches`; and no `href` starts with `#`
+
+#### Scenario: F1 to F7, P1, P2, G1 and Q1 are live
+
+- **WHEN** `/poster-board-sizes` is requested while Q1 is live with F1 to F7, P1, P2, G1, X1 and the company pages
+- **THEN** Related tools holds three groups, "Frames" with cards linking to `/` and `/poster-frame-sizes` in that order, then "Posters" with one card linking to `/poster-sizes`, then "Print quality" with one card linking to `/pixels-to-inches`; how-to step 3 links "poster sizes" to `/poster-sizes` and "Pixels to inches" to `/pixels-to-inches`; and no `href` starts with `#`
 
 ### Requirement: The page carries its head values and breadcrumbs
 
