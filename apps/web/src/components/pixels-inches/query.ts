@@ -10,6 +10,10 @@ import { fieldForm, INITIAL, read, type State } from "./state";
 
 export const KEYS = ["px", "in", "cm", "dpi"] as const;
 
+/** A plain decimal above 0: what the address holds and `readQuery` reads. */
+const positive = (text: string) => (/^\d*\.?\d+$/.test(text) ? Number(text) : NaN);
+const readable = (text: string) => positive(text) > 0;
+
 /** Up to 6 decimals, trailing zeros dropped. */
 const six = (n: number) => String(Number(n.toFixed(6)));
 
@@ -22,20 +26,22 @@ export function writeQuery(state: State, unit: Unit): string | undefined {
   if (r.cleared) return "";
   if (!r.result || r.dpi === undefined) return undefined;
   const { px, inches } = r.result;
-  const dpi = `dpi=${r.dpi}`;
+  const dpi = String(r.dpi);
   if (state.dir === "px") {
     if (px.w === 1800 && px.h === 600 && r.dpi === DEFAULT_DPI) return "";
-    return `px=${px.w}x${px.h}&${dpi}`;
+    return readable(dpi) ? `px=${px.w}x${px.h}&dpi=${dpi}` : undefined;
   }
   const k = unit === "cm" ? CM_PER_INCH : 1;
-  return `${unit}=${six(inches.w * k)}x${six(inches.h * k)}&${dpi}`;
+  const [w, h] = [six(inches.w * k), six(inches.h * k)];
+  // A number `readQuery` cannot read back (an exponent, or 0 at 6 decimals) leaves the address
+  // alone, as an error does: writing it would reload the widget as the opening state.
+  return [w, h, dpi].every(readable) ? `${unit}=${w}x${h}&dpi=${dpi}` : undefined;
 }
 
 const pair = (text: string | null) => {
   const parts = text?.split("x");
   return parts?.length === 2 ? (parts as [string, string]) : undefined;
 };
-const positive = (text: string) => (/^\d*\.?\d+$/.test(text) ? Number(text) : NaN);
 
 /**
  * The state a query opens; a query that is not usable opens the opening state.

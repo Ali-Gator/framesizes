@@ -38,6 +38,22 @@ describe("writeQuery", () => {
     expect(writeQuery(s, "in")).toBe("in=3.333333x5&dpi=300");
     expect(writeQuery(s, "cm")).toBe("cm=8.466667x12.7&dpi=300");
   });
+  /** {@link openspec/specs/pixels-to-inches/spec.md#requirement-the-size-dpi-and-direction-live-in-the-address} */
+  it("leaves the address alone for a number it cannot write back", () => {
+    expect(
+      writeQuery(run(INITIAL, { type: "other", text: "1000000000000000000000" }), "in"),
+    ).toBeUndefined();
+    expect(writeQuery(run(INITIAL, { type: "other", text: "0.0000001" }), "in")).toBeUndefined();
+    const tiny = run(
+      INITIAL,
+      ...typed("1", "1"),
+      { type: "other", text: "10000000" },
+      { type: "swap", unit: "in" },
+    );
+    expect(writeQuery(tiny, "in")).toBeUndefined();
+    for (const q of ["px=1920x1080&dpi=299.7", "in=3.333333x5&dpi=300"])
+      expect(writeQuery(readQuery(`?${q}`), "in")).toBe(q);
+  });
 });
 
 describe("readQuery", () => {
