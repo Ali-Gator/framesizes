@@ -304,7 +304,7 @@ export default function ArtPrintSizesPage() {
         <FAQ items={QUESTIONS} />
       </Section>
 
-      <RelatedTools current="PH2" outside={["F5", "F6", "F7", "C1", "Q2"]} />
+      <RelatedTools current="PH2" outside={["F5", "F6", "F7", "C1", "Q1", "Q2"]} />
       <UpdatedLine id="PH2" />
 
       <script

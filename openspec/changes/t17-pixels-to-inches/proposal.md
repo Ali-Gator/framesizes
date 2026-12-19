@@ -98,6 +98,7 @@ For the owner before commit:
     - "step 3 gives page counts and pixel sizes": step 3 links "Pixels to inches" to `/pixels-to-inches`;
     - "links only to live pages": Related tools adds the Print quality group with `/pixels-to-inches`;
   - `e2e/seo-home.spec.ts`: the sitemap test expects 49 URLs, Q1 among them.
+  - `e2e/art-prints-content.spec.ts`, "links only to live pages": PH2's Related tools add the Print quality group with `/pixels-to-inches` (approved 2026-12-19, when the three-links check found Q1 linked from only P2 and PH1; `art-print-sizes` gains a scenario).
 
   Any other test that fails when Q1 goes live goes to the owner before it is edited. The unit tests that name Q1 (`related-tools.test.tsx`, `site-footer.test.tsx`, `seo.test.ts`) set it live with `withLive` or use only its path and breadcrumb, so none breaks.
 

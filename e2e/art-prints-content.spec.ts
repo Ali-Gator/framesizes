@@ -339,12 +339,13 @@ test("six questions, the first open, with their numbers", async ({ page }) => {
   expect(questions[5]?.cm).toContain("A5 is 14.8 × 21 cm");
 });
 
-/** {@link openspec/specs/art-print-sizes/spec.md#scenario-ph2-live-with-c1-and-q2-not-live} */
+/** {@link openspec/specs/art-print-sizes/spec.md#scenario-ph2-and-q1-live-with-c1-and-q2-not-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, hrefs } = await serverHtml(page);
   expect(related).toEqual([
     { group: "Frames", links: ["/frame-mat-calculator", "/poster-frame-sizes", "/frame-mockup"] },
     { group: "Photo prints", links: ["/photo-print-sizes"] },
+    { group: "Print quality", links: ["/pixels-to-inches"] },
   ]);
   for (const path of ["/dpi-checker", "/canvas-sizes"]) expect(hrefs).not.toContain(path);
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);

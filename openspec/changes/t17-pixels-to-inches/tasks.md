@@ -101,7 +101,7 @@ Branch `t17-pixels-to-inches`, cut from `origin/main` after the engine PR (#78) 
 
   Add a new Q1 test to `e2e/table-spill.spec.ts` (no cell spills at 1280 in either unit). Build `page.tsx` and `pixels-to-inches.css` (design decision 5). Verify the tests pass, and that `e2e/updated-line.spec.ts`, `e2e/seo-pages.spec.ts` and the shell's 320 px and accessibility checks pass on `/pixels-to-inches`.
 
-- [ ] 5.3 Build `opengraph-image.tsx` (read `01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.md`) with `ogFonts` (design decision 6). Verify `pnpm build` prerenders it at 1200 × 630, under 300 KB.
+- [x] 5.3 Build `opengraph-image.tsx` (read `01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.md`) with `ogFonts` (design decision 6). Verify `pnpm build` prerenders it at 1200 × 630, under 300 KB.
 - [x] 5.4 Run `humanizer:humanizer` over all new visitor-facing text:
   - the answer paragraph and every section's copy;
   - the chart sentence and its meta, the example lines, the printing section's lines and the source line;
@@ -117,13 +117,14 @@ Branch `t17-pixels-to-inches`, cut from `origin/main` after the engine PR (#78) 
   - `e2e/photo-prints-content.spec.ts` → `photo-print-sizes` "PH1, PH2 and Q1 live with Q2 not live" (the Print quality group with `/pixels-to-inches`, still no `/dpi-checker`);
   - `e2e/poster-board-sizes-content.spec.ts` → `poster-board-sizes` "Step 3 with Pixels to inches live" (step 3's links add "Pixels to inches" `/pixels-to-inches`) and "F1 to F7, P1, P2, G1 and Q1 are live" (the Print quality group);
   - `e2e/seo-home.spec.ts` → `seo-base` "The live tools with F3, F4, F5, F6, F7, P1, P2, PH1, PH2, Q1, G2, G3, G4 and the company pages" (49 URLs).
+  - Added 2026-12-19 with the owner's approval, after `e2e/seo-pages.spec.ts` ("every live page with a hub has content links from three other pages") found Q1 linked from two pages: PH2's Related tools gain Q1 under Print quality, and `e2e/art-prints-content.spec.ts` ("links only to live pages") → `art-print-sizes` "PH2 and Q1 live with C1 and Q2 not live".
 
   Verify they pass.
 
 ## 7. Gate
 
 - [ ] 7.1 Run `pnpm fix`, `pnpm test`, `pnpm build` and `openspec validate --all --no-interactive`. Verify each is green.
-- [ ] 7.2 Run the SEO guide's pre-publish checklist for Q1 on the checks that can run before go-live, on the built HTML. Log the ones that need the live URL (the preview card, the Rich Results Test, URL Inspection) as one backlog item gated on deploy, as BL-200 is for PH2.
+- [x] 7.2 Run the SEO guide's pre-publish checklist for Q1 on the checks that can run before go-live, on the built HTML. Log the ones that need the live URL (the preview card, the Rich Results Test, URL Inspection) as one backlog item gated on deploy, as BL-200 is for PH2.
 
 ## Workflow follow-up
 
