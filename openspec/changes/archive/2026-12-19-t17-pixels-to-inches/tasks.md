@@ -123,7 +123,7 @@ Branch `t17-pixels-to-inches`, cut from `origin/main` after the engine PR (#78) 
 
 ## 7. Gate
 
-- [ ] 7.1 Run `pnpm fix`, `pnpm test`, `pnpm build` and `openspec validate --all --no-interactive`. Verify each is green.
+- [x] 7.1 Run `pnpm fix`, `pnpm test`, `pnpm build` and `openspec validate --all --no-interactive`. Verify each is green.
 - [x] 7.2 Run the SEO guide's pre-publish checklist for Q1 on the checks that can run before go-live, on the built HTML. Log the ones that need the live URL (the preview card, the Rich Results Test, URL Inspection) as one backlog item gated on deploy, as BL-200 is for PH2.
 
 ## Workflow follow-up
