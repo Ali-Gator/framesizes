@@ -94,18 +94,18 @@ function storedDpi(bytes: Uint8Array): { x: number; y: number } | undefined;
 | `far`   | 150 DPI | Sharp from a few feet away |
 | `soft`  | 0       | May look soft              |
 
-The edges are the two DPIs the site already names: Q1's presets say 300 is for "Photo and art prints seen up close" and 150 for "Large prints seen from a few feet away", and P1, PH1 and PH2 state pixels at 300 DPI. Yellow's word says what 150 is good for instead of calling it a fail, so a 24x36 poster at 168 DPI reads "Sharp from a few feet away", which agrees with Q1. The words are drafts: the canvas can change them, `humanizer:humanizer` runs over them before the commit that adds them, and a rewording goes to the user first.
+The edges are the two DPIs the site already names: Q1's presets say 300 is for "Photo and art prints seen up close" and 150 for "Large prints seen from a few feet away", and P1, PH1 and PH2 state pixels at 300 DPI. Yellow's word says what 150 is good for instead of calling it a fail, so a 24x36 poster at 168 DPI reads "Sharp from a few feet away", which agrees with Q1. The approved canvas kept these words (Q2 A); `humanizer:humanizer` runs over them before the commit that adds them, and a rewording goes to the user first.
 
 Task 1.2 checks the edges before any code: two or more print labs or references per edge, the DPI at which labs warn of a low-resolution print, recorded in `verification.md`. If the labs disagree with 300 and 150 (a common other pair is 200 and 100), that goes to the user with a recommendation, and the spec, this table and the designer prompt change by `/opsx:update`.
 
-- Alternative: edges by print size (larger prints allowed fewer DPI, as viewing distance grows). Rejected as the default: it needs a distance per size that no source fixes, and the yellow word already carries the distance. It is the canvas's Q2 B.
-- Alternative: two verdicts. Rejected: the research and the SEO description name green, yellow and red.
+- Alternative: edges by print size (larger prints allowed fewer DPI, as viewing distance grows). Rejected as the default: it needs a distance per size that no source fixes, and the yellow word already carries the distance. The canvas took fixed edges (Q2 A).
+- Alternative: two verdicts. Rejected: the research names three levels (green / yellow / red), and "how large you can print before it looks soft" needs the middle step.
 
 ### 6. The checker's sizes
 
 `DPI_SIZES` builds each entry by id from `PHOTO_PRINTS`, then `POSTER_CHART`, and throws at load if an id is missing, so no size is retyped and a test pins the list: wallet, 4x6, 5x7, 8x10, 8.5x11, 11x14, 11x17, 12x18, 16x20, 18x24, 20x30, 24x36, 8x8, 12x12, A4, A3, A2, A1. Rectangular US sizes by area, then squares, then A-series, the grouping PH1's and P1's charts use.
 
-Why this list: PH1's 15 sizes stop at 20x30, so "how large can I print" saturates; P1's 18x24 and 24x36 are the posters people print from phone and camera files; A4 to A1 cover metric visitors. Dropped from the union: 3.5x5, 16x24, 4x4, 5x5 (near neighbours of listed sizes), 24x30, 27x40, 30x40, 36x48 and A0 (a 24-megapixel camera file, 6000 × 4000 px, is 166 DPI at 24x36 but 148 at 27x40, so 24x36 already marks where such files stop being `far`). The list is the canvas's Q1; the canvas may cut or extend it and `/opsx:update` folds that in.
+Why this list: PH1's 15 sizes stop at 20x30, so "how large can I print" saturates; P1's 18x24 and 24x36 are the posters people print from phone and camera files; A4 to A1 cover metric visitors. Dropped from the union: 3.5x5, 16x24, 4x4, 5x5 (near neighbours of listed sizes), 24x30, 27x40, 30x40, 36x48 and A0 (a 24-megapixel camera file, 6000 × 4000 px, is 166 DPI at 24x36 but 148 at 27x40, so 24x36 already marks where such files stop being `far`). The canvas took this list (Q1 A).
 
 ### 7. The stored DPI: a header reader
 
@@ -122,7 +122,7 @@ Why this list: PH1's 15 sizes stop at 20x30, so "how large can I print" saturate
 The page change reads `file.slice(0, 256 * 1024).arrayBuffer()` beside `useImageFile`: an EXIF APP1 segment is at most 64 KiB and comes before the image data, and a PNG's pHYs comes before IDAT, so 256 KiB holds the density in every file a camera, phone or editor writes. The bytes stay on the device, as the file does on PH1.
 
 - Alternative: an EXIF library (`exifr`, `exif-js`). Rejected: a dependency for three tags, and none reads PNG pHYs and JFIF density with one rule.
-- Alternative: skip the stored DPI. It is the canvas's Q3 B; if taken, `/opsx:update` drops this decision, the two stored-DPI requirements and their tasks before apply.
+- Alternative: skip the stored DPI. Rejected on the canvas, which shows it (Q3 A).
 
 ### 8. Largest size per verdict
 
@@ -136,10 +136,11 @@ The page change reads `file.slice(0, 256 * 1024).arrayBuffer()` beside `useImage
 
 ## Page notes for the canvas and the page change
 
-Not engine rules; recorded so the page change does not lose them.
+Not engine rules; recorded so the page change does not lose them. The approved canvas: https://claude.ai/artifact/PoTM1s5hR5FJo914wDqdSo, version 1797774687-76b6 (CLAUDE.md, "Design source").
 
 - The widget runs on `useImageFile` as PH1 does, plus the 256 KiB header read for `storedDpi`. The file never leaves the device; PH1's "stays on the device" requirement is the model.
-- Every verdict shows its word beside its color; color alone fails people who cannot tell green from red.
+- Every verdict shows its word beside its color; color alone fails people who cannot tell green from red. The badges keep the design system's teal-blue, amber and orange, so the copy never names green, yellow or red (colour option A).
+- The address holds typed values only: `?px=1200x1800&print=10x11` with `replaceState`; a print size typed in cm writes `?print=25.4x27.94cm` (a canvas assumption the page change confirms); an uploaded file never goes in it.
 - A table row per checker size: size, DPI (`writeDpi`), verdict, and the pixels that size needs at 300 DPI (`pixelSize`, turned to the file), so "3.5 image 300 dpi is what in pixels" reads off the table.
 - The stored DPI, when shown, sits beside one sentence: it is a number in the file's header and does not change how sharp the print is; the pixels do. Changing it is Q3's job (linked once live).
 - A typed pixel size (`readPixels`) and a typed print size (`readLength`) are the "dpi calculator" path, with Q1's and F5's error words.

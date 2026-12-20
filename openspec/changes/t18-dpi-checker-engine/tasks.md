@@ -2,7 +2,7 @@
 
 Branch `t18-dpi-checker-engine`, cut from `origin/main` at PR 79's merge (T17 phase 2, merged 2026-12-19). Order inside every group: tests first, then code. Each test cites its scenario as `{@link openspec/specs/size-engine/spec.md#<anchor>}`. Until archive, the anchors resolve against this change's delta: the citation gate reads the ADDED headings of unarchived changes.
 
-Apply starts only after the Q2 canvas is approved, recorded under "Design source" in CLAUDE.md, and its engine answers are folded in with `/opsx:update` (CLAUDE.md, "A page with no approved design yet", step 3): the size list (Q1), the verdict rule and words (Q2), the stored DPI (Q3; if not taken, drop requirement "A JPEG or PNG file's stored DPI is read from its header", "A file with no readable stored DPI gets none", design decision 7 and task 2.4).
+The Q2 canvas was approved 2026-12-20 (https://claude.ai/artifact/PoTM1s5hR5FJo914wDqdSo, version 1797774687-76b6) and recorded under "Design source" in CLAUDE.md. Its engine answers are folded in: the size list (Q1 A), fixed verdict edges and words (Q2 A), the stored DPI shown (Q3 A); no requirement is dropped.
 
 ## 1. Set-up and data check
 
@@ -33,4 +33,4 @@ Apply starts only after the Q2 canvas is approved, recorded under "Design source
 - `/opsx:archive`. Then update the Public Interface, Behavior and Edge Cases sections of `openspec/specs/size-engine/spec.md` by hand for the new exports. The README row stays as it is.
 - Tracker: set T18 to `In progress`, put `t18-dpi-checker-engine` in its Change cell, and add the Log line "T18 phase 1 (t18-dpi-checker-engine): DPI checker engine shipped (a file's DPI at a print size on PH1's crop, whole DPI rounded down, three verdicts with a check record, the checker's 18 sizes, the largest size per verdict, typed print sizes, the stored DPI from JPEG and PNG headers); Q2 page change next".
 - Push, open the PR to `main`, name any added `BL-nn` ids, and turn on auto-merge with a merge commit.
-- Next: `/opsx:propose` the Q2 page change (`t18-dpi-checker`) from the approved canvas, with the humanizer step. It carries MODIFIED deltas for the 17 scenarios that say no link points to `/dpi-checker` (`actual-size` 6, `photo-print-sizes` 3, `art-print-sizes` 2, `frame-mockup` 2, `pixels-to-inches` 2, `poster-sizes` 2; their test edits need the user's approval) and takes the page notes from `design.md`.
+- Next: `/opsx:propose` the Q2 page change (`t18-dpi-checker`) from the approved canvas (https://claude.ai/artifact/PoTM1s5hR5FJo914wDqdSo), with the humanizer step. It carries MODIFIED deltas for the 17 scenarios that say no link points to `/dpi-checker` (`actual-size` 6, `photo-print-sizes` 3, `art-print-sizes` 2, `frame-mockup` 2, `pixels-to-inches` 2, `poster-sizes` 2; their test edits need the user's approval) and takes the page notes from `design.md`.
