@@ -42,7 +42,7 @@ The engine SHALL write a DPI as a whole number rounded down, followed by ` DPI`,
 
 ### Requirement: Every DPI gets one of three verdicts with a word each
 
-The engine SHALL give every DPI one of three verdicts, in this order: `close` for 300 DPI and up, word "Sharp up close"; `far` for 150 DPI up to under 300, word "Sharp from a few feet away"; `soft` for under 150, word "May look soft". The verdict SHALL read the unrounded DPI, so a written DPI and its verdict never disagree.
+The engine SHALL give every DPI one of three verdicts, in this order: `close` for 300 DPI and up, word "Sharp up close"; `far` for 150 DPI up to under 300, word "Sharp from a few feet away"; `soft` for under 150, word "May look soft". The verdict SHALL read the same DPI the written number is taken from, with binary rounding error removed and before rounding down, so a written DPI and its verdict never disagree.
 
 #### Scenario: Verdicts for one phone photo
 
@@ -57,7 +57,7 @@ The engine SHALL give every DPI one of three verdicts, in this order: `close` fo
 #### Scenario: The words
 
 - **WHEN** the verdicts are listed
-- **THEN** they are `close` "Sharp up close", `far` "Sharp from a few feet away" and `soft` "May look soft", in that order, and the 300 and 150 words match the converter's use lines for 300 and 150 DPI in meaning
+- **THEN** they are `close` "Sharp up close", `far` "Sharp from a few feet away" and `soft` "May look soft", in that order; the `close` word and the converter's 300 DPI use line both contain "up close", and the `far` word and its 150 DPI use line both contain "a few feet away"
 
 ### Requirement: The DPI checker lists its print sizes
 
@@ -131,12 +131,12 @@ The engine SHALL give no stored DPI for a file that is not a JPEG or PNG, holds 
 
 ### Requirement: The DPI verdicts say when and against what they were checked
 
-The engine SHALL hold the date the verdict edges were last checked and the sources they were checked against, each source with a name and a URL, two or more for each edge.
+The engine SHALL hold the date the verdict edges were last checked and the sources they were checked against, each source with a name, a URL and the edges it backs, so that each edge, 300 and 150 DPI, has two or more sources.
 
 #### Scenario: The check record
 
 - **WHEN** the verdict check record is read
-- **THEN** it holds a date in YYYY-MM-DD form that is not in the future and at least two sources, each with a name and an https URL
+- **THEN** it holds a date in YYYY-MM-DD form that is not in the future, every source has a name, an https URL and one or more of the edges 300 and 150, and each of the two edges is backed by at least two sources
 
 ### Requirement: Pixels that are not whole or a print size that is not positive get no DPI
 

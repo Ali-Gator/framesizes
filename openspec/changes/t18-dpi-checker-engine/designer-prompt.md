@@ -31,7 +31,7 @@ Design one page for framesizes.app: Q2 "DPI Checker and Calculator" at /dpi-chec
 
 ## Page sections
 
-1. Breadcrumb: Home › Print quality › DPI checker.
+1. Breadcrumb: Home › DPI checker. Q2 is the Print quality section's head page, so it has no section crumb; once Q2 is live, Pixels to inches shows Home › Print quality › Pixels to inches, with Print quality linking here.
 2. h1, then a one or two sentence answer with numbers. Facts it must hold: DPI here is the file's pixels divided by the print's inches; 300 DPI is sharp up close; a 4032 × 3024 px phone photo is 378 DPI at 8x10 and 189 DPI at 16x20.
 3. The widget.
 4. h2 "How to check DPI": pick the file; read the table; what green, yellow and red mean. The formula, DPI = pixels ÷ inches, with one worked example: 3780 px ÷ 10 in = 378 DPI. Why the print is cropped to fill, with the cut share (8x10 cuts 6.25% of a 4:3 photo).

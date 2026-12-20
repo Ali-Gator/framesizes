@@ -41,7 +41,10 @@ See `proposal.md` for the motivation and the two-change split. What this change 
 type Verdict = "close" | "far" | "soft";
 const VERDICTS: readonly { id: Verdict; min: number; word: string }[];
 // close 300 "Sharp up close", far 150 "Sharp from a few feet away", soft 0 "May look soft"
-const VERDICT_CHECK: { date: string; sources: readonly { name: string; url: string }[] };
+const VERDICT_CHECK: {
+  date: string;
+  sources: readonly { name: string; url: string; backs: readonly (300 | 150)[] }[];
+};
 
 interface CheckerSize extends Size {
   id: string;
@@ -129,7 +132,7 @@ The page change reads `file.slice(0, 256 * 1024).arrayBuffer()` beside `useImage
 
 ### 9. Check record
 
-`VERDICT_CHECK` mirrors `DPI_CHECK`: the date of task 1.2 and the sources from `verification.md` that back the two edges.
+`VERDICT_CHECK` mirrors `DPI_CHECK`: the date of task 1.2 and the sources from `verification.md`, each with `backs: (300 | 150)[]`, the edges it supports, so a test can check that each edge has two sources. One lab page that states both numbers backs both.
 
 ## Page notes for the canvas and the page change
 

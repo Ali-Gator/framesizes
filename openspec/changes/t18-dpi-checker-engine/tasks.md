@@ -20,7 +20,7 @@ Apply starts only after the Q2 canvas is approved, recorded under "Design source
 
 - [ ] 3.1 Add tests for `DPI_SIZES`: the 18 ids in the spec's order; wallet, 8x10 and A4 equal `PHOTO_PRINTS`' wallet, `CATALOG`'s 8x10 and `POSTER_CHART`'s A4; every entry upright (`w ≤ h`). Implement `DPI_SIZES` by id lookup (decision 6). Verify the tests pass.
 - [ ] 3.2 Add tests for `largestSharp`: 4032 × 3024 gives `close` A4 (writes `344 DPI`), `far` 18x24 (`168 DPI`), `at300` 13.44 × 10.08 in and `at150` 26.88 × 20.16 in (and the cm sides through `printSize`); 800 × 600 gives no `close` entry and `at300` 2.67 × 2 in written by `writeConverted`; bad pixels give no answer. Implement `largestSharp` (decision 8). Verify the tests pass.
-- [ ] 3.3 Add the check record test (a date not in the future, two or more sources with https URLs). Implement `VERDICT_CHECK` from `verification.md` (decision 9). Verify the test passes.
+- [ ] 3.3 Add the check record test (a date not in the future; every source has a name, an https URL and the edges it backs; each of 300 and 150 is backed by two or more sources). Implement `VERDICT_CHECK` from `verification.md` (decision 9). Verify the test passes.
 
 ## 4. Exports and gate
 
