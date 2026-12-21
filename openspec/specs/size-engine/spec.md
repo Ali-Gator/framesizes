@@ -543,6 +543,34 @@ function pixelsOf(size: Size, dpi: number, unit: Unit): Size | undefined; // who
 function writeLength(n: number, unit: Unit): string; // "6.4 in", "under 0.01 in"
 function writeConverted(size: Size, unit: Unit): string; // "6.67 × 4 in"
 function readPixels(text: string): PixelRead;
+
+// dpi.ts (Q2); pixels are whole, prints in inches unless a unit is given
+type Verdict = "close" | "far" | "soft";
+const VERDICTS: readonly { id: Verdict; min: number; word: string }[]; // 300, 150, 0
+const VERDICT_CHECK: {
+  date: string;
+  sources: readonly { name: string; url: string; backs: readonly (300 | 150)[] }[];
+};
+interface CheckerSize extends Size {
+  id: string;
+} // upright
+const DPI_SIZES: readonly CheckerSize[]; // wallet … A1, 18 sizes
+interface PrintDpi<T extends Size> {
+  print: T; // turned to the file, inches
+  dpi: number; // unrounded, 12 significant digits
+  cut: number; // photoCrop's share, 0..1
+  verdict: Verdict;
+}
+function printDpi<T extends Size>(pixels: Size, print: T, unit?: Unit): PrintDpi<T> | undefined;
+function writeDpi(dpi: number): string; // "274 DPI", rounded down
+interface Largest {
+  close?: PrintDpi<CheckerSize>;
+  far?: PrintDpi<CheckerSize>;
+  at300: Size; // whole file, uncropped, in the unit asked
+  at150: Size;
+}
+function largestSharp(pixels: Size, unit: Unit): Largest | undefined;
+function storedDpi(bytes: Uint8Array): { x: number; y: number } | undefined;
 ```
 
 `apps/web` depends on it with `workspace:*` and lists it in `transpilePackages`. There is no build step.
@@ -580,6 +608,8 @@ The photo print chart (`photo-prints.ts`, PH1) works in inches, photos in pixels
 The art print list (`art-prints.ts`, PH2) works in inches. `ART_PRINTS` takes its sizes from the records that already hold them (`findFrame`, `PHOTO_PRINTS` for 16x24, `POSTER_CHART` for 24x30 and 30x40, `POSTER_BOARDS` for 22x28, `ACTUAL_SIZES` and `A_FRAMES` for A4 to A1) and holds 8x12, 6x8, 9x12, 4x5, 10x14, 20x28 and A5 (`fromMm`) itself; a missing record throws at import. Use lines live on the group (`ART_GROUPS`), not on each size. `artFits` turns every size to the artwork (landscape when it is wider than tall), takes each cut by F7's `cutOf`, and sorts fit and close sizes by area (stable, so ties keep the list's order); the least-cut sizes are those within F7's `TIE` of the least cut, least cut first, equal cuts (within 1e-9) smallest first. `ratioName` scales sides with at most two decimals to whole numbers and reduces them; past 30 in either term, or with a third decimal, it writes the short side as 1 and the long side to two decimals. `artFrames` finds the own frame by name: the catalog entry `${w}x${h}` in the print's orientation, else A4 or A3 (`METRIC_FRAMES`) or A2 or A1 (`A_FRAMES`) by `id`, turned; `matted` and `customFrame` are `posterFrames`' unchanged (its `bare` is a measuring match within ⅜ in and is not used).
 
 The pixels converter (`pixels.ts`, Q1) keeps exact values and rounds only when it writes. `printSize` divides each pixel side by the DPI, times `CM_PER_INCH` for cm. `pixelsOf` divides a cm size by `CM_PER_INCH`, then calls `pixelSize`, so P1, P2, PH1, PH2 and Q1 share one rounding rule; a whole pixel count comes back unchanged through either unit at any DPI checked (72, 96, 150, 300, 299.7), while a written length need not (3.33 in at 300 DPI is 999 px). `writeLength` and `writeConverted` round half up to the hundredth at 12 significant digits (so 1.905 cm writes `1.91`), drop trailing zeros and write `under 0.01` below 0.005. `readPixels` trims, takes digits grouped in threes by commas as `grouped`, and refuses anything else that is not plain digits with an optional decimal part. The preset uses' sources, and the converters checked for their default DPI, are in `openspec/changes/archive/2026-12-18-t17-pixels-inches-engine/verification.md`.
+
+The DPI checker (`dpi.ts`, Q2) reuses PH1's crop: `printDpi` refuses pixels that are not whole and at least 1, divides a cm print by `CM_PER_INCH`, calls `photoCrop` and takes the kept width over the turned print's width, cleaned to 12 significant digits, so Q2 and PH1 cut the same share of one file. The verdict reads that number against `VERDICTS`' `min` (inclusive) and `writeDpi` floors it, so a written 299 is never `close` and a written 300 never `far`. `DPI_SIZES` takes each id from `PHOTO_PRINTS`, then `POSTER_CHART`; a missing id throws at import. `largestSharp` keeps the sizes at or above each edge and picks the largest by area, the earlier on a tie; `at300` and `at150` are `printSize`. `storedDpi` walks a JPEG's markers to SOS and a PNG's chunks to IDAT; it reads JFIF APP0 (unit 1 inch, 2 cm), EXIF APP1 IFD0 XResolution, YResolution and ResolutionUnit (2 inch, the default, or 3 cm) in either byte order, and pHYs (unit 1 metre); EXIF wins over JFIF; each side rounds to the nearest DPI. Every segment is read through a `DataView` bounded to it, and a read past it gives that segment no density. The verdict edges' lab sources and the JFIF-or-EXIF check are in `openspec/changes/archive/2026-12-21-t18-dpi-checker-engine/verification.md`.
 
 ## Edge Cases
 
@@ -645,6 +675,8 @@ The pixels converter (`pixels.ts`, Q1) keeps exact values and rounds only when i
 - `printSize` returns `undefined` for a pixel side that is not a whole number of at least 1 or a DPI that is not positive and finite. `pixelsOf` returns `undefined` where `pixelSize` does, and for a side that rounds to 0 px (0.001 in at 300 DPI), so a swap never meets a silent refusal.
 - `readPixels` refuses `0.4` as `under1`, not `notWhole`, so a page never offers "Use 0 or 1"; a count above `Number.MAX_SAFE_INTEGER` is `notNumber`. A comma is a thousands separator here and a decimal point in `readLength`.
 - 96 DPI is a preset on wide screens only (`desktopOnly`); the chart prints at 72, 150 and 300.
+- `printDpi` and `largestSharp` return `undefined` for a pixel side that is not a whole number of at least 1; `printDpi` also for a print side that is not positive and finite. A file too small for any listed size up close gets no `close` entry (800 × 600 px is 228 DPI on a wallet print), and one too small for 150 DPI no `far` entry.
+- `storedDpi` returns `undefined`, never throws, for a format other than JPEG or PNG, empty bytes, a header cut short before the density ends, or a density that has no unit, is zero or has a zero denominator. In a JPEG, such a density counts as none, so the other one answers (JFIF unit 0 with EXIF 72 per inch gives 72). The stored DPI does not change the print; the page says so beside it.
 
 ## Requirements
 
@@ -3255,3 +3287,158 @@ The engine SHALL read a typed pixel count, spaces around it ignored, as a whole 
 
 - **WHEN** a count above 9,007,199,254,740,991 is read, such as 400 nines
 - **THEN** it is refused as not a number
+
+### Requirement: A file's pixel size at a print size gives its DPI
+
+For a file's pixel width and height and a print size, the engine SHALL give the DPI the file prints at: the print turned to the file (landscape for a wider file, else upright), the file cropped to fill it by the photo print chart's crop rule, and the kept part's pixels divided by the turned print's inches, unrounded. It SHALL also give the share of the file the print cuts, the same share the photo print chart gives.
+
+#### Scenario: A phone photo at three print sizes
+
+- **WHEN** a 4032 by 3024 pixel file is checked at 8x10, 16x20 and 4x6
+- **THEN** the print turns to 10 by 8, 20 by 16 and 6 by 4 inches; the DPIs are 378, 189 and 672; and 8x10 cuts 6.25% of the file
+
+#### Scenario: The same photo held upright
+
+- **WHEN** a 3024 by 4032 pixel file is checked at 8x10
+- **THEN** the print stays 8 by 10 inches and the DPI is 378, the same as the wide file
+
+#### Scenario: A square file and a square print
+
+- **WHEN** a 3000 by 3000 pixel file is checked at 8x10, and a 4032 by 3024 pixel file at 8x8
+- **THEN** the DPIs are 300 and 378
+
+#### Scenario: The cut matches the photo print chart
+
+- **WHEN** a 4032 by 3024 pixel file is checked at every size of the photo print chart
+- **THEN** each cut share equals the share the photo print chart gives for that file and size
+
+### Requirement: A DPI is written as a whole number rounded down
+
+The engine SHALL write a DPI as a whole number rounded down, followed by ` DPI`, so a written DPI never claims more than the file has. A DPI within binary rounding error of a whole number SHALL count as that whole number.
+
+#### Scenario: A fraction is dropped, not rounded up
+
+- **WHEN** a 4032 by 3024 pixel file is checked at 11x14
+- **THEN** the DPI is 274.909… and it writes `274 DPI`
+
+#### Scenario: An exact DPI stays exact
+
+- **WHEN** a 1500 by 2100 pixel file is checked at 5x7, and a 2400 by 3000 pixel file at 8x10
+- **THEN** both write `300 DPI`
+
+### Requirement: Every DPI gets one of three verdicts with a word each
+
+The engine SHALL give every DPI one of three verdicts, in this order: `close` for 300 DPI and up, word "Sharp up close"; `far` for 150 DPI up to under 300, word "Sharp from a few feet away"; `soft` for under 150, word "May look soft". The verdict SHALL read the same DPI the written number is taken from, with binary rounding error removed and before rounding down, so a written DPI and its verdict never disagree.
+
+#### Scenario: Verdicts for one phone photo
+
+- **WHEN** a 4032 by 3024 pixel file is checked at 8x10, 11x14, 16x20 and 24x36
+- **THEN** the verdicts are `close` (378 DPI), `far` (274 DPI), `far` (189 DPI) and `soft` (112 DPI)
+
+#### Scenario: The edges
+
+- **WHEN** a DPI of exactly 300, 299.9, exactly 150 and 149.9 is judged
+- **THEN** the verdicts are `close`, `far`, `far` and `soft`, and 299.9 writes `299 DPI`
+
+#### Scenario: The words
+
+- **WHEN** the verdicts are listed
+- **THEN** they are `close` "Sharp up close", `far` "Sharp from a few feet away" and `soft` "May look soft", in that order; the `close` word and the converter's 300 DPI use line both contain "up close", and the `far` word and its 150 DPI use line both contain "a few feet away"
+
+### Requirement: The DPI checker lists its print sizes
+
+The engine SHALL hold the DPI checker's print sizes in order, each upright with an id, taken from the size records that already hold it (the frame catalog, the photo print chart, the A-series sizes), never retyped: wallet, 4x6, 5x7, 8x10, 8.5x11, 11x14, 11x17, 12x18, 16x20, 18x24, 20x30, 24x36, 8x8, 12x12, A4, A3, A2, A1.
+
+#### Scenario: The list in order
+
+- **WHEN** the DPI checker's sizes are listed
+- **THEN** their ids are wallet, 4x6, 5x7, 8x10, 8.5x11, 11x14, 11x17, 12x18, 16x20, 18x24, 20x30, 24x36, 8x8, 12x12, A4, A3, A2 and A1, in that order
+
+#### Scenario: Sizes match their records
+
+- **WHEN** the checker's wallet, 8x10 and A4 are compared with the photo print chart's wallet, the frame catalog's 8x10 and the A-series A4
+- **THEN** they are 2.5 by 3.5 inches, 8 by 10 inches and 210 by 297 mm in inches, the same numbers as those records
+
+### Requirement: A file gets the largest listed size that stays sharp
+
+For a file's pixel size, the engine SHALL give, for the verdicts `close` and `far`, the largest checker size (by area, the earlier size on a tie) whose DPI has that verdict or a better one, or none when no size reaches it. It SHALL also give the file's whole size at 300 and at 150 DPI, uncropped, in inches or cm.
+
+#### Scenario: A phone photo
+
+- **WHEN** a 4032 by 3024 pixel file is checked against the list
+- **THEN** the largest size that stays `close` is A4 (344 DPI), the largest that stays `far` or better is 18x24 (168 DPI), and the whole file is 13.44 by 10.08 inches at 300 DPI and 26.88 by 20.16 inches at 150 DPI
+
+#### Scenario: A small web image
+
+- **WHEN** an 800 by 600 pixel file is checked against the list
+- **THEN** no size stays `close` (the wallet print is 228 DPI), and the whole file is 2.67 by 2 inches at 300 DPI
+
+### Requirement: A typed print size gets the same DPI as a listed one
+
+For a print width and height typed in inches or centimetres, the engine SHALL give the same DPI, cut share and verdict it gives a listed size of those inches, turning the print to the file the same way; a size in centimetres SHALL be divided by 2.54 first.
+
+#### Scenario: A 10x11 print
+
+- **WHEN** a 4032 by 3024 pixel file is checked at a typed 10 by 11 inches, at 11 by 10 inches, and at 25.4 by 27.94 cm
+- **THEN** each gives 302 DPI, verdict `close`
+
+#### Scenario: A typed size that is on the list
+
+- **WHEN** a 4032 by 3024 pixel file is checked at a typed 8 by 10 inches
+- **THEN** the DPI, cut share and verdict equal those of the listed 8x10
+
+### Requirement: A JPEG or PNG file's stored DPI is read from its header
+
+From a file's first bytes, the engine SHALL read the DPI the file stores, width and height each to the nearest whole DPI: in a JPEG, the EXIF X and Y resolution with their unit, else the JFIF density with its unit; in a PNG, the pHYs chunk in pixels per metre. A density in centimetres or metres SHALL be converted to inches.
+
+#### Scenario: JPEG headers
+
+- **WHEN** a JPEG holds JFIF density 72 by 72 per inch; JFIF 118 by 118 per centimetre; EXIF 300/1 by 300/1 per inch; and both JFIF 72 per inch and EXIF 300 per inch
+- **THEN** the stored DPIs are 72 by 72, 300 by 300, 300 by 300, and 300 by 300 (EXIF wins)
+
+#### Scenario: PNG headers
+
+- **WHEN** a PNG holds pHYs 2835 by 2835 and 11811 by 11811 pixels per metre
+- **THEN** the stored DPIs are 72 by 72 and 300 by 300
+
+#### Scenario: Unequal sides
+
+- **WHEN** a JPEG holds EXIF 300 by 150 per inch
+- **THEN** the stored DPI is 300 by 150
+
+### Requirement: A file with no readable stored DPI gets none
+
+The engine SHALL give no stored DPI for a file that is not a JPEG or PNG, holds no density, or whose header is cut short before the density ends. A density with no unit (JFIF unit 0, EXIF unit 1, pHYs unit 0), a zero density or a zero denominator SHALL count as no density, so a JPEG's other density, when it has one, still answers.
+
+#### Scenario: No answer
+
+- **WHEN** the reader gets a JPEG with JFIF unit 0, a JPEG with no JFIF or EXIF density, a PNG with no pHYs chunk, a GIF, an empty byte array, a JPEG with EXIF 300/0, and a PNG cut short inside its pHYs chunk
+- **THEN** each has no stored DPI, and none throws
+
+#### Scenario: A density with no unit gives way to the other
+
+- **WHEN** a JPEG holds JFIF unit 0 and EXIF 72/1 per inch, and another holds EXIF 300/1 with unit 1 and JFIF 150 per inch
+- **THEN** the stored DPIs are 72 by 72 and 150 by 150
+
+### Requirement: The DPI verdicts say when and against what they were checked
+
+The engine SHALL hold the date the verdict edges were last checked and the sources they were checked against, each source with a name, a URL and the edges it backs, so that each edge, 300 and 150 DPI, has two or more sources.
+
+#### Scenario: The verdict check record
+
+- **WHEN** the verdict check record is read
+- **THEN** it holds a date in YYYY-MM-DD form that is not in the future, every source has a name, an https URL and one or more of the edges 300 and 150, and each of the two edges is backed by at least two sources
+
+### Requirement: Pixels that are not whole or a print size that is not positive get no DPI
+
+The engine SHALL give no DPI, verdict or largest size for a pixel side that is not a whole number of at least 1, and no DPI for a print side that is not a positive finite number.
+
+#### Scenario: Bad pixels
+
+- **WHEN** a file of 1200.5, 0, −10, NaN or Infinity pixels on a side is checked at 8x10
+- **THEN** there is no DPI, and no largest size
+
+#### Scenario: Bad print sizes
+
+- **WHEN** a 4032 by 3024 pixel file is checked at a print of 0, −8, NaN or Infinity inches on a side
+- **THEN** there is no DPI
