@@ -277,7 +277,10 @@ describe("picking images", () => {
     await mount();
   });
 
-  /** {@link openspec/specs/dpi-checker/spec.md#scenario-a-jpeg-that-says-72-dpi} */
+  /**
+   * {@link openspec/specs/dpi-checker/spec.md#scenario-a-jpeg-that-says-72-dpi}
+   * {@link openspec/specs/dpi-checker/spec.md#scenario-a-second-image-is-picked}
+   */
   it("shows a JPEG's stored 72 DPI, then a second image's 300", async () => {
     img.next(4032, 3024);
     await choose(file(jfif(72), "IMG_2041.jpg", "image/jpeg"));
@@ -305,7 +308,12 @@ describe("picking images", () => {
     expect(readout()).toContain("Your 10 × 11 in print");
   });
 
-  /** {@link openspec/specs/dpi-checker/spec.md#scenario-a-png-that-stores-no-dpi} */
+  /**
+   * {@link openspec/specs/dpi-checker/spec.md#scenario-a-png-that-stores-no-dpi}
+   * {@link openspec/specs/dpi-checker/spec.md#scenario-an-upright-image}
+   * {@link openspec/specs/dpi-checker/spec.md#scenario-a-file-that-stores-two-densities}
+   * {@link openspec/specs/dpi-checker/spec.md#scenario-a-format-the-reader-does-not-read}
+   */
   it("says a PNG stores no DPI, reads two densities, and skips a WebP", async () => {
     img.next(1170, 2532);
     await choose(file(pngBare, "Screenshot.png", "image/png"));
@@ -366,7 +374,10 @@ describe("picking images", () => {
     expect(fileTitle()).toBe("Sample photo");
   });
 
-  /** {@link openspec/specs/dpi-checker/spec.md#scenario-a-file-that-is-not-an-image} */
+  /**
+   * {@link openspec/specs/dpi-checker/spec.md#scenario-a-file-that-is-not-an-image}
+   * {@link openspec/specs/dpi-checker/spec.md#scenario-a-file-the-browser-cannot-open}
+   */
   it("keeps the last image for a PDF and an undecodable file", async () => {
     img.next(6000, 4000);
     await choose(file(jfif(72), "a.jpg", "image/jpeg"));
@@ -405,6 +416,28 @@ describe("picking images", () => {
     expect([byLabel("Width")?.value, byLabel("Height")?.value]).toEqual(["", ""]);
     expect(fileTitle()).toBe("Your image · a.jpg");
     expect(window.location.search).toBe("");
+  });
+
+  /** {@link openspec/specs/dpi-checker/spec.md#scenario-a-newer-pick-wins-over-a-read-still-running} */
+  it("typing pixels drops a pick still being decoded", async () => {
+    let finish: () => void = () => {};
+    Object.defineProperty(HTMLImageElement.prototype, "decode", {
+      configurable: true,
+      value(this: HTMLImageElement) {
+        Object.defineProperty(this, "naturalWidth", { configurable: true, value: 4032 });
+        Object.defineProperty(this, "naturalHeight", { configurable: true, value: 3024 });
+        return new Promise<void>((r) => (finish = r));
+      },
+    });
+    await type("Width", "1200");
+    await type("Height", "1800");
+    await choose(file(jfif(72), "big.jpg", "image/jpeg"));
+    await type("Width", "1300");
+    await act(async () => finish());
+    await settle();
+    expect([fileTitle(), fileSub()]).toEqual(["Typed size", "1300 × 1800 px"]);
+    expect(window.location.search).toBe("?px=1300x1800");
+    expect(img.revoke).toHaveBeenCalledWith("blob:test/1");
   });
 });
 
@@ -506,7 +539,10 @@ describe("a typed print size", () => {
     expect(readout()).toContain("302 DPI");
   });
 
-  /** {@link openspec/specs/dpi-checker/spec.md#scenario-the-same-in-cm} */
+  /**
+   * {@link openspec/specs/dpi-checker/spec.md#scenario-the-same-in-cm}
+   * {@link openspec/specs/dpi-checker/spec.md#scenario-a-print-size-in-cm}
+   */
   it("reads 25.4 × 27.94 typed in cm", async () => {
     await act(async () => setUnit("cm"));
     expect(byLabel("Print width")?.placeholder).toBe("25.4");
@@ -571,7 +607,7 @@ describe("the address", () => {
     );
   });
 
-  /** {@link openspec/specs/dpi-checker/spec.md#scenario-a-print-size-in-cm} */
+  /** {@link openspec/specs/dpi-checker/spec.md#requirement-typed-values-live-in-the-address} */
   it("opens a cm print size", async () => {
     await mount("/dpi-checker?print=25.4x27.94cm");
     expect(byLabel("Print width")?.value).toBe("10");

@@ -156,6 +156,7 @@ test("the answer paragraph names the head keyword with numbers", async ({ page }
 /**
  * {@link openspec/specs/dpi-checker/spec.md#scenario-the-widget-in-the-server-html}
  * {@link openspec/specs/dpi-checker/spec.md#scenario-the-source-line}
+ * {@link openspec/specs/dpi-checker/spec.md#scenario-the-unit-switch}
  */
 test("the widget opens on the sample in both units, then the source line", async ({ page }) => {
   const { widget, after } = await serverHtml(page);

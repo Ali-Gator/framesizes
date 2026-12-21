@@ -152,6 +152,8 @@ export function DpiChecker() {
   // that finishes after a newer pick, a return to the sample or typed pixels.
   const ticket = useRef(0);
   const picked = useRef<File | null>(null);
+  // Leaving the page drops a header read still in flight, which then revokes its URL.
+  useEffect(() => () => void ticket.current++, []);
   const { pick, cancel } = useImageFile(
     state.source.kind === "file" ? state.source.url : undefined,
     {
@@ -239,10 +241,9 @@ export function DpiChecker() {
             aria-invalid={s.error ? true : undefined}
             aria-describedby={note}
             onChange={(e) => {
-              if (source.kind !== "typed") {
-                ticket.current++;
-                cancel();
-              }
+              // Every keystroke drops a pick still being read, typed pixels shown or not.
+              ticket.current++;
+              cancel();
               act({ type: "pixel", side: key, text: e.target.value });
             }}
           />

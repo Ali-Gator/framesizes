@@ -372,5 +372,5 @@ The widget SHALL pass an automated accessibility check with no violations in its
 
 #### Scenario: Accessibility checks
 
-- **WHEN** an accessibility check runs on the default page, after a pick of a JPEG, with 1200.5 in Width, and with a typed print size in cm, each at 390 × 844 and 1280 × 800
+- **WHEN** an accessibility check runs on the default page, after a pick of an image, with 1200.5 in Width, and with a typed print size in cm, each at 390 × 844 and 1280 × 800
 - **THEN** it reports no violations

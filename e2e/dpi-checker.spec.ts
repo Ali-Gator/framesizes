@@ -61,7 +61,7 @@ test.describe("at 1280", () => {
 
   /**
    * {@link openspec/specs/dpi-checker/spec.md#scenario-no-request-carries-the-file}
-   * {@link openspec/specs/dpi-checker/spec.md#scenario-a-jpeg-that-says-72-dpi}
+   * {@link openspec/specs/dpi-checker/spec.md#requirement-the-stored-dpi-shows-beside-the-real-answer}
    * {@link openspec/specs/dpi-checker/spec.md#scenario-writing-the-address}
    */
   test("a picked PNG stays on the device; a typed print size survives a reload", async ({
@@ -103,7 +103,6 @@ test.describe("at 390", () => {
 
   /**
    * {@link openspec/specs/dpi-checker/spec.md#scenario-phone}
-   * {@link openspec/specs/dpi-checker/spec.md#scenario-the-table-on-a-phone}
    */
   test("a shared link: the button spans, the summary first, two table columns", async ({
     page,
