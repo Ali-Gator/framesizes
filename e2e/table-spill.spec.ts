@@ -64,3 +64,10 @@ test("no cell of G1's template table spills at 1280, in inches or cm", async ({ 
 test("no cell of Q1's pixels to inches chart spills at 1280, in inches or cm", async ({ page }) => {
   expect(await spills(page, "/pixels-to-inches")).toEqual([]);
 });
+
+/** {@link openspec/specs/dpi-checker/spec.md#scenario-the-table-on-desktop} */
+test("no cell of Q2's checker or resolution table spills at 1280, in inches or cm", async ({
+  page,
+}) => {
+  expect(await spills(page, "/dpi-checker")).toEqual([]);
+});

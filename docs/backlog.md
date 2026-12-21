@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-211**
+_Next id:_ **BL-213**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -76,6 +76,18 @@ when to add and when to fold items in.
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
   _Refs:_ On-page SEO guide, pre-publish checklist, t15-photo-print-sizes · _Status:_ gated — the deploy of T15
+- **[BL-212] Q2 says "stores no DPI" when the header read ran out** — `storedDpi` returns `undefined`
+  both when a JPEG or PNG has no density and when its density sits past the 256 KiB slice Q2 reads
+  (a PNG with a large `iCCP` or `iTXt` chunk before `pHYs`). `storedOf` turns both into "none", so
+  such a file shows "The file stores no DPI", which is false. Have the engine tell the two apart and
+  show no stored line when the scan ran off the slice.
+  _Refs:_ `packages/sizes/src/dpi.ts` (`storedDpi`), `apps/web/src/components/dpi-checker/state.ts` (`storedOf`) · _Status:_ open — t18-dpi-checker review, 2026-12-21
+
+- **[BL-211] Post-launch checks for Q2** — once `/dpi-checker` is deployed: the preview card
+  shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
+  URL Inspection shows it indexed with its own canonical.
+  _Refs:_ On-page SEO guide, pre-publish checklist, t18-dpi-checker · _Status:_ gated — the deploy of T18
+
 - **[BL-210] Post-launch checks for Q1** — once `/pixels-to-inches` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.

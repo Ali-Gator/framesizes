@@ -484,6 +484,11 @@ Related tools SHALL list the live Frames pages F5, F6 and F7, then PH1 under Pho
 - **WHEN** `/art-print-sizes` is requested while Q1 is live and C1 and Q2 are not
 - **THEN** Related tools holds the groups Frames, linking to `/frame-mat-calculator`, `/poster-frame-sizes` and `/frame-mockup` in that order, Photo prints, linking to `/photo-print-sizes`, and Print quality, linking to `/pixels-to-inches`; no link points to `/dpi-checker` or `/canvas-sizes`; and no `href` starts with `#`
 
+#### Scenario: PH2, Q1 and Q2 live with C1 not live
+
+- **WHEN** `/art-print-sizes` is requested while Q1 and Q2 are live and C1 is not
+- **THEN** Related tools holds the groups Frames, linking to `/frame-mat-calculator`, `/poster-frame-sizes` and `/frame-mockup` in that order, Photo prints, linking to `/photo-print-sizes`, and Print quality, linking to `/pixels-to-inches` and `/dpi-checker` in that order; the how-to step "Check the pixels at 300 DPI" ends "The DPI checker checks a file." with "DPI checker" linking to `/dpi-checker`; no link points to `/canvas-sizes`; and no `href` starts with `#`
+
 ### Requirement: The page carries its head values and breadcrumbs
 
 The page SHALL take its title, `h1`, description and content date from its site map entry, carry breadcrumbs Home › Photo prints › Art print sizes with a matching `BreadcrumbList` and no `FAQPage` or `HowTo`, mark "Photo prints" as the current hub in the header, and send its own 1200 × 630 social image with the alt "8x12 and 24x36 art prints compared at the same scale".

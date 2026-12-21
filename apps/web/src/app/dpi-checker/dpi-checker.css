@@ -1,0 +1,536 @@
+/* Q2: the DPI checker and the page's parts, from the approved canvas's q2.css. Builds on F5's frame-mat.css, F7's frame-mockup.css, PH1's photo-print-sizes.css and Q1's pixels-to-inches.css. */
+
+/* The widget: one column on a phone; from 48rem of widget width the desktop grid. */
+.q2 {
+  container: q2 / inline-size;
+  min-width: 0;
+}
+.q2-in {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  min-width: 0;
+}
+/* One text per width: the desktop text below 48rem is hidden, and the other way round. */
+.q2 .q2-dk {
+  display: none;
+}
+.q2 .mc-input {
+  padding-right: 44px;
+}
+.q2 .mc-hint {
+  margin: 0;
+}
+.q2-up {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.q2 .ph-priv {
+  margin: 0;
+}
+.q2-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+  min-width: 0;
+}
+.q2-status:empty {
+  display: none;
+}
+.q2-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+.q2-thumb {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 48px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--stage);
+  border: 1px solid var(--line);
+}
+.q2-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.q2-thumb.is-typed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed var(--line-strong);
+  background: var(--paper);
+  font: 500 11px/14px var(--font-mono);
+  color: var(--ink-muted);
+}
+.q2-file-k {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.q2-stored {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink);
+  margin-top: 4px;
+}
+.q2-h {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+}
+.q2-px,
+.q2-own {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.q2-clear {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px/20px var(--font-sans);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.q2-clear:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* the summary */
+.q2-sum {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-radius: var(--radius-md);
+  background: var(--wall);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.q2-sum.is-empty {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: var(--paper);
+}
+.q2 .q1-k {
+  padding-right: 0;
+}
+/* A phone keeps the summary above the fold: its cards say what it is. */
+.q2-sum:not(.is-empty) .q2-sum-k {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.q2-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.q2-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.q2-big {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.q2-big b {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 26px;
+  border-bottom: 3px solid var(--tape);
+}
+.q2-big i {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.q2-none {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.q2-whole {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.q2-whole .m {
+  font-family: var(--font-mono);
+  color: var(--ink);
+}
+
+/* the table: two columns on a phone, five from 48rem */
+.q2-tbl .fs-table {
+  min-width: 0;
+  table-layout: fixed;
+}
+.q2-tbl .fs-table td {
+  vertical-align: middle;
+}
+.q2-tbl .fs-table th,
+.q2-tbl .fs-table td {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+.q2-tbl .fs-table thead th {
+  white-space: normal;
+}
+.q2-tbl .fs-table col:first-child {
+  width: 44%;
+}
+.q2-tbl .fs-table :is(col, th, td):is(:nth-child(2), :nth-child(3), :nth-child(5)) {
+  display: none;
+}
+.q2-tbl tr:has(.ph-grp) > * {
+  background: var(--wall);
+  padding-top: 12px;
+  padding-bottom: 6px;
+}
+.q2-tbl tr:has(.q2-mine) > * {
+  background: var(--tape-soft);
+}
+.q2-tbl tr:has(.q2-mine) > :first-child {
+  box-shadow: inset 4px 0 0 var(--ink);
+}
+.q2-nm {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.q2-nm > b,
+.q2-ql > b {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 15px;
+}
+.q2-tag {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.q2-tag::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 2px;
+  background: var(--tape);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.q2-need {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.q2-mine {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.q2-ql {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* the typed print size */
+.q2-own-res {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 14px 12px;
+  border-radius: var(--radius-md);
+  background: var(--wall);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.q2-own-res.is-empty {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: var(--paper);
+}
+.q2-own-res .q2-need {
+  font-size: 13px;
+  line-height: 18px;
+  white-space: normal;
+}
+
+/* Below 48rem: button, file row, summary, pixel fields, table, typed size. */
+.q2-up {
+  order: 1;
+}
+.q2-side {
+  order: 2;
+}
+.q2-sum {
+  order: 3;
+}
+.q2-px {
+  order: 4;
+}
+.q2-tbl {
+  order: 5;
+}
+.q2-own {
+  order: 6;
+}
+
+@container q2 (width >= 48rem) {
+  .q2-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "up side"
+      "px px"
+      "sum sum"
+      "tbl tbl"
+      "own own";
+    gap: 24px 16px;
+    padding: 24px;
+  }
+  .q2 .q2-dk {
+    display: inline;
+  }
+  .q2 .q2-ph {
+    display: none;
+  }
+  .q2-up {
+    grid-area: up;
+  }
+  .q2-side {
+    grid-area: side;
+  }
+  .q2-px {
+    grid-area: px;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .q2-sum {
+    grid-area: sum;
+    padding: 20px 24px;
+    gap: 12px;
+  }
+  .q2-tbl {
+    grid-area: tbl;
+  }
+  .q2-own {
+    grid-area: own;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 32px;
+    align-items: start;
+  }
+  .q2-drop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 14px;
+    padding: 16px;
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--wall);
+  }
+  .q2-drop.is-over {
+    border-color: var(--ink);
+    background: var(--tape-soft);
+  }
+  .q2-drop.is-busy {
+    border-style: solid;
+    cursor: progress;
+  }
+  .q2 .ph-drop-icon {
+    display: flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+  .q2 .ph-drop-t {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+  .q2 .ph-priv {
+    display: none;
+  }
+  .q2-thumb {
+    width: 96px;
+    height: 72px;
+  }
+  .q2-px .q2-h {
+    flex: 0 0 220px;
+    padding-top: 34px;
+  }
+  .q2-px .q1-fields {
+    grid-template-columns: 180px 20px 180px;
+    gap: 8px;
+  }
+  .q2-px .q2-clear {
+    margin-top: 26px;
+  }
+  .q2-sum:not(.is-empty) .q2-sum-k {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .q2-cards {
+    gap: 24px;
+  }
+  .q2-big b {
+    font-size: 32px;
+    line-height: 40px;
+  }
+  .q2-tbl .fs-table col:first-child {
+    width: 24%;
+  }
+  .q2-tbl .fs-table col:nth-child(2) {
+    width: 20%;
+  }
+  .q2-tbl .fs-table col:nth-child(3) {
+    width: 10%;
+  }
+  .q2-tbl .fs-table col:nth-child(5) {
+    width: 18%;
+  }
+  .q2-tbl .fs-table :is(col, th, td):is(:nth-child(2), :nth-child(3), :nth-child(5)) {
+    display: table-cell;
+  }
+  .q2-tbl .fs-table col:is(:nth-child(2), :nth-child(3), :nth-child(5)) {
+    display: table-column;
+  }
+  .q2-own .q2-h {
+    grid-column: 1 / -1;
+  }
+  .q2-own-res {
+    margin-top: 22px;
+  }
+}
+
+/* Forced colors drop backgrounds: the badge and the typed row keep a border. */
+@media (forced-colors: active) {
+  .fs-badge {
+    border: 1px solid CanvasText;
+  }
+  .q2-tbl tr:has(.q2-mine) > :first-child {
+    border-left: 4px solid Highlight;
+  }
+}
+
+/* page parts */
+.q2-src {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.q2-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.q2-level {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.q2-level .edge {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 15px;
+}
+.q2-level p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+}
+/* Four short columns fit 390px: the resolution table drops the shared 600px floor. */
+.q2-res .fs-table {
+  min-width: 0;
+}
+.q2-res .fs-table col.fs-col-num {
+  width: auto;
+}
+.q2-res .fs-table th,
+.q2-res .fs-table td {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.q2-steps {
+  margin: 0;
+  padding-left: 1.5rem;
+  list-style: decimal;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* A phone: the resolution table's cells wrap, so its four columns fit 358px. */
+.q2-res .fs-table {
+  table-layout: fixed;
+}
+.q2-res .fs-table :is(th, td),
+.q2-res .fs-table td.fs-num {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (width < 48rem) {
+  .q2-res .fs-table {
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
