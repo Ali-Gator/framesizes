@@ -519,3 +519,18 @@
   flex-direction: column;
   gap: 8px;
 }
+/* A phone: the resolution table's cells wrap, so its four columns fit 358px. */
+.q2-res .fs-table {
+  table-layout: fixed;
+}
+.q2-res .fs-table :is(th, td),
+.q2-res .fs-table td.fs-num {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (width < 48rem) {
+  .q2-res .fs-table {
+    font-size: 13px;
+    line-height: 18px;
+  }
+}

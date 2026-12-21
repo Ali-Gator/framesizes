@@ -291,17 +291,27 @@ test("six questions, the first open", async ({ page }) => {
   for (const q of questions) expect(q.a).not.toMatch(/unless/);
 });
 
-/** {@link openspec/specs/photo-print-sizes/spec.md#scenario-ph1-ph2-and-q1-live-with-q2-not-live} */
+/** {@link openspec/specs/photo-print-sizes/spec.md#scenario-ph1-ph2-q1-and-q2-live} */
 test("links only to live pages", async ({ page }) => {
-  const { related, largeLinks, steps, hrefs } = await serverHtml(page);
+  const { related, largeLinks, steps, hrefs, mainText } = await serverHtml(page);
   expect(related).toEqual([
     { group: "Frames", links: ["/", "/how-big-is-8x10", "/frame-mockup"] },
     { group: "Photo prints", links: ["/art-print-sizes"] },
-    { group: "Print quality", links: ["/pixels-to-inches"] },
+    { group: "Print quality", links: ["/pixels-to-inches", "/dpi-checker"] },
   ]);
-  expect(largeLinks).toEqual([["Frame size chart", "/"]]);
+  expect(largeLinks).toEqual([
+    ["DPI checker", "/dpi-checker"],
+    ["Frame size chart", "/"],
+  ]);
   expect(steps[0]?.links).toEqual([["Frame size chart", "/"]]);
-  expect(hrefs).not.toContain("/dpi-checker");
+  const pixels = steps.find((s) => s.t === "How many pixels does it have?");
+  expect(pixels?.links).toEqual([["DPI checker", "/dpi-checker"]]);
+  for (const sentence of [
+    "The DPI checker tells you how sharp your file will print.",
+    "To check how sharp your file will print, use the DPI checker.",
+    "To see how sharp your file will print, use the DPI checker.",
+  ])
+    expect(mainText).toContain(sentence);
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });
 
@@ -411,12 +421,18 @@ test.describe("at 390", () => {
   });
 });
 
-/** {@link openspec/specs/photo-print-sizes/spec.md#scenario-four-hubs-in-the-header-just-above-the-menu-width} */
-test("four hub links on one line at 600", async ({ page }) => {
+/** {@link openspec/specs/photo-print-sizes/spec.md#scenario-five-hubs-in-the-header-just-above-the-menu-width} */
+test("five hub links on one line at 600", async ({ page }) => {
   await page.setViewportSize({ width: 600, height: 800 });
   await page.goto(PATH);
   const links = page.locator("header nav a");
-  await expect(links).toHaveText(["Frames", "Posters", "Photo prints", "Gallery wall"]);
+  await expect(links).toHaveText([
+    "Frames",
+    "Posters",
+    "Photo prints",
+    "Print quality",
+    "Gallery wall",
+  ]);
   const tops = await Promise.all((await links.all()).map(async (l) => (await l.boundingBox())?.y));
   expect(new Set(tops).size).toBe(1);
   for (const l of await links.all()) await expect(l).toBeInViewport();

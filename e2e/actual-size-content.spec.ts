@@ -197,7 +197,7 @@ test("no affiliate links", async ({ page }) => {
   expect(headings.join()).not.toContain("Where to buy");
 });
 
-/** {@link openspec/specs/actual-size/spec.md#scenario-f1-to-f7-ph1-and-g1-are-live} */
+/** {@link openspec/specs/actual-size/spec.md#scenario-f1-to-f7-ph1-q2-and-g1-are-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, hrefs } = await serverHtml(page);
   expect(related).toEqual([
@@ -208,9 +208,9 @@ test("links only to live pages", async ({ page }) => {
     "/poster-frame-sizes",
     "/frame-mockup",
     "/photo-print-sizes",
+    "/dpi-checker",
     "/gallery-wall-planner",
   ]);
-  expect(hrefs).not.toContain("/dpi-checker");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });
 

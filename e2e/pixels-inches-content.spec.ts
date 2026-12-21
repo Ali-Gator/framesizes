@@ -119,6 +119,15 @@ async function serverHtml(page: Page) {
         ),
       })),
       mainText: text(main),
+      // The page's own copy: Related tools' card questions come from the site map and give no verdict.
+      ownText: (() => {
+        const copy = main?.cloneNode(true) as Element | undefined;
+        [...(copy?.querySelectorAll("h2") ?? [])]
+          .find((h) => text(h) === "Related tools")
+          ?.closest("section")
+          ?.remove();
+        return text(copy);
+      })(),
       hrefs: [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href") ?? ""),
       crumbs: [...(crumbs?.querySelectorAll("li") ?? [])].map((li) => [
         text(li),
@@ -259,9 +268,9 @@ test("the inches-to-pixels section names print sizes", async ({ page }) => {
   ]);
 });
 
-/** {@link openspec/specs/pixels-to-inches/spec.md#scenario-the-printing-section-with-q2-and-q3-not-live} */
+/** {@link openspec/specs/pixels-to-inches/spec.md#scenario-the-printing-section-with-q2-live-and-q3-not-live} */
 test("the printing section explains DPI without a verdict", async ({ page }) => {
-  const { printing, mainText } = await serverHtml(page);
+  const { printing, ownText } = await serverHtml(page);
   expect(printing.in).toContain("1800 × 600 px is 6 × 2 in at 300 DPI and 12 × 4 in at 150 DPI");
   expect(printing.cm).toContain("15.24 × 5.08 cm at 300 DPI and 30.48 × 10.16 cm at 150 DPI");
   expect(printing.uses).toEqual([
@@ -271,12 +280,15 @@ test("the printing section explains DPI without a verdict", async ({ page }) => 
   ]);
   expect(printing.in).toContain("Printers say DPI");
   expect(printing.in).toContain("Screens say PPI");
-  expect(printing.links).toEqual([]);
+  expect(printing.in).toContain(
+    "For this sum they mean the same thing: pixels in one inch.To check a file, use the DPI checker.DPI uses",
+  );
+  expect(printing.links).toEqual(["/dpi-checker"]);
   expect(printing.last).toBe(
     "DPI uses from photo labs’ and print shops’ file guides and screen standards, checked December 2026.",
   );
   for (const verdict of ["sharp enough", "too small"])
-    expect(mainText?.toLowerCase()).not.toContain(verdict);
+    expect(ownText?.toLowerCase()).not.toContain(verdict);
 });
 
 /** {@link openspec/specs/pixels-to-inches/spec.md#scenario-the-questions-in-the-server-html} */
@@ -301,19 +313,23 @@ test("the questions answer with numbers", async ({ page }) => {
   expect(questions[3]?.a).toContain("150 DPI is used for large prints seen from a few feet away");
 });
 
-/** {@link openspec/specs/pixels-to-inches/spec.md#scenario-q1-live-with-q2-and-q3-not-live} */
+/** {@link openspec/specs/pixels-to-inches/spec.md#scenario-q1-and-q2-live-with-q3-not-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, hrefs } = await serverHtml(page);
   expect(related).toEqual([
     { group: "Frames", links: ["/"] },
     { group: "Posters", links: ["/poster-sizes"] },
     { group: "Photo prints", links: ["/photo-print-sizes", "/art-print-sizes"] },
+    { group: "Print quality", links: ["/dpi-checker"] },
   ]);
-  for (const path of ["/dpi-checker", "/change-dpi"]) expect(hrefs).not.toContain(path);
+  expect(hrefs).not.toContain("/change-dpi");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });
 
-/** {@link openspec/specs/pixels-to-inches/spec.md#scenario-the-head-of-the-page} */
+/**
+ * {@link openspec/specs/pixels-to-inches/spec.md#scenario-the-head-of-the-page}
+ * {@link openspec/specs/pixels-to-inches/spec.md#scenario-the-breadcrumbs-and-header-with-q2-live}
+ */
 test("the head, the breadcrumbs and the header", async ({ page }) => {
   const { title, description, canonicals, imageAlt, image, crumbs, jsonLd, header } =
     await serverHtml(page);
@@ -326,14 +342,19 @@ test("the head, the breadcrumbs and the header", async ({ page }) => {
   expect(imageAlt).toEqual([ALT]);
   expect(crumbs).toEqual([
     ["Home", "/"],
+    ["Print quality", "/dpi-checker"],
     ["Pixels to inches", null],
   ]);
   expect(jsonLd).toHaveLength(1);
   const list = JSON.parse(jsonLd[0] ?? "{}") as { "@type": string; itemListElement: unknown[] };
   expect(list["@type"]).toBe("BreadcrumbList");
-  expect(list.itemListElement).toHaveLength(2);
+  expect(list.itemListElement).toHaveLength(3);
+  expect(list.itemListElement.slice(1).map((i) => (i as { item: string }).item)).toEqual([
+    "https://framesizes.app/dpi-checker",
+    CANONICAL,
+  ]);
   expect(jsonLd.join()).not.toMatch(/FAQPage|HowTo|WebApplication/);
-  expect(header).toEqual([]);
+  expect(header).toEqual(["Print quality"]);
   /** {@link openspec/specs/pixels-to-inches/spec.md#scenario-the-social-image} */
   const url = new URL(image[0] ?? "");
   expect(url.pathname).toMatch(/\/pixels-to-inches\/opengraph-image/);

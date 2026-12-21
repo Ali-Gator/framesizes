@@ -136,7 +136,8 @@ export function DpiChecker() {
   useEffect(() => {
     if (!new URLSearchParams(currentSearch()).has("print")) return;
     const q = writeQuery(current.current, unit);
-    if (q !== undefined) replaceSearch(q, KEYS);
+    // Not "": on hydration the state is still the opening one, and the link's keys must stay.
+    if (q) replaceSearch(q, KEYS);
   }, [unit]);
 
   function act(action: Action) {

@@ -83,7 +83,7 @@ Read the bundled Next.js docs named in a task before writing that code.
 
   The image fixtures are byte headers built in the test, with `Image.decode` stubbed to give the fixture's size, as PH1's DOM tests do.
 
-- [ ] 3.3 Add `e2e/dpi-checker.spec.ts`:
+- [x] 3.3 Add `e2e/dpi-checker.spec.ts`:
   - at 1280 × 800: the upload box beside the file row, the pixel block above the summary; set `e2e/fixtures/photo-6000x4000.png` on the file input as a buffer with a pHYs chunk of 2835 per metre added after IHDR (its CRC from `zlib.crc32`). The browser must decode a real image, so a header-only fixture would hit "Your browser cannot open this file." Read the table (12x18 at 333 DPI), the stored line ("The file says 72 DPI. …") and that no request made after the pick sends a body or names the file; type 10 × 11 and read the address, then reload and read the same typed size;
   - at 390 × 844: open `?px=1200x1800&print=10x11`; the button spans the widget; the summary comes before the pixel block; the table has two columns; no sideways page scroll;
   - at 320 × 640 with a typed print size in cm: no sideways page scroll.
@@ -92,11 +92,11 @@ Read the bundled Next.js docs named in a task before writing that code.
 
 ## 4. The page (`app/dpi-checker/`)
 
-- [ ] 4.1 Set Q2 live in `site-map.ts` with the SEO guide's title, `h1` and description, and `lastModified` set to the merge date. Verify that:
+- [x] 4.1 Set Q2 live in `site-map.ts` with the SEO guide's title, `h1` and description, and `lastModified` set to the merge date. Verify that:
   - `checkSiteMap` passes (title 55 characters with the suffix, description 141);
   - `site-map.test.ts`, `related-tools.test.tsx` and `site-footer.test.tsx` pass unedited; (`site-map.test.ts` did not: "the gallery wall planner" pins the live hub heads. The owner approved adding `"quality"` to that one list on 2026-12-21.)
   - `seo.test.ts` fails only in "leaves out a hub head that is not live" (task 6.1).
-- [ ] 4.2 Add `e2e/dpi-checker-content.spec.ts`:
+- [x] 4.2 Add `e2e/dpi-checker-content.spec.ts`:
   - the outline and the answer paragraph;
   - the widget's server render: the sample, the summary, and the 18 rows in both units;
   - the source line;
@@ -114,8 +114,8 @@ Read the bundled Next.js docs named in a task before writing that code.
 
   Add a new Q2 test to `e2e/table-spill.spec.ts`: no cell spills at 1280 in either unit, for the widget table and the resolution table. Build `page.tsx` and `dpi-checker.css` (design decision 6). Verify the tests pass. Verify that `e2e/updated-line.spec.ts`, `e2e/seo-pages.spec.ts` and the shell's 320 px and accessibility checks pass on `/dpi-checker`.
 
-- [ ] 4.3 Build `opengraph-image.tsx` (read `01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.md`) with `ogFonts` (design decision 7). Verify `pnpm build` prerenders it at 1200 × 630, under 300 KB.
-- [ ] 4.4 Run `humanizer:humanizer` over all new visitor-facing text:
+- [x] 4.3 Build `opengraph-image.tsx` (read `01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.md`) with `ogFonts` (design decision 7). Verify `pnpm build` prerenders it at 1200 × 630, under 300 KB.
+- [x] 4.4 Run `humanizer:humanizer` over all new visitor-facing text:
   - the answer paragraph and every section's copy;
   - the step list, the verdict cards' lines, the formula line, the crop paragraph and the source line;
   - the 300 DPI list's note, the resolution table's labels and paragraphs;
@@ -129,16 +129,18 @@ Read the bundled Next.js docs named in a task before writing that code.
   - the table title "DPI calculator: this image at every print size";
   - the engine's verdict words, already humanized in phase 1.
 
-  The waiting `IfLive` sentences on other pages are not new text and stay as they are. A rewording that changes what the canvas says goes to the owner, and the spec scenarios and tests it touches change with it. Verify the unit, DOM and content tests still pass.
+  The waiting `IfLive` sentences on other pages are not new text and stay as they are.
+
+  Done 2026-12-21, before the copy and its tests were written: the canvas text had no AI tells worth a change (the two "does not change the print; the pixels do" contrasts answer a belief readers hold, so they stay). One edit: FAQ 4 reads "gives every size a verdict, with a word and a colour", which breaks a forced triad; no scenario quotes it. A rewording that changes what the canvas says goes to the owner, and the spec scenarios and tests it touches change with it. Verify the unit, DOM and content tests still pass.
 
 ## 5. Header fit
 
-- [ ] 5.0 Add a new test to `e2e/shell.spec.ts` for `site-shell` "Every hub link shows beside the language button": on `/extensions/gallery-wall-layout-generator` and `/de/extensions/gallery-wall-layout-generator` at 900, 960 and 1024 px wide, the hub nav's `scrollWidth` equals its `clientWidth`, every hub link's box lies inside the nav's box, and the page does not scroll sideways. Watch it fail with Q2 live. Then move `hub-nav.tsx`'s `min-[900px]:` classes to `min-[1024px]:` (design decision 10). Verify it passes.
-- [ ] 5.1 Re-point `e2e/photo-prints-content.spec.ts`'s "four hub links on one line at 600" (approved in 1.1) to `photo-print-sizes` "Five hubs in the header just above the menu width": five links in order, one line, each in the viewport, no menu button, no sideways scroll. Verify it passes. Also run the shell's phone header tests (`e2e/shell.spec.ts`, `e2e/extension-page-locales.spec.ts`' globe test at 375 and 360, `e2e/forced-colors.spec.ts`) and verify they pass unedited.
+- [x] 5.0 Add a new test to `e2e/shell.spec.ts` for `site-shell` "Every hub link shows beside the language button": on `/extensions/gallery-wall-layout-generator` and `/de/extensions/gallery-wall-layout-generator` at 900, 960 and 1024 px wide, the hub nav's `scrollWidth` equals its `clientWidth`, every hub link's box lies inside the nav's box, and the page does not scroll sideways. Watch it fail with Q2 live. Then move `hub-nav.tsx`'s `min-[900px]:` classes to `min-[1024px]:` (design decision 10). Verify it passes. (`site-header.tsx` holds the same row break, `min-[900px]:h-16 flex-nowrap` and the unit group's order, so it moves with it: without it, 900 to 1023 px would keep one row with the links forced onto their own.)
+- [x] 5.1 Re-point `e2e/photo-prints-content.spec.ts`'s "four hub links on one line at 600" (approved in 1.1) to `photo-print-sizes` "Five hubs in the header just above the menu width": five links in order, one line, each in the viewport, no menu button, no sideways scroll. Verify it passes. Also run the shell's phone header tests (`e2e/shell.spec.ts`, `e2e/extension-page-locales.spec.ts`' globe test at 375 and 360, `e2e/forced-colors.spec.ts`) and verify they pass unedited.
 
 ## 6. Live-page links elsewhere (approved test edits only)
 
-- [ ] 6.1 Re-point the approved tests to their new scenarios. Each edit adds only Q2:
+- [x] 6.1 Re-point the approved tests to their new scenarios. Each edit adds only Q2:
   - `e2e/actual-size-content.spec.ts` → `actual-size` "F1 to F7, PH1, Q2 and G1 are live" (nine cards with the Print quality group);
   - `e2e/poster-sizes-content.spec.ts` → `poster-sizes` "F1 to F7, P1, P2, G1 and Q2 are live" (the Print quality group and the "What file you have" sentence);
   - `e2e/photo-prints-content.spec.ts` "links only to live pages" → `photo-print-sizes` "PH1, PH2, Q1 and Q2 live" (`/dpi-checker` in Related tools and in three sentences);
@@ -151,7 +153,7 @@ Read the bundled Next.js docs named in a task before writing that code.
   - `e2e/seo-home.spec.ts` → `seo-base` "The live tools with F3, F4, F5, F6, F7, P1, P2, PH1, PH2, Q1, Q2, G2, G3, G4 and the company pages" (50 URLs, `/dpi-checker` among them);
   - `apps/web/src/lib/__tests__/seo.test.ts` "leaves out a hub head that is not live": the case builds a made-up page in the Canvas hub (C1 not live) and still expects two crumbs, citing the requirement as now; a new case cites `seo-base` "A page below a hub head that went live" and expects Q1's three crumbs.
 
-  Verify they pass.
+  Verify they pass. (With Q2 live, Q1's "no text on the page says a file is sharp enough" check caught Q2's Related tools card question, "Is my image sharp enough to print at this size?". The owner chose on 2026-12-21 that the rule covers Q1's own copy: the check skips Related tools, and the delta scenario says so.)
 
 ## 7. Gate
 

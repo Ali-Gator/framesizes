@@ -17,7 +17,7 @@
 
 - **WHEN** `/pixels-to-inches` is requested while Q2 is live and Q3 is not
 - **THEN** after the DPI and PPI sentence it reads "To check a file, use the DPI checker." with "DPI checker" linking to `/dpi-checker`; it holds no link to `/change-dpi`; its last line is the source line
-- **AND** no text on the page says a file is sharp enough or too small
+- **AND** no text on the page outside Related tools says a file is sharp enough or too small (a Related tools card asks the site map's question, such as "Is my image sharp enough to print at this size?", and gives no verdict)
 
 ### Requirement: The page links only to live pages
 

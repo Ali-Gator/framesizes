@@ -167,13 +167,14 @@ for (const width of [1280, 390])
     expect(spills).toEqual([]);
   });
 
-/** {@link openspec/specs/frame-mockup/spec.md#scenario-ph2-live-and-q2-not-live} */
+/** {@link openspec/specs/frame-mockup/spec.md#scenario-ph2-and-q2-live} */
 test("links to no print page that is not live", async ({ page }) => {
   const { hrefs, shapesText } = await serverHtml(page);
-  expect(shapesText).toContain("To pick a print size for your file, see Art print sizes.");
+  expect(shapesText).toContain(
+    "To pick a print size for your file, see Art print sizes.To check how sharp it will print, use the DPI checker.",
+  );
   expect(hrefs).toContain("/art-print-sizes");
-  expect(hrefs).not.toContain("/dpi-checker");
-  expect(shapesText).not.toContain("DPI checker");
+  expect(hrefs).toContain("/dpi-checker");
 });
 
 /** {@link openspec/specs/frame-mockup/spec.md#scenario-the-three-sections} */
