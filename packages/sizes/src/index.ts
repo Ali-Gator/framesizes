@@ -236,3 +236,18 @@ export { DPI_CHECK } from "./pixels";
 export { PIXEL_CHART } from "./pixels";
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-typed-pixel-count-is-read-as-whole-pixels} */
 export { type PixelRead, readPixels } from "./pixels";
+
+/** {@link openspec/specs/size-engine/spec.md#requirement-every-dpi-gets-one-of-three-verdicts-with-a-word-each} */
+export { type Verdict, VERDICTS } from "./dpi";
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-dpi-verdicts-say-when-and-against-what-they-were-checked} */
+export { VERDICT_CHECK } from "./dpi";
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-dpi-checker-lists-its-print-sizes} */
+export { type CheckerSize, DPI_SIZES } from "./dpi";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-files-pixel-size-at-a-print-size-gives-its-dpi} */
+export { printDpi, type PrintDpi } from "./dpi";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-dpi-is-written-as-a-whole-number-rounded-down} */
+export { writeDpi } from "./dpi";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-file-gets-the-largest-listed-size-that-stays-sharp} */
+export { type Largest, largestSharp } from "./dpi";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-jpeg-or-png-files-stored-dpi-is-read-from-its-header} */
+export { storedDpi } from "./dpi";
