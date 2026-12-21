@@ -309,6 +309,36 @@
   color: var(--ink-muted);
 }
 
+/* Quality badge: icon, word and the level's tint. Wraps to a second line in a narrow cell. */
+.fs-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 3px 12px 3px 8px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.fs-badge svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.fs-badge-good {
+  background: var(--good-soft);
+  color: var(--good);
+}
+.fs-badge-fair {
+  background: var(--fair-soft);
+  color: var(--fair);
+}
+.fs-badge-poor {
+  background: var(--poor-soft);
+  color: var(--poor);
+}
+
 /*
  * Size table. The first cell holds a visually hidden radio and its label; the label's hit area
  * is stretched over the row, and the checked row gets the tape fill and the ink bar.
