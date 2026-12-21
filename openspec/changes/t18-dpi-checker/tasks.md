@@ -12,7 +12,7 @@ Read the bundled Next.js docs named in a task before writing that code.
 
 ## 1. Set-up
 
-- [ ] 1.1 Get the owner's approval for proposal items 1–4. Record the date and the answers here. Then verify `pnpm test` is green on the branch before any edit.
+- [ ] 1.1 Get the owner's approval for proposal items 1–4. Record the date and the answers here. Approved 2026-12-21, all four as recommended: the listed test edits (with `seo.test.ts` keeping its not-live-head case on a made-up Canvas page plus a new Q1 three-crumb case), the social image and its alt, Related tools grouped by hub, and the four wording readings. Then verify `pnpm test` is green on the branch before any edit.
   - Editing the existing tests named in owner item 1, and only those. Any other test that fails when Q2 goes live goes to the owner before it is edited.
   - The social image and its alt (item 2).
   - Related tools grouped by hub (item 3).
