@@ -157,8 +157,9 @@ Read the bundled Next.js docs named in a task before writing that code.
 
 ## 7. Gate
 
-- [ ] 7.1 Run `pnpm fix`, `pnpm test`, `pnpm build` and `openspec validate --all --no-interactive`. Verify each is green.
-- [ ] 7.2 On the built HTML, run the SEO guide's pre-publish checklist for Q2 on the checks that can run before go-live. Log the ones that need the live URL (the preview card, the Rich Results Test, URL Inspection) as one backlog item gated on deploy, as BL-210 is for Q1.
+- [x] 7.1 Run `pnpm fix`, `pnpm test`, `pnpm build` and `openspec validate --all --no-interactive`. Verify each is green.
+- [x] 7.2 On the built HTML, run the SEO guide's pre-publish checklist for Q2 on the checks that can run before go-live. Log the ones that need the live URL (the preview card, the Rich Results Test, URL Inspection) as one backlog item gated on deploy, as BL-210 is for Q1.
+  - Done 2026-12-21 on `.next/server/app/dpi-checker.html`: title 59 characters and unique, description and h1 verbatim from the map row, one self canonical, no noindex, 19 OG and Twitter tags with the page's own image, keyword h2s, BreadcrumbList matching the two crumbs, every link an `<a href>`, listed in the footer and the sitemap (lastmod 2026-12-21). The only `img` is the decorative file thumbnail (`alt=""`, fixed 64 × 48 CSS box, not lazy). The live-URL checks are BL-211.
 
 ## Workflow follow-up
 
