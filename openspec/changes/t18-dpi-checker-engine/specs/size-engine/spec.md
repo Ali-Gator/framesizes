@@ -122,12 +122,17 @@ From a file's first bytes, the engine SHALL read the DPI the file stores, width 
 
 ### Requirement: A file with no readable stored DPI gets none
 
-The engine SHALL give no stored DPI for a file that is not a JPEG or PNG, holds no density, holds a density with no unit (JFIF unit 0, EXIF unit 1, pHYs unit 0), holds a zero density or a zero denominator, or whose header is cut short before the density ends.
+The engine SHALL give no stored DPI for a file that is not a JPEG or PNG, holds no density, or whose header is cut short before the density ends. A density with no unit (JFIF unit 0, EXIF unit 1, pHYs unit 0), a zero density or a zero denominator SHALL count as no density, so a JPEG's other density, when it has one, still answers.
 
 #### Scenario: No answer
 
 - **WHEN** the reader gets a JPEG with JFIF unit 0, a JPEG with no JFIF or EXIF density, a PNG with no pHYs chunk, a GIF, an empty byte array, a JPEG with EXIF 300/0, and a PNG cut short inside its pHYs chunk
 - **THEN** each has no stored DPI, and none throws
+
+#### Scenario: A density with no unit gives way to the other
+
+- **WHEN** a JPEG holds JFIF unit 0 and EXIF 72/1 per inch, and another holds EXIF 300/1 with unit 1 and JFIF 150 per inch
+- **THEN** the stored DPIs are 72 by 72 and 150 by 150
 
 ### Requirement: The DPI verdicts say when and against what they were checked
 

@@ -379,4 +379,14 @@ describe("storedDpi refusals", () => {
       expect(storedDpi(bytes)).toBeUndefined();
     }
   });
+
+  /** {@link openspec/specs/size-engine/spec.md#scenario-a-density-with-no-unit-gives-way-to-the-other} */
+  it("lets a JPEG's density with a unit answer when the other has none", () => {
+    expect(
+      storedDpi(jpeg(jfifApp0(0, 1, 1), exifApp1(false, { x: [72, 1], y: [72, 1], unit: 2 }))),
+    ).toEqual({ x: 72, y: 72 });
+    expect(
+      storedDpi(jpeg(jfifApp0(1, 150, 150), exifApp1(true, { x: [300, 1], y: [300, 1], unit: 1 }))),
+    ).toEqual({ x: 150, y: 150 });
+  });
 });

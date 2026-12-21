@@ -25,7 +25,7 @@ The Q2 canvas was approved 2026-12-20 (https://claude.ai/artifact/PoTM1s5hR5FJo9
 ## 4. Exports and gate
 
 - [x] 4.1 Export `VERDICTS`, `VERDICT_CHECK`, `DPI_SIZES`, `printDpi`, `writeDpi`, `largestSharp`, `storedDpi` and the `Verdict`, `CheckerSize`, `PrintDpi` and `Largest` types from `packages/sizes/src/index.ts`, with a requirement citation on each export. Verify `pnpm typecheck` and `pnpm test:unit` (including the citation gate) pass, and that every new requirement is cited by at least one test.
-- [ ] 4.2 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green, and that `git diff --stat main` touches nothing under `apps/web` and no existing test or source file except `index.ts`.
+- [x] 4.2 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green, and that `git diff --stat main` touches nothing under `apps/web` and no existing test or source file except `index.ts`.
 
 ## Workflow follow-up
 
