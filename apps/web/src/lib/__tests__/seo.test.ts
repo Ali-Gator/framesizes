@@ -227,8 +227,25 @@ describe("breadcrumbTrail", () => {
 
   /** {@link openspec/specs/seo-base/spec.md#requirement-pages-below-the-home-page-carry-breadcrumbs} */
   it("leaves out a hub head that is not live, so no crumb links to a missing page", () => {
+    // A made-up page in the Canvas hub, whose head C1 is not live.
+    const canvasPage: SitePage = {
+      ...page("Q1"),
+      id: "T" as SitePage["id"],
+      path: "/t",
+      hub: "canvas",
+    };
+    expect(page("C1").live).toBe(false);
+    expect(breadcrumbTrail(canvasPage)).toEqual([
+      { name: "Home", path: "/" },
+      { name: "Pixels to inches", path: "/t" },
+    ]);
+  });
+
+  /** {@link openspec/specs/seo-base/spec.md#scenario-a-page-below-a-hub-head-that-went-live} */
+  it("adds the hub crumb once the hub head is live", () => {
     expect(breadcrumbTrail(page("Q1"))).toEqual([
       { name: "Home", path: "/" },
+      { name: "Print quality", path: "/dpi-checker" },
       { name: "Pixels to inches", path: "/pixels-to-inches" },
     ]);
   });

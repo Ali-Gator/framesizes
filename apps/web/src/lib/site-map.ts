@@ -231,7 +231,14 @@ const PAGE_LIST = [
     hub: "quality",
     name: "DPI checker",
     card: { question: "Is my image sharp enough to print at this size?", ratio: [4, 5] },
-    live: false,
+    live: true,
+    seo: {
+      title: "DPI Checker & Calculator for Photo Prints",
+      h1: "DPI Checker and Calculator",
+      description:
+        "Upload an image to see its DPI at every print size, marked by how sharp it will print. Find out how large you can print before it looks soft.",
+      lastModified: "2026-12-21",
+    },
   },
   {
     id: "Q3",

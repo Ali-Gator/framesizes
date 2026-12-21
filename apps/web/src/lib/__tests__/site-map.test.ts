@@ -68,7 +68,13 @@ describe("the gallery wall planner", () => {
       "Plan a gallery wall layout with real frame sizes: pick a template, set the spacing, and get exact measurements and nail positions for your wall.",
     );
     expect(fullTitle(g1.seo.title)).toHaveLength(53);
-    expect(liveHubHeads().map((h) => h.id)).toEqual(["frames", "posters", "photo", "gallery"]);
+    expect(liveHubHeads().map((h) => h.id)).toEqual([
+      "frames",
+      "posters",
+      "photo",
+      "quality",
+      "gallery",
+    ]);
   });
 });
 

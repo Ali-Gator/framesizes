@@ -12,7 +12,7 @@ Read the bundled Next.js docs named in a task before writing that code.
 
 ## 1. Set-up
 
-- [ ] 1.1 Get the owner's approval for proposal items 1–4. Record the date and the answers here. Approved 2026-12-21, all four as recommended: the listed test edits (with `seo.test.ts` keeping its not-live-head case on a made-up Canvas page plus a new Q1 three-crumb case), the social image and its alt, Related tools grouped by hub, and the four wording readings. Then verify `pnpm test` is green on the branch before any edit.
+- [x] 1.1 Get the owner's approval for proposal items 1–4. Record the date and the answers here. Approved 2026-12-21, all four as recommended: the listed test edits (with `seo.test.ts` keeping its not-live-head case on a made-up Canvas page plus a new Q1 three-crumb case), the social image and its alt, Related tools grouped by hub, and the four wording readings. Then verify `pnpm test` is green on the branch before any edit.
   - Editing the existing tests named in owner item 1, and only those. Any other test that fails when Q2 goes live goes to the owner before it is edited.
   - The social image and its alt (item 2).
   - Related tools grouped by hub (item 3).
@@ -22,8 +22,8 @@ Read the bundled Next.js docs named in a task before writing that code.
 
 ## 2. Badge and widget logic
 
-- [ ] 2.1 Write a markup test for `components/ui/quality-badge.tsx`: each level renders its word, a `data-level` and an icon with `aria-hidden`; the word is the accessible text. Port the design system's `QualityBadge` from the canvas's `ds/framesizes/components/bundle.js` and `bundle.css`, using the `--good`, `--fair` and `--poor` tokens. Verify the test passes.
-- [ ] 2.2 Write `components/dpi-checker/__tests__/state.test.ts` for the reducer and `read` (design decision 1):
+- [x] 2.1 Write a markup test for `components/ui/quality-badge.tsx`: each level renders its word, a `data-level` and an icon with `aria-hidden`; the word is the accessible text. Port the design system's `QualityBadge` from the canvas's `ds/framesizes/components/bundle.js` and `bundle.css`, using the `--good`, `--fair` and `--poor` tokens. Verify the test passes.
+- [x] 2.2 Write `components/dpi-checker/__tests__/state.test.ts` for the reducer and `read` (design decision 1):
   - `INITIAL` reads the sample: summary A4 at 344 DPI and 18x24 at 168 DPI, the 18 rows in order, 8x10's turned print 10 × 8 and needs 3000 × 2400;
   - `pixel` over the sample: "5" in Width gives typed 5 × 3024;
   - 1200 and 1800 give 4x6 at 300 DPI and 8x10 at 150 DPI;
@@ -40,7 +40,7 @@ Read the bundled Next.js docs named in a task before writing that code.
 
   Implement `state.ts`. Verify the tests pass.
 
-- [ ] 2.3 Write `copy.test.ts`, pinning every string in the spec's widget scenarios in both units:
+- [x] 2.3 Write `copy.test.ts`, pinning every string in the spec's widget scenarios in both units:
   - the file rows, the noun, and the stored lines (72, 300 × 150, "none", `null`);
   - the notes, with the reading line for 24,000,000 bytes "(24 MB)", and none for 999,999 bytes;
   - the summary cards and the whole line (13.44 × 10.08 in, 34.14 × 25.6 cm; 2.67 × 2 in);
@@ -50,7 +50,7 @@ Read the bundled Next.js docs named in a task before writing that code.
 
   Implement `copy.ts` (design decision 3) on `printDpi`, `writeDpi`, `largestSharp`, `VERDICTS`, `VERDICT_CHECK`, `pixelSize`, `photoCrop` and `writeConverted`. Verify the tests pass.
 
-- [ ] 2.4 Write `query.test.ts`:
+- [x] 2.4 Write `query.test.ts`:
   - `writeQuery` gives "" for `INITIAL`, for an uploaded file and after both Clears;
   - it gives `undefined` with a pixel error, a print error and a print size with one side;
   - it writes `px=1200x1800&print=10x11`, `print=25.4x27.94cm` in cm, and `print=3.333333x5` for a length with more decimals;
@@ -60,7 +60,7 @@ Read the bundled Next.js docs named in a task before writing that code.
 
 ## 3. Widget UI
 
-- [ ] 3.1 Write a markup test (`renderToStaticMarkup`) of the widget's server render:
+- [x] 3.1 Write a markup test (`renderToStaticMarkup`) of the widget's server render:
   - the section named "DPI checker";
   - the upload box ("Drop an image here", "Choose a photo", the privacy line) and the hidden file input;
   - the file row (sample thumbnail, "Sample photo", both pixel texts), with no stored line and no "Use the sample again";
@@ -71,7 +71,7 @@ Read the bundled Next.js docs named in a task before writing that code.
 
   Build `dpi-checker.tsx` (design decision 5) and copy the canvas's `q2.css` rules, and the `q1.css`, `ph1.css` and `f7.css` rules it uses, into `app/dpi-checker/dpi-checker.css` under the page's class. Verify the test passes.
 
-- [ ] 3.2 Verify with DOM tests, each citing its scenario:
+- [x] 3.2 Verify with DOM tests, each citing its scenario:
   - picking a 4032 × 3024 JPEG fixture that stores 72 DPI, then a 6000 × 4000 one that stores 300 DPI: notes, file rows, stored lines, summary;
   - a PNG with no pHYs ("stores no DPI"), a JPEG with EXIF 300 by 150, and a WebP (no line);
   - a newer pick while the first read is still running: only the second file shows, with its own stored line;
@@ -94,7 +94,7 @@ Read the bundled Next.js docs named in a task before writing that code.
 
 - [ ] 4.1 Set Q2 live in `site-map.ts` with the SEO guide's title, `h1` and description, and `lastModified` set to the merge date. Verify that:
   - `checkSiteMap` passes (title 55 characters with the suffix, description 141);
-  - `site-map.test.ts`, `related-tools.test.tsx` and `site-footer.test.tsx` pass unedited;
+  - `site-map.test.ts`, `related-tools.test.tsx` and `site-footer.test.tsx` pass unedited; (`site-map.test.ts` did not: "the gallery wall planner" pins the live hub heads. The owner approved adding `"quality"` to that one list on 2026-12-21.)
   - `seo.test.ts` fails only in "leaves out a hub head that is not live" (task 6.1).
 - [ ] 4.2 Add `e2e/dpi-checker-content.spec.ts`:
   - the outline and the answer paragraph;
