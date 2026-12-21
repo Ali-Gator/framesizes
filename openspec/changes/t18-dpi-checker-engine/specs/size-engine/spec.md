@@ -133,7 +133,7 @@ The engine SHALL give no stored DPI for a file that is not a JPEG or PNG, holds 
 
 The engine SHALL hold the date the verdict edges were last checked and the sources they were checked against, each source with a name, a URL and the edges it backs, so that each edge, 300 and 150 DPI, has two or more sources.
 
-#### Scenario: The check record
+#### Scenario: The verdict check record
 
 - **WHEN** the verdict check record is read
 - **THEN** it holds a date in YYYY-MM-DD form that is not in the future, every source has a name, an https URL and one or more of the edges 300 and 150, and each of the two edges is backed by at least two sources
