@@ -412,6 +412,12 @@ The chart section SHALL hold one sentence and a table captioned with "pixels to 
 - **AND** its last line reads "DPI uses from photo labs’ and print shops’ file guides and screen standards, checked December 2026.", the month from the size engine's check record
 - **AND** no text on the page says a file is sharp enough or too small
 
+#### Scenario: The printing section with Q2 live and Q3 not live
+
+- **WHEN** `/pixels-to-inches` is requested while Q2 is live and Q3 is not
+- **THEN** after the DPI and PPI sentence it reads "To check a file, use the DPI checker." with "DPI checker" linking to `/dpi-checker`; it holds no link to `/change-dpi`; its last line is the source line
+- **AND** no text on the page outside Related tools says a file is sharp enough or too small (a Related tools card asks the site map's question, such as "Is my image sharp enough to print at this size?", and gives no verdict)
+
 ### Requirement: The questions answer with numbers
 
 "Questions" SHALL hold five questions, the first open: "How many pixels is an inch?", "How many inches is 1920 pixels?", "How many pixels is 8x10 at 300 DPI?", "What DPI should I use for printing?" and "Is DPI the same as PPI?", each answered from the size engine with lengths in both units.
@@ -430,9 +436,14 @@ Related tools SHALL list F1 under Frames, P1 under Posters, PH1 and PH2 under Ph
 - **WHEN** `/pixels-to-inches` is requested while Q2 and Q3 are not live
 - **THEN** Related tools holds the groups Frames, linking to `/`; Posters, linking to `/poster-sizes`; and Photo prints, linking to `/photo-print-sizes` and `/art-print-sizes` in that order; no link points to `/dpi-checker` or `/change-dpi`; and no `href` starts with `#`
 
+#### Scenario: Q1 and Q2 live with Q3 not live
+
+- **WHEN** `/pixels-to-inches` is requested while Q2 is live and Q3 is not
+- **THEN** Related tools holds the groups Frames, linking to `/`; Posters, linking to `/poster-sizes`; Photo prints, linking to `/photo-print-sizes` and `/art-print-sizes` in that order; and Print quality, linking to `/dpi-checker`; no link points to `/change-dpi`; and no `href` starts with `#`
+
 ### Requirement: The page carries its head values and breadcrumbs
 
-The page SHALL take its title, `h1`, description and content date from its site map entry, show its updated line, carry breadcrumbs Home › Pixels to inches with a matching `BreadcrumbList` and no `FAQPage`, `HowTo` or `WebApplication`, and send its own 1200 × 630 social image with the alt "1800 × 600 px printed at 300 DPI and at 72 DPI, compared at the same scale".
+The page SHALL take its title, `h1`, description and content date from its site map entry, show its updated line, carry breadcrumbs Home › Pixels to inches (Home › Print quality › Pixels to inches once the DPI checker is live) with a matching `BreadcrumbList` and no `FAQPage`, `HowTo` or `WebApplication`, and send its own 1200 × 630 social image with the alt "1800 × 600 px printed at 300 DPI and at 72 DPI, compared at the same scale".
 
 #### Scenario: The head of the page
 
@@ -444,3 +455,9 @@ The page SHALL take its title, `h1`, description and content date from its site 
 
 - **WHEN** the page's Open Graph image is requested
 - **THEN** it is a 1200 × 630 PNG under 300 KB
+
+#### Scenario: The breadcrumbs and header with Q2 live
+
+- **WHEN** `/pixels-to-inches` is requested while Q2 is live
+- **THEN** the breadcrumbs read "Home", "Print quality" linking to `/dpi-checker`, then "Pixels to inches", with one `BreadcrumbList` script of three items ending `https://framesizes.app/dpi-checker` and `https://framesizes.app/pixels-to-inches`, and no `FAQPage`, `HowTo` or `WebApplication`
+- **AND** the header's "Print quality" link carries `aria-current="page"`

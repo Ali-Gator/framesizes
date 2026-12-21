@@ -82,6 +82,11 @@ The header SHALL show one link per hub whose head page is live, in the order Fra
 - **WHEN** the header is rendered while only the Frames hub is live
 - **THEN** it holds no hub links and no menu button
 
+#### Scenario: Every hub link shows beside the language button
+
+- **WHEN** `/extensions/gallery-wall-layout-generator` or `/de/extensions/gallery-wall-layout-generator` is opened at 900, 960 or 1024 px wide while Frames, Posters, Photo prints, Print quality and Gallery wall are live
+- **THEN** every hub link lies inside the hub nav's visible box, the nav does not scroll, and the page does not scroll sideways
+
 ### Requirement: Hub links collapse behind a menu button on narrow screens
 
 Below 600px of viewport width the hub links SHALL be hidden until the visitor presses a menu button. The button SHALL expose its state with `aria-expanded` and name the link list with `aria-controls`. The links SHALL be part of the HTML the server returns whether the menu is open or closed, and opening the menu SHALL push the page down instead of covering it.
