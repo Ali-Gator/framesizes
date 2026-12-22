@@ -225,6 +225,7 @@ export default function MeasurePictureFrame() {
               </>
             }
             selectable={false}
+            wrapHead
             columns={[
               { label: "Frame" },
               { label: "Inside (frame size)", num: true },

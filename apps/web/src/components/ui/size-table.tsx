@@ -17,13 +17,14 @@ export interface SizeTableRow {
  * browser does not position inside a table row. Rows of another shape stay in the HTML, `hidden`.
  * Explicit roles keep the table semantics where the phone layout changes `display` (WebKit).
  * With `title` the caption is a visible card head (plus `meta`); `selectable={false}` is a plain
- * table: no radios, no row clicks.
+ * table: no radios, no row clicks. `wrapHead` lets the column headers wrap.
  */
 export function SizeTable({
   caption,
   title,
   meta,
   selectable = true,
+  wrapHead = false,
   name = "size",
   columns,
   rows,
@@ -35,6 +36,8 @@ export function SizeTable({
   title?: string;
   meta?: ReactNode;
   selectable?: boolean;
+  /** For a header longer than its column: headers stay on one line otherwise. */
+  wrapHead?: boolean;
   name?: string;
   columns: readonly { label: ReactNode; num?: boolean; mat?: boolean }[];
   rows: readonly SizeTableRow[];
@@ -45,7 +48,7 @@ export function SizeTable({
   return (
     // A plain table may scroll sideways in its box on a phone, so the box takes focus for the keyboard.
     <div
-      className="fs-table-wrap"
+      className={wrapHead ? "fs-table-wrap fs-table-wrap-head" : "fs-table-wrap"}
       {...(selectable ? {} : { tabIndex: 0, role: "region", "aria-label": title ?? caption })}
     >
       <table className={selectable ? "fs-table" : "fs-table fs-table-static"} role="table">

@@ -374,6 +374,10 @@
   background: var(--wall);
   white-space: nowrap;
 }
+/* `wrapHead`: a header that outgrows the 146 px column wraps like G1's (BL-128). */
+.fs-table-wrap-head .fs-table thead th {
+  white-space: normal;
+}
 .fs-table tbody th,
 .fs-table td {
   text-align: left;
