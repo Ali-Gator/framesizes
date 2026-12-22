@@ -340,6 +340,19 @@ describe("picking images", () => {
     expect(qa(".q2-nm")).toHaveLength(18);
   });
 
+  /** {@link openspec/specs/dpi-checker/spec.md#scenario-a-header-longer-than-the-part-read} */
+  it("holds no stored line when a PNG's profile outruns the part read", async () => {
+    // A 300,000-byte iCCP chunk, then pHYs at 11,811 pixels per metre (300 DPI).
+    const iccp = [0, 0x04, 0x93, 0xe0, 0x69, 0x43, 0x43, 0x50, ...Array<number>(300_004).fill(0)];
+    const phys = [0, 0, 0, 9, 0x70, 0x48, 0x59, 0x73, 0, 0, 0x2e, 0x23, 0, 0, 0x2e, 0x23, 1];
+    const long = new Uint8Array([...pngBare.slice(0, 8), ...iccp, ...phys, 0, 0, 0, 0]);
+    img.next(4032, 3024);
+    await choose(file(long, "profile.png", "image/png"));
+    expect(fileTitle()).toBe("Your image · profile.png");
+    expect(qa(".q2-nm")).toHaveLength(18);
+    expect(stored()).toBeNull();
+  });
+
   /** {@link openspec/specs/dpi-checker/spec.md#scenario-a-newer-pick-wins-over-a-read-still-running} */
   it("drops a header read that finishes after a newer pick", async () => {
     let release: (b: ArrayBuffer) => void = () => {};
