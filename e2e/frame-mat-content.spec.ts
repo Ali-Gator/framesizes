@@ -53,7 +53,8 @@ async function serverHtml(page: Page) {
         ...(section("How to use the frame and mat calculator")?.querySelectorAll("ol > li h3") ??
           []),
       ].map(text),
-      intro: text(intro),
+      intro: inches(intro),
+      introCm: cms(intro),
       calc: {
         inputs: [...(calc?.querySelectorAll("input") ?? [])].map((i) => [
           text(calc?.querySelector(`label[for="${i.id}"]`)),
@@ -148,7 +149,15 @@ test("the server HTML follows the approved outline", async ({ page }) => {
 test("the intro names the picture frame size calculator", async ({ page }) => {
   const { intro } = await serverHtml(page);
   expect(intro).toBe(
-    "A picture frame size calculator for framing a print with a mat: enter the print and the mat border to get the frame size and the mat opening, or start from a frame to find the print that fits.",
+    "A picture frame size calculator for prints with a mat: an 8x10 print with a 2 in mat border needs a 7½ × 9½ in mat opening and an 11½ × 13½ in frame, which is a custom size. You can also start from a frame to find the print that fits.",
+  );
+});
+
+/** {@link openspec/specs/frame-mat-calculator/spec.md#scenario-the-intro-in-centimetres} */
+test("the intro in centimetres", async ({ page }) => {
+  const { introCm } = await serverHtml(page);
+  expect(introCm).toBe(
+    "A picture frame size calculator for prints with a mat: an 8x10 print with a 5.1 cm mat border needs a 19.1 × 24.1 cm mat opening and a 29.2 × 34.3 cm frame, which is a custom size. You can also start from a frame to find the print that fits.",
   );
 });
 

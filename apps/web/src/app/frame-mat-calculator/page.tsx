@@ -225,9 +225,14 @@ export default function FrameMatCalculator() {
         <h1 className="display md:display-xl">{F5.seo.h1}</h1>
         {/* {@link openspec/specs/frame-mat-calculator/spec.md#requirement-the-intro-sentence-names-the-head-keyword} */}
         <p className="max-w-prose md:body-lg">
-          A picture frame size calculator for framing a print with a mat: enter the print and the
-          mat border to get the frame size and the mat opening, or start from a frame to find the
-          print that fits.
+          A picture frame size calculator for prints with a mat: an {EIGHT_TEN.id} print with a{" "}
+          <L inches={MAT_WIDTH} /> mat border needs a <S size={EXAMPLE.opening} /> mat opening and{" "}
+          <U
+            in={article(writeIn(EXAMPLE.frame, "in"))}
+            cm={article(writeIn(EXAMPLE.frame, "cm"))}
+          />{" "}
+          <S size={EXAMPLE.frame} /> frame, which is a custom size. You can also start from a frame
+          to find the print that fits.
         </p>
       </div>
 

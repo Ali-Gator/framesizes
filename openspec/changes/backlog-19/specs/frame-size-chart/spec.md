@@ -39,4 +39,4 @@ Each outline's label SHALL sit under the outline's top edge, ending near its top
 #### Scenario: All sizes on a phone
 
 - **WHEN** at 390 × 844 the visitor chooses "All sizes", then "On a wall"
-- **THEN** in "All sizes" the "Next to" row takes no height and the hint sits right under the "Preview" row with the filters' usual gap; back on the wall the row and its choice return
+- **THEN** in "All sizes" the "Next to" row takes no height and the hint sits right under the "Preview" row, with the gap it has under the filters on the wall; back on the wall the row and its choice return

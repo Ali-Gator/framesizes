@@ -53,6 +53,7 @@ function Filter({
   children,
 }: {
   label: string;
+  /** Hidden, the row keeps its height; on a phone it closes (`is-closed` in widgets.css). */
   hidden?: boolean;
   /** On a phone, keep the visible label beside the control. */
   inline?: boolean;
@@ -60,7 +61,7 @@ function Filter({
 }) {
   return (
     <div
-      className={inline ? "fs-field fs-field-inline" : "fs-field"}
+      className={`fs-field${inline ? " fs-field-inline" : ""}${hidden ? " is-closed" : ""}`}
       style={hidden ? { visibility: "hidden" } : undefined}
     >
       <span className="label text-ink-muted" aria-hidden="true">

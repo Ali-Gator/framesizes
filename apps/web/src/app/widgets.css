@@ -804,6 +804,10 @@
     flex: 1;
     min-width: 0;
   }
+  /* "Next to" in the all-sizes view: no blank band on a phone; wider screens keep the row's height. */
+  .fc-filters > .is-closed {
+    display: none;
+  }
   .fc-filters [role="radiogroup"] {
     display: flex;
     width: 100%;
