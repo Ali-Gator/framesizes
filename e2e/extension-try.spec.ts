@@ -3,7 +3,7 @@ import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { type BrowserContext, chromium, expect, type Page, test as base } from "@playwright/test";
 
-import { wallGet, wallKeys, wallPut } from "./fixtures/wall-db";
+import { wallDelete, wallGet, wallHandle, wallKeys, wallPut } from "./fixtures/wall-db";
 
 /*
  * "Try on my wall" in the side panel. Playwright cannot click Chrome's context menu or get an
@@ -349,6 +349,78 @@ test("Back to my layout leaves the print out", async ({ context, extensionId }) 
   await page.getByRole("button", { name: "Back to my layout" }).click();
   await expect(planner(page).locator(".wf-hit")).toHaveCount(5);
   await expect.poll(() => storedKeys(page)).not.toContain("try");
+});
+
+/** Each shown frame's place on the drawing. */
+const framePlaces = (page: Page) =>
+  planner(page)
+    .locator(".wf-hit")
+    .evaluateAll((els) => els.map((el) => (el as HTMLElement).style.cssText));
+
+/** Opens the panel again without waiting for the planner: a returning try would hide it. */
+const reopen = (page: Page, id: string) => page.goto(`chrome-extension://${id}/sidepanel.html`);
+
+/*
+ * The browser drops a closing panel's last writes (BL-213). No race here: every write lands, then
+ * the store is put back to what a dropped write leaves.
+ */
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-panel-closed-right-after-adding} */
+test("a print whose last writes were dropped is added once, with its picture", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  await hang(page);
+  const tried = await wallHandle(page, "try");
+  await page.getByRole("button", { name: "Add to my layout" }).click();
+  await expect
+    .poll(() => storedKeys(page))
+    .toEqual([expect.stringMatching(/^art:a1-[0-9a-f]{8}$/), "current"]);
+  const [print] = await storedPrints(page);
+  const art = `art:${print?.id}`;
+  await wallPut(page, "try", tried);
+  await wallDelete(page, art);
+  expect(await storedKeys(page)).toEqual(["current", "try"]);
+
+  await reopen(page, extensionId);
+  await expect(planner(page).getByRole("button", { name: "F · 24 × 36 in print" })).toBeVisible();
+  // The try's own picture, loaded: 300 × 450 px, as `seedTry` draws it.
+  await expect
+    .poll(() =>
+      planner(page)
+        .locator(".wf-art-img")
+        .evaluateAll((imgs) =>
+          imgs.map((img) => {
+            const { naturalWidth, naturalHeight } = img as HTMLImageElement;
+            return [naturalWidth, naturalHeight];
+          }),
+        ),
+    )
+    .toEqual([[300, 450]]);
+  await expect.poll(() => storedKeys(page)).toEqual([art, "current"]);
+  await expect(page.getByRole("heading", { name: "What size is it?" })).toHaveCount(0);
+  await expect(planner(page).locator(".wf-hit")).toHaveCount(6);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-panel-closed-right-after-going-back} */
+test("a try left with Back whose delete was dropped stays gone", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  const before = await framePlaces(page);
+  await hang(page);
+  const tried = await wallHandle(page, "try");
+  await page.getByRole("button", { name: "Back to my layout" }).click();
+  // Going back changes nothing on the wall, so the try's delete is the only write.
+  await expect.poll(() => storedKeys(page)).toEqual([]);
+  await wallPut(page, "try", tried);
+
+  await reopen(page, extensionId);
+  await expect(planner(page).locator(".wf-hit")).toHaveCount(5);
+  await expect.poll(() => storedKeys(page)).toEqual([]);
+  await expect(page.getByRole("heading", { name: "What size is it?" })).toHaveCount(0);
+  expect(await framePlaces(page)).toEqual(before);
 });
 
 /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-full-layout} */

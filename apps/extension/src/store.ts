@@ -3,7 +3,8 @@ import type { FoundSize } from "./find-sizes";
 /*
  * The extension's one IndexedDB store, with no other imports: the service worker uses it too.
  * Keys: `current` (the saved wall), `photo` (its photo's bytes), `art:<frame id>` (each added
- * print's picture) and `try` (the print being tried on).
+ * print's picture) and `try` (the print being tried on). A page also notes the last ended try in
+ * `localStorage`, which the worker does not have: touch it only inside the functions below.
  * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device}
  */
 
@@ -21,8 +22,9 @@ export const artKey = (frameId: string) => `${ART}${frameId}`;
 export const CHANNEL = "gallery-wall";
 
 /**
- * The print being tried on, written by the worker on the click and deleted by the panel on "Add"
- * or "Back". It holds no page text.
+ * The print being tried on, written by the worker on the click. "Add" or "Back" ends it: the panel
+ * notes that at once and deletes the record after the picture is kept, or the next page to load
+ * does. It holds no page text.
  * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-try-keeps-only-what-the-panel-shows}
  */
 export interface TryRecord {
@@ -96,6 +98,8 @@ export async function transact<T>(
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error);
   });
+  // A failed request rejects `work` too, and then nothing awaits this one.
+  committed.catch(() => undefined);
   const result = await work(tx.objectStore(STORE));
   await committed;
   return result;
@@ -108,6 +112,64 @@ export const writeTry = (record: TryRecord) =>
     if (!stored || stored.at <= record.at) await done(store.put(record, TRY));
   });
 export const deleteTry = () => transact("readwrite", (store) => done(store.delete(TRY)));
+
+/** The last try the visitor ended, and the frame it became on "Add". */
+export interface EndedTry {
+  id: string;
+  frame?: string;
+}
+
+const ENDED = "gallery-wall-ended-try";
+
+/** The note `endTry` left, or `null` with none, a broken one or storage blocked. */
+export function endedTry(): EndedTry | null {
+  try {
+    const note = JSON.parse(localStorage.getItem(ENDED) ?? "null") as Partial<EndedTry> | null;
+    if (typeof note?.id !== "string") return null;
+    return { id: note.id, frame: typeof note.frame === "string" ? note.frame : undefined };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Notes that a try is over. Chrome drops the IndexedDB writes of a page that closes right after
+ * the click; `localStorage` is written at once (BL-213). "Back" in a second panel still showing
+ * the try keeps the frame the first panel added: its picture may still need `finishEndedTry`.
+ * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-try-ends-by-adding-the-print-or-going-back}
+ */
+export function endTry(id: string, frame?: string): EndedTry {
+  const before = endedTry();
+  const note = { id, frame: frame ?? (before?.id === id ? before.frame : undefined) };
+  try {
+    localStorage.setItem(ENDED, JSON.stringify(note));
+  } catch {
+    // Storage blocked: no note.
+  }
+  return note;
+}
+
+/**
+ * Deletes the ended try, first keeping its picture as its frame's when that write was dropped. One
+ * transaction, and only while the stored try is the ended one: a newer try stays. Never throws: a
+ * failure leaves the try stored for the next load.
+ */
+export async function finishEndedTry(ended = endedTry()): Promise<void> {
+  if (!ended) return;
+  try {
+    await transact("readwrite", async (store) => {
+      const stored = usableTry(await done<unknown>(store.get(TRY)));
+      if (stored?.id !== ended.id) return;
+      if (ended.frame && stored.image) {
+        const key = artKey(ended.frame);
+        if (!(await done(store.count(key)))) await done(store.put(stored.image, key));
+      }
+      await done(store.delete(TRY));
+    });
+  } catch {
+    // The next load tries again.
+  }
+}
 
 /** A stored try the panel can show, or `null`. */
 export function usableTry(value: unknown): TryRecord | null {

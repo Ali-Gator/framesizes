@@ -279,7 +279,8 @@ export const writeArt = (frameId: string, picture: Blob) =>
  * A closing page's last change. Chrome drops an IndexedDB write started while a page closes, so
  * the flush also keeps `current` in localStorage, which is written at once. The next page to read
  * the wall writes it to IndexedDB when nothing newer is stored (BL-59).
- * `ponytail:` new photo bytes and new print pictures are not journaled; they wait for a write.
+ * `ponytail:` new photo bytes are not journaled; they wait for a write. Nor is a new print's
+ * picture: the stored try still holds it, and `finishEndedTry` puts it back.
  */
 export const JOURNAL = "gallery-wall-closing";
 

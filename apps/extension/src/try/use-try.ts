@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useReducer, useState } from "react";
 
-import { CHANNEL, deleteTry, readTry, type TryRecord, usableTry } from "../store";
+import {
+  CHANNEL,
+  endedTry,
+  endTry,
+  finishEndedTry,
+  readTry,
+  type TryRecord,
+  usableTry,
+} from "../store";
+import type { AddedPrint } from "../use-wall";
 
 /** The try's picture as the panel shows it, and which way it runs once it has loaded. */
 export interface TryImage {
@@ -23,7 +32,9 @@ export function useTry() {
 
   const load = useCallback(async () => {
     try {
-      setRecord(usableTry(await readTry()));
+      const stored = usableTry(await readTry());
+      // Noted after the read: a try ended meanwhile, or whose delete was dropped, stays gone.
+      setRecord(stored && stored.id === endedTry()?.id ? null : stored);
     } catch {
       // Storage blocked: no try.
       setRecord(null);
@@ -52,11 +63,22 @@ export function useTry() {
   const image: TryImage | null =
     loaded && loaded.blob === blob ? { url: loaded.url, landscape: loaded.landscape } : null;
 
-  /** "Add to my layout" or "Back to my layout": the try is over. */
-  const clear = useCallback(async () => {
-    setRecord(null);
-    await deleteTry().catch(() => undefined);
-  }, []);
+  /**
+   * "Add to my layout", with the frame added, or "Back to my layout": the try is over, noted before
+   * anything can wait. Until the frame's picture is written the stored try is its only copy, so a
+   * failed write leaves the try for `finishEndedTry` on the next load.
+   * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-try-ends-by-adding-the-print-or-going-back}
+   */
+  const clear = useCallback(
+    async (added?: AddedPrint) => {
+      if (!record) return;
+      const ended = endTry(record.id, added?.frame);
+      setRecord(null);
+      if (added && !(await added.saved)) return;
+      await finishEndedTry(ended);
+    },
+    [record],
+  );
 
   return { record, image, clear };
 }
