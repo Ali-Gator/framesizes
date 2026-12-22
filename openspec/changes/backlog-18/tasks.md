@@ -19,6 +19,7 @@ No existing test may change. If a fix needs that, stop and ask the owner. 2.1–
 - [x] 2.6 BL-212: `headerCut` in `dpi.ts`, exported from `index.ts`; `storedOf` uses it. Done when 2.5 and every existing dpi and dpi-checker test pass
 - [x] 2.7 BL-213: `e2e/fixtures/wall-db.ts` gains a delete helper. New failing e2e in `e2e/extension-try.spec.ts`: add a print, then put the finished try back under `try` and delete the frame's `art:` key (what a dropped write leaves), reopen the panel; the planner shows frame F with its picture and no try ({@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-panel-closed-right-after-adding}). A second one for "Back to my layout" ({@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-panel-closed-right-after-going-back}). They must fail on any machine, without a race
 - [x] 2.8 BL-213: the five steps in design.md. Done when 2.7 passes, `extension-try` and `extension-races` pass unedited, and "a print added just before the panel closes keeps its picture" passes 20 times in a row on Linux
+- [x] 2.9 BL-213, review findings: design steps 6 and 7, test first ({@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-panel-closed-before-the-wall-could-be-saved})
 
 ## 3. Verify, delete, review, archive, ship
 

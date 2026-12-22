@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { endedTry, endTry, finishEndedTry } from "../store";
+import { endedTry, endTry, finishEndedTry, isOver } from "../store";
 
 /*
  * The note of the last ended try (BL-213). What it saves is proven in e2e/extension-try.spec.ts.
@@ -50,5 +50,36 @@ describe("the ended try's note", () => {
       expect(endedTry()).toBeNull();
       await expect(finishEndedTry()).resolves.toBeUndefined();
     }
+  });
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-panel-closed-before-the-wall-could-be-saved} */
+describe("whether an ended try is over for a loading page", () => {
+  const wall = (at: number, ...ids: string[]) => ({
+    v: 2,
+    at,
+    planner: { added: ids.map((id) => ({ id })), moved: { a1: {} } },
+  });
+  const added = { id: "t1", frame: "a1" };
+
+  it("counts a frame on the wall the page will show", () => {
+    expect(isOver(added, null, wall(1, "a0", "a1"))).toBe(true);
+    expect(isOver(added, wall(2, "a1"), wall(1))).toBe(true);
+    expect(isOver(added, wall(2, "a1"), undefined)).toBe(true);
+  });
+
+  it("does not count a frame on no wall, or only on one that lost", () => {
+    expect(isOver(added, null, undefined)).toBe(false);
+    expect(isOver(added, null, wall(1, "a10"))).toBe(false);
+    expect(isOver(added, wall(1, "a1"), wall(2))).toBe(false);
+    expect(isOver(added, wall(2), wall(1, "a1"))).toBe(false);
+    for (const broken of [7, "a1", {}, { v: 2, at: 9, planner: { added: "a1" } }])
+      expect(isOver(added, broken, broken)).toBe(false);
+  });
+
+  it("always counts Back, even after the try was offered again", () => {
+    expect(isOver({ id: "t1" }, null, undefined)).toBe(true);
+    endTry("t1", "a1");
+    expect(endTry("t1", undefined, "a1")).toEqual({ id: "t1" });
   });
 });

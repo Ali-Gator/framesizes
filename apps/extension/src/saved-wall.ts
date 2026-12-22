@@ -1,4 +1,4 @@
-import { ART, artKey, CURRENT, done, PHOTO, transact } from "./store";
+import { ART, artKey, CURRENT, done, JOURNAL, journalWins, PHOTO, transact } from "./store";
 import {
   initialState,
   type PlannerState,
@@ -276,15 +276,6 @@ export const writeArt = (frameId: string, picture: Blob) =>
   transact("readwrite", (store) => done(store.put(picture, artKey(frameId))));
 
 /**
- * A closing page's last change. Chrome drops an IndexedDB write started while a page closes, so
- * the flush also keeps `current` in localStorage, which is written at once. The next page to read
- * the wall writes it to IndexedDB when nothing newer is stored (BL-59).
- * `ponytail:` new photo bytes are not journaled; they wait for a write. Nor is a new print's
- * picture: the stored try still holds it, and `finishEndedTry` puts it back.
- */
-export const JOURNAL = "gallery-wall-closing";
-
-/**
  * What a closing write may journal: `current`, unless it names photo bytes not stored yet. A
  * replay would pair the new photo's scale and marks with the old photo's bytes.
  */
@@ -324,8 +315,7 @@ export async function replayJournal(): Promise<boolean> {
   try {
     const journaled = JSON.parse(text) as StoredRecord;
     const record = await transact("readonly", (store) => done<unknown>(store.get(CURRENT)));
-    const at = (record as Partial<StoredRecord> | null)?.at ?? 0;
-    if (journaled.v === 2 && (journaled.at ?? 0) > at) {
+    if (journalWins(journaled, record)) {
       await writeWall(journaled, null, new Map());
       wrote = true;
     }
@@ -336,4 +326,4 @@ export async function replayJournal(): Promise<boolean> {
   return wrote;
 }
 
-export { CHANNEL } from "./store";
+export { CHANNEL, JOURNAL } from "./store";

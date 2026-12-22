@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-215**
+_Next id:_ **BL-216**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -106,6 +106,12 @@ when to add and when to fold items in.
 
 ## Chrome extension
 
+- **[BL-215] A print added on an unsaved wall photo can still be lost** — press "Set the scale" on a new wall
+  photo, then "Add to my layout", and close the panel within about 300 ms: the try's delete can land before the
+  wall's write, which is not journaled while the photo's bytes are unsaved, so neither the frame nor the try is
+  left. Delete the try only once a saved wall holds the frame, without keeping a second copy of a picture that
+  does not fit.
+  _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/saved-wall.ts` (`journalFor`), `openspec/changes/archive/` backlog-18 design, BL-213 · _Status:_ open (backlog-18 review)
 - **[BL-82] A link's try is titled after the page, not the print** — on a link, `readPage` takes the
   title from the page's `h1` and the sizes from the whole page, so on a category grid the try reads
   "Wall Art" and lists every product's sizes. Prefer the link's text, `aria-label` or the image's alt.

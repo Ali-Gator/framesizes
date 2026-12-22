@@ -1,8 +1,16 @@
 import path from "node:path";
 
 import AxeBuilder from "@axe-core/playwright";
-import { type BrowserContext, chromium, expect, type Page, test as base } from "@playwright/test";
+import {
+  type BrowserContext,
+  chromium,
+  expect,
+  type Locator,
+  type Page,
+  test as base,
+} from "@playwright/test";
 
+import { JOURNAL } from "../apps/extension/src/store";
 import { wallDelete, wallGet, wallHandle, wallKeys, wallPut } from "./fixtures/wall-db";
 
 /*
@@ -421,6 +429,105 @@ test("a try left with Back whose delete was dropped stays gone", async ({
   await expect.poll(() => storedKeys(page)).toEqual([]);
   await expect(page.getByRole("heading", { name: "What size is it?" })).toHaveCount(0);
   expect(await framePlaces(page)).toEqual(before);
+});
+
+/** Adds the print, then leaves the store as a panel does that could save neither wall nor journal. */
+async function addUnsaved(page: Page) {
+  const tried = await wallHandle(page, "try");
+  await page.getByRole("button", { name: "Add to my layout" }).click();
+  await expect
+    .poll(() => storedKeys(page))
+    .toEqual([expect.stringMatching(/^art:a1-[0-9a-f]{8}$/), "current"]);
+  const [art = ""] = await storedKeys(page);
+  await wallPut(page, "try", tried);
+  await wallDelete(page, art);
+  await wallDelete(page, "current");
+  expect(await page.evaluate((key) => localStorage.getItem(key), JOURNAL)).toBeNull();
+}
+
+/** The natural size of each picture a locator finds. */
+const pictureSizes = (pictures: Locator) =>
+  pictures.evaluateAll((imgs) =>
+    imgs.map((img) => {
+      const { naturalWidth, naturalHeight } = img as HTMLImageElement;
+      return [naturalWidth, naturalHeight];
+    }),
+  );
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-panel-closed-before-the-wall-could-be-saved} */
+test("a print whose frame reached no saved wall is offered again", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  await hang(page);
+  await addUnsaved(page);
+
+  await reopen(page, extensionId);
+  await expect(page.getByRole("heading", { name: "What size is it?" })).toBeVisible();
+  await expect.poll(() => pictureSizes(page.locator(".x-thumb img"))).toEqual([[300, 450]]);
+
+  // Added again, it stays, picture and all.
+  await hangButton(page).click();
+  await page.getByRole("button", { name: "Add to my layout" }).click();
+  await expect
+    .poll(() => storedKeys(page))
+    .toEqual([expect.stringMatching(/^art:a1-[0-9a-f]{8}$/), "current"]);
+  await reopen(page, extensionId);
+  await expect(planner(page).getByRole("button", { name: "F · 24 × 36 in print" })).toBeVisible();
+  await expect.poll(() => pictureSizes(planner(page).locator(".wf-art-img"))).toEqual([[300, 450]]);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-panel-closed-right-after-going-back} */
+test("a try offered again and left with Back stays gone", async ({ context, extensionId }) => {
+  const page = await openPanel(context, extensionId);
+  await hang(page);
+  await addUnsaved(page);
+  await reopen(page, extensionId);
+  await hangButton(page).click();
+  const tried = await wallHandle(page, "try");
+  await page.getByRole("button", { name: "Back to my layout" }).click();
+  await expect.poll(() => storedKeys(page)).toEqual([]);
+  // The delete was dropped.
+  await wallPut(page, "try", tried);
+
+  await reopen(page, extensionId);
+  await expect(planner(page).locator(".wf-hit")).toHaveCount(5);
+  await expect.poll(() => storedKeys(page)).toEqual([]);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
+test("a picture there is no room for does not stop the wall being saved", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  await hang(page);
+  // No room for the picture while the try still holds its own copy: the request fails.
+  await page.evaluate(() => {
+    const { put, delete: remove } = IDBObjectStore.prototype;
+    let full = true;
+    IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+      return full && String(key).startsWith("art:")
+        ? this.add(value, "try")
+        : put.call(this, value, key);
+    };
+    IDBObjectStore.prototype.delete = function (key: IDBValidKey | IDBKeyRange) {
+      if (key === "try") full = false;
+      return remove.call(this, key);
+    };
+  });
+  await page.getByRole("button", { name: "Add to my layout" }).click();
+  await expect.poll(() => storedKeys(page)).not.toContain("try");
+  const gap = planner(page).getByLabel("Gap between frames", { exact: true });
+  await gap.fill("2");
+  await gap.press("Enter");
+  await expect
+    .poll(
+      async () => (await wallGet<{ planner?: { gap?: number } }>(page, "current"))?.planner?.gap,
+    )
+    .toBe(2);
+  expect(await storedPrints(page)).toHaveLength(1);
 });
 
 /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-full-layout} */
