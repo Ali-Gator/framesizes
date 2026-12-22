@@ -610,8 +610,14 @@
 .ap-table .fs-table td {
   white-space: nowrap;
 }
-/* Near the 760px minimum, a narrow Size column leaves the last one room for its text (BL-118). */
+/*
+ * A narrow Size column and 8px more table leave the last column room for its header (BL-118), which
+ * Linux draws 10px wider than a Mac.
+ */
 @media (width < 60rem) {
+  .ap-table .fs-table {
+    min-width: 768px;
+  }
   .ap-table .fs-table col:first-child {
     width: 100px;
   }
