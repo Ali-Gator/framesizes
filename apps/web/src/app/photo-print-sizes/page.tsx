@@ -296,7 +296,7 @@ export default function PhotoPrintSizesPage() {
           other shapes: 2:3, 5:7, 4:5 and square. A print fills edge to edge and never stretches the
           photo, so when the shapes differ it cuts a strip from two opposite sides.
         </p>
-        <div className="ph-table">
+        <div className="ph-table ph-cuts">
           <SizeTable
             title="How much each print size cuts"
             meta="Share of the photo cut"

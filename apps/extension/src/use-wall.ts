@@ -32,6 +32,7 @@ import {
   writeJournal,
   writeWall,
 } from "./saved-wall";
+import { finishEndedTry } from "./store";
 
 /** How long after the last change the wall is written. */
 const WRITE_AFTER_MS = 300;
@@ -58,6 +59,12 @@ function wallReducer(wall: Wall, action: WallAction): Wall {
     default:
       return { ...wall, planner: reducer(wall.planner, action) };
   }
+}
+
+/** A print just added: its frame's id, and whether its picture was written (it never rejects). */
+export interface AddedPrint {
+  frame: string;
+  saved: Promise<boolean>;
 }
 
 /** The same stored photo: the record's Blob is a new object on every read. */
@@ -137,6 +144,8 @@ export function useWall() {
     try {
       // A page that closed with a change still to write left it in the journal.
       if (await replayJournal()) channel.current?.postMessage({ from: pageId.current });
+      // So may a try it had just ended, with the added print's picture (BL-213).
+      await finishEndedTry();
       // Only the pictures this page lacks: one it holds keeps its URL (BL-65).
       const known = new Set(artUrls.current.keys());
       ({ record: saved, blobs } = await readWall(known));
@@ -313,23 +322,29 @@ export function useWall() {
   );
 
   /**
-   * "Add to my layout": the print as the next frame, its picture kept with the next write.
+   * "Add to my layout": the print as the next frame, its picture written at once. Returns nothing
+   * when the wall refuses the print.
    * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-try-ends-by-adding-the-print-or-going-back}
    */
-  const addPrint = useCallback((print: Print, picture: Blob | null) => {
+  const addPrint = useCallback((print: Print, picture: Blob | null): AddedPrint | undefined => {
     const id = freshId(current.current.nextId);
     // A print the wall refuses (no room, or 12 frames) keeps no picture under a fresh key.
     const probe: Action = { type: "addPrint", print, id };
     if (reducer(current.current, probe) === current.current) return;
     let art: string | undefined;
+    let saved = Promise.resolve(true);
     if (picture) {
       art = URL.createObjectURL(picture);
       artUrls.current.set(id, art);
       pendingArt.current.set(id, picture);
       // At once: a panel closed right after "Add" must not lose the picture.
-      void writeArt(id, picture).catch(() => undefined);
+      saved = writeArt(id, picture).then(
+        () => true,
+        () => false,
+      );
     }
     send({ type: "addPrint", print: { ...print, art }, id });
+    return { frame: id, saved };
   }, []);
 
   const mode = wall.planner.mode;

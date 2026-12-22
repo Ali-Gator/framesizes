@@ -133,3 +133,29 @@ describe("a titled table that is not a chooser", () => {
     expect(wrap?.getAttribute("aria-label")).toBe("Wall art frame sizes and the space they take");
   });
 });
+
+describe("a table whose long headers wrap", () => {
+  const wrapOf = (wrapHead?: boolean) =>
+    new DOMParser()
+      .parseFromString(
+        renderToStaticMarkup(
+          <SizeTable
+            title="Mat board sizes"
+            wrapHead={wrapHead}
+            selectable={false}
+            columns={[{ label: "Frame" }, { label: "Mat border (sides / top)", num: true }]}
+            rows={[{ id: "11x14", label: "11 × 14 in", cells: ["1 1/2 in / 2 in"] }]}
+          />,
+        ),
+        "text/html",
+      )
+      .querySelector(".fs-table-wrap");
+
+  it("marks its box with wrapHead", () => {
+    expect([...(wrapOf(true)?.classList ?? [])]).toEqual(["fs-table-wrap", "fs-table-wrap-head"]);
+  });
+
+  it("leaves the box unmarked without it", () => {
+    expect([...(wrapOf()?.classList ?? [])]).toEqual(["fs-table-wrap"]);
+  });
+});

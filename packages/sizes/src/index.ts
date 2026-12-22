@@ -251,3 +251,5 @@ export { writeDpi } from "./dpi";
 export { type Largest, largestSharp } from "./dpi";
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-jpeg-or-png-files-stored-dpi-is-read-from-its-header} */
 export { storedDpi } from "./dpi";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-header-cut-short-is-told-apart-from-one-with-no-density} */
+export { headerCut } from "./dpi";

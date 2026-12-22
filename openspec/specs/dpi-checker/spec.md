@@ -18,7 +18,7 @@ function QualityBadge(props: { level: "good" | "fair" | "poor"; children: ReactN
 function DpiChecker(): JSX.Element;
 
 // state.ts (pure)
-type Stored = { x: number; y: number } | "none" | null; // null: a format the reader does not read
+type Stored = { x: number; y: number } | "none" | null; // null: a format the reader does not read, or a header that runs past the part read
 function storedOf(bytes: Uint8Array): Stored; // a file's first 256 KiB
 type Source =
   | { kind: "sample" }
@@ -80,7 +80,7 @@ One DOM serves both layouts; a container query at 48 rem puts the upload box bes
 ## Edge Cases
 
 - "1,920" in a pixel field reads as 1920 with a hint; "1200.5" is named "Pixels are whole numbers. Use 1200 or 1201." and hides the summary and the table.
-- A file that stores two densities reads "300 × 150 DPI"; a WebP or HEIC gets no stored line; a PNG whose density sits past the first 256 KiB reads as storing none (BL-212).
+- A file that stores two densities reads "300 × 150 DPI"; a WebP or HEIC gets no stored line; a JPEG or PNG whose header runs past the first 256 KiB with no density found there gets none either.
 - An image too small for any size green says the smallest, a wallet print, with its DPI; no size yellow says "No size on the list."
 - A half-typed or wrong print size keeps the last address; `?px=abc` or `?print=0x5` drops that key and opens the rest.
 - A cm link opened in inches shows the exact inches, `print=25.4x27.94cm` as 10 × 11 in.
@@ -173,7 +173,7 @@ The image SHALL be read on the device. No request SHALL carry the file or its by
 
 ### Requirement: The stored DPI shows beside the real answer
 
-For an uploaded JPEG or PNG, the file row SHALL hold one line on the DPI written in the file's header, saying that number does not change the print. Other formats, the sample and typed pixels SHALL show no such line.
+For an uploaded JPEG or PNG, the file row SHALL hold one line on the DPI written in the file's header, saying that number does not change the print. Other formats, the sample and typed pixels SHALL show no such line. A file whose header runs past the part the page reads, with no density found in that part, SHALL show no such line either.
 
 #### Scenario: A JPEG that says 72 DPI
 
@@ -193,6 +193,11 @@ For an uploaded JPEG or PNG, the file row SHALL hold one line on the DPI written
 #### Scenario: A format the reader does not read
 
 - **WHEN** the visitor picks a WebP image
+- **THEN** its table shows and the file row holds no stored-DPI line
+
+#### Scenario: A header longer than the part read
+
+- **WHEN** the visitor picks a PNG that stores 300 DPI after a 300,000-byte colour profile
 - **THEN** its table shows and the file row holds no stored-DPI line
 
 ### Requirement: Typed pixels check a size with no file

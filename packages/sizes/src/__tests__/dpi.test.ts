@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   DPI_SIZES,
+  headerCut,
   largestSharp,
   printDpi,
   storedDpi,
@@ -388,5 +389,59 @@ describe("storedDpi refusals", () => {
     expect(
       storedDpi(jpeg(jfifApp0(1, 150, 150), exifApp1(true, { x: [300, 1], y: [300, 1], unit: 1 }))),
     ).toEqual({ x: 150, y: 150 });
+  });
+});
+
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-header-cut-short-is-told-apart-from-one-with-no-density} */
+describe("headerCut", () => {
+  /** {@link openspec/specs/size-engine/spec.md#scenario-a-density-past-the-bytes-read} */
+  it("is true when the density may sit past the bytes read", () => {
+    const zeros = (n: number) => Array<number>(n).fill(0);
+    const longPng = png(ihdr, chunk("iCCP", zeros(300_000)), phys(11811, 11811, 1), iend);
+    const longJpeg = jpeg(
+      ...Array.from({ length: 5 }, () => segment(0xe2, zeros(65_000))),
+      jfifApp0(1, 300, 300),
+    );
+    for (const whole of [longPng, longJpeg]) {
+      const part = whole.slice(0, 256 * 1024);
+      expect(storedDpi(whole)).toEqual({ x: 300, y: 300 });
+      expect(headerCut(whole)).toBe(false);
+      expect(storedDpi(part)).toBeUndefined();
+      expect(headerCut(part)).toBe(true);
+    }
+  });
+
+  /** {@link openspec/specs/size-engine/spec.md#scenario-a-header-read-to-its-end} */
+  it("is false for a header read to its end, another format and no bytes", () => {
+    for (const bytes of [
+      png(ihdr, iend),
+      png(ihdr, phys(11811, 11811, 1)),
+      png(ihdr, phys(2835, 2835, 0)),
+      jpeg(segment(0xdb, [0, 1, 2, 3])),
+      new Uint8Array([...text("RIFF"), 0, 0, 0, 0, ...text("WEBP")]),
+      new Uint8Array([]),
+    ]) {
+      expect(headerCut(bytes)).toBe(false);
+    }
+  });
+
+  /** {@link openspec/specs/size-engine/spec.md#requirement-a-header-cut-short-is-told-apart-from-one-with-no-density} */
+  it("tells a cut from an end at the last bytes", () => {
+    const soi = [0xff, 0xd8];
+    const cut = [
+      png(ihdr, phys(2835, 2835, 1)).slice(0, 8 + ihdr.length + 8 + 5), // inside pHYs
+      png(ihdr), // between chunks
+      new Uint8Array([...soi, ...jfifApp0(1, 72, 72).slice(0, 10)]), // inside JFIF
+      new Uint8Array([...soi, 0xff]), // half a marker
+      new Uint8Array([...soi, 0xff, 0xe0, 0]), // half a length
+    ];
+    const ended = [
+      new Uint8Array([...soi, 0xff, 0xda]), // image data, its length not read
+      new Uint8Array([...soi, 0xff, 0xff, 0xff, 0xd0, 0xff, 0xd9]), // fill, no length, end
+      new Uint8Array([...soi, 0x00]), // not a marker
+      new Uint8Array([...soi, 0xff, 0xe0, 0, 1]), // a length below 2
+    ];
+    expect(cut.map(headerCut)).toEqual(cut.map(() => true));
+    expect(ended.map(headerCut)).toEqual(ended.map(() => false));
   });
 });

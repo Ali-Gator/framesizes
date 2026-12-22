@@ -104,7 +104,7 @@ const itemBoxes: (
 - **Words.** Every string the widget, the room sections, the bed table, the labels and the copy show comes from `answer.ts` over the engine's `roomIdeas`. Inches to one decimal with a trailing .0 dropped; cm through `toCm`. Shares are whole percent. Labels name furniture, not lengths (a TV's size is its product name), so they read the same in both units.
 - **Drawing.** One SVG in inches, y flipped. Sofa, bed and TV rooms: 144 in wide centred on the piece and 100 in tall (96 in wall, 4 in floor band). Stairs: the run plus an 18 in landing at each end, and from the floor to the group's top plus 12 in. Frames are drawn at their outside size with a 1 in moulding. The big drawing adds marks: the group's width above it, the 8 in to the piece (3 in beside a TV), and on stairs the 57 in from the middle item's centre to the nosing, drawn mid-gap beside that item. Mark text is HTML pills placed in percent, so it keeps its CSS size.
 - **Widget layout.** One DOM; container queries on the widget body: from 560 px the rooms are four across, the controls two columns and the cards beside the main column; below that the rooms are 2 × 2 and the cards two across under the readout.
-- **Page.** A server component; head values from `pageMetadata(livePage("G2"))`, breadcrumbs from `breadcrumbTrail(G2)`. It throws at build when the copy's wording assumptions stop matching the engine (the loveseat's shared sizes, the One big labels, the queen's Row of three and Grid of six sharing a size). The bed table's columns wrap from 48rem and are fixed at 150 + 230 + 310 + 230 px with no wrapping from 64rem.
+- **Page.** A server component; head values from `pageMetadata(livePage("G2"))`, breadcrumbs from `breadcrumbTrail(G2)`. It throws at build when the copy's wording assumptions stop matching the engine (the loveseat's shared sizes, the One big labels, the queen's Row of three and Grid of six sharing a size). The bed table's cells wrap below 64rem and its columns are fixed at 150 + 230 + 310 + 230 px with no wrapping from 64rem.
 - **Social image.** At build time with `ogFonts`: the `h1`, the logo, and the three-seat sofa with the Row of three in 16x20 at 6 px per inch.
 
 ## Edge Cases
@@ -378,3 +378,12 @@ The page SHALL carry the SEO guide's title, description and canonical, the nine 
 
 - **WHEN** `/gallery-wall-ideas` is requested
 - **THEN** the breadcrumbs read Home › Gallery wall › Gallery wall ideas, there is one three-item `BreadcrumbList` with the same names, there is no `FAQPage` or `HowTo`, and the header's "Gallery wall" link has `aria-current="page"`
+
+### Requirement: The bed table reads on a phone
+
+From 320 px wide, in inches and in centimetres, no text in the "Group size by bed" table SHALL cover the text of the next cell. A cell too long for its column SHALL wrap. The table MAY scroll sideways inside its own box.
+
+#### Scenario: The bed table on a phone
+
+- **WHEN** the page is shown at 320, 390 and 768 px, in inches and then in centimetres
+- **THEN** in every row, headers included, each cell's text ends before the next cell's text starts, and the document does not scroll sideways

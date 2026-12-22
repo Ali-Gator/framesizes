@@ -303,6 +303,7 @@ export default function FrameMatCalculator() {
           title="Mat board sizes"
           meta="Pre-cut mats sold with standard frames"
           selectable={false}
+          wrapHead
           columns={[
             { label: "Frame" },
             { label: "Mat opening", num: true },

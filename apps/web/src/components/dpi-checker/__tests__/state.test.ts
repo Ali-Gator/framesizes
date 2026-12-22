@@ -240,4 +240,25 @@ describe("the stored DPI", () => {
     const webp = [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50];
     expect(storedOf(new Uint8Array(webp))).toBeNull();
   });
+
+  /** {@link openspec/specs/dpi-checker/spec.md#scenario-a-header-longer-than-the-part-read} */
+  it("claims nothing when the header runs past the part read", () => {
+    const zeros = (n: number) => Array<number>(n).fill(0);
+    // A 300,000-byte iCCP chunk, then pHYs at 11,811 pixels per metre.
+    const png = [
+      ...[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+      ...[0, 0x04, 0x93, 0xe0, 0x69, 0x43, 0x43, 0x50, ...zeros(300_004)],
+      ...[0, 0, 0, 9, 0x70, 0x48, 0x59, 0x73, 0, 0, 0x2e, 0x23, 0, 0, 0x2e, 0x23, 1, ...zeros(4)],
+    ];
+    // Five 65,000-byte APP2 segments, then JFIF at 300 DPI.
+    const app2 = [0xff, 0xe2, 0xfd, 0xea, ...zeros(65_000)];
+    const jpeg = [
+      ...[0xff, 0xd8, ...app2, ...app2, ...app2, ...app2, ...app2],
+      ...[0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 1, 1, 44, 1, 44, 0, 0, 0xff, 0xda],
+    ];
+    for (const whole of [new Uint8Array(png), new Uint8Array(jpeg)]) {
+      expect(storedOf(whole)).toEqual({ x: 300, y: 300 });
+      expect(storedOf(whole.slice(0, 256 * 1024))).toBeNull();
+    }
+  });
 });
