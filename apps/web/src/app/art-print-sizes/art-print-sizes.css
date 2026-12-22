@@ -610,6 +610,12 @@
 .ap-table .fs-table td {
   white-space: nowrap;
 }
+/* Near the 760px minimum, a narrow Size column leaves the last one room for its text (BL-118). */
+@media (width < 60rem) {
+  .ap-table .fs-table col:first-child {
+    width: 100px;
+  }
+}
 /* A phone: the table scrolls in its box and the size column stays put. */
 @media (width < 48rem) {
   .ap-table .fs-table :is(thead th:first-child, tbody th) {

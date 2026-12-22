@@ -99,7 +99,7 @@ export default function PrivacyPolicyPage() {
         <h2 className="h2">What we collect, where it is kept and for how long</h2>
         {/* Focusable so a keyboard can scroll it on a narrow screen. */}
         <div
-          className="max-w-full overflow-x-auto"
+          className="fs-fade max-w-full overflow-x-auto"
           tabIndex={0}
           role="region"
           aria-label="Data table, scrolls sideways"

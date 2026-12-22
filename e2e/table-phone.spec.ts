@@ -164,6 +164,37 @@ test("no text of Q1's chart covers the next cell or leaves the table on a phone"
   ]).toEqual([]);
 });
 
+/** Scrolls every size table to its end: last cells whose text is cut there or lies under the first. */
+const hiddenAtTheEnd = () =>
+  [...document.querySelectorAll(".fs-table-wrap")].flatMap((box) => {
+    box.scrollLeft = box.scrollWidth;
+    const edge = box.getBoundingClientRect().right;
+    return [...box.querySelectorAll("tr")].flatMap((row) => {
+      const last = row.cells[row.cells.length - 1] as HTMLTableCellElement;
+      // A group row's last cell is empty.
+      if (!last.innerText.trim()) return [];
+      const range = document.createRange();
+      range.selectNodeContents(last);
+      const text = range.getBoundingClientRect();
+      const under = (row.cells[0] as Element).getBoundingClientRect().right - text.left;
+      return [
+        ...(under > 0 ? [`"${last.innerText}" is ${under.toFixed(1)} px under the first`] : []),
+        ...(text.right > edge ? [`"${last.innerText}" is cut at the edge`] : []),
+      ];
+    });
+  });
+
+/** {@link openspec/specs/art-print-sizes/spec.md#scenario-the-charts-last-column-on-a-phone} */
+test("the last column of PH2's chart is whole and clear of the pinned one on a phone", async ({
+  page,
+}) => {
+  const path = "/art-print-sizes";
+  expect([
+    ...(await atEveryWidth(page, path, pastTheEdge)),
+    ...(await atEveryWidth(page, path, hiddenAtTheEnd)),
+  ]).toEqual([]);
+});
+
 // The other pages with a size table hold no scenario for it; the shared CSS can break any of them.
 for (const path of [
   "/",

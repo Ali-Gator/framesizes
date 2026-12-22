@@ -349,6 +349,33 @@
   border-radius: 8px;
   background: var(--paper);
 }
+/*
+ * A table wider than its box fades at the right edge until it is scrolled to its end (BL-118).
+ * `.fs-fade` is for a box with its own look (the Privacy Policy's). Off with keyboard focus: the
+ * mask would cut the ring.
+ */
+@property --fs-more {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes fs-more {
+  from {
+    --fs-more: 56px;
+  }
+  to {
+    --fs-more: 0px;
+  }
+}
+@supports (animation-timeline: scroll(self inline)) {
+  :is(.fs-table-wrap, .fs-fade):not(:focus-visible) {
+    mask-image: linear-gradient(to left, transparent, #000 var(--fs-more));
+    /* The shorthand resets the timeline and the range, so they follow it. */
+    animation: fs-more linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: calc(100% - 56px) 100%;
+  }
+}
 .fs-table {
   width: 100%;
   min-width: 600px;
