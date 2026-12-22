@@ -38,10 +38,10 @@ when to add and when to fold items in.
 - **[BL-166] G2's tie rules have no test** — the fit step's "narrower wins" and the TV side
   column's "shorter wins" are never reached by a current size, so flipping either `<` to `<=`
   passes every test. Add a case when a size reaches a tie, or export the step choice to test it.
-  _Refs:_ `packages/sizes/src/gallery-ideas.ts` (`fitStep`, `beside`) · _Status:_ deferred — a room size that ties, t12 review 2026-12-04
+  _Refs:_ `packages/sizes/src/gallery-ideas.ts` (`fitStep`, `beside`) · _Status:_ open — planned in backlog-20, 2026-12-22
 - **[BL-49] G1 re-lays out the template on every drag move** — `dragFrame` calls `framesOf` per
   pointer move; pass the frames the view already has. No visible lag at 12 frames yet.
-  _Refs:_ `apps/web/src/components/gallery-wall/state.ts` (`dragFrame`) · _Status:_ deferred — lag on a slow phone
+  _Refs:_ `apps/web/src/components/gallery-wall/state.ts` (`dragFrame`) · _Status:_ deferred — a frame cap above 12: measured 2026-12-22, the second layout costs under 0.1 ms per move on a 6x-slowed CPU (backlog-20 triage)
 - **[BL-2] Dark theme** — the site ships light only; `tokens.css` has a dark theme, but no page
   was designed or reviewed in it. Add `[data-theme="dark"]` / `prefers-color-scheme` tokens once
   a dark design is approved.
@@ -67,30 +67,30 @@ when to add and when to fold items in.
 - **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
   card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t13-hanging-height · _Status:_ gated — Google has not crawled it yet: URL Inspection read "URL is unknown to Google" on 2026-12-07, while the social image and the Rich Results Test (BreadcrumbList) passed that day, and Request indexing was clicked that day (priority crawl queue); recheck URL Inspection only (backlog-11 triage)
+  _Refs:_ On-page SEO guide, pre-publish checklist, t13-hanging-height · _Status:_ open — all passed 2026-12-22 (crawled 2026-12-07, Google chose its own canonical); backlog-20 deletes this item
 - **[BL-194] Post-launch checks for G4** — once `/guides/how-to-make-a-gallery-wall` is deployed:
   the preview card shows its own social image (checklist 7), the Rich Results Test passes its `Article`
   and `BreadcrumbList` (15), and URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t14-gallery-wall-guide · _Status:_ gated — the owner runs the three checks; the page is linked on the live site (seen 2026-12-22)
+  _Refs:_ On-page SEO guide, pre-publish checklist, t14-gallery-wall-guide · _Status:_ open — run 2026-12-22: indexed with its own canonical, social image and `BreadcrumbList` pass; the `Article` passes with four warnings, both dates lack a time and zone; fix planned in backlog-20
 - **[BL-198] Post-launch checks for PH1** — once `/photo-print-sizes` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t15-photo-print-sizes · _Status:_ gated — the owner runs the three checks; the page is linked on the live site (seen 2026-12-22)
+  _Refs:_ On-page SEO guide, pre-publish checklist, t15-photo-print-sizes · _Status:_ open — all passed 2026-12-22 (crawled 2026-12-18, Google chose its own canonical); backlog-20 deletes this item
 
 - **[BL-211] Post-launch checks for Q2** — once `/dpi-checker` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t18-dpi-checker · _Status:_ gated — the owner runs the three checks; the page is linked on the live site (seen 2026-12-22)
+  _Refs:_ On-page SEO guide, pre-publish checklist, t18-dpi-checker · _Status:_ gated — Google has not crawled it yet: on 2026-12-22 the social image and the Rich Results Test passed, URL Inspection read "URL is unknown to Google", and Request indexing was clicked; recheck URL Inspection only (backlog-20 triage)
 
 - **[BL-210] Post-launch checks for Q1** — once `/pixels-to-inches` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t17-pixels-to-inches · _Status:_ gated — the owner runs the three checks; the page is linked on the live site (seen 2026-12-22)
+  _Refs:_ On-page SEO guide, pre-publish checklist, t17-pixels-to-inches · _Status:_ gated — Google has not crawled it yet: on 2026-12-22 the social image and the Rich Results Test passed, URL Inspection read "URL is unknown to Google", and Request indexing was clicked; recheck URL Inspection only (backlog-20 triage)
 
 - **[BL-200] Post-launch checks for PH2** — once `/art-print-sizes` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t16-art-print-sizes · _Status:_ gated — the owner runs the three checks; the page is linked on the live site (seen 2026-12-22)
+  _Refs:_ On-page SEO guide, pre-publish checklist, t16-art-print-sizes · _Status:_ open — all passed 2026-12-22 (crawled 2026-12-17, Google chose its own canonical); backlog-20 deletes this item
 - **[BL-161] P2 "Print layout" on Safari and iOS** — CI prints in Chromium only. On macOS Safari and an
   iPhone, press Print layout and check one Letter page with the board prints, then print from the browser's
   menu and check the whole page prints with its margins (the `afterprint` and print-media fallback).
@@ -137,11 +137,11 @@ when to add and when to fold items in.
 - **[BL-78] `<html lang>` stays English on translated pages** — only X1's content wrapper carries
   `lang`/`dir`, so assistive tech announces the translated `<title>` and the document as English.
   Fix with a per-language root layout (route groups) when the shell is translated.
-  _Refs:_ `apps/web/src/app/layout.tsx`, `components/extension/how-to.tsx` · _Status:_ deferred — whole-site translation (t25 review)
+  _Refs:_ `apps/web/src/app/layout.tsx`, `components/extension/how-to.tsx` · _Status:_ open — planned in backlog-20, 2026-12-22
 - **[BL-77] Translated OG image alt** — the 27 translated X1 versions re-export the English social
   image, so `og:image:alt` stays English; the OG font lacks most of their scripts. Translate the alt
   (and, with a wider font, the image text) when the whole site is translated.
-  _Refs:_ `apps/web/src/app/[locale]/extensions/gallery-wall-layout-generator/opengraph-image.tsx` · _Status:_ deferred — whole-site translation
+  _Refs:_ `apps/web/src/app/[locale]/extensions/gallery-wall-layout-generator/opengraph-image.tsx` · _Status:_ open — the alt is planned in backlog-20, 2026-12-22; the text in the image still waits for a whole-site translation
 
 ## Widgets
 
@@ -159,7 +159,7 @@ when to add and when to fold items in.
   the wall and clamps afterwards, so a snap that would leave the bounds is dropped instead of the
   nearest in-bounds one winning. Pass the wall when the F2 drag code is next touched.
   _Refs:_ `apps/web/src/components/frames-on-wall/state.ts` (`dragFrame`), size-engine spec ·
-  _Status:_ deferred — next F2 drag change (t11-gallery-wall-engine review, 2026-11-16)
+  _Status:_ open — planned in backlog-20, 2026-12-22
 - **[BL-47] Gallery engine re-measures and re-validates** — `place()` measures every subtree again
   at each level, and `measureGroup` checks each hanger twice (once itself, once in `nailMarks`).
   Harmless at 12 frames; pass the measured sizes down if the cap grows.
