@@ -398,6 +398,13 @@
 .ph-chart .fs-table col.fs-col-num:nth-child(5) {
   width: 92px;
 }
+/* The first column holds "4×6, 12×18, 16×24, 20×30" on one line (BL-214). */
+.ph-cuts .fs-table {
+  min-width: 680px;
+}
+.ph-cuts .fs-table col.fs-col-num {
+  width: 118px;
+}
 .ph-table .fs-table tbody th {
   white-space: nowrap;
 }
@@ -415,6 +422,15 @@
   .ph-table .fs-table thead th:first-child,
   .ph-table .fs-table tr:has(.ph-grp) > th {
     background: var(--wall);
+  }
+}
+/* The narrowest phones: on one line the pinned names would cover the last column at the table's end. */
+@media (width < 22rem) {
+  .ph-cuts .fs-table {
+    min-width: 592px;
+  }
+  .ph-cuts .fs-table tbody th {
+    white-space: normal;
   }
 }
 .ph-cards {

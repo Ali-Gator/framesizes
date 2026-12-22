@@ -571,6 +571,7 @@ interface Largest {
 }
 function largestSharp(pixels: Size, unit: Unit): Largest | undefined;
 function storedDpi(bytes: Uint8Array): { x: number; y: number } | undefined;
+function headerCut(bytes: Uint8Array): boolean; // a JPEG or PNG header runs past these bytes
 ```
 
 `apps/web` depends on it with `workspace:*` and lists it in `transpilePackages`. There is no build step.
@@ -676,6 +677,7 @@ The DPI checker (`dpi.ts`, Q2) reuses PH1's crop: `printDpi` refuses pixels that
 - `readPixels` refuses `0.4` as `under1`, not `notWhole`, so a page never offers "Use 0 or 1"; a count above `Number.MAX_SAFE_INTEGER` is `notNumber`. A comma is a thousands separator here and a decimal point in `readLength`.
 - 96 DPI is a preset on wide screens only (`desktopOnly`); the chart prints at 72, 150 and 300.
 - `printDpi` and `largestSharp` return `undefined` for a pixel side that is not a whole number of at least 1; `printDpi` also for a print side that is not positive and finite. A file too small for any listed size up close gets no `close` entry (800 × 600 px is 228 DPI on a wallet print), and one too small for 150 DPI no `far` entry.
+- `headerCut` is `false` for a header read to its image data, end marker or whole pHYs, for a malformed one, for any other format and for empty bytes; a pHYs chunk cut in its data is `true`.
 - `storedDpi` returns `undefined`, never throws, for a format other than JPEG or PNG, empty bytes, a header cut short before the density ends, or a density that has no unit, is zero or has a zero denominator. In a JPEG, such a density counts as none, so the other one answers (JFIF unit 0 with EXIF 72 per inch gives 72). The stored DPI does not change the print; the page says so beside it.
 
 ## Requirements
@@ -3442,3 +3444,17 @@ The engine SHALL give no DPI, verdict or largest size for a pixel side that is n
 
 - **WHEN** a 4032 by 3024 pixel file is checked at a print of 0, −8, NaN or Infinity inches on a side
 - **THEN** there is no DPI
+
+### Requirement: A header cut short is told apart from one with no density
+
+Given a file's first bytes, the engine SHALL say whether a JPEG's or PNG's header runs past them, so that a density may sit in the part not given. A header read up to the image data, the end marker or a whole pHYs chunk SHALL count as read to its end, and so SHALL any other format.
+
+#### Scenario: A density past the bytes read
+
+- **WHEN** the engine gets the first 256 KiB of a PNG whose 300,000-byte iCCP chunk comes before its pHYs chunk, and of a JPEG with five 65,000-byte segments before its JFIF segment
+- **THEN** each header counts as cut short, and neither has a stored DPI
+
+#### Scenario: A header read to its end
+
+- **WHEN** the engine gets a PNG with no pHYs chunk up to its IEND chunk, a JPEG with no density up to its image data marker, a PNG with a whole pHYs chunk, a WebP and an empty byte array
+- **THEN** none counts as cut short

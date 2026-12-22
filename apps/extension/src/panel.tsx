@@ -51,10 +51,7 @@ function Panel() {
         frames={framesOf(planner).length}
         hasPhoto={wall.hasPhoto}
         unit={unit}
-        onAdd={(print) => {
-          wall.addPrint(print, live.image);
-          void trial.clear();
-        }}
+        onAdd={(print) => void trial.clear(wall.addPrint(print, live.image))}
         onBack={() => void trial.clear()}
         onPhoto={() => wall.dispatch({ type: "upload" })}
       />

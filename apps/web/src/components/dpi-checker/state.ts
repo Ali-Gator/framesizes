@@ -2,6 +2,7 @@ import {
   CM_PER_INCH,
   type CheckerSize,
   DPI_SIZES,
+  headerCut,
   largestSharp,
   type Largest,
   pixelSize,
@@ -27,7 +28,10 @@ import { printError } from "./copy";
 
 export type { SideKey };
 
-/** The DPI a file's header stores: per side, "none", or null for a format the reader skips. */
+/**
+ * The DPI a file's header stores: per side, "none", or null when that is not known: a format the
+ * reader skips, or a header that runs past the part read.
+ */
 export type Stored = { x: number; y: number } | "none" | null;
 
 export interface FileSource {
@@ -42,15 +46,16 @@ export interface FileSource {
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 /**
- * What a file's first bytes say it stores: a JPEG or a PNG gets its density or "none"; any other
- * format gets null, since HEIC or WebP may carry a density the reader does not look for.
+ * What a file's first bytes say it stores: a JPEG or a PNG gets its density, "none", or null when
+ * its header runs past those bytes with no density found, since one may follow; any other format
+ * gets null, since HEIC or WebP may carry a density the reader does not look for.
  * {@link openspec/specs/dpi-checker/spec.md#requirement-the-stored-dpi-shows-beside-the-real-answer}
  */
 export function storedOf(bytes: Uint8Array): Stored {
   const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
   const png = PNG.every((b, i) => bytes[i] === b);
   if (!jpeg && !png) return null;
-  return storedDpi(bytes) ?? "none";
+  return storedDpi(bytes) ?? (headerCut(bytes) ? null : "none");
 }
 
 export type Source = { kind: "sample" } | FileSource | { kind: "typed" };

@@ -7,6 +7,7 @@
 ## What Changes
 
 - **Three tables read on a phone (BL-214).** F4's dimensions table, G2's bed table and PH1's cut table get column widths that hold their words, so no cell covers its neighbour from 320 px up. They still scroll sideways in their box. One shared e2e guards every size table at 320, 390 and 768 px.
+- **Q1's chart reads at 320 px in cm (BL-214).** Found by the new test during the fix and added with the owner's yes: its text is 13 px on the narrowest phones, so no value runs into the next one.
 - **A finished try stays finished (BL-213).** "Add to my layout" and "Back to my layout" note the ended try at once in `localStorage`. A panel opened later never shows that try again, and gives its picture to the added frame if the frame's own write was lost.
 - **Q2 says nothing when it does not know (BL-212).** When a JPEG's or PNG's header runs past the 256 KiB read, the file row shows no stored-DPI line.
 - **Header wrap is a table option (BL-208).** `SizeTable` takes `wrapHead`; F4 and F5 stop matching the visible title. No visible change.
@@ -46,12 +47,12 @@ None.
 - `gallery-wall-extension`: "The try ends by adding the print or going back" holds when the panel closes at once.
 - `dpi-checker`: "The stored DPI shows beside the real answer" shows no line for a header that was not read to its end.
 - `size-engine`: ADDED a requirement that tells a cut header from one with no density.
-- `measure-frame`, `gallery-wall-ideas`, `photo-print-sizes`: ADDED a no-overlap requirement for the table on a phone.
+- `measure-frame`, `gallery-wall-ideas`, `photo-print-sizes`, `pixels-to-inches`: ADDED a no-overlap requirement for the table on a phone.
 
 BL-208 changes no requirement.
 
 ## Impact
 
-- `apps/web/src/app/measure-picture-frame/` (page, CSS), `gallery-wall-ideas/gallery-ideas.css`, `photo-print-sizes/` (page, CSS), `frame-mat-calculator/` (page, CSS), `widgets.css`, `components/ui/size-table.tsx`, `components/dpi-checker/state.ts`, `packages/sizes/src/dpi.ts` and `index.ts`.
+- `apps/web/src/app/measure-picture-frame/` (page, CSS), `gallery-wall-ideas/gallery-ideas.css`, `photo-print-sizes/` (page, CSS), `pixels-to-inches/pixels-to-inches.css`, `frame-mat-calculator/` (page, CSS), `widgets.css`, `components/ui/size-table.tsx`, `components/dpi-checker/state.ts`, `packages/sizes/src/dpi.ts` and `index.ts`.
 - `apps/extension/src/store.ts`, `use-wall.ts`, `try/use-try.ts`, `panel.tsx`. Store users get BL-213 only with the next extension build.
 - No new dependency, no paid run, no new visitor-facing text, so no humanizer pass.

@@ -412,23 +412,21 @@
 .gi-beds {
   max-width: 940px;
 }
-/* From 48rem the columns share the box and long cells wrap; from 64rem the box holds 920 px of
-   fixed columns, so every cell fits on one line. */
-@media (width >= 48rem) {
-  .gi-beds .fs-table {
-    table-layout: fixed;
-    width: 100%;
-  }
-  .gi-beds .fs-table col:nth-child(1) {
-    width: 150px;
-  }
-  .gi-beds .fs-table col.fs-col-num {
-    width: auto;
-  }
-  .gi-beds .fs-table :is(thead th, tbody th, td) {
-    padding-inline: 8px;
-    white-space: normal;
-  }
+/* The columns share the box and long cells wrap, on a phone too (BL-214); from 64rem the box holds
+   920 px of fixed columns, so every cell fits on one line. */
+.gi-beds .fs-table {
+  table-layout: fixed;
+  width: 100%;
+}
+.gi-beds .fs-table col:nth-child(1) {
+  width: 150px;
+}
+.gi-beds .fs-table col.fs-col-num {
+  width: auto;
+}
+.gi-beds .fs-table :is(thead th, tbody th, td) {
+  padding-inline: 8px;
+  white-space: normal;
 }
 @media (width >= 64rem) {
   .gi-beds .fs-table col.fs-col-num {

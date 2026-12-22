@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-215**
+_Next id:_ **BL-218**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -77,12 +77,6 @@ when to add and when to fold items in.
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
   _Refs:_ On-page SEO guide, pre-publish checklist, t15-photo-print-sizes · _Status:_ open — all passed 2026-12-22 (crawled 2026-12-18, Google chose its own canonical); backlog-20 deletes this item
-- **[BL-212] Q2 says "stores no DPI" when the header read ran out** — `storedDpi` returns `undefined`
-  both when a JPEG or PNG has no density and when its density sits past the 256 KiB slice Q2 reads
-  (a PNG with a large `iCCP` or `iTXt` chunk before `pHYs`). `storedOf` turns both into "none", so
-  such a file shows "The file stores no DPI", which is false. Have the engine tell the two apart and
-  show no stored line when the scan ran off the slice.
-  _Refs:_ `packages/sizes/src/dpi.ts` (`storedDpi`), `apps/web/src/components/dpi-checker/state.ts` (`storedOf`) · _Status:_ open — t18-dpi-checker review, 2026-12-21
 
 - **[BL-211] Post-launch checks for Q2** — once `/dpi-checker` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
@@ -113,10 +107,23 @@ when to add and when to fold items in.
 
 ## Chrome extension
 
-- **[BL-213] A try closed right after "Add" comes back** — Chrome drops the panel's last IndexedDB writes when it
-  closes at once, so the finished try shows again and the added print loses its picture. Note the ended try in
-  `localStorage` and take the picture from the stored try on the next open.
-  _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/use-wall.ts` (`addPrint`), `openspec/changes/backlog-18/design.md` · _Status:_ open (backlog-18 triage)
+- **[BL-215] A print added on an unsaved wall photo can still be lost** — press "Set the scale" on a new wall
+  photo (or open a wall saved in the v1 format), then "Add to my layout", and close the panel within about 300 ms: the try's delete can land before the
+  wall's write, which is not journaled while the photo's bytes are unsaved, so neither the frame nor the try is
+  left. Delete the try only once a saved wall holds the frame, without keeping a second copy of a picture that
+  does not fit.
+  _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/saved-wall.ts` (`journalFor`), `openspec/changes/archive/2026-12-22-backlog-18/design.md` · _Status:_ open (backlog-18 review)
+- **[BL-216] With storage full, an added print stops every later save** — when there is no room for the print's
+  picture, `writeWall` retries it with each layout write and aborts as a whole, so the added frame and every
+  later change are lost on reopening. Seen with a real quota (60 MB picture) on `main` and after BL-213. Tested
+  fix: in `write`, when `writeWall` fails with pictures pending, write once more without them; the frame then
+  stays as a plain one. Cover it with a real quota (CDP `Storage.overrideQuotaForOrigin`), not a stub.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`write`), `apps/extension/src/saved-wall.ts` (`writeWall`) · _Status:_ open (backlog-18 review)
+- **[BL-217] Three rare leftovers of an ended try** — nothing is lost in any. A second panel opened while the added
+  picture is being written (about 0.1 s) still offers the finished try; a journal replay whose write fails
+  hides the added print until the next open; an ended try whose picture never fits stays stored, unseen, until
+  the next "Try on my wall".
+  _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/store.ts` (`readTry`, `finishEndedTry`) · _Status:_ deferred — a report of any of the three, or the next change to the try's store (backlog-18 review)
 - **[BL-82] A link's try is titled after the page, not the print** — on a link, `readPage` takes the
   title from the page's `h1` and the sizes from the whole page, so on a category grid the try reads
   "Wall Art" and lists every product's sizes. Prefer the link's text, `aria-label` or the image's alt.
@@ -156,15 +163,6 @@ when to add and when to fold items in.
 
 ## Widgets
 
-- **[BL-214] Three tables' columns overlap on a phone** — F4's dimensions table, G2's bed table and PH1's
-  "How much each print size cuts" print one column over the next below 48rem (PH1 up to 768 px), because the
-  fixed 146 px columns leave no room for the words. Give each its own widths and guard every table at phone widths.
-  _Refs:_ `measure-frame.css`, `gallery-ideas.css`, `photo-print-sizes.css`, `openspec/changes/backlog-18/design.md` · _Status:_ open (backlog-18 triage)
-- **[BL-208] F4/F5 header wrap rules key on the table title** — `.fs-table-wrap[aria-label="…"] thead th`
-  matches the visible table title, which `SizeTable` sets as `aria-label` only when not selectable. A reworded
-  title or a selectable table silently drops the wrap; `e2e/table-spill.spec.ts` then goes red. Give
-  `SizeTable` a `className` (or wrap it, minding F5's `.fs-table-wrap ~ p` e2e selector) and target that.
-  _Refs:_ `apps/web/src/app/measure-picture-frame/measure-frame.css`, `apps/web/src/app/frame-mat-calculator/frame-mat.css`, `apps/web/src/components/ui/size-table.tsx` · _Status:_ open (backlog-17 review)
 - **[BL-193] F3's note contradicts itself when the made-up guess is typed** — on a screen where no listed
   size fits (coarse 501 × 501), typing the named guess "7.1" and leaving the field reads "This screen can't
   be 7.1 in. The check uses 7.1 in.", since 7.1 in gives 99.8 px/in. The spec requires the note there.

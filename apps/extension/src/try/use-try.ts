@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useReducer, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
-import { CHANNEL, deleteTry, readTry, type TryRecord, usableTry } from "../store";
+import { CHANNEL, endTry, finishEndedTry, readTry, type TryRecord } from "../store";
+import type { AddedPrint } from "../use-wall";
 
 /** The try's picture as the panel shows it, and which way it runs once it has loaded. */
 export interface TryImage {
@@ -21,9 +22,16 @@ export function useTry() {
   /** The loaded picture, for the Blob it was made from. */
   const [loaded, setLoaded] = useState<(TryImage & { blob: Blob }) | null>(null);
 
+  /** The try this page ended: a read under way at the click must not bring it back. */
+  const endedHere = useRef<string | null>(null);
+  /** The frame an earlier page added this try as, and that no saved wall holds. */
+  const lostFrame = useRef<string | undefined>(undefined);
+
   const load = useCallback(async () => {
     try {
-      setRecord(usableTry(await readTry()));
+      const { tried, lost } = await readTry();
+      lostFrame.current = lost;
+      setRecord(tried && tried.id === endedHere.current ? null : tried);
     } catch {
       // Storage blocked: no try.
       setRecord(null);
@@ -52,11 +60,23 @@ export function useTry() {
   const image: TryImage | null =
     loaded && loaded.blob === blob ? { url: loaded.url, landscape: loaded.landscape } : null;
 
-  /** "Add to my layout" or "Back to my layout": the try is over. */
-  const clear = useCallback(async () => {
-    setRecord(null);
-    await deleteTry().catch(() => undefined);
-  }, []);
+  /**
+   * "Add to my layout", with the frame added, or "Back to my layout": the try is over, noted before
+   * anything can wait. Until the frame's picture is written the stored try is its only copy, but a
+   * failed write deletes it all the same: it may hold the room the next wall write needs.
+   * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-try-ends-by-adding-the-print-or-going-back}
+   */
+  const clear = useCallback(
+    async (added?: AddedPrint) => {
+      if (!record) return;
+      endedHere.current = record.id;
+      const ended = endTry(record.id, added?.frame, lostFrame.current);
+      setRecord(null);
+      const failed = added && !(await added.saved);
+      await finishEndedTry(failed ? { id: ended.id } : ended);
+    },
+    [record],
+  );
 
   return { record, image, clear };
 }

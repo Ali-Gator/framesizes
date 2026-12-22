@@ -58,6 +58,8 @@ Every number comes from the engine: `PHOTO_PRINTS`, `photoCrop` (the print turne
 
 One DOM serves both layouts, phone order first; a container query at 768 px of widget width makes the desktop grid (drop box and photo line, four tiles in a row, wrapping chips, the large view beside its readout). Each tile is named by its caption alone ("4×6 11% cut"), with a real space between size and cut. Dragging marks the readout busy so a screen reader hears the result once.
 
+The cut table (`.ph-cuts`) is at least 680 px wide with 118 px number columns; below 22rem it is 592 px and the pinned first column's names wrap, so it never hides the last column.
+
 ## Edge Cases
 
 - A photo wider than tall turns every print landscape; a square photo keeps them upright; a 3025 × 3024 photo turns them.
@@ -395,3 +397,17 @@ The page SHALL pass an automated WCAG 2.2 A and AA check with no violations on t
 
 - **WHEN** `/photo-print-sizes` is opened at 1280 × 800 with forced colors active
 - **THEN** the pressed 4x6 tile has a visible outline or border that the other tiles lack, the pressed "4×6" chip is marked, and the large view's kept outline has a visible border
+
+### Requirement: The cut table reads on a phone
+
+From 320 px wide, no text in the "How much each print size cuts" table SHALL cover the text of the next cell before the visitor scrolls it. The table MAY scroll sideways inside its own box; scrolled to its end, no pinned cell SHALL cover the last column.
+
+#### Scenario: The cut table on a phone
+
+- **WHEN** the page is shown at 320, 390 and 768 px and the table has not been scrolled
+- **THEN** in every row, headers included, each cell's text ends before the next cell's text starts, and "4×6, 12×18, 16×24, 20×30" shows whole in the first column
+
+#### Scenario: The cut table scrolled to its end
+
+- **WHEN** the page is shown at 320, 390 and 768 px and the table is scrolled fully to the right
+- **THEN** in every row, headers included, the last cell's text shows whole and the pinned first cell covers none of it

@@ -81,7 +81,7 @@ const Width = ({ desk, phone }: { desk: ReactNode; phone: ReactNode }) => (
 );
 
 const PIXEL_LABELS: Record<SideKey, string> = { w: "Width", h: "Height" };
-/** How many bytes the header read takes: an EXIF segment and a PNG's pHYs come before this. */
+/** How many bytes the header read takes: an EXIF segment and a PNG's pHYs mostly come before this. */
 const HEADER_BYTES = 256 * 1024;
 
 /** The address's own pairs in `writeQuery`'s order, other keys left out. */

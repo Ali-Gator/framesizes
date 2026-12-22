@@ -232,49 +232,77 @@ function attempt<T>(read: () => T): T | undefined {
   }
 }
 
-function jpegDpi(bytes: Uint8Array) {
+/** A header's DPI, and whether its bytes ran out before the image data, the end or a whole pHYs. */
+interface Scan {
+  dpi?: { x: number; y: number };
+  cut: boolean;
+}
+
+function scanJpeg(bytes: Uint8Array): Scan {
   let fromJfif: ReturnType<typeof jfif>;
   let fromExif: ReturnType<typeof exif>;
+  let cut = true;
   let p = 2;
-  while (p + 4 <= bytes.length && bytes[p] === 0xff) {
-    const marker = bytes[p + 1] ?? 0;
+  while (p < bytes.length) {
+    const marker = bytes[p + 1];
+    if (bytes[p] !== 0xff) {
+      cut = false; // malformed
+      break;
+    }
+    if (marker === undefined) break;
     if (marker === 0xff) {
       p += 1; // fill byte
       continue;
     }
-    if (marker === 0xda || marker === 0xd9) break; // image data or end
+    if (marker === 0xda || marker === 0xd9) {
+      cut = false; // image data or end
+      break;
+    }
     if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
       p += 2; // no length
       continue;
     }
+    if (p + 4 > bytes.length) break;
     const length = ((bytes[p + 2] ?? 0) << 8) | (bytes[p + 3] ?? 0);
-    if (length < 2) break;
+    if (length < 2) {
+      cut = false; // malformed
+      break;
+    }
     const payload = view(bytes, p + 4, length - 2);
     if (payload && marker === 0xe0) fromJfif ??= attempt(() => jfif(payload));
     if (payload && marker === 0xe1) fromExif ??= attempt(() => exif(payload));
     p += 2 + length;
   }
-  return fromExif ?? fromJfif;
+  return { dpi: fromExif ?? fromJfif, cut };
 }
 
-function pngDpi(bytes: Uint8Array) {
+function scanPng(bytes: Uint8Array): Scan {
   const head = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
   let p = 8;
   while (p + 8 <= bytes.length) {
     const length = head.getUint32(p);
     const type = String.fromCharCode(...bytes.subarray(p + 4, p + 8));
     if (type === "pHYs") {
+      if (length < 9) return { cut: false }; // malformed
       const v = view(bytes, p + 8, 9);
-      if (!v || length < 9) return undefined;
-      return toDpi(v.getUint32(0), v.getUint32(4), v.getUint8(8) === 1 ? 0.0254 : undefined);
+      if (!v) return { cut: true };
+      const perInch = v.getUint8(8) === 1 ? 0.0254 : undefined;
+      return { dpi: toDpi(v.getUint32(0), v.getUint32(4), perInch), cut: false };
     }
-    if (type === "IDAT" || type === "IEND") return undefined;
+    if (type === "IDAT" || type === "IEND") return { cut: false };
     p += 12 + length;
   }
-  return undefined;
+  return { cut: true };
 }
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+/** The header scan of a JPEG or a PNG; none for any other format. */
+function scan(bytes: Uint8Array): Scan | undefined {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) return scanJpeg(bytes);
+  if (PNG_SIGNATURE.every((b, i) => bytes[i] === b)) return scanPng(bytes);
+  return undefined;
+}
 
 /**
  * The DPI a JPEG (EXIF first, else JFIF) or PNG (pHYs) stores in its header, each side to the
@@ -283,7 +311,14 @@ const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
  * {@link openspec/specs/size-engine/spec.md#requirement-a-file-with-no-readable-stored-dpi-gets-none}
  */
 export function storedDpi(bytes: Uint8Array): { x: number; y: number } | undefined {
-  if (bytes[0] === 0xff && bytes[1] === 0xd8) return jpegDpi(bytes);
-  if (PNG_SIGNATURE.every((b, i) => bytes[i] === b)) return pngDpi(bytes);
-  return undefined;
+  return scan(bytes)?.dpi;
+}
+
+/**
+ * Whether a JPEG's or PNG's header runs past the given first bytes, so that a density may sit in the
+ * rest; false for a header read to its end or malformed, another format and no bytes.
+ * {@link openspec/specs/size-engine/spec.md#requirement-a-header-cut-short-is-told-apart-from-one-with-no-density}
+ */
+export function headerCut(bytes: Uint8Array): boolean {
+  return scan(bytes)?.cut ?? false;
 }

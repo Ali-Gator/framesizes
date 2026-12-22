@@ -331,3 +331,9 @@
   padding-left: 8px;
   padding-right: 8px;
 }
+/* The narrowest phones: at 14px "211.67 cm" is wider than its column's 74px (BL-214). */
+@media (width < 22rem) {
+  .q1-table .fs-table {
+    font-size: 13px;
+  }
+}
