@@ -180,7 +180,7 @@ The widget SHALL draw the wall at 1 unit to the inch from the floor to the picke
 #### Scenario: The default drawing
 
 - **WHEN** the widget shows its default state
-- **THEN** the drawing's view is 96 in tall plus a 4 in floor band, a 57 in line is dashed across it, the frame is 22 in tall with its bottom 46 in from the floor, a measuring line reads "Centre 57 in", the pills read "Top 68 in", "Bottom 46 in", "8 ft ceiling" and, at 48 rem and wider, "57 in centre line", and the caption reads "Drawn to scale, floor to ceiling. The dashed line is 57 in from the floor. The frame's width is a guess until you type it."
+- **THEN** the drawing's view is 96 in tall plus a 4 in floor band, a 57 in line is dashed across it, the frame is 22 in tall with its bottom 46 in from the floor, a measuring line reads "Centre 57 in", the pills read "Top 68 in", "Bottom 46 in", "8 ft ceiling" and, at 60 rem and wider, "57 in centre line", and the caption reads "Drawn to scale, floor to ceiling. The dashed line is 57 in from the floor. The frame's width is a guess until you type it."
 
 #### Scenario: The nail on the drawing
 
@@ -227,7 +227,7 @@ Every length the widget shows SHALL follow the header's unit: inches to the near
 
 ### Requirement: The widget lays out for desktop and phone
 
-At 768 px and wider the widget SHALL show the four groups in a left column and the answer and drawing in the right one, with no group buttons. Below 768 px it SHALL be one column: the drawing, four buttons "Where", "Frame", "Hanger" and "Ceiling" that each show their group and its current value, the open group, then the answer. "Hanger" SHALL be open first. The page SHALL not scroll sideways.
+At 768 px and wider the widget SHALL show the four groups in a left column and the answer and drawing in the right one, with no group buttons. Below 60 rem of page width the taller drawing SHALL NOT part the groups: all four stay evenly spaced. Below 768 px it SHALL be one column: the drawing, four buttons "Where", "Frame", "Hanger" and "Ceiling" that each show their group and its current value, the open group, then the answer. "Hanger" SHALL be open first. The page SHALL not scroll sideways.
 
 #### Scenario: Desktop
 
@@ -243,6 +243,11 @@ At 768 px and wider the widget SHALL show the four groups in a left column and t
 
 - **WHEN** at 390 × 844 the visitor presses "Where"
 - **THEN** "Where" has `aria-expanded="true"`, "Hanger" has `aria-expanded="false"`, the place switch shows and the Drop field does not
+
+#### Scenario: The groups beside a tall drawing
+
+- **WHEN** the page is opened at 940 × 1000 and the visitor types a 2 in drop
+- **THEN** the space above "The ceiling" equals the space above "The hanger", and the spare room beside the drawing is under "The ceiling"
 
 ### Requirement: The steps say how to measure
 
@@ -310,7 +315,7 @@ The page SHALL carry the SEO guide's title, description and canonical, the nine 
 
 ### Requirement: The side pills wrap on a phone
 
-Below 48 rem the measuring pill while it reads "Centre", and the "Top" and "Bottom" pills, SHALL show the word above the length on two lines, with a space kept between them in the text; the nail, "8 in", "apart" and "8 ft ceiling" pills SHALL stay on one line. At 48 rem and wider every pill SHALL be one line. Below 48 rem the "57 in centre line" label SHALL be hidden while the dashed line and the caption stay.
+Below 60 rem, where the drawing sits in a narrow column or fills a phone, the measuring pill while it reads "Centre", and the "Top" and "Bottom" pills, SHALL show the word above the length on two lines, with a space kept between them in the text; the nail, "8 in", "apart" and "8 ft ceiling" pills SHALL stay on one line. At 60 rem and wider every pill SHALL be one line. Below 60 rem the drawing SHALL show 100 in of wall unless a pill needs more, and the "57 in centre line" label SHALL be hidden while the dashed line and the caption stay.
 
 #### Scenario: The default frame in cm on a phone
 
@@ -321,6 +326,16 @@ Below 48 rem the measuring pill while it reads "Centre", and the "Top" and "Bott
 
 - **WHEN** the default frame is shown at 390 × 844
 - **THEN** the dashed 57 in line is drawn, the "57 in centre line" label is not displayed, and the caption names the dashed line
+
+#### Scenario: The default frame on a tablet
+
+- **WHEN** the default frame is shown at 768 × 1024 and at 820 × 1180, in inches and in cm
+- **THEN** the fields and the drawing sit side by side, the drawing shows 100 in of wall, "Centre", "Top" and "Bottom" are two lines each, every pill lies wholly inside the stage, no two of the frame's pills overlap, and no centre-line label, lamp or plant is drawn
+
+#### Scenario: Two D-rings above the sofa on a tablet
+
+- **WHEN** a 20 in tall, 16 in wide frame on two D-rings, 2 in drop and 2 in inset, hangs above the 34 in sofa at 820 × 1180
+- **THEN** the pills read "60 in", "Top 62 in", "Bottom 42 in", "8 in" and "12 in apart", every pill lies wholly inside the stage, and no two pills overlap
 
 ### Requirement: The drawing shows more wall only when a pill needs it
 
@@ -343,7 +358,7 @@ The measuring pill SHALL sit left of its line; with no room there it SHALL sit r
 
 ### Requirement: Only the desktop drawing has the lamp and the plant
 
-The desktop SHALL draw the lamp and the plant at the edges of the wall it shows, which move out when the wall widens. A phone SHALL draw neither.
+At 60 rem and wider the drawing SHALL have the lamp and the plant at the edges of the wall it shows, which move out when the wall widens. Below 60 rem, on a phone or a tablet, it SHALL have neither.
 
 #### Scenario: The lamp and plant on a widened desktop wall
 
@@ -352,7 +367,7 @@ The desktop SHALL draw the lamp and the plant at the edges of the wall it shows,
 
 ### Requirement: No pill leaves the stage
 
-No pill SHALL extend past the stage: a pill that would SHALL move down or up just enough, still beside its edge. The "Top" and "Bottom" pills SHALL move apart when they would touch, and so SHALL the measuring pill and the "8 in" pill, each pair still inside the stage; no two of the frame's pills SHALL overlap; the "57 in centre line" label, pinned to the stage's edge, is exempt. The "N in apart" pill of two D-rings SHALL hang just under the D-rings' line; where it would meet the measuring pill, "Top", "Bottom" or "8 in", it SHALL move down just past that pill, and then stay inside the stage; no other pill SHALL move for it.
+No pill SHALL extend past the stage: a pill that would SHALL move down or up just enough, still beside its edge. The "Top" and "Bottom" pills SHALL move apart when they would touch, and so SHALL the measuring pill and the "8 in" pill, each pair still inside the stage; no two of the frame's pills SHALL overlap, except the "N in apart" pill in the case below. The "57 in centre line" label, pinned to the stage's edge, SHALL hide while one of the frame's pills would cover its words; the dashed line and the caption stay. The "N in apart" pill of two D-rings SHALL hang just under the D-rings' line; where it would meet the measuring pill, "Top", "Bottom" or "8 in", it SHALL move down just past that pill, and then stay inside the stage, even where no room is left below it and it touches that pill again; no other pill SHALL move for it.
 
 #### Scenario: A frame near the ceiling
 
@@ -383,3 +398,13 @@ No pill SHALL extend past the stage: a pill that would SHALL move down or up jus
 
 - **WHEN** a 4 in tall, 6 in wide frame on two D-rings, 1 in drop and 1 in inset, hangs above the 34 in sofa at 390 × 844
 - **THEN** the pills read "45 in", "Top 46 in", "Bottom 42 in", "8 in" and "4 in apart", "4 in apart" lies below "8 in", every pill lies wholly inside the stage, and no two pills overlap
+
+#### Scenario: Top on the centre-line label
+
+- **WHEN** a frame typed as 27.9 cm tall and 35.6 cm wide (11 × 14 in) hangs on an open wall with no drop at 1024 × 800
+- **THEN** "Top 158.7 cm" is shown, the centre-line label is not, the dashed line is drawn, and the caption names it
+
+#### Scenario: Top clear of the centre-line label
+
+- **WHEN** the default frame is shown at 1280 × 800
+- **THEN** the "57 in centre line" label is shown

@@ -58,7 +58,7 @@ Text that only sends the visitor elsewhere is wrapped in `IfLive`; `RelatedTools
 - `?size=banana&ref=moon&view=3d`: the default state; the canonical stays clean (`seo-base`).
 - `?size=10x8`: Landscape is chosen, because the id is landscape.
 - The largest size of a list: no dashed outline and no "Next size up" text.
-- The all-sizes view hides "Next to" with `visibility: hidden`, so the filter row keeps its height.
+- The all-sizes view hides "Next to" with `visibility: hidden`, so the filter row keeps its height. On a phone, where "Next to" has a row of its own, that row closes.
 - A browser without `:has()`: the selected row loses its fill; the radio and the preview still work.
 
 ## Requirements
@@ -183,7 +183,7 @@ In the "On a wall" view the widget SHALL draw the selected size at true scale be
 
 ### Requirement: The all-sizes view compares every listed size
 
-In the "All sizes" view the widget SHALL draw every size of the current list as nested outlines from one corner at one scale, highlight the selected size, hide the reference choice, and, when the drawing is clicked, select the size whose top-right corner is nearest the click; a click more than 3 in (drawn scale) from every top-right corner SHALL select nothing. The drawing SHALL be named "Standard frame sizes chart from <smallest> to <largest> inches, <selected> highlighted".
+In the "All sizes" view the widget SHALL draw every size of the current list as nested outlines from one corner at one scale, highlight the selected size, hide the reference choice (on a phone its row closes too, so no blank band is left; on a wider screen the row keeps its height, so the table does not move), and, when the drawing is clicked, select the size whose top-right corner is nearest the click; a click more than 3 in (drawn scale) from every top-right corner SHALL select nothing. The drawing SHALL be named "Standard frame sizes chart from <smallest> to <largest> inches, <selected> highlighted".
 
 Each outline's label SHALL sit under the outline's top edge, ending near its top-right corner; a label too wide for the room left of that corner SHALL start at the outlines' shared left edge instead, so no label starts outside the drawing. No two labels SHALL overlap, measured as text boxes at the largest label size the widget draws. The selected size SHALL always carry its label, and with no size selected every major size SHALL carry one.
 
@@ -216,6 +216,11 @@ Each outline's label SHALL sit under the outline's top edge, ending near its top
 
 - **WHEN** `/?view=all&size=8.5x11` is opened at 390 × 664
 - **THEN** the "8.5×11" label's left edge is at or right of the 4x6 outline's left edge
+
+#### Scenario: All sizes on a phone
+
+- **WHEN** at 390 × 844 the visitor chooses "All sizes", then "On a wall"
+- **THEN** in "All sizes" the "Next to" row takes no height and the hint sits right under the "Preview" row, with the gap it has under the filters on the wall; back on the wall the row and its choice return
 
 ### Requirement: The widget follows the site's unit
 

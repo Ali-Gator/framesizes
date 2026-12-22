@@ -97,7 +97,7 @@ The Contact page SHALL give `care@framesizes.app` as a `mailto:` link, say what 
 
 ### Requirement: The Privacy Policy states what is collected, where and for how long
 
-The Privacy Policy SHALL name the operator and its address, and hold a table with one row per kind of data the site or the extension handles, each giving where it is kept, who can see it and how long it is kept. It SHALL state that the site sets no cookies, that wall photos are read in the browser and never uploaded, and that the extension sends nothing to the operator. It SHALL describe the extension as a browser extension and name no browser, in its main text and in its title and meta description, so that one policy serves every store that lists it.
+The Privacy Policy SHALL name the operator and its address, and hold a table with one row per kind of data the site or the extension handles, each giving where it is kept, who can see it and how long it is kept. It SHALL state that the site sets no cookies, that wall photos are read in the browser and never uploaded, and that the extension sends nothing to the operator. It SHALL say where the title and the sizes of a print being tried on come from: the link's own words when the clicked link leads to another page, else the page. It SHALL describe the extension as a browser extension and name no browser, in its main text and in its title and meta description, so that one policy serves every store that lists it.
 
 #### Scenario: The data table
 
@@ -123,6 +123,11 @@ The Privacy Policy SHALL name the operator and its address, and hold a table wit
 
 - **WHEN** `/privacy-policy` is requested
 - **THEN** its `title`, meta description, `og:description` and `twitter:description` hold none of the whole words "Chrome", "Edge" or "Opera" (case-sensitive)
+
+#### Scenario: Where a try's title comes from
+
+- **WHEN** `/privacy-policy` is requested
+- **THEN** its main text says that the extension takes the title and sizes of a print from the link's own words when the link leads to another page, and from the page otherwise
 
 ### Requirement: The Terms of Use name the provider and the governing law
 
