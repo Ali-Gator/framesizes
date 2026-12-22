@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-218**
+_Next id:_ **BL-220**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -114,6 +114,17 @@ when to add and when to fold items in.
   hides the added print until the next open; an ended try whose picture never fits stays stored, unseen, until
   the next "Try on my wall".
   _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/store.ts` (`readTry`, `finishEndedTry`) · _Status:_ deferred — a report of any of the three, or the next change to the try's store (backlog-18 review)
+- **[BL-218] A swatch or artist link hides the name beside a print's link** — in a grid card whose picture
+  link holds no words, the heading beside it is read only while the card holds no link to another address. A
+  `?variant=` swatch or an artist link ends the search, so the try is still titled "Wall Art". Decide which
+  links may sit in one print's card (the same path with another query, for example) without ever taking a
+  neighbour's name: `/product?id=1` and `?id=2` are two prints.
+  _Refs:_ `apps/extension/src/read-page.ts` (`inCard`), `openspec/specs/gallery-wall-extension/spec.md` "A print's name beside its link" · _Status:_ gated — the owner picks which links end a card (backlog-19 review)
+- **[BL-219] A print linked at two paths loses its name** — a line that a link to another path carries too is
+  passed over, so where the grid links `/collections/art/products/blue-hour` and "Recently viewed" links
+  `/products/blue-hour`, "Blue Hour" is dropped and the try takes the page's title. Prefer a repeated heading
+  from inside the clicked link over the page's title.
+  _Refs:_ `apps/extension/src/read-page.ts` (`shared`), `openspec/specs/gallery-wall-extension/spec.md` "The page is read only on the click" · _Status:_ gated — the owner agrees to change the "words that links to other pages carry too" rule (backlog-19 review)
 - **[BL-100] Check the pin switch on production** — install from the store with the button
   unpinned: the tab opens `?pinned=0`; pin it and the page switches to usage mode within 2 s with
   `pinned` gone from the address. The published extension talks only to `https://framesizes.app/*`.

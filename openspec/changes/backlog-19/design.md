@@ -57,6 +57,15 @@ Known leftover: a shop that tells its products apart only by query, clicked from
 
 Known leftover: with several sizes in one link, the wait line still reads "Pick a size first: this page lists three." It is pinned by a scenario and stays.
 
+Settled in the review (2026-12-22), all inside Decision 3:
+
+- **The page itself** is also its canonical address, and one address whatever its scheme or last slash; the clicked picture's own address is its file even with no extension. Without this a product page lost its own sizes.
+- **Which link's title first:** the one that holds the clicked picture, else the largest, so a banner to the same address does not name the print. The sizes keep page order.
+- **Its card** ends at a `section`, `main`, `aside`, the body or the box with the page's `h1`, besides a link to another page. Links to this page or to no page (`#`, `javascript:`) do not end it. A hidden heading is not read.
+- **Rejected too:** "Starting at $24", "Save 20%", an A size alone, "Sold out", "Best seller".
+
+Known leftovers, logged: a swatch or artist link in the card still ends it (BL-218); a name that the same product carries at another path is passed over (BL-219).
+
 `// ponytail:` the rejected list is English only; a shop in another language falls through to the next source or shows its button's words. The visitor sees the title but it changes no size.
 
 `e2e/extension-try.spec.ts` cannot open Chrome's context menu, so the rule is proved by unit tests on `readPage` with real markup.
@@ -200,12 +209,12 @@ Canvas "Tablet hanging drawing and table scroll hint": https://claude.ai/artifac
 
 Found during the fix: on a phone the group labels are pinned with the Size column, so where one is wider than the box its end is cut and no scroll shows it (at 390 px "US paper · …" by 137 px and "2:3 · …" by 7 px; six labels at 320 px). Older than this batch, and drawn so on the approved board, but against the delta's "No text of the chart SHALL end past the chart's own right edge".
 
-- (a) Wrap a long label to a second line inside the visible width; it stays pinned, and its row grows by a line.
+- (a) Wrap a long label to further lines inside the visible width; it stays pinned, and its row grows by a line.
 - (b) Let the labels scroll with the table.
 - (c) Leave it as on the board, narrow the spec sentence, log it.
 - Recommended: (a).
 
-**Answer:** (a) (the owner, 2026-12-22).
+**Answer:** (a) (the owner, 2026-12-22). The review moved the wrap left of the 56 px fade, so a line is never half faded at rest; more lines take a second row.
 
 ## Risks / Trade-offs
 

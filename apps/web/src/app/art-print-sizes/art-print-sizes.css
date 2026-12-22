@@ -628,7 +628,7 @@
   .ap-table .fs-table tr:has(.ap-gl) > th {
     background: var(--wall);
   }
-  /* A pinned group line never scrolls into view, so it wraps inside the box and its row grows (BL-118). */
+  /* A pinned group line never scrolls into view: it wraps before the box's 56px fade (BL-118). */
   .ap-table {
     container-type: inline-size;
   }
@@ -638,7 +638,7 @@
   }
   .ap-table .ap-gl {
     position: static;
-    width: calc(100cqw - 34px);
+    width: calc(100cqw - 74px);
     white-space: normal;
   }
 }

@@ -29,4 +29,4 @@ The chart section SHALL hold one sentence, a table titled "Art print size chart"
 #### Scenario: The group lines on a phone
 
 - **WHEN** the page is opened at 320 and 390 px wide and the chart is at rest, then scrolled to its right end
-- **THEN** every group row's line lies wholly inside the visible part of the chart and inside its own row, both times
+- **THEN** every group row's line lies wholly inside the visible part of the chart, left of the 56 px where a scrolling table fades, and inside its own row, both times

@@ -195,7 +195,7 @@ test("the last column of PH2's chart is whole and clear of the pinned one on a p
   ]).toEqual([]);
 });
 
-/** Every PH2 group line cut by its box's edge or its own row, at rest and at the scroll's end. */
+/** Every PH2 group line that reaches the box's 56 px fade or leaves its row, at rest and at the scroll's end. */
 const cutGroupLines = () => {
   // From 48 rem nothing is pinned: the lines scroll with the table.
   if (innerWidth >= 768) return [];
@@ -212,13 +212,13 @@ const cutGroupLines = () => {
       const row = (line.closest("tr") as Element).getBoundingClientRect();
       const inside =
         text.left >= edge.left &&
-        text.right <= edge.right &&
+        text.right <= edge.right - 56 &&
         text.top >= row.top &&
         text.bottom <= row.bottom;
       return inside
         ? []
         : [
-            `"${line.textContent}" ends ${(text.right - edge.right).toFixed(1)} px past the edge, scrolled by ${left}`,
+            `"${line.textContent}" ends ${(text.right - edge.right).toFixed(1)} px past the box, scrolled by ${left}`,
           ];
     });
   });

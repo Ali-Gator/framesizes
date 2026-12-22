@@ -174,8 +174,39 @@ describe("the title and sizes of a print in a link to another page", () => {
     );
     expect(read(IMG).title).toBe("Wall Art");
 
+    // Links to this page or to no page (a heart, "Quick shop") do not end the card.
+    shop(`<h1>Wall Art</h1>${OTHER}<div class="card"><a href="${LINK}"><img src="${IMG}"></a>
+      <a href="#">Save</a><a href="javascript:void(0)">Shop</a><h3>Blue Hour</h3></div>`);
+    expect(read(IMG).title).toBe("Blue Hour");
+
     // The one print a search found: the page's own heading names the page, not the print.
     shop(`<h1>Search results</h1><a href="${LINK}">Blue Hour</a>`);
+    expect(read().title).toBe("Blue Hour");
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-prints-name-beside-its-link} */
+  it("takes no heading from the section around the card", () => {
+    shop(`<h1>Shop</h1><section><h2>Print of the week</h2>
+      <a href="${LINK}"><img src="${IMG}"><p>Blue Hour</p></a></section>`);
+    expect(read(IMG).title).toBe("Blue Hour");
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-prints-name-beside-its-link} */
+  it("takes no hidden heading", () => {
+    shop(`<h1>Wall Art</h1>${OTHER}<div class="card"><h4 id="popup">Select a size</h4>
+      <a href="${LINK}"><img src="${IMG}"></a><h3>Blue Hour</h3></div>`);
+    // jsdom has no `checkVisibility`.
+    Object.assign(document.getElementById("popup") as Element, { checkVisibility: () => false });
+    expect(read(IMG).title).toBe("Blue Hour");
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-print-in-a-shops-grid} */
+  it("takes the clicked card's name before a banner's to the same address", () => {
+    shop(`<h1>Wall Art</h1><a href="${LINK}"><h2>New this week</h2></a>${OTHER}
+      <div class="card"><a href="${LINK}" id="print"><img src="${IMG}"></a><h3>Blue Hour</h3></div>`);
+    expect(read(IMG).title).toBe("Blue Hour");
+    // Clicked as a link, the largest one is the print's.
+    box(document.getElementById("print"), 0, 0, 300, 400);
     expect(read().title).toBe("Blue Hour");
   });
 
@@ -228,6 +259,10 @@ describe("the title and sizes of a print in a link to another page", () => {
     "HK$240",
     "129 kr",
     "CHF 24",
+    "Starting at $24",
+    "Save 20%",
+    "Sold out",
+    "A3",
     '24"W x 36"H',
     "18 x 24 in",
     "24 × 36 cm",
@@ -296,5 +331,27 @@ describe("the title and sizes of a print in a link to another page", () => {
     for (const link of [file, self, ""]) {
       expect(read(IMG, link), link).toEqual({ title: "Blue Hour Print", sizes: ["18 × 24 in"] });
     }
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-picture-linked-to-its-own-full-size-file} */
+  it("knows the picture's file by its address when that has no extension", () => {
+    const pic = "https://cdn.shop.example/i/abc";
+    shop(`<h1>Blue Hour Print</h1><p>18 x 24 in</p>
+      <a href="${pic}?w=2000"><img src="${pic}?w=600" alt="Enlarge"></a>`);
+    expect(read(`${pic}?w=600`, `${pic}?w=2000`)).toEqual({
+      title: "Blue Hour Print",
+      sizes: ["18 × 24 in"],
+    });
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-page-is-read-only-on-the-click} */
+  it("knows the page itself by its canonical address, a slash or the scheme aside", () => {
+    shop(`<h1>Blue Hour Print</h1><p>18 x 24 in</p><a href="${LINK}"><img src="${IMG}"></a>`);
+    const canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    canonical.href = `${LINK.replace("https:", "http:")}/`;
+    document.head.append(canonical);
+    expect(read(IMG)).toEqual({ title: "Blue Hour Print", sizes: ["18 × 24 in"] });
+    canonical.remove();
   });
 });
