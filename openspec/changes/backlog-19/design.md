@@ -59,12 +59,12 @@ Known leftover: with several sizes in one link, the wait line still reads "Pick 
 
 Settled in the review (2026-12-22), all inside Decision 3:
 
-- **The page itself** is also its canonical address, and one address whatever its scheme or last slash; the clicked picture's own address is its file even with no extension. Without this a product page lost its own sizes.
+- **The page itself** is also its canonical address, and one address whatever its scheme, "www." or last slash (a query in the canonical address counts, since it names the print); the clicked picture's own address is its file even with no extension. Without this a product page lost its own sizes.
 - **Which link's title first:** the one that holds the clicked picture, else the largest, so a banner to the same address does not name the print. The sizes keep page order.
-- **Its card** ends at a `section`, `main`, `aside`, the body or the box with the page's `h1`, besides a link to another page. Links to this page or to no page (`#`, `javascript:`) do not end it. A hidden heading is not read.
+- **Its card** ends at a `section`, `main`, `aside`, the body or the box with the page's `h1`, besides a link to another page. Links to this very address or to no page (`#`, `javascript:`) do not end it; this page with another query does. In it, a heading in one of the print's links comes before the others. A hidden heading is not read.
 - **Rejected too:** "Starting at $24", "Save 20%", an A size alone, "Sold out", "Best seller".
 
-Known leftovers, logged: a swatch or artist link in the card still ends it (BL-218); a name that the same product carries at another path is passed over (BL-219).
+Known leftovers, logged: a swatch or artist link in the card, or a card that is itself a `section`, still ends it (BL-218); a product page's picture linked to a zoom sub-page, or to an image address with no extension on another path, is read as another page (BL-220); a name that the same product carries at another path is passed over (BL-219); rare markup such as a one-print row, a banner to the same address or a `display: contents` heading (BL-221).
 
 `// ponytail:` the rejected list is English only; a shop in another language falls through to the next source or shows its button's words. The visitor sees the title but it changes no size.
 

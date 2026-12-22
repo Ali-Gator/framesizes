@@ -48,20 +48,29 @@ export function readPage(srcUrl: string, linkUrl = ""): PageRead {
       return "";
     }
   };
-  // The address without its scheme, query, hash and last slash: one page, however it is written.
-  const path = (url: string) =>
+  // The address without its scheme, "www.", hash and last slash: one page, however it is written.
+  const bare = (url: string) =>
     url
-      .replace(/[?#].*$/, "")
-      .replace(/^https?:/i, "")
-      .replace(/\/+$/, "");
+      .replace(/#.*$/, "")
+      .replace(/^https?:\/\/(?:www\.)?/i, "")
+      .replace(/\/+(?=\?|$)/, "");
+  const path = (url: string) => bare(url).replace(/\?.*$/, "");
   const isFile = (s: string) =>
     /\.(?:jpe?g|png|gif|webp|avif|svg|bmp|tiff?|heic)(?![\w./-])/i.test(s);
-  const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute("href") ?? "";
-  // The last is the clicked picture's own file, whose address may have no extension.
-  const here = [location.href, canonical && abs(canonical), srcUrl].map(path);
+  const isWeb = (url: string) => /^https?:/i.test(url);
+  const leadsToFile = (url: string) => isFile(url.replace(/[?#].*$/, ""));
+  const canonical = abs(
+    document.querySelector('link[rel="canonical"]')?.getAttribute("href") || location.href,
+  );
+  // The second is the clicked picture's own file, whose address may have no extension.
+  const here = [location.href, srcUrl].map(path);
   /** Whether an absolute address leads to another page: not this one, and not an image file. */
   const leaves = (url: string) =>
-    /^https?:/i.test(url) && !here.includes(path(url)) && !isFile(path(url));
+    isWeb(url) &&
+    !leadsToFile(url) &&
+    !here.includes(path(url)) &&
+    // A query in the canonical address names the print: "/product?id=1".
+    (canonical.includes("?") ? bare(url) !== bare(canonical) : path(url) !== path(canonical));
   let found: Element | undefined = srcUrl
     ? Array.from(document.images).find((img) => img.currentSrc === srcUrl || img.src === srcUrl)
     : undefined;
@@ -71,7 +80,7 @@ export function readPage(srcUrl: string, linkUrl = ""): PageRead {
     const HEADING = "h1,h2,h3,h4,h5,h6,[role=heading]";
     const linksIn = (root: ParentNode) => Array.from(root.querySelectorAll("a[href]"));
     const to = (a: Element) => abs(a.getAttribute("href") ?? "");
-    const isOwn = (a: Element) => to(a).replace(/#.*$/, "") === linkUrl.replace(/#.*$/, "");
+    const isOwn = (a: Element) => bare(to(a)) === bare(linkUrl);
     // As the page shows it: `textContent` runs blocks together ("$24" and "18 x 24 in"), and so does
     // `innerText` in a hidden link, so both take one line per text node instead.
     const isHidden = (el: Element) => el.checkVisibility?.() === false;
@@ -105,17 +114,24 @@ export function readPage(srcUrl: string, linkUrl = ""): PageRead {
     const holds = (a: Element) => (found && a.contains(found) ? 1 : 0);
     own.sort((a, b) => holds(b) - holds(a) || area(b) - area(a));
     // Each link's headings, then those beside it, up to the first box that is no longer the print's
-    // card: it holds a link to another page or the page's own heading, or is a section of the page.
+    // card: it holds a link elsewhere (this page with another query is a filter or another print) or
+    // the page's own heading, or is a section of the page.
     const pageHeading = document.querySelector("h1");
     const inCard = (el: Element) =>
       !el.matches("section,main,aside,body") &&
       !el.contains(pageHeading) &&
-      linksIn(el).every((a) => isOwn(a) || !leaves(to(a)));
+      linksIn(el).every((a) => {
+        const url = to(a);
+        return isOwn(a) || !isWeb(url) || leadsToFile(url) || bare(url) === bare(location.href);
+      });
+    const inOwn = (h: Element) => (own.some((a) => a.contains(h) || h.contains(a)) ? 1 : 0);
     const headings = own.flatMap((a) => {
       const near = Array.from(a.querySelectorAll(HEADING));
       for (let el = a.parentElement; el && inCard(el); el = el.parentElement) {
         if (el.matches(HEADING)) near.push(el);
-        near.push(...Array.from(el.querySelectorAll(HEADING)));
+        // The linked name before an artist's or a badge's heading.
+        const beside = Array.from(el.querySelectorAll(HEADING));
+        near.push(...beside.sort((x, y) => inOwn(y) - inOwn(x)));
       }
       return near.filter((h) => !isHidden(h));
     });

@@ -185,6 +185,30 @@ describe("the title and sizes of a print in a link to another page", () => {
   });
 
   /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-prints-name-beside-its-link} */
+  it("takes the name in the print's second link before another heading in the card", () => {
+    shop(`<h1>Wall Art</h1>${OTHER}<div class="card"><a href="${LINK}/"><img src="${IMG}"></a>
+      <h4>Ana Gomez</h4><h3><a href="${LINK}">Blue Hour</a></h3></div>`);
+    expect(read(IMG, `${LINK}/`).title).toBe("Blue Hour");
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-prints-name-beside-its-link} */
+  it.each([
+    '<h3>Filter by</h3><a href="?color=blue">Blue</a>',
+    '<h3>Red Dune</h3><a href="/?id=2"><img></a>',
+  ])("takes no heading from a box that also links to this page with another query: %s", (more) => {
+    shop(`<h1>Wall Art</h1><div>${more}
+      <div class="card"><a href="${LINK}"><img src="${IMG}"><p>Blue Hour</p></a></div></div>`);
+    expect(read(IMG).title).toBe("Blue Hour");
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-print-in-a-shops-grid} */
+  it("takes a page whose address ends in .jpg/ for a page", () => {
+    const page = "https://www.shop.example/photo/blue-hour.jpg/";
+    shop(`<h1>Wall Art</h1>${OTHER}<a href="${page}">Blue Hour</a>`);
+    expect(read("", page)).toEqual({ title: "Blue Hour", sizes: [] });
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-prints-name-beside-its-link} */
   it("takes no heading from the section around the card", () => {
     shop(`<h1>Shop</h1><section><h2>Print of the week</h2>
       <a href="${LINK}"><img src="${IMG}"><p>Blue Hour</p></a></section>`);
@@ -345,13 +369,24 @@ describe("the title and sizes of a print in a link to another page", () => {
   });
 
   /** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-page-is-read-only-on-the-click} */
-  it("knows the page itself by its canonical address, a slash or the scheme aside", () => {
-    shop(`<h1>Blue Hour Print</h1><p>18 x 24 in</p><a href="${LINK}"><img src="${IMG}"></a>`);
+  it("knows the page itself by its canonical address, a slash, www or the scheme aside", () => {
     const canonical = document.createElement("link");
     canonical.rel = "canonical";
-    canonical.href = `${LINK.replace("https:", "http:")}/`;
     document.head.append(canonical);
+    shop(`<h1>Blue Hour Print</h1><p>18 x 24 in</p><a href="${LINK}"><img src="${IMG}"></a>`);
+    canonical.href = "http://shop.example/p/blue-hour/";
     expect(read(IMG)).toEqual({ title: "Blue Hour Print", sizes: ["18 × 24 in"] });
+
+    // A query that names the print counts.
+    const product = "https://www.shop.example/product";
+    shop(
+      `<h1>Blue Hour Print</h1><p>18 x 24 in</p><a href="${product}?id=2">Red Dune, 24 x 36 in</a>`,
+    );
+    canonical.href = `${product}?id=1`;
+    expect(read("", `${product}?id=2`)).toEqual({
+      title: "Red Dune, 24 x 36 in",
+      sizes: ["24 × 36 in"],
+    });
     canonical.remove();
   });
 });
