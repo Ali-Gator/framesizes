@@ -195,6 +195,40 @@ test("the last column of PH2's chart is whole and clear of the pinned one on a p
   ]).toEqual([]);
 });
 
+/** Every PH2 group line cut by its box's edge or its own row, at rest and at the scroll's end. */
+const cutGroupLines = () => {
+  // From 48 rem nothing is pinned: the lines scroll with the table.
+  if (innerWidth >= 768) return [];
+  const box = document.querySelector(".ap-table .fs-table-wrap") as Element;
+  const lines = [...box.querySelectorAll(".ap-gl")];
+  if (lines.length !== 8) return [`${lines.length} group lines, not 8`];
+  return [0, box.scrollWidth].flatMap((left) => {
+    box.scrollLeft = left;
+    const edge = box.getBoundingClientRect();
+    return lines.flatMap((line) => {
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      const text = range.getBoundingClientRect();
+      const row = (line.closest("tr") as Element).getBoundingClientRect();
+      const inside =
+        text.left >= edge.left &&
+        text.right <= edge.right &&
+        text.top >= row.top &&
+        text.bottom <= row.bottom;
+      return inside
+        ? []
+        : [
+            `"${line.textContent}" ends ${(text.right - edge.right).toFixed(1)} px past the edge, scrolled by ${left}`,
+          ];
+    });
+  });
+};
+
+/** {@link openspec/specs/art-print-sizes/spec.md#scenario-the-group-lines-on-a-phone} */
+test("PH2's group lines wrap inside the screen on a phone", async ({ page }) => {
+  expect(await atEveryWidth(page, "/art-print-sizes", cutGroupLines)).toEqual([]);
+});
+
 // The other pages with a size table hold no scenario for it; the shared CSS can break any of them.
 for (const path of [
   "/",

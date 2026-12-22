@@ -196,6 +196,17 @@ Canvas "Tablet hanging drawing and table scroll hint": https://claude.ai/artifac
 
 **Approved:** the owner, 2026-12-22 (both parts, PH2's first column included).
 
+### Decision 10: BL-118, PH2's group labels on a phone
+
+Found during the fix: on a phone the group labels are pinned with the Size column, so where one is wider than the box its end is cut and no scroll shows it (at 390 px "US paper · …" by 137 px and "2:3 · …" by 7 px; six labels at 320 px). Older than this batch, and drawn so on the approved board, but against the delta's "No text of the chart SHALL end past the chart's own right edge".
+
+- (a) Wrap a long label to a second line inside the visible width; it stays pinned, and its row grows by a line.
+- (b) Let the labels scroll with the table.
+- (c) Leave it as on the board, narrow the spec sentence, log it.
+- Recommended: (a).
+
+**Answer:** (a) (the owner, 2026-12-22).
+
 ## Risks / Trade-offs
 
 - **backlog-18 is not merged** and edits the same CSS and the same extension folder. → Start after its merge, merge `origin/main`, validate again.
