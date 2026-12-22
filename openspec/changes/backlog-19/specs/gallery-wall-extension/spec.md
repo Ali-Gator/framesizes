@@ -29,7 +29,7 @@ The extension SHALL add one context-menu item, "Try on my wall", shown for image
 
 ### Requirement: The page is read only on the click
 
-The extension SHALL read a page only when "Try on my wall" is chosen on it, and only that page's frame. It SHALL take the image, the print's title, the host name and the print sizes, and nothing else. The title SHALL be the page's own title, unless the click was on a link to another page, or on a picture inside one: then it SHALL come from the words of the links to that address, in this order: a heading in or around the link, the link's text, its `aria-label`, its picture's alternative text. Words that name no print SHALL be passed over: a price, a size alone, a file name, a button's words such as "Quick view" or "Shop now", and words that links to other addresses carry too. With none left, the title SHALL be the page's. A link to the page itself, or to an image file, is not a link to another page. When the page cannot be read, the try SHALL still open with no size found.
+The extension SHALL read a page only when "Try on my wall" is chosen on it, and only that page's frame. It SHALL take the image, the print's title, the host name and the print sizes, and nothing else. The title SHALL be the page's own title, unless the click was on a link to another page, or on a picture inside one: then it SHALL come from the words of the links to that address, query included, in this order: a heading in the link or beside it in its card, the link's text, its `aria-label`, its picture's alternative text. Words that name no print SHALL be passed over: a price, a size alone, a file name, a button's words such as "Quick view" or "Shop now", and words that links to other pages carry too. With none left, the title SHALL be the page's. A link to the page itself, or to an image file, is not a link to another page. When the page cannot be read, the try SHALL still open with no size found.
 
 #### Scenario: A page that cannot be read
 
@@ -39,9 +39,21 @@ The extension SHALL read a page only when "Try on my wall" is chosen on it, and 
 
 #### Scenario: A print in a shop's grid
 
-- **GIVEN** a page headed "Wall Art" whose prints each link to their own page, one with the heading "Blue Hour", the text "From $24" and "18 x 24 in"
+- **GIVEN** a page headed "Wall Art" whose prints each link to their own page, one link holding the heading "Blue Hour", the text "From $24" and the text "18 x 24 in"
 - **WHEN** "Try on my wall" is chosen on that print's picture or on its link
 - **THEN** the try is titled "Blue Hour", and its only size is "18 × 24 in"
+
+#### Scenario: A print's name beside its link
+
+- **GIVEN** a page headed "Wall Art" with cards whose link holds only the picture, the name "Blue Hour" being a heading in the same card outside the link
+- **WHEN** "Try on my wall" is chosen on that picture
+- **THEN** the try is titled "Blue Hour"
+
+#### Scenario: Links that differ only in their query
+
+- **GIVEN** a page linking to "/product?id=1" with the words "Blue Hour, 18 x 24 in" and to "/product?id=2" with the words "Red Dune, 24 x 36 in"
+- **WHEN** "Try on my wall" is chosen on the first link
+- **THEN** the try is titled from the first link's words, and its only size is "18 × 24 in"
 
 #### Scenario: A link with no words of its own
 

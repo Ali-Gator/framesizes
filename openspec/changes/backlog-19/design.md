@@ -44,13 +44,18 @@ Files: `hanging-height.css`, `hang-scene.tsx`.
 
 When it applies: `linkUrl` is `http` or `https`, its origin and path differ from the page's (query and hash ignored), and it is not an image file. This holds for a click on a picture inside such a link too: Chrome then sends both `srcUrl` and `linkUrl`, and `readPage` already gets both.
 
-- **Words:** from every link to that address, not only the largest, since grids often link the picture and the name apart. Order: a heading in or around the link, the link's text line by line, `aria-label`, the picture's `alt`. First accepted line wins, cut at 80 characters. None left: the page's title as today.
-- **Rejected as a title:** a price, a size alone, a file name, a line with no letters, a line that links to other addresses carry too, and a short list matched against the whole line: "Quick view", "Shop now", "See the print", "View product", "Add to cart", "Sale", "New", "Image".
-- **"Around the link":** the closest ancestor that holds links to no other address, so a neighbour's heading is never taken.
+- **Which links:** every link to the same URL, query included and hash ignored, not only the largest, since grids often link the picture and the name apart. The query counts here because `/product?id=1` and `/product?id=2` are two prints.
+- **Words:** from those links only. Order: a heading in or around the link, the link's text line by line, `aria-label`, the picture's `alt`. First accepted line wins, cut at 80 characters. None left: the page's title as today.
+- **Rejected as a title:** a price, a size alone, a file name, a line with no letters, a line that a link to another page carries too (here links with the same origin and path do not count as another page, so `/p/blue-hour?variant=2` does not cancel "Blue Hour"), and a short list matched against the whole line: "Quick view", "Shop now", "See the print", "View product", "Add to cart", "Sale", "New", "Image".
+- **A heading beside the link:** walk up from the link, stop before the first ancestor that holds a link to a different URL (query included), and take the first heading found on the way. So `<div class="card"><div class="media"><a><img></a></div><h3>Blue Hour</h3></div>` gives "Blue Hour", and a neighbour's heading is never taken. Sizes are not read there, only inside the links (Decision 3).
 - **Sizes:** `text` holds only those links' words, file names left out (so `print-24x36.jpg` in an `alt` gives no size). `findSizes` and `background.ts` need no change.
 - `readPage` is injected as source: everything stays inside the function. Text comes from `innerText`, with `textContent` where it is missing (SVG links, jsdom).
 - `try/size-step.tsx:72` reads "No size found for this print. Type the one you'd buy." in every no-size case.
 - `apps/web/src/app/privacy-policy/page.tsx:43, 70, 167-171` say "page title" and "page's text". They change to say that the title and sizes come from the link's own words when the link leads to another page, else from the page. `lastModified` moves.
+
+Known leftover: a shop that tells its products apart only by query, clicked from another product's page on the same path, counts as a link to the page itself and behaves as today. Ignoring the query there keeps a product page's own `?variant=` links on the page's title.
+
+Known leftover: with several sizes in one link, the wait line still reads "Pick a size first: this page lists three." It is pinned by a scenario and stays.
 
 `// ponytail:` the rejected list is English only; a shop in another language falls through to the next source or shows its button's words. The visitor sees the title but it changes no size.
 
@@ -194,6 +199,6 @@ Canvas "Tablet hanging drawing and table scroll hint": https://claude.ai/artifac
 ## Risks / Trade-offs
 
 - **backlog-18 is not merged** and edits the same CSS and the same extension folder. → Start after its merge, merge `origin/main`, validate again.
-- **backlog-20 is planned in parallel** from the same base. → Its members do not overlap these; both edit `docs/backlog.md`, so the second to merge resolves that file.
+- **backlog-20 is planned too** (its plan is on `main`, merged into this branch 2026-12-22). → No requirement heading is shared with its deltas (`frames-on-wall`, `localization`, `seo-base`) or with backlog-18's, so the archives can go in either order. Both delete bullets from `docs/backlog.md`; the second to merge resolves that file.
 - **A link's words can still be wrong** where a shop writes only button words the list does not know. → The title is a label on the visitor's own screen; sizes never come from another print.
 - **The mask would hide the focus ring's right side.** → The rule is off while the box has keyboard focus; an e2e checks it.

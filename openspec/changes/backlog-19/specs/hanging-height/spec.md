@@ -21,7 +21,7 @@ The widget SHALL draw the wall at 1 unit to the inch from the floor to the picke
 
 ### Requirement: The widget lays out for desktop and phone
 
-At 768 px and wider the widget SHALL show the four groups in a left column and the answer and drawing in the right one, with no group buttons and the four groups evenly spaced, however tall the drawing is. Below 768 px it SHALL be one column: the drawing, four buttons "Where", "Frame", "Hanger" and "Ceiling" that each show their group and its current value, the open group, then the answer. "Hanger" SHALL be open first. The page SHALL not scroll sideways.
+At 768 px and wider the widget SHALL show the four groups in a left column and the answer and drawing in the right one, with no group buttons. Below 60 rem of page width the taller drawing SHALL NOT part the groups: all four stay evenly spaced. Below 768 px it SHALL be one column: the drawing, four buttons "Where", "Frame", "Hanger" and "Ceiling" that each show their group and its current value, the open group, then the answer. "Hanger" SHALL be open first. The page SHALL not scroll sideways.
 
 #### Scenario: Desktop
 
@@ -78,7 +78,7 @@ At 60 rem and wider the drawing SHALL have the lamp and the plant at the edges o
 
 ### Requirement: No pill leaves the stage
 
-No pill SHALL extend past the stage: a pill that would SHALL move down or up just enough, still beside its edge. The "Top" and "Bottom" pills SHALL move apart when they would touch, and so SHALL the measuring pill and the "8 in" pill, each pair still inside the stage; no two of the frame's pills SHALL overlap. The "57 in centre line" label, pinned to the stage's edge, SHALL hide while one of the frame's pills would cover its words; the dashed line and the caption stay. The "N in apart" pill of two D-rings SHALL hang just under the D-rings' line; where it would meet the measuring pill, "Top", "Bottom" or "8 in", it SHALL move down just past that pill, and then stay inside the stage, even where no room is left below it and it touches that pill again; no other pill SHALL move for it.
+No pill SHALL extend past the stage: a pill that would SHALL move down or up just enough, still beside its edge. The "Top" and "Bottom" pills SHALL move apart when they would touch, and so SHALL the measuring pill and the "8 in" pill, each pair still inside the stage; no two of the frame's pills SHALL overlap, except the "N in apart" pill in the case below. The "57 in centre line" label, pinned to the stage's edge, SHALL hide while one of the frame's pills would cover its words; the dashed line and the caption stay. The "N in apart" pill of two D-rings SHALL hang just under the D-rings' line; where it would meet the measuring pill, "Top", "Bottom" or "8 in", it SHALL move down just past that pill, and then stay inside the stage, even where no room is left below it and it touches that pill again; no other pill SHALL move for it.
 
 #### Scenario: A frame near the ceiling
 

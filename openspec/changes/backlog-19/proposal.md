@@ -37,7 +37,7 @@
 - BL-193 (F3's note names the guess it rejects): fixable once the owner picks a rule, and very rare. Beyond the five; stays gated on that decision.
 - BL-16 (Related tools on a phone): its gate has been met, but it needs a drawn board or the owner closing it. Beyond the five; its status is now `open`.
 
-**Base branch:** `origin/main` at `8561cf5`. The open change `backlog-18` edits the same table CSS (`widgets.css`, `size-table.tsx`, page CSS of F4, F5, G2, PH1, Q1), adds `e2e/table-phone.spec.ts` and edits the extension's try. **`/backlog-fix backlog-19` starts only after backlog-18 is merged**: merge `origin/main` into this branch first, then run `openspec validate --changes` again.
+**Base branch:** `origin/main` at `8561cf5`, with `cf59fcd` (backlog-20's plan) merged in on 2026-12-22. The open change `backlog-18` edits the same table CSS (`widgets.css`, `size-table.tsx`, page CSS of F4, F5, G2, PH1, Q1), adds `e2e/table-phone.spec.ts` and edits the extension's try. **`/backlog-fix backlog-19` starts only after backlog-18 is merged**: merge `origin/main` into this branch first, then run `openspec validate --changes` again.
 
 **Approved test edits** (the owner, 2026-12-22):
 
