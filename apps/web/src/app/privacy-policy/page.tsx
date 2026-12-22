@@ -40,7 +40,7 @@ const DATA = [
     long: "Until you leave or reload the page",
   },
   {
-    data: "The extension's saved wall and prints: the wall, its photo, each print's picture, and the page title, site name and sizes of a print you are trying on",
+    data: "The extension's saved wall and prints: the wall, its photo, each print's picture, and the title, site name and sizes of a print you are trying on",
     where: "Your computer, in the extension's own storage (IndexedDB and local storage)",
     who: "Only you",
     long: "Until you delete them or remove the extension",
@@ -67,7 +67,7 @@ const PERMISSIONS = [
   ],
   [
     "scripting",
-    "Runs a short script once in that tab. The script reads the page's text and headings to find the title and any sizes, and looks through the page's pictures for the one you clicked.",
+    "Runs a short script once in that tab. The script reads the page's text, headings and links to find the print's title and any sizes, and looks through the page's pictures for the one you clicked.",
   ],
 ] as const;
 
@@ -164,12 +164,15 @@ export default function PrivacyPolicyPage() {
         </p>
         <p>
           When you right-click a picture or a link and choose &ldquo;Try on my wall&rdquo;, it reads
-          that one tab once. It reads the page&apos;s text to find sizes, then keeps only the page
-          title, the picture and the sizes it found; the page text itself is never stored. It
-          downloads the picture without your cookies for that site. Like any picture your browser
+          that one tab once. It takes the print&apos;s title and sizes from the page. If the link
+          you clicked leads to another page, or the picture you clicked is in such a link, it takes
+          them from the link&apos;s own words instead. The title can also come from a heading beside
+          that link. If neither gives a title, it uses the page&apos;s title. The extension keeps
+          only the title, the picture and the sizes it found; the page text itself is never stored.
+          It downloads the picture without your cookies for that site. Like any picture your browser
           loads, the shop&apos;s server still sees your IP address. While you try a print on, the
-          extension keeps its picture, the page title, the site name and the sizes it found. If you
-          add the print, your wall keeps only its picture and size; if you go back, all of it is
+          extension keeps its picture, its title, the site name and the sizes it found. If you add
+          the print, your wall keeps only its picture and size; if you go back, all of it is
           deleted.
         </p>
         <p>

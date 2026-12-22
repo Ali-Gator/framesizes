@@ -363,7 +363,7 @@ const PAGE_LIST = [
       h1: "Privacy Policy",
       description:
         "What Frame Sizes and its extension collect: cookieless visit counts and server logs. Wall photos and saved walls stay on your device, never with us.",
-      lastModified: "2026-11-29",
+      lastModified: "2026-12-22",
     },
   },
   {
