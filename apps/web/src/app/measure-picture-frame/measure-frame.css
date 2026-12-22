@@ -876,6 +876,10 @@
   max-width: 680px;
 }
 
+/* Four 146 px columns leave the shared 600 px too little for "Frame" and "Mat holds" (BL-214). */
+.mf-dims .fs-table {
+  min-width: 780px;
+}
 /* "Inside (frame size)" outgrows the shared 146 px column; it wraps like G1's headers (BL-128). */
 .fs-table-wrap[aria-label="Picture frame dimensions by size"] thead th {
   white-space: normal;

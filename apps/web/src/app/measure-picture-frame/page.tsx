@@ -216,34 +216,36 @@ export default function MeasurePictureFrame() {
 
       {/* {@link openspec/specs/measure-frame/spec.md#requirement-the-table-gives-six-frames-four-measurements} */}
       <Section title="8x10 frame measurements and other sizes">
-        <SizeTable
-          title="Picture frame dimensions by size"
-          meta={
-            <>
-              Outside with a <L inches={FACE} /> moulding
-            </>
-          }
-          selectable={false}
-          columns={[
-            { label: "Frame" },
-            { label: "Inside (frame size)", num: true },
-            { label: "Front opening", num: true },
-            { label: "Outside", num: true },
-            { label: "Mat opening", num: true },
-            { label: "Mat holds" },
-          ]}
-          rows={TABLE.map(({ id, m }) => ({
-            id,
-            label: id,
-            cells: [
-              <S key="i" size={m.inside} />,
-              <S key="f" size={m.front} />,
-              <S key="o" size={m.outside} />,
-              m.mat ? <S key="m" size={m.mat.opening} /> : "—",
-              m.mat ? `${writeSize(m.mat.print, "search")} print` : "—",
-            ],
-          }))}
-        />
+        <div className="mf-dims">
+          <SizeTable
+            title="Picture frame dimensions by size"
+            meta={
+              <>
+                Outside with a <L inches={FACE} /> moulding
+              </>
+            }
+            selectable={false}
+            columns={[
+              { label: "Frame" },
+              { label: "Inside (frame size)", num: true },
+              { label: "Front opening", num: true },
+              { label: "Outside", num: true },
+              { label: "Mat opening", num: true },
+              { label: "Mat holds" },
+            ]}
+            rows={TABLE.map(({ id, m }) => ({
+              id,
+              label: id,
+              cells: [
+                <S key="i" size={m.inside} />,
+                <S key="f" size={m.front} />,
+                <S key="o" size={m.outside} />,
+                m.mat ? <S key="m" size={m.mat.opening} /> : "—",
+                m.mat ? `${writeSize(m.mat.print, "search")} print` : "—",
+              ],
+            }))}
+          />
+        </div>
         <p className="max-w-prose">
           Frame dimensions are always the inside: an 8x10 frame holds <AS size={EIGHT_TEN.inside} />{" "}
           print. The front opening is <L inches={2 * LIP} /> smaller because the lip overlaps the

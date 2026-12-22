@@ -26,11 +26,13 @@ BL-128's guards run at 1280 only, so nothing caught it. Fixes, in each page's ow
 
 - F4: wrap the table in `.mf-dims`, `min-width: 780px`.
 - G2: apply the existing 48rem rules (shared widths, wrapped cells) at every width; the 64rem rules stay.
-- PH1: mark the second table `.ph-cuts`, `min-width: 680px`, `num` columns 118 px.
+- PH1: mark the second table `.ph-cuts`, `min-width: 680px`, `num` columns 118 px. Below 22rem the pinned first column would then take 208 of the box's 286 px and hide the last column even when scrolled to the end (seen at 320–349 px during the fix), so there the table is 592 px and the first column's names wrap to two lines.
 
 With these the overlaps are gone at 320, 390, 500, 600, 768, 1024 and 1280 px, in inches and cm.
 
-Two things a guard must allow: PH2's and Q2's group rows span empty cells on purpose (`.ap-gl` and Q2's own), and F1 at 320 px in cm cuts its second unit with an ellipsis. Q1 at 320 px in cm runs about 10 px into the next cell's padding and stays readable; PH2's last column runs past its cell but has nothing after it. Compare the drawn text boxes of neighbouring cells, not `scrollWidth`.
+Two things a guard must allow: PH2's and Q2's group rows span empty cells on purpose (`.ap-gl` and Q2's own), and F1 at 320 px in cm cuts its second unit with an ellipsis. PH2's last column runs past its cell but has nothing after it. Compare the drawn text boxes of neighbouring cells, not `scrollWidth`.
+
+**Q1, added during the fix (2026-12-22).** Triage had passed Q1 at 320 px in cm as readable. The new test showed it is not: "211.67 cm" is 75.6 px wide, the columns are 74.4 px apart, so four rows read as one string ("211.67 cm101.6 cm"), and the last column's five-digit values touch the table's edge. It clears at 325 px; in inches one last-column value ("13.33 in") also ran past the edge. Fix, in Q1's own CSS: the chart's cells drop from 14 to 13 px below 22rem (352 px). Side padding does not help, since it does not move the columns apart.
 
 ### BL-213: an ended try is noted at once
 
@@ -64,7 +66,10 @@ Fix: a new engine function `headerCut(bytes)`, true when a JPEG or PNG scan pass
 
 ## Decisions
 
-All technical and settled here. No product, money or design question blocks the batch.
+All technical and settled here, but for one question that came up during the fix.
+
+- **Fix Q1's chart at 320 px in this batch, or log it as a new item?** (asked 2026-12-22)
+  **Answer:** fix it in this batch.
 
 ## Risks / Trade-offs
 
