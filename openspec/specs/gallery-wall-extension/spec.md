@@ -72,6 +72,17 @@ interface TryRecord {
   host;
   sizes: FoundSize[];
 }
+interface EndedTry {
+  id: string;
+  frame?: string; // the frame "Add" made
+} // localStorage "gallery-wall-ended-try": the last try ended
+function endTry(id: string, frame?: string, lost?: string): EndedTry; // written at once; lost: a frame found on no saved wall, not carried over
+function endedTry(): EndedTry | null;
+function isOver(ended: EndedTry, journal: unknown, current: unknown): boolean; // no frame, or its frame is on the wall a page loading now shows
+function readTry(): Promise<{ tried: TryRecord | null; lost?: string }>; // null for a try that is over
+function finishEndedTry(own?: EndedTry): Promise<void>; // puts a missing picture under the frame, deletes the ended try; never throws
+const JOURNAL = "gallery-wall-closing"; // localStorage: a closing page's last StoredRecord
+function journalWins(journal: unknown, current: unknown): boolean; // newer than the stored wall
 const CHANNEL = "gallery-wall"; // { from: <page id> } after a write; { from: "worker", try: true } after a try
 
 // apps/extension/src/saved-wall.ts
@@ -107,11 +118,11 @@ function artChanges(keys, planner, pending): { put: [id, Blob][]; remove: string
 function readWall(known?: ReadonlySet<string>): Promise<{ record: unknown; blobs: StoredBlobs }>; // skips the art bytes of ids in known
 function writeWall(current: StoredRecord, putPhoto: Blob | null, pending): Promise<string[]>;
 function writeArt(frameId: string, picture: Blob): Promise<void>;
-const JOURNAL = "gallery-wall-closing"; // localStorage: a closing page's last StoredRecord
 
 // apps/extension/src/use-wall.ts — useWall(): { planner, ready, hasPhoto, wall: "sample" | "photo" | "new",
-//   dispatch, chooseWall, addPrint(print, picture) }
-// apps/extension/src/try/ — useTry(), tryReducer, hang.ts (turnSize, turnLabel, hangPrint, distancesOf,
+//   dispatch, chooseWall, addPrint(print, picture) }; addPrint returns { frame, saved: Promise<boolean> }, or nothing
+//   when the wall refuses the print
+// apps/extension/src/try/ — useTry(): { record, image, clear(added?) }, tryReducer, hang.ts (turnSize, turnLabel, hangPrint, distancesOf,
 //   withDistance, dragPrint, tipOf), SizeStep, HangView
 // apps/extension/src/panel.tsx, tab.tsx — the two pages; toolbar.tsx — WallSelect, OpenFull, SavedLine
 // apps/extension/src/shims/ — next/dynamic (React.lazy in Suspense) and next/link (a plain <a>)
@@ -124,9 +135,10 @@ const JOURNAL = "gallery-wall-closing"; // localStorage: a closing page's last S
 - A write puts `current`, the photo's bytes only when their `stamp` changes, each new print's picture, and deletes `art:` keys whose print is gone, in one transaction. A v1 record is read as it is and split into keys on the next write.
 - After a write the page posts on the channel; the other page reads the wall again and keeps its selection, unless it has a change of its own waiting or a photo flow open. A write started before the other page's write landed is dropped. The last write wins.
 - Chrome drops an IndexedDB write started while a page closes, so the hide flush also journals `current` in `localStorage` with its time. The next page to read the wall, or an open page on the `storage` event, writes it when the stored `current` is older, then drops it. A write with new photo bytes is not journaled. A print's picture is written as soon as the print is added.
+- "Add" and "Back" note the ended try in `localStorage` at once, with the added frame. The panel then waits for the picture's write and deletes the try if it is still the stored one, also when that write failed, since the try may hold the room the picture needs. A page that loads later hides a try that is over and, after replaying the journal and before reading the wall, puts its picture under the frame when missing and deletes it, in one transaction. A try whose frame is on no saved wall and in no newer journal is not over: it is offered again.
 - "Sample room" dispatches `toSample`; "My wall photo" dispatches `restorePhoto` on a fresh object URL of the stored photo, or `upload` with none saved. In the upload and scale steps the select reads a disabled "New wall photo".
 - "Try on my wall": the worker injects `readPage`, captures the tab (main frame only) and opens the panel in the click's own tick, and clears the last try. It then keeps the picture (fetch, else the screenshot cropped to the image's box, else none), the title, the host, the image's natural size and `findSizes` of the text as the `try` record, unless a newer click's try is stored, and pings the channel.
-- The panel shows the try while one is stored and the planner is not in a photo flow step. The try's own state is in memory: a reload returns to the size step. The print hangs by `hangPrint` on `placeOf(planner)`'s wall, turned to the picture's shape, with the visitor's move on top; "Add to my layout" dispatches G1's `addPrint` and deletes the try, "Back to my layout" deletes it. The tab ignores the try.
+- The panel shows the try while one is stored and the planner is not in a photo flow step. The try's own state is in memory: a reload returns to the size step. The print hangs by `hangPrint` on `placeOf(planner)`'s wall, turned to the picture's shape, with the visitor's move on top; "Add to my layout" dispatches G1's `addPrint` and ends the try, "Back to my layout" ends it. The tab ignores the try.
 - Units reuse the site's `localStorage["unit"]`; each page sets `<html data-unit>` before its first render. A typed print size keeps the unit it was typed in.
 - One build per store from the same code and manifest. `pnpm --filter extension zip` builds Chrome's `dist/` with `public/` copied as it is. `pnpm --filter extension zip:edge` builds `dist-edge/` with `_locales/en` only, holding `appName` and the Edge `shortDesc`, and its worker opens the how-to with `&store=edge`. `pnpm --filter extension zip:opera` builds `dist-opera/` the same way with the Opera `shortDesc` and `&store=opera`, and leaves its scripts unminified so Opera's reviewers can read them.
 
@@ -464,7 +476,7 @@ The print SHALL show and set its four distances as a frame does on F2, in the vi
 
 ### Requirement: The try ends by adding the print or going back
 
-The try view SHALL offer "Add to my layout", which adds the print to the planner as the next lettered frame with its picture, size and frame, placed beside the layout; "Back to my layout", which leaves the print out; and "Change size", which returns to the size step. Both of the first two SHALL return to the planner as it was, with the print added or not.
+The try view SHALL offer "Add to my layout", which adds the print to the planner as the next lettered frame with its picture, size and frame, placed beside the layout; "Back to my layout", which leaves the print out; and "Change size", which returns to the size step. Both of the first two SHALL return to the planner as it was, with the print added or not. Once ended, a try SHALL NOT come back, and an added print SHALL keep its picture, even when the panel closes right after the click. The one exception: a try still stored whose added frame is on no saved wall and in no newer journal SHALL be offered again, since it is all that is left of the print.
 
 #### Scenario: Adding the print
 
@@ -483,6 +495,24 @@ The try view SHALL offer "Add to my layout", which adds the print to the planner
 - **GIVEN** a layout of 12 frames
 - **WHEN** the try view is shown
 - **THEN** "Add to my layout" is disabled and reads beside it "That's 12 frames, the most the planner holds."
+
+#### Scenario: The panel closed right after adding
+
+- **GIVEN** a print with a picture hanging, and a browser that drops the panel's last writes when it closes
+- **WHEN** "Add to my layout" is pressed, the panel closes at once and is opened again
+- **THEN** the planner shows the print as frame F with its picture, and no try
+
+#### Scenario: The panel closed right after going back
+
+- **GIVEN** a print hanging, and a browser that drops the panel's last writes when it closes
+- **WHEN** "Back to my layout" is pressed, the panel closes at once and is opened again
+- **THEN** the planner shows the layout as it was, and no try
+
+#### Scenario: The panel closed before the wall could be saved
+
+- **GIVEN** a print hanging on a wall photo whose bytes are not saved yet, and a browser that drops the panel's last writes when it closes
+- **WHEN** "Add to my layout" is pressed, the panel closes at once and is opened again
+- **THEN** the print is offered as a try again, with its picture, since no saved wall holds its frame
 
 ### Requirement: The try uses the wall select and a new wall photo
 

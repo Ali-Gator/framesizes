@@ -111,7 +111,7 @@ when to add and when to fold items in.
   wall's write, which is not journaled while the photo's bytes are unsaved, so neither the frame nor the try is
   left. Delete the try only once a saved wall holds the frame, without keeping a second copy of a picture that
   does not fit.
-  _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/saved-wall.ts` (`journalFor`), `openspec/changes/archive/` backlog-18 design, BL-213 · _Status:_ open (backlog-18 review)
+  _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/saved-wall.ts` (`journalFor`), `openspec/changes/archive/2026-12-22-backlog-18/design.md` · _Status:_ open (backlog-18 review)
 - **[BL-216] With storage full, an added print stops every later save** — when there is no room for the print's
   picture, `writeWall` retries it with each layout write and aborts as a whole, so the added frame and every
   later change are lost on reopening. Seen with a real quota (60 MB picture) on `main` and after BL-213. Tested

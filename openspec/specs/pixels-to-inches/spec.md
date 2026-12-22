@@ -66,7 +66,7 @@ A length field keeps its text as typed with the unit it was typed in. Read in th
 
 The query holds `px=` or `in=`/`cm=` (the header's unit, 6 decimals) with `dpi=`, written with `replaceState` from the event that changes the state; other keys stay. An effect loads the address only when its own keys differ from what the state writes, and never while that is `undefined`; a loaded state that writes its keys differently (a cm link read in inches, `?dpi=96` alone) replaces them once. A unit switch rewrites a length address in the new unit. A number the address cannot hold as a plain decimal above 0 is treated as an error, so the address stays.
 
-One DOM serves both layouts; a container query at 48 rem puts the result beside the inputs, shows the sum line and the 96 chip. On a phone the hero sits 24 px above the widget so the result fits the first 664 px. The chart drops the shared table's 600 px floor and fixed column widths so its four columns fit 390 px.
+One DOM serves both layouts; a container query at 48 rem puts the result beside the inputs, shows the sum line and the 96 chip. On a phone the hero sits 24 px above the widget so the result fits the first 664 px. The chart drops the shared table's 600 px floor and fixed column widths so its four columns fit 390 px; below 22rem its text is 13 px so "211.67 cm" fits its column at 320 px.
 
 ## Edge Cases
 
@@ -461,3 +461,12 @@ The page SHALL take its title, `h1`, description and content date from its site 
 - **WHEN** `/pixels-to-inches` is requested while Q2 is live
 - **THEN** the breadcrumbs read "Home", "Print quality" linking to `/dpi-checker`, then "Pixels to inches", with one `BreadcrumbList` script of three items ending `https://framesizes.app/dpi-checker` and `https://framesizes.app/pixels-to-inches`, and no `FAQPage`, `HowTo` or `WebApplication`
 - **AND** the header's "Print quality" link carries `aria-current="page"`
+
+### Requirement: The chart reads on the narrowest phones
+
+From 320 px wide, in inches and in centimetres, no text in the "Pixels to inches calculator chart" table SHALL cover the text of the next cell or run past the table's edge.
+
+#### Scenario: The chart at 320 px
+
+- **WHEN** the page is shown at 320, 390 and 768 px, in inches and then in centimetres
+- **THEN** in every row, headers included, each cell's text ends before the next cell's text starts, and the last cell's text ends inside the table

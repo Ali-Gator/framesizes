@@ -26,4 +26,4 @@ No existing test may change. If a fix needs that, stop and ask the owner. 2.1–
 - [x] 3.1 `pnpm fix`, `pnpm test`
 - [x] 3.2 delete BL-208, BL-212, BL-213 and BL-214 from `docs/backlog.md` (BL-66, BL-118, BL-62 and BL-20 stay)
 - [x] 3.3 phase review in a fresh subagent; fix, log the rest as new BL items
-- [ ] 3.4 archive (no Tracker); then by hand: `openspec/specs/dpi-checker/spec.md` Edge Cases ("reads as storing none (BL-212)" becomes: shows no line) and its `Stored` comment; `openspec/specs/size-engine/spec.md` interface (`headerCut`); `openspec/specs/gallery-wall-extension/spec.md` interface and Behavior (the ended-try note); preflight, push, PR, auto-merge
+- [x] 3.4 archive (no Tracker); then by hand: `openspec/specs/dpi-checker/spec.md` Edge Cases ("reads as storing none (BL-212)" becomes: shows no line) and its `Stored` comment; `openspec/specs/size-engine/spec.md` interface (`headerCut`); `openspec/specs/gallery-wall-extension/spec.md` interface and Behavior (the ended-try note); preflight, push, PR, auto-merge
