@@ -15,7 +15,7 @@ import { both, type Both, feet, type HangView, len } from "./answer";
 /*
  * The wall at true scale, floor to ceiling: an SVG in inches, 168 in wide with the frame centred at
  * x 84, `y` down from the ceiling. The texts are HTML pills over it, placed in percent, so they keep
- * their CSS size at any scale. Below 48 rem the stage shows the central 100 in: CSS widens the world
+ * their CSS size at any scale. Below 60 rem the stage shows the central 100 in: CSS widens the world
  * (the SVG and its pills) to 168% of the stage and shifts it left, while the edge pills sit in their
  * own layer pinned to the stage. One SVG, one label.
  *
@@ -24,17 +24,20 @@ import { both, type Both, feet, type HangView, len } from "./answer";
  * neither side of its line, it shows just enough more wall, centred on the frame and at true scale,
  * the stage's size and floor line kept; then it keeps the side pills inside the stage, Top and
  * Bottom apart, and the measuring pill and "8 in" apart, and moves the "N in apart" pill down past
- * any of them it meets (BL-188). Where nothing would be cut it writes nothing, so the approved crop
+ * any of them it meets (BL-188). The "57 in centre line" label hides while one of these pills covers
+ * its words (BL-187). Where nothing would be cut or covered it writes nothing, so the approved crop
  * stays.
  */
 
-/** The drawn wall's width; the phone shows the middle `PHONE_W` of it. */
+/** The drawn wall's width; below 60 rem the stage shows the middle `PHONE_W` of it. */
 export const WALL_W = 168;
 export const PHONE_W = 100;
 /** Kept between the stage's edge and a pill, and within each pushed pair (Top and Bottom, the measuring pill and "8 in"), in px; the "N in apart" pill keeps 2 px under the pill it passes. */
 const EDGE = 4;
 /** A side pill's gap from its point (`.hg-pill.is-l`, `.is-r`), in px. */
 const NUDGE = 6;
+/** A pill may reach this far down or up into the line box of the centre line label's words, clear of the letters, in px. */
+const TOUCH = 2;
 /** The floor band under the wall. */
 const FLOOR = 4;
 const CX = WALL_W / 2;
@@ -51,7 +54,7 @@ interface Pill {
   /** Above the floor. */
   y: number;
   text: Both;
-  /** "Centre", "Top" or "Bottom": below 48 rem it sits above the length, `text`. */
+  /** "Centre", "Top" or "Bottom": below 60 rem it sits above the length, `text`. */
   word?: string;
   place: Place;
   tone?: "tape";
@@ -110,7 +113,7 @@ function Bed({ f }: { f: number }) {
   );
 }
 
-/** The lamp and the plant, 16 in in from the shown wall's edges; CSS hides them on a phone. */
+/** The lamp and the plant, 16 in in from the shown wall's edges; CSS hides them below 60 rem. */
 function Decor({ x0, w }: { x0: number; w: number }) {
   return (
     <>
@@ -138,12 +141,14 @@ function Decor({ x0, w }: { x0: number; w: number }) {
  * What the fit changed, or null when the approved crop shows everything: the shown wall `w` × `h`
  * in inches at `s` px to the inch (null keeps the crop), the measuring pill moved right of its line,
  * and each world pill's `top` moved to keep it inside the stage or apart from its neighbour, the
- * "N in apart" pill's moved down past the frame's pills it meets.
+ * "N in apart" pill's moved down past the frame's pills it meets, and the centre line label `covered`
+ * by one of them.
  */
 interface Fit {
   view: { w: number; h: number; s: number } | null;
   right: boolean;
   tops: (string | null)[];
+  covered: boolean;
 }
 
 /**
@@ -155,6 +160,7 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
   const H = C + FLOOR;
   const stage = useRef<HTMLDivElement>(null);
   const tags = useRef<HTMLDivElement>(null);
+  const lineLabel = useRef<HTMLSpanElement>(null);
   const [fit, setFit] = useState<Fit | null>(null);
   /** The shown wall: the drawn 168 in, or the fitted view centred on the frame on the floor line. */
   const vw = fit?.view?.w ?? WALL_W;
@@ -227,12 +233,13 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
     const sw = el.clientWidth;
     const sh = el.clientHeight;
     if (!sw || !sh) return;
-    /** The approved crop from the stage's CSS aspect: 100 in on a phone, 168 in on a desktop. */
+    /** The approved crop from the stage's CSS aspect: 100 in below 60 rem, 168 in from it. */
     const s0 = sw / Math.round((sw * H) / sh);
     const hw = sw / 2;
     const size = (i: number) => shown[i] as HTMLElement | undefined;
     let s = s0;
     let right = false;
+    let covered = false;
     const tops: (string | null)[] = pills.map(() => null);
     const [m, t, b] = [size(0), size(1), size(2)];
     const [pm, pt, pb] = pills;
@@ -292,6 +299,15 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
         moved.push([3, pe, yE]);
       }
       moved.push([0, pm, yM]);
+      const boxes = moved
+        .map(([i, p, y]) => {
+          const w = size(i)?.offsetWidth ?? 0;
+          const h = size(i)?.offsetHeight ?? 0;
+          const x = hw + (p.x - CX) * s;
+          const l = (i === 0 && right) || p.place === "r" ? x + NUDGE : x - NUDGE - w;
+          return { l, r: l + w, t: y - h / 2, b: y + h / 2 };
+        })
+        .sort((p, q) => p.t - q.t);
       // The "N in apart" pill (BL-188): its top 4 px under the D-rings' line, moved down just past
       // each of the frame's pills it meets (2 px clear), top to bottom, then kept inside the stage.
       // No other pill moves for it. Its `top` is its line, the CSS adding the 4 px.
@@ -299,27 +315,39 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
       const pa = pills[ia];
       const a = size(ia);
       if (pa?.place === "below" && a) {
-        const boxes = moved
-          .map(([i, p, y]) => {
-            const w = size(i)?.offsetWidth ?? 0;
-            const h = size(i)?.offsetHeight ?? 0;
-            const x = hw + (p.x - CX) * s;
-            const l = (i === 0 && right) || p.place === "r" ? x + NUDGE : x - NUDGE - w;
-            return { l, r: l + w, t: y - h / 2, b: y + h / 2 };
-          })
-          .sort((p, q) => p.t - q.t);
         const [aw, ah] = [a.offsetWidth, a.offsetHeight];
         const al = hw + (pa.x - CX) * s - aw / 2;
         let yA = at(pa.y) + 4;
         for (const o of boxes)
           if (al < o.r && o.l < al + aw && yA < o.b + 2 && o.t - 2 < yA + ah) yA = o.b + 2;
-        moved.push([ia, pa, Math.min(yA, sh - EDGE - ah) - 4]);
+        yA = Math.min(yA, sh - EDGE - ah);
+        moved.push([ia, pa, yA - 4]);
+        boxes.push({ l: al, r: al + aw, t: yA, b: yA + ah });
+      }
+      // The centre line label (BL-187): its words' box in this fit, from its CSS (4 px from the
+      // stage's right edge, 2 px above the line, less its padding and border). Not displayed, 0 wide.
+      const c = lineLabel.current;
+      if (c?.offsetWidth) {
+        const y = at(CENTRE_LINE);
+        const words = {
+          l: sw - 4 - c.offsetWidth + 8,
+          r: sw - 4 - 8,
+          t: y - 2 - c.offsetHeight + 2,
+          b: y - 2 - 2,
+        };
+        covered = boxes.some(
+          (o) =>
+            o.l < words.r &&
+            words.l < o.r &&
+            Math.min(o.b, words.b) - Math.max(o.t, words.t) > TOUCH,
+        );
       }
       for (const [i, p, y] of moved)
         if (Math.abs(y - at(p.y)) > 0.5) tops[i] = `${r((y / sh) * 100)}%`;
     }
     const view = s < s0 - 1e-6 ? { w: r(sw / s), h: r(sh / s), s: r(s) } : null;
-    const next = view || right || tops.some(Boolean) ? { view, right, tops } : null;
+    const next =
+      view || right || covered || tops.some(Boolean) ? { view, right, tops, covered } : null;
     setFit((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
   });
   /** One observer for the stage's size and one wait for the web fonts, for the scene's life. */
@@ -465,7 +493,11 @@ export function HangScene({ v, label }: { v: HangView; label: string }) {
           </span>
         )}
         {v.spot === "wall" ? (
-          <span className="hg-pill is-quiet is-line" style={{ top: top(CENTRE_LINE) }}>
+          <span
+            ref={lineLabel}
+            className="hg-pill is-quiet is-line"
+            style={{ top: top(CENTRE_LINE), visibility: fit?.covered ? "hidden" : undefined }}
+          >
             <U
               in={`${len(CENTRE_LINE, "in")} centre line`}
               cm={`${len(CENTRE_LINE, "cm")} centre line`}

@@ -22,6 +22,12 @@
     display: none !important;
   }
 }
+/* The drawing is taller here: the spare room goes under "The ceiling", not above it. */
+@media (48rem <= width < 60rem) {
+  .hg-grid {
+    grid-template-rows: auto auto 1fr;
+  }
+}
 @media (width < 48rem) {
   /* Only the open group shows; the server HTML holds all four, visible on a desktop. */
   .hg-step:not(.is-open) {
@@ -380,7 +386,7 @@
   font-weight: 500;
 }
 
-/* the drawing: 168 in wide on a desktop, the middle 100 in below 48 rem; hang-scene.tsx widens it */
+/* the drawing: 168 in wide on a desktop, the middle 100 in below 60 rem; hang-scene.tsx widens it */
 .hg-stage {
   position: relative;
   width: 100%;
@@ -404,7 +410,7 @@
   height: 100%;
   display: block;
 }
-@media (width < 48rem) {
+@media (width < 60rem) {
   .hg-stage {
     aspect-ratio: 100 / var(--hv);
   }
@@ -541,11 +547,11 @@
   transform: translateY(calc(-100% - 2px));
 }
 /*
- * Below 48 rem the measuring pill while it says Centre, and Top and Bottom, put the word over the
+ * Below 60 rem the measuring pill while it says Centre, and Top and Bottom, put the word over the
  * length; the centre line keeps no label (the caption names it), and the lamp and plant go, since a
  * widened wall would bring them in under the measuring line.
  */
-@media (width < 48rem) {
+@media (width < 60rem) {
   .hg-pill .hg-len {
     display: block;
   }

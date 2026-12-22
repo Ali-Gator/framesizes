@@ -559,3 +559,140 @@ test.describe("the apart pill at 1280", () => {
     await expect.poll(() => misfits(page)).toEqual([]);
   });
 });
+
+/* BL-187: below 60 rem the drawing's column is narrow, so it is drawn as on a phone. */
+
+/** The "57 in centre line" label; `misfits` skips it, and `scene` counts it even while it is hidden. */
+const lineLabel = (page: Page) => widget(page).locator(".hg-pill.is-line");
+
+for (const viewport of [
+  { width: 768, height: 1024 },
+  { width: 820, height: 1180 },
+]) {
+  test.describe(`the pills at ${viewport.width}`, () => {
+    test.use({ viewport });
+
+    /** {@link openspec/specs/hanging-height/spec.md#scenario-the-default-frame-on-a-tablet} */
+    for (const unit of ["in", "cm"] as const) {
+      test(`the default frame's pills wrap, fit and keep 100 in, in ${unit}`, async ({ page }) => {
+        await page.goto(PATH);
+        if (unit === "cm") {
+          await expect(async () => {
+            await toCm(page);
+            await expect(field(page, "Height")).toHaveValue("55.9", { timeout: 1000 });
+          }).toPass();
+        }
+        await expect
+          .poll(async () => (await scene(page)).pills.filter((p) => !p.edge).map((p) => p.lines))
+          .toEqual([
+            ["Centre", unit === "cm" ? "144.8 cm" : "57 in"],
+            ["Top", unit === "cm" ? "172.7 cm" : "68 in"],
+            ["Bottom", unit === "cm" ? "116.8 cm" : "46 in"],
+            ["8 ft ceiling"],
+          ]);
+        await expect.poll(() => misfits(page)).toEqual([]);
+        const sc = await scene(page);
+        expect(sc.w / pxPerIn(sc, 18)).toBeCloseTo(100, 0);
+        expect(sc.lamp).toBeNull();
+        expect(sc.plant).toBeNull();
+        await expect(lineLabel(page)).toBeHidden();
+        const height = await field(page, "Height").boundingBox();
+        const drawing = await box(page, ".hg-stage");
+        expect((height?.x ?? Infinity) + (height?.width ?? 0)).toBeLessThan(drawing.x);
+      });
+    }
+  });
+}
+
+test.describe("the apart pill at 820", () => {
+  test.use({ viewport: { width: 820, height: 1180 } });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-two-d-rings-above-the-sofa-on-a-tablet} */
+  test("a 16x20 frame on two D-rings above the sofa keeps its pills inside and apart", async ({
+    page,
+  }) => {
+    await page.goto(PATH);
+    await typeHeight(page, "20", "Top 67 in");
+    await field(page, "Width").fill("16");
+    await widget(page).getByRole("radio", { name: "Above furniture" }).click();
+    await widget(page).getByRole("button", { name: /^Sofa/ }).click();
+    await widget(page).getByRole("radio", { name: "Two D-rings" }).click();
+    await field(page, "Drop").fill("2");
+    await field(page, "Inset").fill("2");
+    await expect(framePills(page)).toHaveText([
+      "60 in",
+      "Top 62 in",
+      "Bottom 42 in",
+      "8 in",
+      "12 in apart",
+    ]);
+    await expect.poll(() => misfits(page)).toEqual([]);
+    const sc = await scene(page);
+    expect(sc.w / pxPerIn(sc, 16)).toBeCloseTo(100, 0);
+  });
+});
+
+test.describe("the groups at 940", () => {
+  test.use({ viewport: { width: 940, height: 1000 } });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-the-groups-beside-a-tall-drawing} */
+  test("the groups stay evenly spaced, the spare room is under The ceiling", async ({ page }) => {
+    await page.goto(PATH);
+    await typeDrop(page);
+    const frame = await box(page, ".hg-g-frame");
+    const hanger = await box(page, ".hg-g-hanger");
+    const ceiling = await box(page, ".hg-g-ceiling");
+    const above = (a: typeof frame, b: typeof frame) => b.y - (a.y + a.height);
+    expect(Math.abs(above(hanger, ceiling) - above(frame, hanger))).toBeLessThan(1);
+    // The group's box may stretch with its grid row: its last line is where it ends.
+    const last = await box(page, ".hg-g-ceiling > .hg-hint");
+    const drawing = await box(page, ".hg-pic");
+    expect(drawing.y + drawing.height - (last.y + last.height)).toBeGreaterThan(24);
+    // The drawing still follows the answer.
+    expect(above(await box(page, ".hg-ans"), drawing)).toBeCloseTo(24, 0);
+  });
+});
+
+test.describe("the centre-line label at 1024", () => {
+  test.use({ viewport: { width: 1024, height: 800 } });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-top-on-the-centre-line-label} */
+  test("an 11x14 landscape frame in cm hides the label under Top", async ({ page }) => {
+    await page.goto(PATH);
+    await expect(async () => {
+      await toCm(page);
+      await expect(field(page, "Height")).toHaveValue("55.9", { timeout: 1000 });
+    }).toPass();
+    await expect(lineLabel(page)).toBeVisible();
+    await field(page, "Height").fill("27.9");
+    await field(page, "Width").fill("35.6");
+    await expect(widget(page).locator(".hg-world .hg-pill .u-cm").nth(1)).toHaveText(
+      "Top 158.7 cm",
+    );
+    await expect(widget(page).locator(".hg-world .hg-pill").nth(1)).toBeVisible();
+    await expect(lineLabel(page)).toBeHidden();
+    expect((await box(page, '[data-part="centre-line"]')).width).toBeGreaterThan(0);
+    await expect(widget(page).locator(".hg-cap .u-cm")).toContainText(
+      "The dashed line is 144.8 cm from the floor.",
+    );
+  });
+});
+
+test.describe("the centre-line label at 1280", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  /** {@link openspec/specs/hanging-height/spec.md#scenario-top-clear-of-the-centre-line-label} */
+  test("the label shows beside the default frame and a 160 in one", async ({ page }) => {
+    await page.goto(PATH);
+    await expect(lineLabel(page)).toBeVisible();
+    await typeHeight(page, "24", "Top 69 in");
+    await field(page, "Width").fill("160");
+    await expect
+      .poll(async () => {
+        const sc = await scene(page);
+        return sc.w / pxPerIn(sc, 160);
+      })
+      .toBeGreaterThan(168);
+    await expect(lineLabel(page)).toBeVisible();
+  });
+});
