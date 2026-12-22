@@ -77,6 +77,16 @@ describe("whether an ended try is over for a loading page", () => {
       expect(isOver(added, broken, broken)).toBe(false);
   });
 
+  it("does not count a photo wall with no photo, which the planner shows without its frames", () => {
+    const photoWall = (photo: object | null) => ({
+      ...wall(1, "a1"),
+      planner: { wall: "photo", added: [{ id: "a1" }] },
+      photo,
+    });
+    expect(isOver(added, null, photoWall({ stamp: "s" }))).toBe(true);
+    expect(isOver(added, null, photoWall(null))).toBe(false);
+  });
+
   it("always counts Back, even after the try was offered again", () => {
     expect(isOver({ id: "t1" }, null, undefined)).toBe(true);
     endTry("t1", "a1");

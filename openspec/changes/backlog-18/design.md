@@ -55,7 +55,7 @@ Fix:
 Added after the review (2026-12-22):
 
 6. A stored try whose note names a frame counts as ended only when that frame is on the saved wall or in a newer journal (the rule a replay uses). A wall photo's new bytes are not journaled, so a panel closed right after "Set the scale" and "Add" can lose the frame; hiding the try as well would lose the print, which `main` did not. The journal is read first, then the wall and the try in one transaction: a replay drops the journal only after its write commits, so one of the two always holds a saved frame. "Back" has no frame and always counts.
-7. When the frame's picture cannot be written while the panel lives, the try is deleted as on `main`. Keeping it would hold the space the picture needs, and every later wall write retries that picture and would fail with it.
+7. When the frame's picture cannot be written while the panel lives, the try is deleted as on `main`. Keeping it would hold the space the picture needs, and every later wall write retries that picture and would fail with it. The second review ran this against a real storage quota: Chromium does not free the try's space in time, so on `main` and here alike the wall write still fails then (BL-216).
 
 Known limit, as on `main` (BL-215): on a new wall photo not saved yet, a panel closed after the picture's write and the try's delete landed but before the wall's write loses the print.
 

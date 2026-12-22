@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-216**
+_Next id:_ **BL-218**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -107,11 +107,22 @@ when to add and when to fold items in.
 ## Chrome extension
 
 - **[BL-215] A print added on an unsaved wall photo can still be lost** — press "Set the scale" on a new wall
-  photo, then "Add to my layout", and close the panel within about 300 ms: the try's delete can land before the
+  photo (or open a wall saved in the v1 format), then "Add to my layout", and close the panel within about 300 ms: the try's delete can land before the
   wall's write, which is not journaled while the photo's bytes are unsaved, so neither the frame nor the try is
   left. Delete the try only once a saved wall holds the frame, without keeping a second copy of a picture that
   does not fit.
   _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/saved-wall.ts` (`journalFor`), `openspec/changes/archive/` backlog-18 design, BL-213 · _Status:_ open (backlog-18 review)
+- **[BL-216] With storage full, an added print stops every later save** — when there is no room for the print's
+  picture, `writeWall` retries it with each layout write and aborts as a whole, so the added frame and every
+  later change are lost on reopening. Seen with a real quota (60 MB picture) on `main` and after BL-213. Tested
+  fix: in `write`, when `writeWall` fails with pictures pending, write once more without them; the frame then
+  stays as a plain one. Cover it with a real quota (CDP `Storage.overrideQuotaForOrigin`), not a stub.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`write`), `apps/extension/src/saved-wall.ts` (`writeWall`) · _Status:_ open (backlog-18 review)
+- **[BL-217] Three rare leftovers of an ended try** — nothing is lost in any. A second panel opened while the added
+  picture is being written (about 0.1 s) still offers the finished try; a journal replay whose write fails
+  hides the added print until the next open; an ended try whose picture never fits stays stored, unseen, until
+  the next "Try on my wall".
+  _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/store.ts` (`readTry`, `finishEndedTry`) · _Status:_ deferred — a report of any of the three, or the next change to the try's store (backlog-18 review)
 - **[BL-82] A link's try is titled after the page, not the print** — on a link, `readPage` takes the
   title from the page's `h1` and the sizes from the whole page, so on a category grid the try reads
   "Wall Art" and lists every product's sizes. Prefer the link's text, `aria-label` or the image's alt.

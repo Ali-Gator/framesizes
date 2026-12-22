@@ -497,7 +497,7 @@ test("a try offered again and left with Back stays gone", async ({ context, exte
 });
 
 /** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
-test("a picture there is no room for does not stop the wall being saved", async ({
+test("a picture that cannot be written does not keep the try, and the wall is saved after", async ({
   context,
   extensionId,
 }) => {

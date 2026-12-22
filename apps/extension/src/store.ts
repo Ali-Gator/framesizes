@@ -160,7 +160,12 @@ export function endTry(id: string, frame?: string, lost?: string): EndedTry {
 }
 
 /** What a wall record is read for here, in either version, stored or journaled. */
-type AnyWall = { v?: unknown; at?: number; planner?: { added?: { id?: unknown }[] } } | null;
+type AnyWall = {
+  v?: unknown;
+  at?: number;
+  planner?: { wall?: unknown; added?: { id?: unknown }[] };
+  photo?: unknown;
+} | null;
 
 /** The journaled wall, or `null` with none, a broken one or storage blocked. */
 function journaledWall(): AnyWall {
@@ -180,13 +185,15 @@ export function journalWins(journal: unknown, current: unknown): boolean {
 /**
  * Whether an ended try is over for a page loading now: with a frame, only when the wall that page
  * will show holds it. A closing panel may have saved neither the wall nor a journal, and then the
- * stored try is all that is left of the print.
+ * stored try is all that is left of the print. A photo wall with no photo is shown without its
+ * frames (`fromSaved`).
  * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-panel-closed-before-the-wall-could-be-saved}
  */
 export function isOver(ended: EndedTry, journal: unknown, current: unknown): boolean {
   if (!ended.frame) return true;
-  const added = ((journalWins(journal, current) ? journal : current) as AnyWall | undefined)
-    ?.planner?.added;
+  const wall = (journalWins(journal, current) ? journal : current) as AnyWall | undefined;
+  if (wall?.planner?.wall === "photo" && !wall.photo) return false;
+  const added = wall?.planner?.added;
   return Array.isArray(added) && added.some((a) => a?.id === ended.frame);
 }
 
