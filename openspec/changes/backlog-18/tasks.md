@@ -18,11 +18,11 @@ No existing test may change. If a fix needs that, stop and ask the owner. 2.1–
 - [x] 2.5 BL-212: new failing cases. `packages/sizes/src/__tests__/dpi.test.ts`: `headerCut` on the first 256 KiB of a PNG with a 300,000-byte `iCCP` before `pHYs`, a JPEG with five 65,000-byte segments before JFIF, and headers read to their end ({@link openspec/specs/size-engine/spec.md#scenario-a-density-past-the-bytes-read}, {@link openspec/specs/size-engine/spec.md#scenario-a-header-read-to-its-end}). `dpi-checker/__tests__/`: `storedOf` gives `null` for both slices and the file row holds no line ({@link openspec/specs/dpi-checker/spec.md#scenario-a-header-longer-than-the-part-read})
 - [x] 2.6 BL-212: `headerCut` in `dpi.ts`, exported from `index.ts`; `storedOf` uses it. Done when 2.5 and every existing dpi and dpi-checker test pass
 - [x] 2.7 BL-213: `e2e/fixtures/wall-db.ts` gains a delete helper. New failing e2e in `e2e/extension-try.spec.ts`: add a print, then put the finished try back under `try` and delete the frame's `art:` key (what a dropped write leaves), reopen the panel; the planner shows frame F with its picture and no try ({@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-panel-closed-right-after-adding}). A second one for "Back to my layout" ({@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-panel-closed-right-after-going-back}). They must fail on any machine, without a race
-- [ ] 2.8 BL-213: the five steps in design.md. Done when 2.7 passes, `extension-try` and `extension-races` pass unedited, and "a print added just before the panel closes keeps its picture" passes 20 times in a row on Linux
+- [x] 2.8 BL-213: the five steps in design.md. Done when 2.7 passes, `extension-try` and `extension-races` pass unedited, and "a print added just before the panel closes keeps its picture" passes 20 times in a row on Linux
 
 ## 3. Verify, delete, review, archive, ship
 
-- [ ] 3.1 `pnpm fix`, `pnpm test`
-- [ ] 3.2 delete BL-208, BL-212, BL-213 and BL-214 from `docs/backlog.md` (BL-66, BL-118, BL-62 and BL-20 stay)
+- [x] 3.1 `pnpm fix`, `pnpm test`
+- [x] 3.2 delete BL-208, BL-212, BL-213 and BL-214 from `docs/backlog.md` (BL-66, BL-118, BL-62 and BL-20 stay)
 - [ ] 3.3 phase review in a fresh subagent; fix, log the rest as new BL items
 - [ ] 3.4 archive (no Tracker); then by hand: `openspec/specs/dpi-checker/spec.md` Edge Cases ("reads as storing none (BL-212)" becomes: shows no line) and its `Stored` comment; `openspec/specs/size-engine/spec.md` interface (`headerCut`); `openspec/specs/gallery-wall-extension/spec.md` interface and Behavior (the ended-try note); preflight, push, PR, auto-merge

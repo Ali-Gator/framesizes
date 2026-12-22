@@ -76,12 +76,6 @@ when to add and when to fold items in.
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
   _Refs:_ On-page SEO guide, pre-publish checklist, t15-photo-print-sizes · _Status:_ gated — the owner runs the three checks; the page is linked on the live site (seen 2026-12-22)
-- **[BL-212] Q2 says "stores no DPI" when the header read ran out** — `storedDpi` returns `undefined`
-  both when a JPEG or PNG has no density and when its density sits past the 256 KiB slice Q2 reads
-  (a PNG with a large `iCCP` or `iTXt` chunk before `pHYs`). `storedOf` turns both into "none", so
-  such a file shows "The file stores no DPI", which is false. Have the engine tell the two apart and
-  show no stored line when the scan ran off the slice.
-  _Refs:_ `packages/sizes/src/dpi.ts` (`storedDpi`), `apps/web/src/components/dpi-checker/state.ts` (`storedOf`) · _Status:_ open — t18-dpi-checker review, 2026-12-21
 
 - **[BL-211] Post-launch checks for Q2** — once `/dpi-checker` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
@@ -112,10 +106,6 @@ when to add and when to fold items in.
 
 ## Chrome extension
 
-- **[BL-213] A try closed right after "Add" comes back** — Chrome drops the panel's last IndexedDB writes when it
-  closes at once, so the finished try shows again and the added print loses its picture. Note the ended try in
-  `localStorage` and take the picture from the stored try on the next open.
-  _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/use-wall.ts` (`addPrint`), `openspec/changes/backlog-18/design.md` · _Status:_ open (backlog-18 triage)
 - **[BL-82] A link's try is titled after the page, not the print** — on a link, `readPage` takes the
   title from the page's `h1` and the sizes from the whole page, so on a category grid the try reads
   "Wall Art" and lists every product's sizes. Prefer the link's text, `aria-label` or the image's alt.
@@ -155,15 +145,6 @@ when to add and when to fold items in.
 
 ## Widgets
 
-- **[BL-214] Three tables' columns overlap on a phone** — F4's dimensions table, G2's bed table and PH1's
-  "How much each print size cuts" print one column over the next below 48rem (PH1 up to 768 px), because the
-  fixed 146 px columns leave no room for the words. Give each its own widths and guard every table at phone widths.
-  _Refs:_ `measure-frame.css`, `gallery-ideas.css`, `photo-print-sizes.css`, `openspec/changes/backlog-18/design.md` · _Status:_ open (backlog-18 triage)
-- **[BL-208] F4/F5 header wrap rules key on the table title** — `.fs-table-wrap[aria-label="…"] thead th`
-  matches the visible table title, which `SizeTable` sets as `aria-label` only when not selectable. A reworded
-  title or a selectable table silently drops the wrap; `e2e/table-spill.spec.ts` then goes red. Give
-  `SizeTable` a `className` (or wrap it, minding F5's `.fs-table-wrap ~ p` e2e selector) and target that.
-  _Refs:_ `apps/web/src/app/measure-picture-frame/measure-frame.css`, `apps/web/src/app/frame-mat-calculator/frame-mat.css`, `apps/web/src/components/ui/size-table.tsx` · _Status:_ open (backlog-17 review)
 - **[BL-193] F3's note contradicts itself when the made-up guess is typed** — on a screen where no listed
   size fits (coarse 501 × 501), typing the named guess "7.1" and leaving the field reads "This screen can't
   be 7.1 in. The check uses 7.1 in.", since 7.1 in gives 99.8 px/in. The spec requires the note there.
