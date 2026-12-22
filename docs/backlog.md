@@ -59,12 +59,6 @@ when to add and when to fold items in.
   It also needs `Vary: Accept` without overwriting Next's own `Vary` list, and every tool page is a widget
   with no text body to convert.
   _Refs:_ `apps/web/next.config.ts`, `apps/web/src/lib/seo.ts` `llmsText` · _Status:_ deferred — until agent traffic that asks for Markdown shows in Vercel logs or analytics (backlog-12 triage)
-- **[BL-187] G3: desktop "Top" can sit on the centre-line label** — the "57 in centre line" label is
-  pinned to the stage's right edge; a frame about 150 in or wider and 10 in or shorter puts its "Top"
-  pill (57–62 in) at that edge. backlog-12's canvas does not draw it, so its spec exempts the label from
-  the no-overlap rule. Draw a board (move Top, or hide the label while they meet).
-  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-12 `design.md` · _Status:_ open — boards approved
-  2026-12-22; also covers the pile-up of labels from 768 to 945 px (backlog-19)
 - **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
   card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
@@ -100,10 +94,6 @@ when to add and when to fold items in.
   whole wall and a close-up after an upload and check the PNG opens, is 2,400 px on its longer side and
   shows the artwork (an SVG room drawn into a canvas, then `toBlob`).
   _Refs:_ `apps/web/src/components/frame-mockup/export.ts` · _Status:_ gated — an iOS Safari run on an iPhone; on 2026-12-07 the iOS Simulator's photo picker selected a photo but never handed it to the page, so the run was inconclusive (backlog-11 triage)
-- **[BL-115] F5's first paragraph has no numbers** — guide checklist 8 asks the first paragraph to
-  answer the head keyword with numbers; F5's intro, verbatim from the approved canvas and spec, has
-  none. Decide whether to add one (for example the 8x10 + 2 in answer) or exempt tool pages in the guide.
-  _Refs:_ `openspec/specs/frame-mat-calculator/spec.md` "The intro in the server HTML", pre-publish checklist 8 · _Status:_ open — new intro approved (backlog-19)
 
 ## Chrome extension
 
@@ -124,10 +114,6 @@ when to add and when to fold items in.
   hides the added print until the next open; an ended try whose picture never fits stays stored, unseen, until
   the next "Try on my wall".
   _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/store.ts` (`readTry`, `finishEndedTry`) · _Status:_ deferred — a report of any of the three, or the next change to the try's store (backlog-18 review)
-- **[BL-82] A link's try is titled after the page, not the print** — on a link, `readPage` takes the
-  title from the page's `h1` and the sizes from the whole page, so on a category grid the try reads
-  "Wall Art" and lists every product's sizes. Prefer the link's text, `aria-label` or the image's alt.
-  _Refs:_ `apps/extension/src/read-page.ts`, `apps/extension/src/background.ts` · _Status:_ open — decided: only that link's words (backlog-19)
 - **[BL-100] Check the pin switch on production** — install from the store with the button
   unpinned: the tab opens `?pinned=0`; pin it and the page switches to usage mode within 2 s with
   `pinned` gone from the address. The published extension talks only to `https://framesizes.app/*`.
@@ -169,12 +155,6 @@ when to add and when to fold items in.
   Owner to choose: stay quiet for the guess, or new wording.
   _Refs:_ `apps/web/src/components/actual-size/check.tsx` note, `openspec/specs/actual-size/spec.md` · _Status:_ gated — owner decision;
   backlog-19 triage suggests rounding the guess toward inside the range, which edits three tests
-- **[BL-192] G3's "N in apart" pill can land back on a pill after the stage clamp** — the pill is pushed
-  past the pills it meets, then clamped up into the stage with no second overlap check. Very low furniture
-  plus a small two-D-ring frame could put it back on "8 in" or "Bottom", against the spec's no-overlap rule
-  (design.md Risks names it). Needs a board: flip above the D-rings' line (Decision 4 option b) or similar.
-  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx` fit, backlog-13 `design.md` · _Status:_ open — decided: closed with
-  BL-187 (backlog-19)
 - **[BL-45] F2 drag should pass the wall to `snapFrame`** — F2's drag handler still snaps without
   the wall and clamps afterwards, so a snap that would leave the bounds is dropped instead of the
   nearest in-bounds one winning. Pass the wall when the F2 drag code is next touched.
@@ -217,18 +197,3 @@ when to add and when to fold items in.
   Rechecked 2026-12-15 (t16 `verification.md`): Target lists both, mostly Americanflat, PosterPalooza
   and Craig Frames; no change. PH2 lists 24x30 and 30x40 art prints with no frame of their own size.
   _Refs:_ `packages/sizes/src/frames.ts`, `openspec/changes/t6-poster-frame-engine/design.md` · _Status:_ deferred — the next size data check
-- **[BL-20] Phone picker in the design system** — backlog-1 added a phone block (stacked size
-  rows, 44px filters, compact legend) to `widgets.css`, a diffable port of the design-system
-  bundle; add the same variant to the design system's `SizeTable` and `SegmentedControl` so the
-  port and its source agree again. backlog-3 widened the drift: forced-colors marks on the selected
-  row, the radio dot and the checked `SegmentedControl` option, which the bundle lacks.
-  _Refs:_ `apps/web/src/app/widgets.css`, https://claude.ai/artifact/SFXVU5PvBaHDquyEefVDd5 · _Status:_ open — copied back
-  2026-12-22 (design system version 1797925288-781a); bullet goes with backlog-19
-- **[BL-25] Blank band where "Next to" hides on a phone** — in "All sizes" the hidden "Next to" row
-  keeps its 52px on a phone (design.md hides it with `visibility`); collapsing it removes the gap but
-  makes the table jump when the view changes.
-  _Refs:_ `apps/web/src/components/frame-chart/frame-chart.tsx` · _Status:_ open — decided: close it on phones only (backlog-19)
-- **[BL-118] Show that a wide table scrolls sideways on a phone** — where a table scrolls
-  horizontally in its box on a phone, add a visual hint that it scrolls (it may fade once the visitor
-  starts scrolling). From the owner's note, 2026-11-23.
-  _Refs:_ `apps/web/src/app/widgets.css`, tables that scroll at 390 px: F2, F4, F5, F6, P1, P2, G1, G2, PH1 (both) and PH2; F1 does not · _Status:_ open — boards approved 2026-12-22 (backlog-19)

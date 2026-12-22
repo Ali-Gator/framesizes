@@ -28,7 +28,7 @@ Before 2.1: backlog-18 is merged; merge `origin/main` into this branch and run `
 
 ## 3. Verify, delete, review, archive, ship
 
-- [ ] 3.1 pnpm fix, pnpm test
-- [ ] 3.2 delete the bullets BL-187, BL-82, BL-118, BL-115, BL-25, BL-192 and BL-20 from docs/backlog.md (BL-193 and BL-16 stay)
+- [x] 3.1 pnpm fix, pnpm test
+- [x] 3.2 delete the bullets BL-187, BL-82, BL-118, BL-115, BL-25, BL-192 and BL-20 from docs/backlog.md (BL-193 and BL-16 stay)
 - [ ] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
 - [ ] 3.4 archive (/opsx:archive flow, no Tracker); then by hand: `openspec/specs/gallery-wall-extension/spec.md` `PageRead` comments (`text`: the body's, or a link's own words; `title`: a link's own words, else the first h1, og:title, document.title) and the Behavior bullet that opens ""Try on my wall": the worker injects `readPage`"; `openspec/specs/frame-size-chart/spec.md` Edge Cases line "The all-sizes view hides "Next to" with `visibility: hidden`, so the filter row keeps its height." (on a phone the row closes); preflight, push, PR, auto-merge
