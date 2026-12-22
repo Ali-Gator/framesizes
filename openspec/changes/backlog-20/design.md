@@ -72,6 +72,8 @@ Trade-off: A touches the most test values and keeps one rule. Midnight UTC was r
 
 A client component reading the path, over two root layouts in route groups. Route groups would move 22 page folders, change every social image URL (Next adds a hash inside a group), and need Next's experimental `globalNotFound`. An inline script would leave the server HTML English, and `headers()` would make every page dynamic. `dir` stays off `<html>`: it would flip the English header and footer.
 
+**Answer:** the client component (technical choice, decided by Claude per CLAUDE.md, 2026-12-22)
+
 ## Corrections to the bullets
 
 - **BL-78** and the t22 proposal say a per-language root layout is needed. It is not (see Context).
@@ -84,5 +86,5 @@ A client component reading the path, over two root layouts in route groups. Rout
 
 - [React could overwrite a stored `data-unit="cm"` when `lang` changes] → the prototype kept "cm" across an in-app move; test 2.1 pins it.
 - [The translated pages' `og:image` URL loses its `?hash`] → a later change to the picture may stay cached by chat apps. The guide's `Article` image already uses the plain URL.
-- [The Rich Results Test can only be rerun on the deployed page] → rerun it after deploy (task 3.5). The tag format is pinned by tests before that.
+- [Google's verdict on the new dates is known only once it runs] → before the bullet is deleted, paste the built guide page's HTML into the Rich Results Test's "Code" tab (task 3.2). If the tab cannot be used, BL-194 stays as a gated recheck after deploy.
 - [`docs/backlog.md` conflicts with `backlog-18` and `backlog-19`] → each batch edits only its own bullets. On a merge keep both sides, delete by id, and keep the highest `_Next id:_`.
