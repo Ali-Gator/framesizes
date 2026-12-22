@@ -610,6 +610,18 @@
 .ap-table .fs-table td {
   white-space: nowrap;
 }
+/*
+ * A narrow Size column and 8px more table leave the last column room for its header (BL-118), which
+ * Linux draws 10px wider than a Mac.
+ */
+@media (width < 60rem) {
+  .ap-table .fs-table {
+    min-width: 768px;
+  }
+  .ap-table .fs-table col:first-child {
+    width: 100px;
+  }
+}
 /* A phone: the table scrolls in its box and the size column stays put. */
 @media (width < 48rem) {
   .ap-table .fs-table :is(thead th:first-child, tbody th) {
@@ -621,5 +633,18 @@
   .ap-table .fs-table thead th:first-child,
   .ap-table .fs-table tr:has(.ap-gl) > th {
     background: var(--wall);
+  }
+  /* A pinned group line never scrolls into view: it wraps before the box's 56px fade (BL-118). */
+  .ap-table {
+    container-type: inline-size;
+  }
+  .ap-table .fs-table tr:has(.ap-gl) > th {
+    padding: 12px 0 8px 16px;
+    vertical-align: bottom;
+  }
+  .ap-table .ap-gl {
+    position: static;
+    width: calc(100cqw - 74px);
+    white-space: normal;
   }
 }

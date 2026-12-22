@@ -13,7 +13,9 @@ export interface ImageRect {
 }
 
 export interface PageRead {
+  /** The page's text, or for a link to another page only that link's own words. */
   text: string;
+  /** The print's name from a link to another page, else the page's title. */
   title: string;
   /** The picture's URL: the clicked image's, or the one found inside a clicked link. */
   url: string | null;
@@ -27,37 +29,159 @@ export interface PageRead {
  * source: it must use nothing from this module. Returns the page text (cut at 100,000 characters),
  * the product title (the first `h1`, else `og:title`, else the document's, cut at 80) and the
  * picture with its box: the clicked image, or with only `linkUrl`, the largest `<img>` or CSS
- * background image in the largest link to it.
+ * background image in the largest link to it. When `linkUrl` leads to another page, the text is
+ * the words of the links to it, and the title comes from them or a heading beside them first.
  * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-print-drawn-as-a-links-background}
+ * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-print-in-a-shops-grid}
  */
 export function readPage(srcUrl: string, linkUrl = ""): PageRead {
   const clean = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
-  const text = (document.body?.innerText ?? "").slice(0, 100000);
+  const area = (el: Element) => {
+    const b = el.getBoundingClientRect();
+    return b.width * b.height;
+  };
+  // A malformed address on the page must not stop the read.
+  const abs = (href: string) => {
+    try {
+      return new URL(href, document.baseURI).href;
+    } catch {
+      return "";
+    }
+  };
+  // The address without its scheme, "www.", hash and last slash: one page, however it is written.
+  const bare = (url: string) =>
+    url
+      .replace(/#.*$/, "")
+      .replace(/^https?:\/\/(?:www\.)?/i, "")
+      .replace(/\/+(?=\?|$)/, "");
+  const path = (url: string) => bare(url).replace(/\?.*$/, "");
+  const isFile = (s: string) =>
+    /\.(?:jpe?g|png|gif|webp|avif|svg|bmp|tiff?|heic)(?![\w./-])/i.test(s);
+  const isWeb = (url: string) => /^https?:/i.test(url);
+  const leadsToFile = (url: string) => isFile(url.replace(/[?#].*$/, ""));
+  const canonical = abs(
+    document.querySelector('link[rel="canonical"]')?.getAttribute("href") || location.href,
+  );
+  // The second is the clicked picture's own file, whose address may have no extension.
+  const here = [location.href, srcUrl].map(path);
+  /** Whether an absolute address leads to another page: not this one, and not an image file. */
+  const leaves = (url: string) =>
+    isWeb(url) &&
+    !leadsToFile(url) &&
+    !here.includes(path(url)) &&
+    // A query in the canonical address names the print: "/product?id=1".
+    (canonical.includes("?") ? bare(url) !== bare(canonical) : path(url) !== path(canonical));
+  let found: Element | undefined = srcUrl
+    ? Array.from(document.images).find((img) => img.currentSrc === srcUrl || img.src === srcUrl)
+    : undefined;
+  let text: string;
+  let name: string | undefined;
+  if (leaves(linkUrl)) {
+    const HEADING = "h1,h2,h3,h4,h5,h6,[role=heading]";
+    const linksIn = (root: ParentNode) => Array.from(root.querySelectorAll("a[href]"));
+    const to = (a: Element) => abs(a.getAttribute("href") ?? "");
+    const isOwn = (a: Element) => bare(to(a)) === bare(linkUrl);
+    // As the page shows it: `textContent` runs blocks together ("$24" and "18 x 24 in"), and so does
+    // `innerText` in a hidden link, so both take one line per text node instead.
+    const isHidden = (el: Element) => el.checkVisibility?.() === false;
+    const lines = (el: Element) => {
+      const shown = isHidden(el) ? null : (el as HTMLElement).innerText;
+      if (typeof shown === "string") return shown.split("\n").map(clean);
+      const out: string[] = [];
+      const nodes = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      while (nodes.nextNode()) {
+        if (nodes.currentNode.parentElement?.closest("script,style,noscript")) continue;
+        out.push(clean(nodes.currentNode.nodeValue));
+      }
+      return out;
+    };
+    const label = (a: Element) => clean(a.getAttribute("aria-label"));
+    // The largest picture first, so a badge's words never win over the print's.
+    const alts = (a: Element) =>
+      Array.from(a.querySelectorAll("img"))
+        .sort((x, y) => area(y) - area(x))
+        .map((img) => clean(img.alt));
+    const words = (a: Element) => [...lines(a), label(a), ...alts(a)];
+
+    const own = linksIn(document).filter(isOwn);
+    text = own
+      .flatMap(words)
+      .filter((line) => line && !isFile(line))
+      .join("\n");
+
+    // For the title, the link with the clicked picture first, else the largest: a banner may lead to
+    // the same address.
+    const holds = (a: Element) => (found && a.contains(found) ? 1 : 0);
+    own.sort((a, b) => holds(b) - holds(a) || area(b) - area(a));
+    // Each link's headings, then those beside it, up to the first box that is no longer the print's
+    // card: it holds a link elsewhere (this page with another query is a filter or another print) or
+    // the page's own heading, or is a section of the page.
+    const pageHeading = document.querySelector("h1");
+    const inCard = (el: Element) =>
+      !el.matches("section,main,aside,body") &&
+      !el.contains(pageHeading) &&
+      linksIn(el).every((a) => {
+        const url = to(a);
+        return isOwn(a) || !isWeb(url) || leadsToFile(url) || bare(url) === bare(location.href);
+      });
+    const inOwn = (h: Element) => (own.some((a) => a.contains(h) || h.contains(a)) ? 1 : 0);
+    const headings = own.flatMap((a) => {
+      const near = Array.from(a.querySelectorAll(HEADING));
+      for (let el = a.parentElement; el && inCard(el); el = el.parentElement) {
+        if (el.matches(HEADING)) near.push(el);
+        // The linked name before an artist's or a badge's heading.
+        const beside = Array.from(el.querySelectorAll(HEADING));
+        near.push(...beside.sort((x, y) => inOwn(y) - inOwn(x)));
+      }
+      return near.filter((h) => !isHidden(h));
+    });
+    const shared = new Set(
+      linksIn(document)
+        .filter((a) => leaves(to(a)) && path(to(a)) !== path(linkUrl))
+        .flatMap(words)
+        .map((line) => line.toLowerCase()),
+    );
+    // ponytail: English only. In another language a button's words can pass as the title; the
+    // visitor sees it, and it changes no size. Add that shop's words here if it matters.
+    const BUTTONS = (
+      "quick view|shop now|see the print|view product|add to cart|sale|new|image|" +
+      "sold out|best seller|bestseller"
+    ).split("|");
+    // All the words a price or a size can hold: "From $24 USD", "18 x 24 in".
+    const AMOUNT = (
+      "from|to|now|was|sale|save|off|starting|at|regular|price|" +
+      "usd|eur|gbp|cad|aud|nzd|hkd|jpy|chf|pln|zł|kr|sek|nok|dkk|x|by|w|h|in|inch|inches|cm|mm"
+    ).split("|");
+    const names = (line: string) => {
+      // Without the letters before a currency sign: "HK$240".
+      const plain = line.replace(/(?<!\p{L})\p{L}{1,3}(?=\p{Sc})/gu, "");
+      const said = plain.toLowerCase().match(/\p{L}+/gu) ?? [];
+      return !(
+        said.every((word) => AMOUNT.includes(word)) ||
+        BUTTONS.includes(said.join(" ")) ||
+        /^a\d$/i.test(line) ||
+        isFile(line) ||
+        shared.has(line.toLowerCase())
+      );
+    };
+    name = [
+      ...headings.map((h) => clean((h as HTMLElement).innerText ?? h.textContent)),
+      ...own.flatMap(lines),
+      ...own.map(label),
+      ...own.flatMap(alts),
+    ].find(names);
+  } else {
+    text = document.body?.innerText ?? "";
+  }
+  text = text.slice(0, 100000);
   const title = (
+    name ||
     clean(document.querySelector("h1")?.textContent) ||
     clean(document.querySelector('meta[property="og:title"]')?.getAttribute("content")) ||
     clean(document.title)
   ).slice(0, 80);
-  let found: Element | undefined;
-  let url: string | null = null;
-  if (srcUrl) {
-    found = Array.from(document.images).find(
-      (img) => img.currentSrc === srcUrl || img.src === srcUrl,
-    );
-    url = srcUrl;
-  } else if (linkUrl) {
-    const area = (el: Element) => {
-      const b = el.getBoundingClientRect();
-      return b.width * b.height;
-    };
-    // A malformed address on the page must not stop the read.
-    const abs = (href: string) => {
-      try {
-        return new URL(href, document.baseURI).href;
-      } catch {
-        return "";
-      }
-    };
+  let url = srcUrl || null;
+  if (!srcUrl && linkUrl) {
     // `href` resolved by hand: on an SVG `<a>` it is an SVGAnimatedString, not the address.
     const link = Array.from(document.querySelectorAll("a"))
       .filter((a) => abs(a.getAttribute("href") ?? "") === linkUrl)

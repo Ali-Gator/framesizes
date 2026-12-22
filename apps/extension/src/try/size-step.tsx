@@ -69,7 +69,7 @@ export function SizeStep({
         <p className="x-muted">
           {found
             ? "These sizes are on the page. Pick the one you'd buy."
-            : "No size on this page. Type the one you'd buy."}
+            : "No size found for this print. Type the one you'd buy."}
         </p>
       </div>
       <div className="x-chips" role="group" aria-label="Print size">

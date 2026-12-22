@@ -158,6 +158,16 @@ test("the privacy policy names each extension permission", async ({ page }) => {
   }
 });
 
+/** {@link openspec/specs/company-pages/spec.md#scenario-where-a-trys-title-comes-from} */
+test("the privacy policy says where a try's title and sizes come from", async ({ page }) => {
+  const text = await section(page, "/privacy-policy", "browser extension");
+  expect(text).toMatch(/title and sizes from the page\./);
+  expect(text).toMatch(/leads to another page, [^.]*the link's own words/);
+  // The title is the print's, wherever it was read.
+  const { mainText } = await serverHtml(page, "/privacy-policy");
+  expect(mainText).not.toMatch(/the page title|only the page title/);
+});
+
 /** {@link openspec/specs/company-pages/spec.md#scenario-no-browser-is-named} */
 test("the privacy policy names no browser", async ({ page }) => {
   const { mainText } = await serverHtml(page, "/privacy-policy");

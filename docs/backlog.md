@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-218**
+_Next id:_ **BL-222**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -59,11 +59,6 @@ when to add and when to fold items in.
   It also needs `Vary: Accept` without overwriting Next's own `Vary` list, and every tool page is a widget
   with no text body to convert.
   _Refs:_ `apps/web/next.config.ts`, `apps/web/src/lib/seo.ts` `llmsText` · _Status:_ deferred — until agent traffic that asks for Markdown shows in Vercel logs or analytics (backlog-12 triage)
-- **[BL-187] G3: desktop "Top" can sit on the centre-line label** — the "57 in centre line" label is
-  pinned to the stage's right edge; a frame about 150 in or wider and 10 in or shorter puts its "Top"
-  pill (57–62 in) at that edge. backlog-12's canvas does not draw it, so its spec exempts the label from
-  the no-overlap rule. Draw a board (move Top, or hide the label while they meet).
-  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx`, backlog-12 `design.md` · _Status:_ gated — no board for a very wide, short desktop frame (backlog-12 triage)
 - **[BL-178] Post-launch checks for G3** — once `/how-high-to-hang-pictures` is deployed: the preview
   card shows its own social image (checklist 7), the Rich Results Test passes its BreadcrumbList (15), and
   URL Inspection shows it indexed with its own canonical.
@@ -99,10 +94,6 @@ when to add and when to fold items in.
   whole wall and a close-up after an upload and check the PNG opens, is 2,400 px on its longer side and
   shows the artwork (an SVG room drawn into a canvas, then `toBlob`).
   _Refs:_ `apps/web/src/components/frame-mockup/export.ts` · _Status:_ gated — an iOS Safari run on an iPhone; on 2026-12-07 the iOS Simulator's photo picker selected a photo but never handed it to the page, so the run was inconclusive (backlog-11 triage)
-- **[BL-115] F5's first paragraph has no numbers** — guide checklist 8 asks the first paragraph to
-  answer the head keyword with numbers; F5's intro, verbatim from the approved canvas and spec, has
-  none. Decide whether to add one (for example the 8x10 + 2 in answer) or exempt tool pages in the guide.
-  _Refs:_ `openspec/specs/frame-mat-calculator/spec.md` "The intro in the server HTML", pre-publish checklist 8 · _Status:_ gated — owner's copy decision
 
 ## Chrome extension
 
@@ -123,10 +114,30 @@ when to add and when to fold items in.
   hides the added print until the next open; an ended try whose picture never fits stays stored, unseen, until
   the next "Try on my wall".
   _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/store.ts` (`readTry`, `finishEndedTry`) · _Status:_ deferred — a report of any of the three, or the next change to the try's store (backlog-18 review)
-- **[BL-82] A link's try is titled after the page, not the print** — on a link, `readPage` takes the
-  title from the page's `h1` and the sizes from the whole page, so on a category grid the try reads
-  "Wall Art" and lists every product's sizes. Prefer the link's text, `aria-label` or the image's alt.
-  _Refs:_ `apps/extension/src/read-page.ts`, `apps/extension/src/background.ts` · _Status:_ gated — spec says "the page's title"; backlog-6 review, 2026-11-21
+- **[BL-218] A swatch or artist link hides the name beside a print's link** — in a grid card whose picture
+  link holds no words, the heading beside it is read only while the card holds no link to another address. A
+  `?variant=` swatch or an artist link ends the search, and so does a card that is itself a `section`, so the
+  try is still titled "Wall Art". Decide which
+  links may sit in one print's card (the same path with another query, for example) without ever taking a
+  neighbour's name: `/product?id=1` and `?id=2` are two prints.
+  _Refs:_ `apps/extension/src/read-page.ts` (`inCard`), `openspec/specs/gallery-wall-extension/spec.md` "A print's name beside its link" · _Status:_ gated — the owner picks which links end a card (backlog-19 review)
+- **[BL-219] A print linked at two paths loses its name** — a line that a link to another path carries too is
+  passed over, so where the grid links `/collections/art/products/blue-hour` and "Recently viewed" links
+  `/products/blue-hour`, "Blue Hour" is dropped and the try takes the page's title. Prefer a repeated heading
+  from inside the clicked link over the page's title.
+  _Refs:_ `apps/extension/src/read-page.ts` (`shared`), `openspec/specs/gallery-wall-extension/spec.md` "The page is read only on the click" · _Status:_ gated — the owner agrees to change the "words that links to other pages carry too" rule (backlog-19 review)
+- **[BL-220] A product picture linked to its zoom page loses the page's sizes** — on a product page whose picture
+  links to a page of its own (`…/blue-hour/zoom`) or to a full-size address with no extension on another path
+  (`…/abc/small` to `…/abc/large`), the link counts as another page: no size is found, and a heading such as
+  "Product images" can become the title. Before backlog-19 both were read from the page. A path under this
+  page's own cannot simply count as this page: grids at `/collections/art` link to `/collections/art/products/x`.
+  _Refs:_ `apps/extension/src/read-page.ts` (`leaves`) · _Status:_ deferred — a real shop that does this (backlog-19 review)
+- **[BL-221] Rare shop markup still gives a try the wrong name** — in the first three only the title is
+  off. A row with a single print and no other link takes the row's heading ("You may also like", "Filter by")
+  over the print's own unheaded name; a print drawn as a background takes a larger banner's heading when the banner
+  leads to the same address; a heading set to `display: contents` counts as hidden, so the page's title is used.
+  A shop that serves pictures and products from one script (`/index.php?image=1`) is read as one page, sizes included.
+  _Refs:_ `apps/extension/src/read-page.ts` (`inCard`, `own`, `isHidden`, `here`) · _Status:_ deferred — a real shop that does this (backlog-19 review)
 - **[BL-100] Check the pin switch on production** — install from the store with the button
   unpinned: the tab opens `?pinned=0`; pin it and the page switches to usage mode within 2 s with
   `pinned` gone from the address. The published extension talks only to `https://framesizes.app/*`.
@@ -166,12 +177,8 @@ when to add and when to fold items in.
   size fits (coarse 501 × 501), typing the named guess "7.1" and leaving the field reads "This screen can't
   be 7.1 in. The check uses 7.1 in.", since 7.1 in gives 99.8 px/in. The spec requires the note there.
   Owner to choose: stay quiet for the guess, or new wording.
-  _Refs:_ `apps/web/src/components/actual-size/check.tsx` note, `openspec/specs/actual-size/spec.md` · _Status:_ gated — owner decision (backlog-13 review)
-- **[BL-192] G3's "N in apart" pill can land back on a pill after the stage clamp** — the pill is pushed
-  past the pills it meets, then clamped up into the stage with no second overlap check. Very low furniture
-  plus a small two-D-ring frame could put it back on "8 in" or "Bottom", against the spec's no-overlap rule
-  (design.md Risks names it). Needs a board: flip above the D-rings' line (Decision 4 option b) or similar.
-  _Refs:_ `apps/web/src/components/hanging-height/hang-scene.tsx` fit, backlog-13 `design.md` · _Status:_ gated — no board for the clamped case (backlog-13 review)
+  _Refs:_ `apps/web/src/components/actual-size/check.tsx` note, `openspec/specs/actual-size/spec.md` · _Status:_ gated — owner decision;
+  backlog-19 triage suggests rounding the guess toward inside the range, which edits three tests
 - **[BL-45] F2 drag should pass the wall to `snapFrame`** — F2's drag handler still snaps without
   the wall and clamps afterwards, so a snap that would leave the bounds is dropped instead of the
   nearest in-bounds one winning. Pass the wall when the F2 drag code is next touched.
@@ -194,8 +201,8 @@ when to add and when to fold items in.
   _Refs:_ `apps/web/src/components/frame-chart/frame-chart.tsx` · _Status:_ deferred — a metrics plan
 - **[BL-16] Related tools on a phone** — once the 18 launch pages are live the block is about
   2,400px of stacked cards on a phone; review its layout then.
-  _Refs:_ `apps/web/src/components/frame-chart/related-tools.tsx` · _Status:_ gated — most related
-  pages live
+  _Refs:_ `apps/web/src/components/frame-chart/related-tools.tsx` · _Status:_ open — 18 of 20 launch
+  pages live, the home block is about 1,380 px (ten cards); needs a drawn board (backlog-19 triage)
 - **[BL-17] Recheck the 20x30 and 27x40 mat pairings** — both show "No mat", but about one listing
   in seven pairs them with a 16x24 / 24x36 mat (t2 `verification.md`); look again at the next data
   check. Rechecked 2026-11-23 (t6 `verification.md`): 20x30 matted for 16x24 is mostly one maker,
@@ -214,17 +221,3 @@ when to add and when to fold items in.
   Rechecked 2026-12-15 (t16 `verification.md`): Target lists both, mostly Americanflat, PosterPalooza
   and Craig Frames; no change. PH2 lists 24x30 and 30x40 art prints with no frame of their own size.
   _Refs:_ `packages/sizes/src/frames.ts`, `openspec/changes/t6-poster-frame-engine/design.md` · _Status:_ deferred — the next size data check
-- **[BL-20] Phone picker in the design system** — backlog-1 added a phone block (stacked size
-  rows, 44px filters, compact legend) to `widgets.css`, a diffable port of the design-system
-  bundle; add the same variant to the design system's `SizeTable` and `SegmentedControl` so the
-  port and its source agree again. backlog-3 widened the drift: forced-colors marks on the selected
-  row, the radio dot and the checked `SegmentedControl` option, which the bundle lacks.
-  _Refs:_ `apps/web/src/app/widgets.css`, https://claude.ai/artifact/SFXVU5PvBaHDquyEefVDd5 · _Status:_ open — found in backlog-1, 2026-11-13
-- **[BL-25] Blank band where "Next to" hides on a phone** — in "All sizes" the hidden "Next to" row
-  keeps its 52px on a phone (design.md hides it with `visibility`); collapsing it removes the gap but
-  makes the table jump when the view changes.
-  _Refs:_ `apps/web/src/components/frame-chart/frame-chart.tsx` · _Status:_ gated — the owner's call on the trade-off
-- **[BL-118] Show that a wide table scrolls sideways on a phone** — where a table scrolls
-  horizontally in its box on a phone, add a visual hint that it scrolls (it may fade once the visitor
-  starts scrolling). From the owner's note, 2026-11-23.
-  _Refs:_ `apps/web/src/app/widgets.css`, tables that scroll at 390 px: F2, F4, F5, F6, P1, P2, G1, G2, PH1 (both) and PH2; F1 does not · _Status:_ open — owner's request; needs a drawn board (backlog-18 triage)

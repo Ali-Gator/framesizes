@@ -109,7 +109,7 @@ const PAGE_LIST = [
       h1: "Frame and Mat Size Calculator",
       description:
         "Enter your print size and mat width to get the frame size and mat opening. Works in reverse too: start from a frame and find the print that fits.",
-      lastModified: "2026-12-03",
+      lastModified: "2026-12-22",
     },
   },
   {
@@ -363,7 +363,7 @@ const PAGE_LIST = [
       h1: "Privacy Policy",
       description:
         "What Frame Sizes and its extension collect: cookieless visit counts and server logs. Wall photos and saved walls stay on your device, never with us.",
-      lastModified: "2026-11-29",
+      lastModified: "2026-12-22",
     },
   },
   {

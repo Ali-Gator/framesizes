@@ -164,6 +164,71 @@ test("no text of Q1's chart covers the next cell or leaves the table on a phone"
   ]).toEqual([]);
 });
 
+/** Scrolls every size table to its end: last cells whose text is cut there or lies under the first. */
+const hiddenAtTheEnd = () =>
+  [...document.querySelectorAll(".fs-table-wrap")].flatMap((box) => {
+    box.scrollLeft = box.scrollWidth;
+    const edge = box.getBoundingClientRect().right;
+    return [...box.querySelectorAll("tr")].flatMap((row) => {
+      const last = row.cells[row.cells.length - 1] as HTMLTableCellElement;
+      // A group row's last cell is empty.
+      if (!last.innerText.trim()) return [];
+      const range = document.createRange();
+      range.selectNodeContents(last);
+      const text = range.getBoundingClientRect();
+      const under = (row.cells[0] as Element).getBoundingClientRect().right - text.left;
+      return [
+        ...(under > 0 ? [`"${last.innerText}" is ${under.toFixed(1)} px under the first`] : []),
+        ...(text.right > edge ? [`"${last.innerText}" is cut at the edge`] : []),
+      ];
+    });
+  });
+
+/** {@link openspec/specs/art-print-sizes/spec.md#scenario-the-charts-last-column-on-a-phone} */
+test("the last column of PH2's chart is whole and clear of the pinned one on a phone", async ({
+  page,
+}) => {
+  const path = "/art-print-sizes";
+  expect([
+    ...(await atEveryWidth(page, path, pastTheEdge)),
+    ...(await atEveryWidth(page, path, hiddenAtTheEnd)),
+  ]).toEqual([]);
+});
+
+/** Every PH2 group line that reaches the box's 56 px fade or leaves its row, at rest and at the scroll's end. */
+const cutGroupLines = () => {
+  // From 48 rem nothing is pinned: the lines scroll with the table.
+  if (innerWidth >= 768) return [];
+  const box = document.querySelector(".ap-table .fs-table-wrap") as Element;
+  const lines = [...box.querySelectorAll(".ap-gl")];
+  if (lines.length !== 8) return [`${lines.length} group lines, not 8`];
+  return [0, box.scrollWidth].flatMap((left) => {
+    box.scrollLeft = left;
+    const edge = box.getBoundingClientRect();
+    return lines.flatMap((line) => {
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      const text = range.getBoundingClientRect();
+      const row = (line.closest("tr") as Element).getBoundingClientRect();
+      const inside =
+        text.left >= edge.left &&
+        text.right <= edge.right - 56 &&
+        text.top >= row.top &&
+        text.bottom <= row.bottom;
+      return inside
+        ? []
+        : [
+            `"${line.textContent}" ends ${(text.right - edge.right).toFixed(1)} px past the box, scrolled by ${left}`,
+          ];
+    });
+  });
+};
+
+/** {@link openspec/specs/art-print-sizes/spec.md#scenario-the-group-lines-on-a-phone} */
+test("PH2's group lines wrap inside the screen on a phone", async ({ page }) => {
+  expect(await atEveryWidth(page, "/art-print-sizes", cutGroupLines)).toEqual([]);
+});
+
 // The other pages with a size table hold no scenario for it; the shared CSS can break any of them.
 for (const path of [
   "/",

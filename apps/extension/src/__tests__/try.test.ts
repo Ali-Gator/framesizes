@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { initialState, placeOf } from "@/components/gallery-wall/state";
@@ -13,6 +15,7 @@ import {
   turnSize,
   withDistance,
 } from "../try/hang";
+import { SizeStep } from "../try/size-step";
 import { chosenSize, startTry, tryReducer, waitReason } from "../try/try-reducer";
 
 const { wall, furniture } = placeOf(initialState());
@@ -111,6 +114,31 @@ describe("the size step", () => {
     // Switching to inches later reads the same print, not a 60 × 90 in one.
     expect(waitReason(state, [], "in")).toBeNull();
     expect(chosenSize(state, [])?.w).toBeCloseTo(60 / 2.54, 9);
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-no-size-found} */
+  it("says no size was found for this print", () => {
+    const html = renderToStaticMarkup(
+      createElement(SizeStep, {
+        record: {
+          v: 1,
+          id: "t1",
+          at: 0,
+          image: null,
+          shape: null,
+          title: "Blue Hour",
+          host: "www.shop.example",
+          sizes: [],
+        },
+        image: null,
+        state: startTry("t1", []),
+        dispatch: () => undefined,
+        unit: "in",
+      }),
+    );
+    expect(html.replaceAll("&#x27;", "'")).toContain(
+      "No size found for this print. Type the one you'd buy.",
+    );
   });
 
   it("waits for a typed size from 3 to 120 in", () => {

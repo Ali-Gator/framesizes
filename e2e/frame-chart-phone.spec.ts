@@ -123,6 +123,50 @@ test("the filters on a phone are thumb-sized and full-width", async ({ page }) =
   }
 });
 
+test.describe("at 390 × 844", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  /** {@link openspec/specs/frame-size-chart/spec.md#scenario-all-sizes-on-a-phone} */
+  test('"All sizes" closes the "Next to" row, "On a wall" brings it back', async ({ page }) => {
+    await open(page);
+    const measure = () =>
+      page.evaluate(() => {
+        const box = (el: Element | null | undefined) => (el as Element).getBoundingClientRect();
+        const row = (name: string) =>
+          box(
+            document
+              .querySelector(`[role="radiogroup"][aria-label="${name}"]`)
+              ?.closest(".fs-field"),
+          );
+        const filters = document.querySelector(".fc-filters");
+        return {
+          nextTo: row("Next to").height,
+          previewBottom: row("Preview").bottom,
+          filtersBottom: box(filters).bottom,
+          hintGap: box(filters?.nextElementSibling).top - box(filters).bottom,
+        };
+      });
+    const pick = (group: string, name: string) =>
+      page.getByRole("radiogroup", { name: group }).getByRole("radio", { name }).click();
+
+    await pick("Next to", "Door");
+    const wall = await measure();
+    expect(wall.nextTo).toBeGreaterThanOrEqual(44);
+
+    await pick("Preview", "All sizes");
+    const all = await measure();
+    expect(all.nextTo).toBe(0);
+    expect(Math.abs(all.filtersBottom - all.previewBottom)).toBeLessThanOrEqual(1);
+    expect(Math.abs(all.hintGap - wall.hintGap)).toBeLessThanOrEqual(1);
+
+    await pick("Preview", "On a wall");
+    expect((await measure()).nextTo).toBe(wall.nextTo);
+    await expect(
+      page.getByRole("radiogroup", { name: "Next to" }).getByRole("radio", { name: "Door" }),
+    ).toBeChecked();
+  });
+});
+
 test.describe("at 360 × 640", () => {
   test.use({ viewport: { width: 360, height: 640 } });
 

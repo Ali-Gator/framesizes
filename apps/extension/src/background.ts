@@ -158,7 +158,8 @@ export async function registerMenu(api: MenuApi): Promise<void> {
 /**
  * The click: read the frame, capture the tab and open the panel in the same tick (the panel must
  * open inside the gesture, and the capture must start before the panel narrows the page), then
- * keep the picture, title, host and sizes as the try. The page text is never kept.
+ * keep the picture, title, host and sizes as the try. The title and sizes come from the clicked
+ * link's own words when it leads to another page, else from the page. The text is never kept.
  * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-page-is-read-only-on-the-click}
  */
 export async function onMenuClick(

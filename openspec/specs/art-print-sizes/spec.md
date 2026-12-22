@@ -424,7 +424,7 @@ Chips, rows, "Clear" and the fields SHALL be native controls reachable by Tab. C
 
 ### Requirement: The chart lists every art print size by shape
 
-The chart section SHALL hold one sentence, a table titled "Art print size chart" with "Pixels at 300 DPI", one group row per shape with its use line and one row per size, and the source line with the month of the check. Every number SHALL come from the size engine.
+The chart section SHALL hold one sentence, a table titled "Art print size chart" with "Pixels at 300 DPI", one group row per shape with its use line and one row per size, and the source line with the month of the check. Every number SHALL come from the size engine. No text of the chart SHALL end past the chart's own right edge at any width. On a phone the group rows stay in view with the Size column, so a use line wider than the screen SHALL wrap rather than be cut.
 
 #### Scenario: The chart in the server HTML
 
@@ -442,6 +442,16 @@ The chart section SHALL hold one sentence, a table titled "Art print size chart"
 
 - **WHEN** the page is opened at 390 × 844 and the chart is scrolled sideways
 - **THEN** its Size column stays in place
+
+#### Scenario: The chart's last column on a phone
+
+- **WHEN** the page is opened at 320, 390 and 768 px wide, in inches and in cm, and the chart is scrolled to its right end
+- **THEN** every cell's text in "Frame of its own size", the header included, ends inside the chart and is not covered by the Size column
+
+#### Scenario: The group lines on a phone
+
+- **WHEN** the page is opened at 320 and 390 px wide and the chart is at rest, then scrolled to its right end
+- **THEN** every group row's line lies wholly inside the visible part of the chart, left of the 56 px where a scrolling table fades, and inside its own row, both times
 
 ### Requirement: Each shape section lists its sizes
 
