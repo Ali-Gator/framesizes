@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-213**
+_Next id:_ **BL-215**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -71,11 +71,11 @@ when to add and when to fold items in.
 - **[BL-194] Post-launch checks for G4** — once `/guides/how-to-make-a-gallery-wall` is deployed:
   the preview card shows its own social image (checklist 7), the Rich Results Test passes its `Article`
   and `BreadcrumbList` (15), and URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t14-gallery-wall-guide · _Status:_ gated — the deploy of T14
+  _Refs:_ On-page SEO guide, pre-publish checklist, t14-gallery-wall-guide · _Status:_ gated — the owner runs the three checks; the page is linked on the live site (seen 2026-12-22)
 - **[BL-198] Post-launch checks for PH1** — once `/photo-print-sizes` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t15-photo-print-sizes · _Status:_ gated — the deploy of T15
+  _Refs:_ On-page SEO guide, pre-publish checklist, t15-photo-print-sizes · _Status:_ gated — the owner runs the three checks; the page is linked on the live site (seen 2026-12-22)
 - **[BL-212] Q2 says "stores no DPI" when the header read ran out** — `storedDpi` returns `undefined`
   both when a JPEG or PNG has no density and when its density sits past the 256 KiB slice Q2 reads
   (a PNG with a large `iCCP` or `iTXt` chunk before `pHYs`). `storedOf` turns both into "none", so
@@ -86,17 +86,17 @@ when to add and when to fold items in.
 - **[BL-211] Post-launch checks for Q2** — once `/dpi-checker` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t18-dpi-checker · _Status:_ gated — the deploy of T18
+  _Refs:_ On-page SEO guide, pre-publish checklist, t18-dpi-checker · _Status:_ gated — the owner runs the three checks; the page is linked on the live site (seen 2026-12-22)
 
 - **[BL-210] Post-launch checks for Q1** — once `/pixels-to-inches` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t17-pixels-to-inches · _Status:_ gated — the deploy of T17
+  _Refs:_ On-page SEO guide, pre-publish checklist, t17-pixels-to-inches · _Status:_ gated — the owner runs the three checks; the page is linked on the live site (seen 2026-12-22)
 
 - **[BL-200] Post-launch checks for PH2** — once `/art-print-sizes` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t16-art-print-sizes · _Status:_ gated — the deploy of T16
+  _Refs:_ On-page SEO guide, pre-publish checklist, t16-art-print-sizes · _Status:_ gated — the owner runs the three checks; the page is linked on the live site (seen 2026-12-22)
 - **[BL-161] P2 "Print layout" on Safari and iOS** — CI prints in Chromium only. On macOS Safari and an
   iPhone, press Print layout and check one Letter page with the board prints, then print from the browser's
   menu and check the whole page prints with its margins (the `afterprint` and print-media fallback).
@@ -112,6 +112,10 @@ when to add and when to fold items in.
 
 ## Chrome extension
 
+- **[BL-213] A try closed right after "Add" comes back** — Chrome drops the panel's last IndexedDB writes when it
+  closes at once, so the finished try shows again and the added print loses its picture. Note the ended try in
+  `localStorage` and take the picture from the stored try on the next open.
+  _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/use-wall.ts` (`addPrint`), `openspec/changes/backlog-18/design.md` · _Status:_ open (backlog-18 triage)
 - **[BL-82] A link's try is titled after the page, not the print** — on a link, `readPage` takes the
   title from the page's `h1` and the sizes from the whole page, so on a category grid the try reads
   "Wall Art" and lists every product's sizes. Prefer the link's text, `aria-label` or the image's alt.
@@ -133,13 +137,13 @@ when to add and when to fold items in.
   the fetch, so the picture is cut from `captureVisibleTab`; the capture and `readPage`'s box can land
   after `sidePanel.open` narrows the page, so the crop can be off. Measure what happens on real shops
   (task 9.2 ran on Society6, whose picture came from the fetch, so the crop is still unmeasured) and, if it bites, capture before opening or crop from the box measured after the reflow.
-  _Refs:_ `apps/extension/src/background.ts` (`onMenuClick`), `apps/extension/src/read-page.ts` · _Status:_ open — t23-try-on-my-wall review, 2026-11-19
+  _Refs:_ `apps/extension/src/background.ts` (`onMenuClick`), `apps/extension/src/read-page.ts` · _Status:_ gated — a person tries it in desktop Chrome on shops whose pictures cannot be fetched (backlog-18 triage)
 - **[BL-66] A panel reopened right after a close can stay blank** — CI run 44619165253 failed
   `extension-try` "a print added just before the panel closes keeps its picture": the reopened panel
   drew its header but `load()` never settled, so `MAIN` stayed empty for 30 s. The rerun passed and 86
   local runs on macOS did not reproduce it. Suspect an IndexedDB transaction from the closing page
   holding the store; reproduce on Linux (Playwright Docker image) before changing code.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`load`, `flush`), `apps/extension/src/store.ts` (`transact`), `e2e/extension-try.spec.ts` · _Status:_ open — CI flake, 2026-11-20
+  _Refs:_ `apps/extension/src/use-wall.ts` (`load`, `flush`), `apps/extension/src/store.ts` (`transact`), `e2e/extension-try.spec.ts` · _Status:_ deferred — the same test failing again once BL-213 ships: every failure reproduced on Linux was BL-213, and `load()` settled in each run logged (backlog-18 triage)
 - **[BL-78] `<html lang>` stays English on translated pages** — only X1's content wrapper carries
   `lang`/`dir`, so assistive tech announces the translated `<title>` and the document as English.
   Fix with a per-language root layout (route groups) when the shell is translated.
@@ -151,6 +155,10 @@ when to add and when to fold items in.
 
 ## Widgets
 
+- **[BL-214] Three tables' columns overlap on a phone** — F4's dimensions table, G2's bed table and PH1's
+  "How much each print size cuts" print one column over the next below 48rem (PH1 up to 768 px), because the
+  fixed 146 px columns leave no room for the words. Give each its own widths and guard every table at phone widths.
+  _Refs:_ `measure-frame.css`, `gallery-ideas.css`, `photo-print-sizes.css`, `openspec/changes/backlog-18/design.md` · _Status:_ open (backlog-18 triage)
 - **[BL-208] F4/F5 header wrap rules key on the table title** — `.fs-table-wrap[aria-label="…"] thead th`
   matches the visible table title, which `SizeTable` sets as `aria-label` only when not selectable. A reworded
   title or a selectable table silently drops the wrap; `e2e/table-spill.spec.ts` then goes red. Give
@@ -221,4 +229,4 @@ when to add and when to fold items in.
 - **[BL-118] Show that a wide table scrolls sideways on a phone** — where a table scrolls
   horizontally in its box on a phone, add a visual hint that it scrolls (it may fade once the visitor
   starts scrolling). From the owner's note, 2026-11-23.
-  _Refs:_ `apps/web/src/app/widgets.css`, size tables on F1, F4, F5 (and F6's chart) · _Status:_ open — owner's request
+  _Refs:_ `apps/web/src/app/widgets.css`, tables that scroll at 390 px: F2, F4, F5, F6, P1, P2, G1, G2, PH1 (both) and PH2; F1 does not · _Status:_ open — owner's request; needs a drawn board (backlog-18 triage)
