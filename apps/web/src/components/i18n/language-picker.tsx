@@ -93,7 +93,7 @@ export function LanguagePicker() {
         onClick={show}
       >
         <Globe />
-        <span className="sr-only">{`${copy.prefix}: `}</span>
+        <span className="sr-only" lang={current.hreflang}>{`${copy.prefix}: `}</span>
         <span className="lp-trig-name" lang={current.hreflang} dir="auto">
           {fullNative(current)}
         </span>

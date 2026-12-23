@@ -23,7 +23,7 @@ function setUnit(unit: Unit): void; // also sets <html data-unit>
 function U(props: { in: ReactNode; cm: ReactNode }): JSX.Element; // <span.u-in/><span.u-cm/>; globals.css shows one by [data-unit]
 
 // apps/web/src/app/layout.tsx
-// <html data-unit="in" suppressHydrationWarning>, plus a blocking inline <head> script
+// <LocaleHtml data-unit="in"> (localization), which renders <html suppressHydrationWarning>, plus a blocking inline <head> script
 // that sets data-unit="cm" when localStorage.unit is "cm"
 
 // apps/web/src/components/ui/segmented-control.tsx
