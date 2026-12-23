@@ -276,7 +276,7 @@ export function dragFrame(
   const { wall, furniture } = wallOf(state);
   const others = state.frames.filter((f) => f.id !== id).map((f) => f.rect);
   const moved = clampTo({ ...from, x: from.x + dx, y: from.y + dy }, wall.bounds);
-  const snapped = snapFrame(moved, others, furniture);
+  const snapped = snapFrame(moved, others, furniture, wall);
   const rect = clampTo(snapped.frame, wall.bounds);
   // A snap undone by the bounds lines up on nothing.
   return rect.x === snapped.frame.x && rect.y === snapped.frame.y

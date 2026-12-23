@@ -153,6 +153,22 @@ describe("moving and removing", () => {
     const off = dragFrame(state, "f1", from, -1000, 0);
     expect(off.rect.x).toBe(0);
   });
+
+  /** {@link openspec/specs/frames-on-wall/spec.md#scenario-a-drag-near-the-walls-edge-takes-the-snap-that-fits} */
+  it("takes the nearest snap that keeps the frame on the wall", () => {
+    const from = { x: 100, y: 10, w: 10, h: 12 };
+    const state: WallState = {
+      ...initialState(),
+      frames: [
+        { id: "f1", size: "16x20", rect: { x: 125.3, y: 42, w: 18, h: 22 } },
+        { id: "f2", size: "8x10", rect: from },
+      ],
+    };
+    const { rect, lines } = dragFrame(state, "f2", from, 34, 0);
+    expect(rect.x).toBeCloseTo(133.3);
+    expect(lines.vertical).toHaveLength(1);
+    expect(lines.vertical[0]).toBeCloseTo(143.3);
+  });
 });
 
 describe("the photo flow", () => {
