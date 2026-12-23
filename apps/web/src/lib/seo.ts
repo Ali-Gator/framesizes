@@ -80,6 +80,9 @@ export function languageAlternates(path: string): Record<string, string> | undef
   };
 }
 
+/** A site map date with a time and zone. Noon UTC, because midnight is the day before in US time zones. */
+const noonUtc = (date: string) => `${date}T12:00:00Z`;
+
 function headTags(
   target: BuiltPage,
   path: string,
@@ -91,7 +94,11 @@ function headTags(
   const { published, lastModified } = target.seo;
   // {@link openspec/specs/seo-base/spec.md#requirement-a-guide-describes-itself-as-an-article}
   const kind = published
-    ? { type: "article" as const, publishedTime: published, modifiedTime: lastModified }
+    ? {
+        type: "article" as const,
+        publishedTime: noonUtc(published),
+        modifiedTime: noonUtc(lastModified),
+      }
     : { type: "website" as const };
   return {
     ...(target.live ? {} : { robots: { index: false } }),
@@ -300,8 +307,8 @@ export function articleJsonLd(target: LivePage) {
     "@type": "Article",
     headline: h1,
     image: absoluteUrl(`${target.path}/opengraph-image`),
-    datePublished: published,
-    dateModified: lastModified,
+    datePublished: noonUtc(published),
+    dateModified: noonUtc(lastModified),
     author: org,
     publisher: org,
   };

@@ -330,8 +330,8 @@ test("title, description, canonical, article tags and the social image", async (
   ]);
   expect(html.canonicals).toEqual([CANONICAL]);
   expect(html.ogType).toEqual(["article"]);
-  expect(html.published).toEqual([G4.seo.published]);
-  expect(html.modified).toEqual([G4.seo.lastModified]);
+  expect(html.published).toEqual([`${G4.seo.published}T12:00:00Z`]);
+  expect(html.modified).toEqual([`${G4.seo.lastModified}T12:00:00Z`]);
   expect(html.imageAlt).toEqual([ALT]);
   const url = new URL(html.image[0] ?? "");
   expect(url.pathname).toBe(`${PATH}/opengraph-image`);
@@ -368,8 +368,8 @@ test("breadcrumbs, one BreadcrumbList and one Article", async ({ page }) => {
     "@type": "Article",
     headline: "How to Make a Gallery Wall",
     image: `${CANONICAL}/opengraph-image`,
-    datePublished: G4.seo.published,
-    dateModified: G4.seo.lastModified,
+    datePublished: `${G4.seo.published}T12:00:00Z`,
+    dateModified: `${G4.seo.lastModified}T12:00:00Z`,
     author: org,
     publisher: org,
   });

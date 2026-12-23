@@ -466,8 +466,8 @@ describe("a guide's article data", () => {
   it("gives a page with a published date og:type article and both times", () => {
     expect(pageMetadata(GUIDE).openGraph).toMatchObject({
       type: "article",
-      publishedTime: "2026-12-10",
-      modifiedTime: "2026-12-12",
+      publishedTime: "2026-12-10T12:00:00Z",
+      modifiedTime: "2026-12-12T12:00:00Z",
     });
   });
 
@@ -487,8 +487,8 @@ describe("a guide's article data", () => {
       "@type": "Article",
       headline: "How to Make a Gallery Wall",
       image: "https://framesizes.app/guides/how-to-make-a-gallery-wall/opengraph-image",
-      datePublished: "2026-12-10",
-      dateModified: "2026-12-12",
+      datePublished: "2026-12-10T12:00:00Z",
+      dateModified: "2026-12-12T12:00:00Z",
       author: org,
       publisher: org,
     });
