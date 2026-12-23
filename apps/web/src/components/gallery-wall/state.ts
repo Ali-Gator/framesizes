@@ -366,10 +366,7 @@ export function dragFrame(
     .map((f) => f.rect);
   const moved = clampTo({ ...from, x: from.x + dx, y: from.y + dy }, wall.bounds);
   const snapped = snapFrame(moved, others, furniture ? [furniture] : [], wall);
-  const rect = clampTo(snapped.frame, wall.bounds);
-  return rect.x === snapped.frame.x && rect.y === snapped.frame.y
-    ? { rect, lines: snapped.lines }
-    : { rect, lines: { vertical: [], horizontal: [] } };
+  return { rect: clampTo(snapped.frame, wall.bounds), lines: snapped.lines };
 }
 
 /** Where a new frame of the picker's size goes: beside the selection. */

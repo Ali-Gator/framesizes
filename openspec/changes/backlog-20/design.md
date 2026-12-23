@@ -36,7 +36,7 @@ Members and motivation are in proposal.md. The three behaviour fixes and the gui
 
 **BL-77.** `generateMetadata` in `app/[locale]/extensions/gallery-wall-layout-generator/page.tsx` spreads `localizedMetadata`'s result and adds `openGraph.images`: one entry with the URL `localizedPath(locale, X1.path) + "/opengraph-image"`, `size` and `contentType` from the English image module, and `alt: copy.seo.h1`. Next then sends no file-based image tags for the page, and the X card's image and alt follow Open Graph. The route file stays, since it serves the PNG; its comment about the English alt is corrected. `localizedMetadata` and `headTags` do not change, so no other page is touched and no test fixture needs a new field.
 
-**BL-45.** `dragFrame` in `apps/web/src/components/frames-on-wall/state.ts` passes `wall` as `snapFrame`'s fourth argument. The wall only filters: it adds no snap target. When the nearest pair fits, the result is the same as today.
+**BL-45.** `dragFrame` in `apps/web/src/components/frames-on-wall/state.ts` passes `wall` as `snapFrame`'s fourth argument. The wall only filters: it adds no snap target. When the nearest pair fits, the result is the same as today. A snap can then no longer leave the bounds, so the branch that dropped the lines of a clamped snap goes, here and in G1's `dragFrame`, which already passed the wall (phase review).
 
 **BL-166.** `packages/sizes/src/gallery-ideas.ts`: `export` on `over` and `beside`, each with the short "Internal: not exported from `index`" note `usableArea` in `wall.ts` has. `index.ts` does not change.
 

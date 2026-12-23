@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-222**
+_Next id:_ **BL-223**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -147,6 +147,11 @@ when to add and when to fold items in.
   (ar, el, hi, ja, ko, ru, th, uk, zh-hans); translating the drawn text needs wider fonts.
   _Refs:_ `apps/web/src/app/[locale]/extensions/gallery-wall-layout-generator/opengraph-image.tsx`,
   `apps/web/src/lib/og-font.ts` · _Status:_ deferred — the whole site is translated
+- **[BL-222] "Breadcrumb" is English on translated pages** — the breadcrumb `nav`'s `aria-label` is fixed
+  English inside content marked with the page's language, so a screen reader reads it with the wrong voice
+  on all 27 versions. Give `Breadcrumbs` a `label` prop, filled from each language's copy (27 new words).
+  _Refs:_ `apps/web/src/components/ui/breadcrumbs.tsx`, `components/extension/how-to.tsx`, localization
+  spec "A language version marks its own language" · _Status:_ open (backlog-20 review, 2026-12-23)
 
 ## Widgets
 
