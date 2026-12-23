@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest";
 import { findFrame } from "../frames";
 import { GALLERY_GAP, layoutTemplate, type Stack, TEMPLATES } from "../gallery";
 import {
+  beside,
   CEILING_CLEAR,
   FIT,
   type Idea,
   IDEAS_CHECK,
   nosing,
   type NotOffered,
+  over,
   ROOMS,
   roomIdeas,
   type RoomIdeas,
@@ -290,6 +292,15 @@ describe("the fit rule over a sofa, a bed or a TV", () => {
   });
 
   /** {@link openspec/specs/size-engine/spec.md#requirement-a-template-fits-over-a-sofa-a-bed-or-a-tv-at-two-thirds-of-its-width} */
+  it("takes the narrower of two equally close steps", () => {
+    // Two-thirds of 78 is 52: step 1 (46) and step 2 (58) are both 6 in off.
+    const on = (w: number) => over(template("big"), { x: -w / 2, y: 0, w, h: 34 });
+    expect(on(78)).toMatchObject({ step: 1, box: { w: 46 } });
+    // A hair wider and step 2 is closer, so it was a real rival.
+    expect(on(78.1)).toMatchObject({ step: 2, box: { w: 58 } });
+  });
+
+  /** {@link openspec/specs/size-engine/spec.md#requirement-a-template-fits-over-a-sofa-a-bed-or-a-tv-at-two-thirds-of-its-width} */
   it("keeps every idea over a piece inside the band and under the ceiling margin", () => {
     for (const r of ROOMS.filter((x) => x.id !== "stairs")) {
       for (const s of r.sizes) {
@@ -328,6 +339,15 @@ describe("beside a TV", () => {
   it("stands two 8x10 columns beside the 55 in TV", () => {
     const sides = idea("tv", "tv55", "sides");
     expect([frameIds(sides), sides.box.h]).toEqual(["8x10", 27]);
+  });
+
+  /** {@link openspec/specs/size-engine/spec.md#requirement-frames-stand-on-both-sides-of-a-tv-matched-to-its-height} */
+  it("takes the shorter of two columns equally close to the TV's height", () => {
+    // Step 1 (27) and step 2 (35) are both 4 in off 31.
+    const by = (h: number) => beside(template("sides"), { x: -28, y: 42 - h / 2, w: 56, h });
+    expect(by(31)).toMatchObject({ step: 1, box: { h: 27 } });
+    // A hair taller and step 2 is closer, so it was a real rival.
+    expect(by(31.1)).toMatchObject({ step: 2, box: { h: 35 } });
   });
 });
 

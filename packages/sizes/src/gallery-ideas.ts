@@ -313,8 +313,11 @@ function fitStep(
 type Outcome = Idea | NotOffered;
 const isIdea = (o: Outcome): o is Idea => "frames" in o;
 
-/** A template centred on the piece, `ABOVE_SOFA` above its top, at the fitted step. */
-function over(t: IdeaTemplate, piece: Rect): Outcome {
+/**
+ * A template centred on the piece, `ABOVE_SOFA` above its top, at the fitted step.
+ * Internal: not exported from `index`.
+ */
+export function over(t: IdeaTemplate, piece: Rect): Outcome {
   const fit = fitStep(
     t.steps.map((s) => lay(s, piece)),
     piece.w,
@@ -325,8 +328,11 @@ function over(t: IdeaTemplate, piece: Rect): Outcome {
   return { template: t.id, name: t.name, step, ...layout, share: layout.box.w / piece.w };
 }
 
-/** A column on each side of the TV, `GALLERY_GAP` from it, centred on its centre height. */
-function beside(t: IdeaTemplate, tv: Rect): Idea {
+/**
+ * A column on each side of the TV, `GALLERY_GAP` from it, centred on its centre height.
+ * Internal: not exported from `index`.
+ */
+export function beside(t: IdeaTemplate, tv: Rect): Idea {
   let best: { step: number; c: Layout; off: number } | null = null;
   for (const [step, s] of t.steps.entries()) {
     const c = lay(s, null);
