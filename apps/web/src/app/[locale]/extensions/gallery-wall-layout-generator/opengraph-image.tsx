@@ -1,9 +1,10 @@
 import { TRANSLATED_LOCALES } from "@/lib/locales";
 
 /**
- * The English social image: its text is the product's English name, and the OG font has no glyphs
- * for most of the other scripts. The alt stays English (backlog: translated OG alt). Built once per
- * declared language, like the page; any other code answers 404.
+ * The English social image: its text is the English h1, because the OG font lacks glyphs for
+ * 9 of the 27 translated h1s. This route serves the PNG; the page names it in its own metadata with
+ * the translated h1 as the alt, so the `alt` re-exported here is not sent. Built once per declared
+ * language, like the page; any other code answers 404.
  */
 export {
   alt,

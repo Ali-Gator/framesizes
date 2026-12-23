@@ -2,9 +2,14 @@ import { notFound } from "next/navigation";
 
 import { COPY } from "@/components/extension/copy";
 import { ExtensionHowTo } from "@/components/extension/how-to";
-import { TRANSLATED_LOCALES } from "@/lib/locales";
+import { localizedPath, TRANSLATED_LOCALES } from "@/lib/locales";
 import { localizedMetadata } from "@/lib/seo";
 import { builtPage } from "@/lib/site-map";
+
+import {
+  contentType,
+  size,
+} from "../../../extensions/gallery-wall-layout-generator/opengraph-image";
 
 import "../../../extensions/gallery-wall-layout-generator/extension.css";
 
@@ -16,12 +21,23 @@ type Props = { params: Promise<{ locale: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => TRANSLATED_LOCALES.map((l) => ({ locale: l.code }));
 
-/** {@link openspec/specs/seo-base/spec.md#requirement-a-translated-version-takes-its-head-values-from-its-translation} */
+/**
+ * The image is named here, not left to `opengraph-image.tsx`, so that its alt is the translated h1.
+ * {@link openspec/specs/seo-base/spec.md#requirement-a-translated-version-takes-its-head-values-from-its-translation}
+ */
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   const copy = COPY[locale];
   if (!copy) notFound();
-  return localizedMetadata(X1, locale, copy.seo);
+  const metadata = localizedMetadata(X1, locale, copy.seo);
+  const url = `${localizedPath(locale, X1.path)}/opengraph-image`;
+  return {
+    ...metadata,
+    openGraph: {
+      ...metadata.openGraph,
+      images: [{ url, ...size, type: contentType, alt: copy.seo.h1 }],
+    },
+  };
 }
 
 /**

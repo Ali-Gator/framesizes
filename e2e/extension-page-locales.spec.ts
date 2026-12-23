@@ -291,6 +291,39 @@ test("every version names all 28 languages and x-default, with its own canonical
   expect(home).toBe(0);
 });
 
+/** {@link openspec/specs/seo-base/spec.md#scenario-a-translated-versions-social-image} */
+for (const code of ["ru", "ar"]) {
+  test(`/${code}/ sends one social image whose alt is the page's own h1`, async ({ page }) => {
+    const html = await serverDoc(page, `/${code}${PATH}`, (doc) => {
+      const all = (key: string) =>
+        [...doc.querySelectorAll(`meta[property="${key}"], meta[name="${key}"]`)].map((m) =>
+          m.getAttribute("content"),
+        );
+      return {
+        h1: doc.querySelector("h1")?.textContent?.replace(/\s+/g, " ").trim() ?? "",
+        image: all("og:image"),
+        width: all("og:image:width"),
+        height: all("og:image:height"),
+        type: all("og:image:type"),
+        ogAlt: all("og:image:alt"),
+        twitterAlt: all("twitter:image:alt"),
+      };
+    });
+    expect(html.image).toHaveLength(1);
+    expect(html.width).toEqual(["1200"]);
+    expect(html.height).toEqual(["630"]);
+    expect(html.type).toEqual(["image/png"]);
+    // The absolute URL names production; the same path is asked of this server.
+    const url = new URL(html.image[0] ?? "");
+    const image = await page.request.get(url.pathname + url.search);
+    expect(image.status()).toBe(200);
+    expect(image.headers()["content-type"]).toBe("image/png");
+    expect(html.h1).not.toBe("");
+    expect.soft(html.ogAlt).toEqual([html.h1]);
+    expect(html.twitterAlt).toEqual([html.h1]);
+  });
+}
+
 /** {@link openspec/specs/localization/spec.md#scenario-english-has-no-prefix} */
 test("/en/ and an unknown code answer 404", async ({ page }) => {
   for (const code of ["en", "xx"]) {
