@@ -32,7 +32,7 @@ export function Lockup() {
  */
 export function SiteHeader({ hubs }: { hubs: HubLink[] }) {
   return (
-    <header className="border-b border-line bg-wall">
+    <header lang="en" className="border-b border-line bg-wall">
       {/* Below 360px the row tightens so the lockup, the toggle and the menu button share one row, with room for wider Linux and Android text metrics. */}
       {/* With the language button (translated pages) the phone row takes the below-360px gaps up to 600px, so the menu button keeps its place at 360px and up. */}
       <div className="mx-auto flex max-w-content flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 max-[359px]:gap-x-1 max-[599px]:has-[.lp-trig]:gap-x-1 min-[600px]:gap-x-4 min-[1024px]:h-16 min-[1024px]:flex-nowrap min-[1024px]:gap-6 min-[1024px]:py-0">

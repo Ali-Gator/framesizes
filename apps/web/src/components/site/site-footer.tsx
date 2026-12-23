@@ -17,7 +17,7 @@ export function SiteFooter({
   company?: FooterGroup["links"];
 }) {
   return (
-    <footer className="mt-24 border-t border-line">
+    <footer lang="en" className="mt-24 border-t border-line">
       <div className="mx-auto flex max-w-content flex-wrap items-start justify-between gap-x-12 gap-y-6 px-4 pt-8 pb-12">
         <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-3">
           <Link

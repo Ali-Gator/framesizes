@@ -22,6 +22,12 @@ async function serverDoc<T>(page: Page, path: string, read: (doc: Document) => T
   );
 }
 
+/** The App Router has mounted: links move in-app from here on. */
+async function routerReady(page: Page) {
+  await page.waitForLoadState("networkidle");
+  await page.waitForFunction(() => !!(window as { next?: { router?: unknown } }).next?.router);
+}
+
 const noSideScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
@@ -66,6 +72,71 @@ test("the Arabic version reads right to left", async ({ page }) => {
     return { lang: el?.getAttribute("lang"), dir: el?.getAttribute("dir") };
   });
   expect(wrapper).toEqual({ lang: "ar", dir: "rtl" });
+});
+
+/** {@link openspec/specs/localization/spec.md#scenario-the-documents-language} */
+for (const [prefix, lang] of [
+  ["/ru", "ru"],
+  ["/zh-hans", "zh-Hans"],
+  ["", "en"],
+] as const) {
+  test(`${prefix || "the English page"} has <html lang="${lang}"> and an English shell`, async ({
+    page,
+  }) => {
+    const langs = await serverDoc(page, `${prefix}${PATH}`, (doc) => ({
+      html: doc.documentElement.getAttribute("lang"),
+      dir: doc.documentElement.getAttribute("dir"),
+      header: doc.querySelector("body > header")?.getAttribute("lang"),
+      footer: doc.querySelector("body > footer")?.getAttribute("lang"),
+    }));
+    expect(langs).toEqual({ html: lang, dir: null, header: "en", footer: "en" });
+  });
+}
+
+/** {@link openspec/specs/localization/spec.md#scenario-the-language-buttons-hidden-words} */
+test("the Russian language button's hidden prefix is marked Russian", async ({ page }) => {
+  const prefix = await serverDoc(page, `/ru${PATH}`, (doc) => {
+    const el = doc.querySelector("header button[aria-haspopup=dialog] .sr-only");
+    return { text: el?.textContent, lang: el?.getAttribute("lang") };
+  });
+  expect(prefix).toEqual({ text: "Язык: ", lang: "ru" });
+});
+
+/** {@link openspec/specs/localization/spec.md#scenario-a-missing-page-under-a-language-code} */
+test("a missing page under /ru/ is a 404 in English, before and after hydration", async ({
+  page,
+}) => {
+  const response = await page.goto("/ru/junk");
+  expect(response?.status()).toBe(404);
+  expect(await response?.text()).toContain('<html lang="en"');
+  await routerReady(page);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
+/** {@link openspec/specs/localization/spec.md#scenario-an-in-app-move-to-an-english-page} */
+test("an in-app move from the Russian page to the home page turns lang to en and keeps cm", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => localStorage.setItem("unit", "cm"));
+  await page.goto(`/ru${PATH}`);
+  await routerReady(page);
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("lang", "ru");
+  await expect(html).toHaveAttribute("data-unit", "cm");
+
+  // Set after the load, so a full page load would lose it.
+  await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+  await page.getByRole("banner").getByRole("link", { name: "framesizes.app home" }).click();
+  await page.waitForURL((url) => url.pathname === "/");
+  await expect(html).toHaveAttribute("lang", "en");
+  await expect(html).toHaveAttribute("data-unit", "cm");
+  expect(await page.evaluate(() => "sameDocument" in window)).toBe(true);
+  expect(errors).toEqual([]);
 });
 
 /** {@link openspec/specs/extension-site/spec.md#scenario-pin-mode-on-a-translated-version} */

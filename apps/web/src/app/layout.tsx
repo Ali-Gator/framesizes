@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, Schibsted_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { LocaleHtml } from "@/components/i18n/locale-html";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/seo";
@@ -41,12 +42,7 @@ const UNIT_SCRIPT = `try{if(localStorage.getItem("unit")==="cm"){var r=document.
 /** {@link openspec/specs/site-shell/spec.md#requirement-every-page-renders-inside-one-shell} */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      data-unit="in"
-      className={`${sans.variable} ${mono.variable}`}
-      suppressHydrationWarning
-    >
+    <LocaleHtml data-unit="in" className={`${sans.variable} ${mono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: UNIT_SCRIPT }} />
       </head>
@@ -55,6 +51,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main>{children}</main>
         <SiteFooter groups={footerGroups()} company={companyLinks()} />
       </body>
-    </html>
+    </LocaleHtml>
   );
 }
