@@ -628,7 +628,7 @@ The DPI checker (`dpi.ts`, Q2) reuses PH1's crop: `printDpi` refuses pixels that
 - `setDistance` with a value that is not a finite number, or on a side with no distance, returns the frame unchanged.
 - `markedFurniture` returns `null` for anything but a sofa or bed, and for a mark at or below the floor.
 - `placeBeside`'s centred fallback is clamped inside the bounds (a close-up photo can sit below the 57 in line). A frame wider than the marked wall stays centred on it, clamped to the bounds.
-- `snapFrame` without a wall can move a frame up to 1 in past the bounds; F2 clamps after the snap (BL-45).
+- `snapFrame` without a wall can move a frame up to 1 in past the bounds; G1, F2 and the extension all pass the wall.
 - With only one side edge known, the usable area runs from it to the far bound (BL-46).
 - `layoutTemplate` returns `null` for a negative or non-finite gap, an unknown id or an empty row or column. A group bigger than the wall is not shrunk or moved: its margins go negative.
 - A hanger with a missing or non-finite drop or inset, a drop below 0 or not less than the frame's height, or an inset not above 0 or not below half its width gives no nail, and `measureGroup` lists the frame in `missing`.
@@ -659,7 +659,7 @@ The DPI checker (`dpi.ts`, Q2) reuses PH1's crop: `printDpi` refuses pixels that
 - 22x28 and 14x22 are boards only: `findFrame` and `POSTER_CHART` do not know them.
 - `roomIdeas` returns `null` for an unknown room or size, including a size of another room (`living`, `queen`).
 - A step at exactly half or three-quarters of the width is inside the band: the full bed's grid of nine is offered at 27 in (50%); the queen's 11x14 grid of nine (75%) is refused for the ceiling, not the band.
-- No current size reaches either tie rule (narrower over a piece, shorter beside a TV), so neither is proven by a test (BL-166).
+- No current size reaches either tie rule (narrower over a piece, shorter beside a TV); the tests use a 78 in wide sofa and a 31 in high TV.
 - "Two on each side" is always offered; its share is `null`. A stair group has no ceiling check, so its `notOffered` tops are `null`.
 - TV sizes are the 16:9 screen from the class diagonal; a set is 0.4 to 1.7 in bigger.
 - `hangPlace` returns `undefined` for a frame height or furniture height that is 0, negative or not finite; a frame refused by the floor or the ceiling still gets its place (116 in on an open wall runs from −1 to 115 in), so the page can draw it.

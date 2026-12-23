@@ -75,7 +75,7 @@ The store lives on `<html data-ext-store>`. X1 renders `storeScript(true)` (`?st
 - A click on a switch link before hydration: the mode follows the hash on mount, without moving focus.
 - A hidden tab: the poll keeps no timer; on show it asks at once, and a reply in flight across a hide is dropped by the run token.
 - Figures draw the shared v2 sample room (`ui/sample-room.tsx`), the same room as F2 and G1.
-- Translated versions share the English social image and its English alt (BL-77).
+- Translated versions share the English social image, its text included (BL-77); its alt is their own `h1`.
 - Opera on iOS (`OPT/`, `OPX/`) runs no extensions and gets Chrome's lines, like Safari.
 - Opera GX gets the Opera drawing; only Opera itself was checked.
 - Before Opera's values are set, an Opera visitor gets Opera's how-to with no store link, the Chrome section on G1/F2 (`st-chrome st-opera`), and a pin poll that never asks an Opera id (BL-146).
