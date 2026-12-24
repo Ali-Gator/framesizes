@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-223**
+_Next id:_ **BL-226**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -89,6 +89,22 @@ when to add and when to fold items in.
   fix: in `write`, when `writeWall` fails with pictures pending, write once more without them; the frame then
   stays as a plain one. Cover it with a real quota (CDP `Storage.overrideQuotaForOrigin`), not a stub.
   _Refs:_ `apps/extension/src/use-wall.ts` (`write`), `apps/extension/src/saved-wall.ts` (`writeWall`) · _Status:_ open (backlog-18 review)
+- **[BL-223] A wall photo that does not fit blocks every later save** — the original file is stored with no size
+  cap, and while its bytes wait `putPhoto` goes into every write and `journalFor` keeps nothing, so with storage
+  full a new wall photo loses the layout and every later change on reopening. The layout cannot simply be saved
+  without it: the new scale and marks would pair with the old photo's bytes. Store a smaller copy, or keep the
+  last saved wall and say so.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`write`), `apps/extension/src/saved-wall.ts` (`toStored`, `journalFor`) · _Status:_ open (backlog-21 triage)
+- **[BL-224] "Saved on this device" shows after a failed save** — the panel's line depends only on a saved photo
+  and the tab's is fixed text, so a visitor whose storage is full or blocked is told the wall is saved when it is
+  not. Show the line only after a write that landed, and say when one did not.
+  _Refs:_ `apps/extension/src/panel.tsx` (`SavedLine`), `apps/extension/src/tab.tsx` · _Status:_ gated — a drawn
+  board and approved wording for the "not saved" line (backlog-21 triage)
+- **[BL-225] Chrome's pin picture does not mark the extension's name as English** — on the 27 translated pages the
+  name inside Chrome's pin pictures (four places) has no `lang="en"`; the Edge and Opera pictures mark it, and
+  the localization spec asks for it. The picture is one labelled image, so nothing is read aloud wrong today.
+  _Refs:_ `apps/web/src/components/extension/pin-picture.tsx`, localization spec "A language version marks its own
+  language" · _Status:_ open (backlog-21 triage)
 - **[BL-217] Three rare leftovers of an ended try** — nothing is lost in any. A second panel opened while the added
   picture is being written (about 0.1 s) still offers the finished try; a journal replay whose write fails
   hides the added print until the next open; an ended try whose picture never fits stays stored, unseen, until

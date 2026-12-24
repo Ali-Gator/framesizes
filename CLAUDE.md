@@ -82,6 +82,7 @@ Read by the global `backlog-batch`, `backlog-fix` and `phase-review` skills (`~/
 - **Design source:** Lane-C designs are drawn as a canvas artifact the user approves; record each link here.
   - Home page (F1, `/`): https://claude.ai/artifact/FA2okr9myNhQiZsaGdeuMD, approved 2026-11-10.
   - Phone 375 picker and six common sizes (BL-11, BL-12, BL-19): same canvas, boards a–f, "Phone 375 — six common sizes" and "Phone 375×548 — short phone", approved 2026-11-13.
+  - "Related tools" on a phone, all 18 pages (BL-16): same canvas, row "BL-16 — Related tools on a phone", version 1798119933-690b, approved 2026-12-24 (below 528 px two columns of thumbnail and name, the question line hidden but kept in the HTML, a lone or last odd card full width; 528 px and wider unchanged).
   - F2 Frames on your wall (`/frame-sizes-on-wall`, T7): https://claude.ai/artifact/AzNYiLnMFAN8rg8eeMaXZX, approved 2026-11-15.
   - G1 Gallery wall planner (`/gallery-wall-planner`, T11): https://claude.ai/artifact/HGW1ti5mv6Mc8BqPRepXGd, approved 2026-11-16.
   - G1 v3 balanced layout and letter chips (BL-71, BL-72): same canvas, boards n–u (row "v3 (backlog-5)"), version 13, approved 2026-11-20.
