@@ -36,7 +36,7 @@ export function RelatedTools({
         {groups.map(({ hub, pages: cards }) => (
           <div
             key={hub.id}
-            className="flex flex-wrap gap-x-6 gap-y-4 border-t border-line py-6 last:border-b"
+            className="flex flex-wrap gap-x-6 gap-y-4 border-t border-line py-6 last:border-b max-[33rem]:gap-y-2 max-[33rem]:py-4"
           >
             <h3 className="h3 flex-[0_0_180px]">{hub.name}</h3>
             <div className="fs-tools min-w-0 flex-[1_1_480px]">

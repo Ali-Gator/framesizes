@@ -511,6 +511,37 @@
   line-height: 20px;
   color: var(--ink-muted);
 }
+/* On a phone, two columns of thumbnail and name; an odd group's last card takes the full width. */
+@media (width < 33rem) {
+  .fs-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .fs-tool {
+    gap: 10px;
+    align-items: center;
+    padding: 10px;
+    border-radius: 12px;
+  }
+  .fs-tool:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .fs-tool-thumb {
+    width: 32px;
+    height: 32px;
+  }
+  /* The frame's size is inline; its 3px moulding comes out at 2px. */
+  .fs-tool-thumb i {
+    zoom: 0.7;
+  }
+  .fs-tool-title {
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .fs-tool-q {
+    display: none;
+  }
+}
 
 /* FAQ: the question is an h3 inside the summary. */
 .fs-faq {

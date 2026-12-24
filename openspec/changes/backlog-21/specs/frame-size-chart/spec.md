@@ -16,7 +16,7 @@ Below 528 px (33rem) of viewport width, on every page with a "Related tools" sec
 - **WHEN** a page whose "Related tools" has a group of three cards is shown at 390 px wide
 - **THEN** the first two cards share a row and the third takes the full width
 
-#### Scenario: The narrowest phone
+#### Scenario: Related tools on the narrowest phone
 
 - **WHEN** `/` is shown at 320 px wide
 - **THEN** the cards are in two columns, every name is whole, and the page does not scroll sideways
