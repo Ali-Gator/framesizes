@@ -7,7 +7,7 @@ export const fi = {
     description:
       "Näin käytät selainlaajennusta Gallery Wall Layout Generator: suunnittele tauluseinä sivupaneelissa tai kokeile kaupan julistetta seinälläsi oikeassa koossa.",
   },
-  crumbs: { home: "Etusivu", hub: "Tauluseinä", page: "Selainlaajennus" },
+  crumbs: { home: "Etusivu", hub: "Tauluseinä", page: "Selainlaajennus", nav: "Murupolku" },
   answer:
     "Avaa sivupaneeli ja suunnittele tauluseinä klikkaamalla laajennuksen painiketta Chromen työkalupalkissa. Klikkaa missä tahansa verkkokaupassa julistetta hiiren oikealla painikkeella ja valitse ”Try on my wall”, niin se ripustetaan seinällesi oikeassa koossa.",
   store: "Hae se Chrome Web Storesta",

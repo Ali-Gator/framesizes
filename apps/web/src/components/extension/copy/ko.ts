@@ -7,7 +7,7 @@ export const ko = {
     description:
       "브라우저 확장 프로그램 Gallery Wall Layout Generator 사용 방법: 사이드 패널에서 벽을 계획하거나 쇼핑몰의 포스터를 실제 크기로 벽에 걸어 보세요.",
   },
-  crumbs: { home: "홈", hub: "갤러리 월", page: "브라우저 확장 프로그램" },
+  crumbs: { home: "홈", hub: "갤러리 월", page: "브라우저 확장 프로그램", nav: "탐색 경로" },
   answer:
     "Chrome 툴바에서 확장 프로그램 버튼을 클릭하면 사이드 패널이 열리고 갤러리 월을 계획할 수 있습니다. 어느 쇼핑몰에서든 포스터를 마우스 오른쪽 버튼으로 클릭하고 'Try on my wall'을 선택하면 실제 크기로 내 벽에 걸어 볼 수 있습니다.",
   store: "Chrome 웹 스토어에서 받기",

@@ -62,8 +62,9 @@ export function useTry() {
 
   /**
    * "Add to my layout", with the frame added, or "Back to my layout": the try is over, noted before
-   * anything can wait. Until the frame's picture is written the stored try is its only copy, but a
-   * failed write deletes it all the same: it may hold the room the next wall write needs.
+   * anything can wait. An added print's stored try is deleted once a saved wall holds the frame,
+   * also when its picture did not fit. While no saved wall does, it is all that is left of the
+   * print: it stays, unseen here, and the next page to load offers it.
    * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-try-ends-by-adding-the-print-or-going-back}
    */
   const clear = useCallback(
@@ -72,8 +73,9 @@ export function useTry() {
       endedHere.current = record.id;
       const ended = endTry(record.id, added?.frame, lostFrame.current);
       setRecord(null);
-      const failed = added && !(await added.saved);
-      await finishEndedTry(failed ? { id: ended.id } : ended);
+      if (!added) await finishEndedTry(ended);
+      // The picture had its write: only the try is left to delete.
+      else if (await added.saved) await finishEndedTry({ id: ended.id });
     },
     [record],
   );

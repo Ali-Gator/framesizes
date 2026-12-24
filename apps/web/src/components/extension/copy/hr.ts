@@ -7,7 +7,12 @@ export const hr = {
     description:
       "Kako koristiti proširenje preglednika Gallery Wall Layout Generator: isplanirajte zid u bočnoj ploči ili isprobajte poster iz trgovine u stvarnoj veličini.",
   },
-  crumbs: { home: "Početna", hub: "Zid sa slikama", page: "Proširenje preglednika" },
+  crumbs: {
+    home: "Početna",
+    hub: "Zid sa slikama",
+    page: "Proširenje preglednika",
+    nav: "Navigacijska putanja",
+  },
   answer:
     "Kliknite gumb proširenja na alatnoj traci Chromea da biste otvorili bočnu ploču i isplanirali zid sa slikama. U bilo kojoj trgovini desnom tipkom miša kliknite poster i odaberite „Try on my wall” da biste ga objesili na svoj zid u stvarnoj veličini.",
   store: "Preuzmite ga iz Chrome web-trgovine",

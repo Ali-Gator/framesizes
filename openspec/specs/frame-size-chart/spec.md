@@ -51,7 +51,7 @@ From a container width of 844px the widget is two grid columns (5fr / 8fr) and t
 
 When the chart's card is under 640px wide inside (a widget under 600px), the phone layout applies: the body's side padding goes to 0, each visible row is a 68px grid of three clipped lines (size and other unit, mat, use) with a visible 22px radio on the right, the filters stack as full-width 44px tracks, and the pinned preview has a two-line 52px legend, the reference sentence visually hidden, and both drawings' labels are 26 stage units. The phone stage is 184px tall up to a 345px stage width, its svg clipped at the sides by `slice`; wider, it takes the drawing's own 720:384 ratio so the whole drawing shows, and while pinned (viewport height ≥ 600px) it is capped at `50svh − 73px`, narrowing and centring so the pinned block ends in the upper half. Focused radios keep a `scroll-margin-top` of 103px plus that stage height while the preview is pinned (287px at 360 and 390). In the all-sizes view one click handler on the svg maps the pointer into stage units and selects `nearestSize`. Below a viewport width of 640px the six common sizes are two row drawings of three at one scale.
 
-Text that only sends the visitor elsewhere is wrapped in `IfLive`; `RelatedTools` lists live Frames pages plus P1, PH1, C1 and G1, and renders nothing while none is live.
+Text that only sends the visitor elsewhere is wrapped in `IfLive`; `RelatedTools` lists live Frames pages plus P1, PH1, C1 and G1, and renders nothing while none is live. Below 33rem its cards take two columns of thumbnail and name (`.fs-tools` in `widgets.css`), the question hidden by CSS only.
 
 ## Edge Cases
 
@@ -615,3 +615,32 @@ At 1280 px, in inches and in centimetres, no cell of the size table, header cell
 
 - **WHEN** `/` is opened at 1280 × 800 in inches, then in centimetres
 - **THEN** every `th` and `td` of the size table has a `scrollWidth` no larger than its `clientWidth`, and the table's box does not scroll sideways
+
+### Requirement: Related tools take two columns on a phone
+
+Below 528 px (33rem) of viewport width, on every page with a "Related tools" section, each hub group's cards SHALL sit in two equal columns. A card SHALL show its thumbnail and the page's name, without the question. A lone card, or the last of an odd number, SHALL take the full width. From 320 px up no name SHALL be clipped. From 528 px up the cards SHALL keep their question and their columns of at least 240 px. The question SHALL stay in the HTML at every width.
+
+#### Scenario: The home page at 390 px
+
+- **WHEN** `/` is shown at 390 px wide
+- **THEN** the Frames group shows six cards in three rows of two, each with a thumbnail and a name and no visible question, and the one card of the Photo prints group is as wide as the group
+
+#### Scenario: An odd group at 390 px
+
+- **WHEN** a page whose "Related tools" has a group of three cards is shown at 390 px wide
+- **THEN** the first two cards share a row and the third takes the full width
+
+#### Scenario: Related tools on the narrowest phone
+
+- **WHEN** `/` is shown at 320 px wide
+- **THEN** the cards are in two columns, every name is whole, and the page does not scroll sideways
+
+#### Scenario: From 528 px up
+
+- **WHEN** `/` is shown at 528 px wide
+- **THEN** each card shows its question line, in columns at least 240 px wide
+
+#### Scenario: The question stays in the HTML
+
+- **WHEN** `/` is requested
+- **THEN** each "Related tools" card in the response HTML is an `<a href>` holding the page's name and its question

@@ -7,7 +7,12 @@ export const pl = {
     description:
       "Jak używać rozszerzenia przeglądarki Gallery Wall Layout Generator: zaplanuj ścianę w panelu bocznym albo przymierz plakat ze sklepu w prawdziwym rozmiarze.",
   },
-  crumbs: { home: "Strona główna", hub: "Ściana z obrazami", page: "Rozszerzenie przeglądarki" },
+  crumbs: {
+    home: "Strona główna",
+    hub: "Ściana z obrazami",
+    page: "Rozszerzenie przeglądarki",
+    nav: "Ścieżka nawigacji",
+  },
   answer:
     "Kliknij przycisk rozszerzenia na pasku narzędzi Chrome, aby otworzyć panel boczny i zaplanować ścianę z obrazami. W dowolnym sklepie kliknij plakat prawym przyciskiem myszy i wybierz „Try on my wall”, aby powiesić go na swojej ścianie w prawdziwym rozmiarze.",
   store: "Pobierz z Chrome Web Store",

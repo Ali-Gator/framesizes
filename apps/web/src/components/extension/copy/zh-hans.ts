@@ -8,7 +8,7 @@ export const zhHans = {
     description:
       "如何使用浏览器扩展程序 Gallery Wall Layout Generator：在侧边栏中规划照片墙，或右键点击商店里的海报，按实际尺寸挂到你的墙上看看。",
   },
-  crumbs: { home: "首页", hub: "照片墙", page: "浏览器扩展程序" },
+  crumbs: { home: "首页", hub: "照片墙", page: "浏览器扩展程序", nav: "面包屑导航" },
   answer:
     "点击 Chrome 工具栏中的扩展程序按钮，即可打开侧边栏并规划照片墙。在任意商店中，右键点击一张海报并选择“Try on my wall”，就能按实际尺寸把它挂到你的墙上。",
   store: "前往 Chrome 应用商店获取",

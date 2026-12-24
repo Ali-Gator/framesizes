@@ -8,7 +8,12 @@ export const tl = {
     description:
       "Paano gamitin ang browser extension na Gallery Wall Layout Generator: magplano ng pader sa side panel, o subukan ang poster mula sa tindahan sa totoong laki.",
   },
-  crumbs: { home: "Home", hub: "Gallery wall", page: "Browser extension" },
+  crumbs: {
+    home: "Home",
+    hub: "Gallery wall",
+    page: "Browser extension",
+    nav: "Landas ng navigation",
+  },
   answer:
     "I-click ang button ng extension sa toolbar ng Chrome para buksan ang side panel at magplano ng gallery wall. Sa kahit anong tindahan, i-right click ang isang poster at piliin ang “Try on my wall” para isabit ito sa pader mo sa totoong laki.",
   store: "Kunin ito sa Chrome Web Store",

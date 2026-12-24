@@ -7,7 +7,12 @@ export const fr = {
     description:
       "Comment utiliser l'extension de navigateur Gallery Wall Layout Generator : composez un mur dans le panneau latéral ou essayez une affiche en taille réelle.",
   },
-  crumbs: { home: "Accueil", hub: "Mur de cadres", page: "Extension de navigateur" },
+  crumbs: {
+    home: "Accueil",
+    hub: "Mur de cadres",
+    page: "Extension de navigateur",
+    nav: "Fil d'Ariane",
+  },
   answer:
     "Cliquez sur le bouton de l'extension dans la barre d'outils de Chrome pour ouvrir le panneau latéral et composer un mur de cadres. Sur n'importe quelle boutique, faites un clic droit sur une affiche et choisissez « Try on my wall » pour l'accrocher à votre mur en taille réelle.",
   store: "Téléchargez-la sur le Chrome Web Store",

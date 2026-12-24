@@ -7,7 +7,12 @@ export const it = {
     description:
       "Come usare l'estensione per browser Gallery Wall Layout Generator: progetta una parete nel pannello laterale o prova una stampa di un negozio a grandezza reale.",
   },
-  crumbs: { home: "Home", hub: "Parete di quadri", page: "Estensione per browser" },
+  crumbs: {
+    home: "Home",
+    hub: "Parete di quadri",
+    page: "Estensione per browser",
+    nav: "Percorso di navigazione",
+  },
   answer:
     "Fai clic sul pulsante dell'estensione nella barra degli strumenti di Chrome per aprire il pannello laterale e progettare una parete di quadri. In qualsiasi negozio, fai clic destro su una stampa e scegli «Try on my wall» per appenderla alla tua parete a grandezza reale.",
   store: "Scaricala dal Chrome Web Store",

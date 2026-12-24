@@ -7,7 +7,7 @@ export const et = {
     description:
       "Kuidas kasutada brauserilaiendust Gallery Wall Layout Generator: planeerige seina külgpaneelil või proovige poe plakatit oma seinal päris suuruses.",
   },
-  crumbs: { home: "Avaleht", hub: "Pildisein", page: "Brauserilaiendus" },
+  crumbs: { home: "Avaleht", hub: "Pildisein", page: "Brauserilaiendus", nav: "Navigeerimistee" },
   answer:
     "Klõpsake Chrome'i tööriistaribal laienduse nuppu, et avada külgpaneel ja planeerida pildiseina. Paremklõpsake mis tahes poes plakatil ja valige „Try on my wall”, et riputada see päris suuruses oma seinale.",
   store: "Hankige see Chrome'i veebipoest",

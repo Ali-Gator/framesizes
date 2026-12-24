@@ -7,7 +7,12 @@ export const tr = {
     description:
       "Gallery Wall Layout Generator tarayıcı uzantısı nasıl kullanılır: yan panelde duvarınızı planlayın ya da bir mağazadaki posteri gerçek boyutunda deneyin.",
   },
-  crumbs: { home: "Ana sayfa", hub: "Galeri duvarı", page: "Tarayıcı uzantısı" },
+  crumbs: {
+    home: "Ana sayfa",
+    hub: "Galeri duvarı",
+    page: "Tarayıcı uzantısı",
+    nav: "Gezinti yolu",
+  },
   answer:
     "Yan paneli açıp bir galeri duvarı planlamak için Chrome araç çubuğundaki uzantı düğmesini tıklayın. Herhangi bir mağazada bir postere sağ tıklayıp “Try on my wall” seçeneğini belirleyin; poster gerçek boyutunda duvarınıza asılsın.",
   store: "Chrome Web Mağazası'ndan edinin",

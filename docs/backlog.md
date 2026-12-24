@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-223**
+_Next id:_ **BL-228**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -77,23 +77,39 @@ when to add and when to fold items in.
 
 ## Chrome extension
 
-- **[BL-215] A print added on an unsaved wall photo can still be lost** — press "Set the scale" on a new wall
-  photo (or open a wall saved in the v1 format), then "Add to my layout", and close the panel within about 300 ms: the try's delete can land before the
-  wall's write, which is not journaled while the photo's bytes are unsaved, so neither the frame nor the try is
-  left. Delete the try only once a saved wall holds the frame, without keeping a second copy of a picture that
-  does not fit.
-  _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/saved-wall.ts` (`journalFor`), `openspec/changes/archive/2026-12-22-backlog-18/design.md` · _Status:_ open (backlog-18 review)
-- **[BL-216] With storage full, an added print stops every later save** — when there is no room for the print's
-  picture, `writeWall` retries it with each layout write and aborts as a whole, so the added frame and every
-  later change are lost on reopening. Seen with a real quota (60 MB picture) on `main` and after BL-213. Tested
-  fix: in `write`, when `writeWall` fails with pictures pending, write once more without them; the frame then
-  stays as a plain one. Cover it with a real quota (CDP `Storage.overrideQuotaForOrigin`), not a stub.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`write`), `apps/extension/src/saved-wall.ts` (`writeWall`) · _Status:_ open (backlog-18 review)
-- **[BL-217] Three rare leftovers of an ended try** — nothing is lost in any. A second panel opened while the added
-  picture is being written (about 0.1 s) still offers the finished try; a journal replay whose write fails
+- **[BL-223] A wall photo that does not fit blocks every later save** — the original file is stored with no size
+  cap, and while its bytes wait `putPhoto` goes into every write and `journalFor` keeps nothing, so with storage
+  full a new wall photo loses the layout and every later change on reopening. The layout cannot simply be saved
+  without it: the new scale and marks would pair with the old photo's bytes. Store a smaller copy, or keep the
+  last saved wall and say so.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`write`), `apps/extension/src/saved-wall.ts` (`toStored`, `journalFor`) · _Status:_ open (backlog-21 triage)
+- **[BL-224] "Saved on this device" shows after a failed save** — the panel's line depends only on a saved photo
+  and the tab's is fixed text, so a visitor whose storage is full or blocked is told the wall is saved when it is
+  not. Show the line only after a write that landed, and say when one did not.
+  _Refs:_ `apps/extension/src/panel.tsx` (`SavedLine`), `apps/extension/src/tab.tsx` · _Status:_ gated — a drawn
+  board and approved wording for the "not saved" line (backlog-21 triage)
+- **[BL-225] Chrome's pin picture does not mark the extension's name as English** — on the 27 translated pages the
+  name inside Chrome's pin pictures (four places) has no `lang="en"`; the Edge and Opera pictures mark it, and
+  the localization spec asks for it. The picture is one labelled image, so nothing is read aloud wrong today.
+  _Refs:_ `apps/web/src/components/extension/pin-picture.tsx`, localization spec "A language version marks its own
+  language" · _Status:_ open (backlog-21 triage)
+- **[BL-217] Two rare leftovers of an ended try** — nothing is lost in either. A journal replay whose write fails
   hides the added print until the next open; an ended try whose picture never fits stays stored, unseen, until
   the next "Try on my wall".
-  _Refs:_ `apps/extension/src/try/use-try.ts` (`clear`), `apps/extension/src/store.ts` (`readTry`, `finishEndedTry`) · _Status:_ deferred — a report of any of the three, or the next change to the try's store (backlog-18 review)
+  _Refs:_ `apps/extension/src/saved-wall.ts` (`replayJournal`), `apps/extension/src/store.ts` (`readTry`, `finishEndedTry`) · _Status:_ deferred — a report of either, or the next change to `replayJournal` or `finishEndedTry` (backlog-18 review)
+- **[BL-226] Three rare ways an added print still leaves the wall** — the full-size tab is in a photo step while "Add
+  to my layout" is pressed in the panel, so it never reads the wall with the print and its next save drops it; or
+  a wall read under way at the click lands and the visitor changes something else in the milliseconds before the
+  print's save settles; or the tab starts a slow save (a new photo's bytes) just before it hears of the "Add", it
+  lands over 300 ms later, and the print has no picture. In all three the try is already gone.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`, `addPrint`) · _Status:_ deferred — a report of any, or the next
+  change to how the panel and the tab share a wall (backlog-21 review)
+- **[BL-227] Two pages saving at once can pair a photo with the wrong scale** — a page decides from its own memory
+  whether the photo's bytes need writing, so when the other page saves a new wall photo while a change waits here,
+  this page's write puts the old photo's scale and marks over the new photo's bytes, and sizes on that wall are
+  wrong. Compare the stamp with the stored one inside `writeWall`'s transaction. Needs both pages open and two
+  changes within 300 ms.
+  _Refs:_ `apps/extension/src/saved-wall.ts` (`toStored`, `writeWall`), `apps/extension/src/use-wall.ts` (`write`) · _Status:_ open (backlog-21 review)
 - **[BL-218] A swatch or artist link hides the name beside a print's link** — in a grid card whose picture
   link holds no words, the heading beside it is read only while the card holds no link to another address. A
   `?variant=` swatch or an artist link ends the search, and so does a card that is itself a `section`, so the
@@ -147,11 +163,6 @@ when to add and when to fold items in.
   (ar, el, hi, ja, ko, ru, th, uk, zh-hans); translating the drawn text needs wider fonts.
   _Refs:_ `apps/web/src/app/[locale]/extensions/gallery-wall-layout-generator/opengraph-image.tsx`,
   `apps/web/src/lib/og-font.ts` · _Status:_ deferred — the whole site is translated
-- **[BL-222] "Breadcrumb" is English on translated pages** — the breadcrumb `nav`'s `aria-label` is fixed
-  English inside content marked with the page's language, so a screen reader reads it with the wrong voice
-  on all 27 versions. Give `Breadcrumbs` a `label` prop, filled from each language's copy (27 new words).
-  _Refs:_ `apps/web/src/components/ui/breadcrumbs.tsx`, `components/extension/how-to.tsx`, localization
-  spec "A language version marks its own language" · _Status:_ open (backlog-20 review, 2026-12-23)
 
 ## Widgets
 
@@ -176,10 +187,6 @@ when to add and when to fold items in.
 - **[BL-15] Widget analytics events** — the chart sends no events (size picked, view, reference,
   unit); add them once a metrics plan names what to measure.
   _Refs:_ `apps/web/src/components/frame-chart/frame-chart.tsx` · _Status:_ deferred — a metrics plan
-- **[BL-16] Related tools on a phone** — once the 18 launch pages are live the block is about
-  2,400px of stacked cards on a phone; review its layout then.
-  _Refs:_ `apps/web/src/components/frame-chart/related-tools.tsx` · _Status:_ open — 18 of 20 launch
-  pages live, the home block is about 1,380 px (ten cards); needs a drawn board (backlog-19 triage)
 - **[BL-17] Recheck the 20x30 and 27x40 mat pairings** — both show "No mat", but about one listing
   in seven pairs them with a 16x24 / 24x36 mat (t2 `verification.md`); look again at the next data
   check. Rechecked 2026-11-23 (t6 `verification.md`): 20x30 matted for 16x24 is mostly one maker,

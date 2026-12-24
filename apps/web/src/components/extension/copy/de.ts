@@ -7,7 +7,12 @@ export const de = {
     description:
       "So nutzen Sie die Browsererweiterung Gallery Wall Layout Generator: Bilderwand in der Seitenleiste planen oder ein Poster aus dem Shop in echter Größe zeigen.",
   },
-  crumbs: { home: "Startseite", hub: "Bilderwand", page: "Browsererweiterung" },
+  crumbs: {
+    home: "Startseite",
+    hub: "Bilderwand",
+    page: "Browsererweiterung",
+    nav: "Navigationspfad",
+  },
   answer:
     "Klicken Sie in der Chrome-Symbolleiste auf die Schaltfläche der Erweiterung, um die Seitenleiste zu öffnen und eine Bilderwand zu planen. Klicken Sie in einem beliebigen Shop mit der rechten Maustaste auf ein Poster und wählen Sie „Try on my wall“, um es in echter Größe an Ihre Wand zu hängen.",
   store: "Im Chrome Web Store herunterladen",

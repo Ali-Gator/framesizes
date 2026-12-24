@@ -83,7 +83,7 @@ function readTry(): Promise<{ tried: TryRecord | null; lost?: string }>; // null
 function finishEndedTry(own?: EndedTry): Promise<void>; // puts a missing picture under the frame, deletes the ended try; never throws
 const JOURNAL = "gallery-wall-closing"; // localStorage: a closing page's last StoredRecord
 function journalWins(journal: unknown, current: unknown): boolean; // newer than the stored wall
-const CHANNEL = "gallery-wall"; // { from: <page id> } after a write; { from: "worker", try: true } after a try
+const CHANNEL = "gallery-wall"; // { from: <page id>, added?: boolean } after a write, added: the one "Add" makes; { from: "worker", try: true } after a try
 
 // apps/extension/src/saved-wall.ts
 interface StoredRecord {
@@ -116,12 +116,12 @@ function toStored(
 ): { current; photo; putPhoto: Blob | null };
 function artChanges(keys, planner, pending): { put: [id, Blob][]; remove: string[] };
 function readWall(known?: ReadonlySet<string>): Promise<{ record: unknown; blobs: StoredBlobs }>; // skips the art bytes of ids in known
-function writeWall(current: StoredRecord, putPhoto: Blob | null, pending): Promise<string[]>;
-function writeArt(frameId: string, picture: Blob): Promise<void>;
+function writeWall(current: StoredRecord, putPhoto: Blob | null): Promise<void>; // no print pictures
+function writeArt(frameId: string, picture: Blob): Promise<boolean | null>; // after writeWall; true: put, null: the stored wall does not hold the frame
 
 // apps/extension/src/use-wall.ts — useWall(): { planner, ready, hasPhoto, wall: "sample" | "photo" | "new",
 //   dispatch, chooseWall, addPrint(print, picture) }; addPrint returns { frame, saved: Promise<boolean> }, or nothing
-//   when the wall refuses the print
+//   when the wall refuses the print; saved: a saved wall holds the frame, its picture stored or not
 // apps/extension/src/try/ — useTry(): { record, image, clear(added?) }, tryReducer, hang.ts (turnSize, turnLabel, hangPrint, distancesOf,
 //   withDistance, dragPrint, tipOf), SizeStep, HangView
 // apps/extension/src/panel.tsx, tab.tsx — the two pages; toolbar.tsx — WallSelect, OpenFull, SavedLine
@@ -131,11 +131,11 @@ function writeArt(frameId: string, picture: Blob): Promise<void>;
 ## Behavior
 
 - The extension renders G1's own `GalleryWall` and reducer, imported from `apps/web/src` through the `@/` alias; Vite builds the two pages and the worker into `apps/extension/dist`. The worker bundle imports nothing from G1.
-- A page reads the wall on start and renders the planner once it has. A visitor's change is written 300 ms after the last one, or at once when the page is hidden; a write that changes nothing saved is skipped.
-- A write puts `current`, the photo's bytes only when their `stamp` changes, each new print's picture, and deletes `art:` keys whose print is gone, in one transaction. A v1 record is read as it is and split into keys on the next write.
-- After a write the page posts on the channel; the other page reads the wall again and keeps its selection, unless it has a change of its own waiting or a photo flow open. A write started before the other page's write landed is dropped. The last write wins.
-- Chrome drops an IndexedDB write started while a page closes, so the hide flush also journals `current` in `localStorage` with its time. The next page to read the wall, or an open page on the `storage` event, writes it when the stored `current` is older, then drops it. A write with new photo bytes is not journaled. A print's picture is written as soon as the print is added.
-- "Add" and "Back" note the ended try in `localStorage` at once, with the added frame. The panel then waits for the picture's write and deletes the try if it is still the stored one, also when that write failed, since the try may hold the room the picture needs. A page that loads later hides a try that is over and, after replaying the journal and before reading the wall, puts its picture under the frame when missing and deletes it, in one transaction. A try whose frame is on no saved wall and in no newer journal is not over: it is offered again.
+- A page reads the wall on start and renders the planner once it has. A visitor's change is written 300 ms after the last one, or at once when the page is hidden or a print is added; a write that changes nothing saved is skipped.
+- A write puts `current`, the photo's bytes only when their `stamp` changes, and deletes `art:` keys whose print is gone, in one transaction. Once it has committed, each new print's picture follows in a write of its own, put only while the stored wall holds its frame; then the page posts on the channel again. A picture that fails is tried again after the next layout write. A v1 record is read as it is and split into keys on the next write.
+- After a write the page posts on the channel; the other page reads the wall again and keeps its selection, unless it has a change of its own waiting or a photo flow open. A write started before the other page's write landed is dropped. The last write wins. Three exceptions keep that true when "Add" is written at the click: its message (`added`) wins over a change waiting in the other page, which is given up; a page that hears of another write in the 300 ms after its own "Add" writes its wall once more; and a waiting change that alters nothing saved, such as a selection, does not hold off the other page's wall (on a photo wall it still does).
+- Chrome drops an IndexedDB write started while a page closes, so the hide flush also journals `current` in `localStorage` with its time. The next page to read the wall, or an open page on the `storage` event, writes it when the stored `current` is older, then drops it. A write with new photo bytes is not journaled.
+- "Add" and "Back" note the ended try in `localStorage` at once, with the added frame. "Back" deletes the stored try at once. After "Add" the panel deletes it only when the wall's write has saved the frame and the picture's write has settled, stored or not; when no saved wall holds the frame the try stays. An action that takes the added frame off the wall (remove, a template switch, the "Wall" select) drops the frame from the note and deletes the try. A page that loads later hides a try that is over and, after replaying the journal and before reading the wall, puts its picture under the frame when missing and deletes it, in one transaction. A try whose frame is on no saved wall and in no newer journal is not over: it is offered again.
 - "Sample room" dispatches `toSample`; "My wall photo" dispatches `restorePhoto` on a fresh object URL of the stored photo, or `upload` with none saved. In the upload and scale steps the select reads a disabled "New wall photo".
 - "Try on my wall": the worker injects `readPage` with the clicked image's and link's addresses (a link to another page gives its own words and name in place of the page's), captures the tab (main frame only) and opens the panel in the click's own tick, and clears the last try. It then keeps the picture (fetch, else the screenshot cropped to the image's box, else none), the title, the host, the image's natural size and `findSizes` of the text as the `try` record, unless a newer click's try is stored, and pings the channel.
 - The panel shows the try while one is stored and the planner is not in a photo flow step. The try's own state is in memory: a reload returns to the size step. The print hangs by `hangPrint` on `placeOf(planner)`'s wall, turned to the picture's shape, with the visitor's move on top; "Add to my layout" dispatches G1's `addPrint` and ends the try, "Back to my layout" ends it. The tab ignores the try.
@@ -147,7 +147,7 @@ function writeArt(frameId: string, picture: Blob): Promise<void>;
 - `STORE` set to a value `STORES` lacks, an inherited key such as `constructor` included, stops the build, so a typo never overwrites `dist/` with Chrome's package. Anything in `_locales` that is not a folder is left as it is.
 - A record of another version, or none, starts the planner fresh. Storage that throws starts it fresh and keeps nothing.
 - A page closed in the upload or a scale step comes back on the wall it came from: the scaled photo after "Change photo", else the sample room.
-- A stored photo with no bytes, size or scale lays the template out again in the sample room. A print whose picture is missing hangs as a plain frame.
+- A stored photo with no bytes, size or scale lays the template out again in the sample room. A print whose picture is missing, or did not fit on the device, hangs as a plain frame.
 - If Chrome's settings call fails, the worker treats the button as not pinned and still opens the how-to tab and answers the site.
 - A page Chrome will not let the extension read (Web Store, PDF viewer) gives a try with no sizes, the tab's title and no crop. An image in a subframe is never cropped. A `blob:` image falls back to the crop.
 - With no shape known (no image found on the page and no picture), the size hangs as written.
@@ -211,6 +211,8 @@ Above the planner the panel SHALL show a native select labelled "Wall" with "Sam
 
 The extension SHALL keep the planner's wall on the device: the template, the gap, the sizes, hand moves, added and removed frames, prints added from shops with their pictures, the group's move, the hangers, the view, and the wall photo with its scale, marks and floor line. Reopening the panel or the tab, or restarting Chrome, SHALL bring back the same wall. Open dialogs and pickers SHALL NOT be kept.
 
+When the device has no room for an added print's picture, the wall SHALL be saved without that picture: the print's frame and every later change are kept, and after a reload the frame hangs plain, at its size.
+
 #### Scenario: A changed layout survives a reload
 
 - **GIVEN** the panel with the gap set to 2 in and frame A moved 4 in left
@@ -228,6 +230,12 @@ The extension SHALL keep the planner's wall on the device: the template, the gap
 - **GIVEN** the default layout with a 24 × 36 in unframed print added as frame F
 - **WHEN** the panel page is reloaded
 - **THEN** frame F is there at 24 × 36 in, drawn with the print's picture
+
+#### Scenario: No room for a print's picture
+
+- **GIVEN** a print with a picture hanging, and storage with room for the wall but not for a second copy of the picture
+- **WHEN** "Add to my layout" is pressed, the gap is then set to 2 in, and the panel page is reloaded
+- **THEN** the planner shows the print as frame F at its size with no picture, the gap reads 2 in, and no try is offered
 
 ### Requirement: The extension works offline and sends nothing
 
@@ -512,7 +520,11 @@ The print SHALL show and set its four distances as a frame does on F2, in the vi
 
 ### Requirement: The try ends by adding the print or going back
 
-The try view SHALL offer "Add to my layout", which adds the print to the planner as the next lettered frame with its picture, size and frame, placed beside the layout; "Back to my layout", which leaves the print out; and "Change size", which returns to the size step. Both of the first two SHALL return to the planner as it was, with the print added or not. Once ended, a try SHALL NOT come back, and an added print SHALL keep its picture, even when the panel closes right after the click. The one exception: a try still stored whose added frame is on no saved wall and in no newer journal SHALL be offered again, since it is all that is left of the print.
+The try view SHALL offer "Add to my layout", which adds the print to the planner as the next lettered frame with its picture, size and frame, placed beside the layout; "Back to my layout", which leaves the print out; and "Change size", which returns to the size step. Both of the first two SHALL return to the planner as it was, with the print added or not. Once ended, a try SHALL NOT come back, and an added print SHALL keep its picture, even when the panel closes right after the click. The one picture it may lose is one the device has no room for ("The wall is saved on this device").
+
+The stored try of an added print SHALL be deleted only once a saved wall holds its frame. A try still stored whose added frame is on no saved wall and in no newer journal SHALL be offered again, since it is all that is left of the print. A print whose frame the visitor removed SHALL NOT be offered again, saved or not.
+
+A change made in the other page before the print was added, and not saved yet, SHALL NOT take the added print away: the later action wins.
 
 #### Scenario: Adding the print
 
@@ -549,6 +561,30 @@ The try view SHALL offer "Add to my layout", which adds the print to the planner
 - **GIVEN** a print hanging on a wall photo whose bytes are not saved yet, and a browser that drops the panel's last writes when it closes
 - **WHEN** "Add to my layout" is pressed, the panel closes at once and is opened again
 - **THEN** the print is offered as a try again, with its picture, since no saved wall holds its frame
+
+#### Scenario: The wall could not be saved after adding
+
+- **GIVEN** a print with a picture hanging on a wall photo whose bytes are not saved yet, and a device that refuses to save the wall
+- **WHEN** "Add to my layout" is pressed, the panel closes and is opened again
+- **THEN** the print is offered as a try again, with its picture
+
+#### Scenario: The frame removed right after adding
+
+- **GIVEN** a print hanging
+- **WHEN** "Add to my layout" is pressed, frame F is removed at once, and the panel is reloaded
+- **THEN** the planner shows the layout without the print, and no try is offered
+
+#### Scenario: The frame removed after a failed save
+
+- **GIVEN** a print hanging, and a device that refuses to save the wall
+- **WHEN** "Add to my layout" is pressed, frame F is removed, and the panel is opened again
+- **THEN** the planner shows the layout without the print, and no try is offered
+
+#### Scenario: A change waiting in the tab when the print is added
+
+- **GIVEN** the panel and the full-size tab open on the same wall, a print hanging, and the gap just changed in the tab and not saved yet
+- **WHEN** "Add to my layout" is pressed in the panel
+- **THEN** both pages show the print as frame F with its picture, and it is still there after a reload
 
 ### Requirement: The try uses the wall select and a new wall photo
 

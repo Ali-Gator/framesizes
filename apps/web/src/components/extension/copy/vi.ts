@@ -7,7 +7,12 @@ export const vi = {
     description:
       "Cách dùng tiện ích trình duyệt Gallery Wall Layout Generator: lên kế hoạch bức tường trong bảng điều khiển bên hoặc thử áp phích cửa hàng ở kích thước thật.",
   },
-  crumbs: { home: "Trang chủ", hub: "Tường tranh", page: "Tiện ích trình duyệt" },
+  crumbs: {
+    home: "Trang chủ",
+    hub: "Tường tranh",
+    page: "Tiện ích trình duyệt",
+    nav: "Đường dẫn điều hướng",
+  },
   answer:
     "Nhấp vào nút của tiện ích trên thanh công cụ Chrome để mở bảng điều khiển bên và lên kế hoạch cho tường tranh. Ở bất kỳ cửa hàng nào, hãy nhấp chuột phải vào một áp phích và chọn “Try on my wall” để treo nó lên tường của bạn ở kích thước thật.",
   store: "Tải từ Cửa hàng Chrome trực tuyến",

@@ -50,7 +50,6 @@ The dialog takes the current language's `lang`, `dir` and font. Below 600 px the
 - `usePathname()` null (jsdom, tests): the picker renders nothing.
 - A search for a language name written in the page's language ("португальский") finds nothing: only native, English and code are searched.
 - `usePathname()` null: `LocaleHtml` renders `lang="en"`.
-- The breadcrumb landmark's `aria-label` is English on every version (BL-222).
 
 ## Requirements
 
