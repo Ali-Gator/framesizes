@@ -86,8 +86,8 @@ when to add and when to fold items in.
 - **[BL-224] "Saved on this device" shows after a failed save** — the panel's line depends only on a saved photo
   and the tab's is fixed text, so a visitor whose storage is full or blocked is told the wall is saved when it is
   not. Show the line only after a write that landed, and say when one did not.
-  _Refs:_ `apps/extension/src/panel.tsx` (`SavedLine`), `apps/extension/src/tab.tsx` · _Status:_ gated — a drawn
-  board and approved wording for the "not saved" line (backlog-21 triage)
+  _Refs:_ `apps/extension/src/panel.tsx` (`SavedLine`), `apps/extension/src/tab.tsx` · _Status:_ open — board and
+  wording approved 2026-12-24 (backlog-22 triage)
 - **[BL-225] Chrome's pin picture does not mark the extension's name as English** — on the 27 translated pages the
   name inside Chrome's pin pictures (four places) has no `lang="en"`; the Edge and Opera pictures mark it, and
   the localization spec asks for it. The picture is one labelled image, so nothing is read aloud wrong today.
@@ -116,12 +116,12 @@ when to add and when to fold items in.
   try is still titled "Wall Art". Decide which
   links may sit in one print's card (the same path with another query, for example) without ever taking a
   neighbour's name: `/product?id=1` and `?id=2` are two prints.
-  _Refs:_ `apps/extension/src/read-page.ts` (`inCard`), `openspec/specs/gallery-wall-extension/spec.md` "A print's name beside its link" · _Status:_ gated — the owner picks which links end a card (backlog-19 review)
+  _Refs:_ `apps/extension/src/read-page.ts` (`inCard`), `openspec/specs/gallery-wall-extension/spec.md` "A print's name beside its link" · _Status:_ open — the owner picked the rule 2026-12-24 (backlog-22 triage)
 - **[BL-219] A print linked at two paths loses its name** — a line that a link to another path carries too is
   passed over, so where the grid links `/collections/art/products/blue-hour` and "Recently viewed" links
   `/products/blue-hour`, "Blue Hour" is dropped and the try takes the page's title. Prefer a repeated heading
   from inside the clicked link over the page's title.
-  _Refs:_ `apps/extension/src/read-page.ts` (`shared`), `openspec/specs/gallery-wall-extension/spec.md` "The page is read only on the click" · _Status:_ gated — the owner agrees to change the "words that links to other pages carry too" rule (backlog-19 review)
+  _Refs:_ `apps/extension/src/read-page.ts` (`shared`), `openspec/specs/gallery-wall-extension/spec.md` "The page is read only on the click" · _Status:_ open — the owner agreed 2026-12-24: same site and same ending is one print (backlog-22 triage)
 - **[BL-220] A product picture linked to its zoom page loses the page's sizes** — on a product page whose picture
   links to a page of its own (`…/blue-hour/zoom`) or to a full-size address with no extension on another path
   (`…/abc/small` to `…/abc/large`), the link counts as another page: no size is found, and a heading such as
