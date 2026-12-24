@@ -55,6 +55,8 @@ A 60 MB picture under a 90 MB quota, the try already holding one copy. "Fails" i
 - `addPrint` keeps the planner its probe computes, sets `pendingArt` as today, dispatches, and calls `write` with that planner at once. `saved` is that write's result. It no longer calls `writeArt` itself. The debounced write 300 ms later finds nothing new in the sample room (`toSaved` drops the picture's object URL); on a photo wall it writes the layout once more, without the photo's bytes.
 - `useTry.clear` still calls `endTry` first. For an added print it then waits for `saved`: when `true`, `finishEndedTry({ id })` deletes the try without writing its picture again; when `false`, the try stays stored. This page does not show it again (`endedHere`); the next page to load offers it if no saved wall holds its frame, or deletes it if one does. "Back" is unchanged.
 - A load under way at the click can finish after it and put a wall without the new frame on screen; the next edit would then save that wall. So when `loads` has moved by the time `write` is done, it loads the wall again, unless a change is waiting or a photo step is open (the check the channel's listener makes).
+- Found while building: a waiting change that holds the new frame is from before that load, which drops it, so it does not stop the reload; one without the frame came after, and does.
+- Found while building: after "Add" the click's own change still waits 300 ms though it is saved, and the page ignored the other page's newer write in that time. A waiting change that alters nothing saved no longer holds off the other page's wall (`loadNewer`); its timer is cancelled. On a photo wall the waiting write still goes first.
 - `journalFor` does not change: a replay would pair the new scale with the old photo's bytes.
 - Comments that say the opposite change with it: `clear`, `AddedPrint`, `pendingArt`, and in `store.ts` the notes on `JOURNAL`, `TryRecord` and `finishEndedTry`.
 
@@ -143,5 +145,5 @@ The bullet's fix, to try again without the pictures, also works in the storage c
 - [The other page can draw an added print plain for a moment] → the second post on the channel makes it read the picture.
 - [If even the layout cannot be saved, the finished try keeps its room until the next open] → it is the only copy of the print then. This reverses backlog-18's step 7 for that case only.
 - [Two pages writing at once under a full quota can still fail each other's layout] → the closing page's journal covers it when a page is closing; otherwise the next change writes again. Not worth a lock between pages.
-- [A quota set through CDP takes effect only after the page is reloaded, and `navigator.storage.estimate()` does not show it] → set it, reload, then act. A 20 MB picture of random bytes under 30 MB is enough.
+- [A quota set through CDP is not seen for a while once the page has written, and `navigator.storage.estimate()` does not show it] → set it before the page's first write. A 20 MB picture of random bytes under 30 MB is enough.
 - [The question line no longer helps phone visitors choose] → the names say what each page is; the owner approved the boards.

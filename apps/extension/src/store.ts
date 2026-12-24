@@ -23,7 +23,8 @@ export const artKey = (frameId: string) => `${ART}${frameId}`;
  * the flush also keeps `current` in localStorage, which is written at once. The next page to read
  * the wall writes it to IndexedDB when nothing newer is stored (BL-59).
  * `ponytail:` new photo bytes are not journaled, nor a wall that needs them; they wait for a write.
- * Nor is a new print's picture: a try whose delete was dropped still holds it (`finishEndedTry`).
+ * Nor is a new print's picture: the try holds it until a saved wall holds the frame, and a loading
+ * page puts it under the frame (`finishEndedTry`).
  */
 export const JOURNAL = "gallery-wall-closing";
 
@@ -32,8 +33,8 @@ export const CHANNEL = "gallery-wall";
 
 /**
  * The print being tried on, written by the worker on the click. "Add" or "Back" ends it: the panel
- * notes that at once and deletes the record once the picture's write has settled, or the next page
- * to load does. It holds no page text.
+ * notes that at once and deletes the record, after "Add" only once the wall with the frame is saved
+ * and the picture's write has settled; or the next page to load does. It holds no page text.
  * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-try-keeps-only-what-the-panel-shows}
  */
 export interface TryRecord {
@@ -216,8 +217,9 @@ export async function readTry(): Promise<{ tried: TryRecord | null; lost?: strin
 /**
  * Deletes the ended try, first keeping its picture as its frame's when that write was dropped. One
  * transaction, and only while the stored try is the ended one: a newer try stays. A loading page
- * passes nothing and leaves a try that is not over; the panel that ended it passes its note, as its
- * wall write is still to come. Never throws: a failure leaves the try stored for the next load.
+ * passes nothing and leaves a try that is not over. The panel that ended it passes its note after
+ * "Back", and after "Add", once the wall is saved, the try's id alone: the picture had its write.
+ * Never throws: a failure leaves the try stored for the next load.
  */
 export async function finishEndedTry(own?: EndedTry): Promise<void> {
   const ended = own ?? endedTry();

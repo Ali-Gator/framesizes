@@ -253,27 +253,33 @@ export const readWall = (known: ReadonlySet<string> = new Set()) =>
 
 /**
  * One write in one transaction: `current`, the photo's bytes when they changed (none kept with no
- * photo), each new print's picture, and no picture of a print that is gone. Returns the frame ids
- * whose pictures it put.
+ * photo), and no picture of a print that is gone. New pictures follow in `writeArt`: one there is
+ * no room for must not take the layout with it.
+ * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-no-room-for-a-prints-picture}
  */
-export const writeWall = (
-  current: StoredRecord,
-  putPhoto: Blob | null,
-  pending: ReadonlyMap<string, Blob>,
-) =>
+export const writeWall = (current: StoredRecord, putPhoto: Blob | null) =>
   transact("readwrite", async (store) => {
     await done(store.put({ ...current, at: current.at ?? Date.now() }, CURRENT));
     if (putPhoto) await done(store.put(putPhoto, PHOTO));
     else if (!current.photo) await done(store.delete(PHOTO));
-    const { put, remove } = artChanges(await done(store.getAllKeys()), current.planner, pending);
-    for (const [id, blob] of put) await done(store.put(blob, artKey(id)));
+    const { remove } = artChanges(await done(store.getAllKeys()), current.planner, new Map());
     for (const key of remove) await done(store.delete(key));
-    return put.map(([id]) => id);
   });
 
-/** A print's picture, written as soon as the print is added, not with the next layout write. */
+/**
+ * A print's picture, only while the stored wall holds its frame and lacks the picture; `true` when
+ * it was put. Call it once `writeWall` has resolved: with storage full, a picture's write started
+ * before the layout has committed fails them both.
+ */
 export const writeArt = (frameId: string, picture: Blob) =>
-  transact("readwrite", (store) => done(store.put(picture, artKey(frameId))));
+  transact("readwrite", async (store) => {
+    const current = await done<Partial<StoredRecord> | undefined>(store.get(CURRENT));
+    if (!current?.planner) return false;
+    const pending = new Map([[frameId, picture]]);
+    const { put } = artChanges(await done(store.getAllKeys()), current.planner, pending);
+    for (const [id, blob] of put) await done(store.put(blob, artKey(id)));
+    return put.length > 0;
+  });
 
 /**
  * What a closing write may journal: `current`, unless it names photo bytes not stored yet. A
@@ -316,7 +322,7 @@ export async function replayJournal(): Promise<boolean> {
     const journaled = JSON.parse(text) as StoredRecord;
     const record = await transact("readonly", (store) => done<unknown>(store.get(CURRENT)));
     if (journalWins(journaled, record)) {
-      await writeWall(journaled, null, new Map());
+      await writeWall(journaled, null);
       wrote = true;
     }
   } catch {

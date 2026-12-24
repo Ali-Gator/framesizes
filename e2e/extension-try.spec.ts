@@ -530,6 +530,300 @@ test("a picture that cannot be written does not keep the try, and the wall is sa
   expect(await storedPrints(page)).toHaveLength(1);
 });
 
+const sizeStep = (page: Page) => page.getByRole("heading", { name: "What size is it?" });
+const frameF = (page: Page) =>
+  planner(page).getByRole("button", { name: "F · 24 × 36 in print", exact: true });
+const addButton = (page: Page) => page.getByRole("button", { name: "Add to my layout" });
+
+/** The saved wall's gap, read in the page. */
+const storedGap = async (page: Page) =>
+  (await wallGet<{ planner?: { gap?: number } }>(page, "current"))?.planner?.gap;
+
+/** Sets the gap to 2 in and waits for the wall to be saved with it. */
+async function saveGap(page: Page) {
+  const gap = planner(page).getByLabel("Gap between frames", { exact: true });
+  await gap.fill("2");
+  await gap.press("Enter");
+  await expect.poll(() => storedGap(page)).toBe(2);
+}
+
+/** Gives the stored try no picture, or 20 MB more of one: random bytes after the PNG's end, so it still draws. */
+async function swapPicture(page: Page, to: "none" | "large") {
+  const tried = await wallHandle(page, "try");
+  const next = await page.evaluateHandle(
+    ([tried, to]) => {
+      const record = tried as { image: Blob };
+      const noise = () => crypto.getRandomValues(new Uint8Array(65536));
+      const image = new Blob([record.image, ...Array.from({ length: 320 }, noise)], {
+        type: "image/png",
+      });
+      return { ...record, image: to === "large" ? image : null };
+    },
+    [tried, to] as const,
+  );
+  await wallPut(page, "try", next);
+  await tried.dispose();
+  await next.dispose();
+}
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-no-room-for-a-prints-picture} */
+test("a print whose picture does not fit hangs plain, and later changes are saved", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  // Room for the try's own copy of the picture, not for a second one. Set before the first write:
+  // Chrome keeps the room it found then for some seconds.
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Storage.overrideQuotaForOrigin", {
+    origin: `chrome-extension://${extensionId}`,
+    quotaSize: 30 * 1024 * 1024,
+  });
+  await seedTry(page, [inches(24, 36)]);
+  await swapPicture(page, "large");
+  await reopen(page, extensionId);
+  await hangButton(page).click();
+  await addButton(page).click();
+  await saveGap(page);
+
+  await reopen(page, extensionId);
+  await expect(frameF(page)).toBeVisible();
+  await expect(planner(page).locator(".wf-hit")).toHaveCount(6);
+  await expect(planner(page).locator(".wf-art-img")).toHaveCount(0);
+  await expect(planner(page).getByLabel("Gap between frames", { exact: true })).toHaveValue("2");
+  await expect(sizeStep(page)).toHaveCount(0);
+  expect(await storedKeys(page)).toEqual(["current"]);
+});
+
+/** From the planner or the hang view: a new wall photo, scaled from the marked sofa. */
+async function scalePhoto(page: Page) {
+  await page.getByRole("button", { name: "Use my wall photo" }).click();
+  await planner(page).locator('input[type="file"]').setInputFiles(PHOTO);
+  await planner(page)
+    .getByRole("radio", { name: /^A sofa/ })
+    .check();
+  await planner(page).getByRole("button", { name: "Next", exact: true }).click();
+  await planner(page).getByRole("button", { name: "Next", exact: true }).click();
+  await planner(page).getByRole("button", { name: "Set the scale" }).click();
+}
+
+/** Makes every write of the wall fail from now on, as on a full device. */
+const refuseWall = (page: Page) =>
+  page.evaluate(() => {
+    const { put } = IDBObjectStore.prototype;
+    IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+      if (key !== "current") return put.call(this, value, key);
+      const { added } = (value as { planner: { added: unknown[] } }).planner;
+      document.documentElement.dataset.refused = String(added.length);
+      throw new DOMException("No room", "QuotaExceededError");
+    };
+  });
+
+/** Adds the hanging print, waits for the wall with its frame to be refused, and opens the panel again. */
+async function addRefused(page: Page, id: string) {
+  await addButton(page).click();
+  await expect(page.locator("html")).toHaveAttribute("data-refused", "1");
+  await reopen(page, id);
+}
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-wall-could-not-be-saved-after-adding} */
+test("a print added on a new wall photo that could not be saved is offered again", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  await hang(page);
+  await refuseWall(page);
+  await scalePhoto(page);
+  await addRefused(page, extensionId);
+  await expect(sizeStep(page)).toBeVisible();
+  await expect.poll(() => pictureSizes(page.locator(".x-thumb img"))).toEqual([[300, 450]]);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-wall-could-not-be-saved-after-adding} */
+test("a print added on a v1 wall photo that could not be saved is offered again", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  await scalePhoto(page);
+  await expect.poll(() => storedKeys(page)).toEqual(["current", "photo"]);
+  // The same wall as v1 kept it: the photo's bytes inside the record, with no stamp.
+  const saved = await wallGet<{ planner: object; photo: object }>(page, "current");
+  const blob = await wallHandle(page, "photo");
+  const photo = { ...saved?.photo, stamp: undefined, blob };
+  await wallPut(page, "current", { v: 1, planner: saved?.planner, photo });
+  await wallDelete(page, "photo");
+
+  await openPanel(context, extensionId, page);
+  await expect(page.getByRole("combobox", { name: "Wall" })).toHaveValue("photo");
+  await seedTry(page, [inches(24, 36)]);
+  await hangButton(page).click();
+  await refuseWall(page);
+  await addRefused(page, extensionId);
+  await expect(sizeStep(page)).toBeVisible();
+  await expect.poll(() => pictureSizes(page.locator(".x-thumb img"))).toEqual([[300, 450]]);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-panel-closed-before-the-wall-could-be-saved} */
+test("a print added on a new wall photo just before the panel closes is not lost", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  await hang(page);
+  await scalePhoto(page);
+  await addButton(page).click();
+  await page.close({ runBeforeUnload: true });
+  await expect.poll(() => page.isClosed()).toBe(true);
+
+  // Which write the closing panel got through is the browser's choice: the frame or the try.
+  const again = await context.newPage();
+  await reopen(again, extensionId);
+  await expect(frameF(again).or(sizeStep(again))).toBeVisible();
+  await expect
+    .poll(() => pictureSizes(again.locator(".wf-art-img, .x-thumb img")))
+    .toEqual([[300, 450]]);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-frame-removed-right-after-adding} */
+test("a print removed right after it is added stays gone", async ({ context, extensionId }) => {
+  const page = await openPanel(context, extensionId);
+  await hang(page);
+  await addButton(page).click();
+  await planner(page).getByRole("button", { name: "Remove frame F" }).click();
+  await reopen(page, extensionId);
+  await expect(planner(page).locator(".wf-hit")).toHaveCount(5);
+  await expect(sizeStep(page)).toHaveCount(0);
+  await expect.poll(() => storedKeys(page)).toEqual(["current"]);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-try-ends-by-adding-the-print-or-going-back} */
+test("a second panel opened right after Add shows the frame and no try", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  const second = await context.newPage();
+  await hang(page);
+  await addButton(page).click();
+  await reopen(second, extensionId);
+  await expect(frameF(second)).toBeVisible();
+  await expect(sizeStep(second)).toHaveCount(0);
+  await expect
+    .poll(() => pictureSizes(planner(second).locator(".wf-art-img")))
+    .toEqual([[300, 450]]);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall} */
+test("the full-size tab draws the picture of a print added in the panel", async ({
+  context,
+  extensionId,
+}) => {
+  const tab = await context.newPage();
+  await tab.goto(`chrome-extension://${extensionId}/tab.html`);
+  await expect(planner(tab).locator(".wf-hit")).toHaveCount(5);
+  const page = await openPanel(context, extensionId);
+  await hang(page);
+  await addButton(page).click();
+  await expect(frameF(tab)).toBeVisible();
+  await expect.poll(() => pictureSizes(planner(tab).locator(".wf-art-img"))).toEqual([[300, 450]]);
+});
+
+/**
+ * Has the page read the wall again, as after another page's write, and holds that read's
+ * transaction open until the returned function is called. `data-reads` counts the reads finished.
+ */
+async function holdLoad(page: Page) {
+  await page.evaluate(() => {
+    const html = document.documentElement.dataset;
+    const { getAllKeys } = IDBObjectStore.prototype;
+    html.hold = "wanted";
+    html.reads = "0";
+    // Only a load lists the keys in a read-only transaction.
+    IDBObjectStore.prototype.getAllKeys = function (...args) {
+      if (this.transaction.mode === "readonly") {
+        this.transaction.addEventListener("complete", () => {
+          html.reads = String(Number(html.reads) + 1);
+        });
+        const wait = () => {
+          if (html.hold) this.count().onsuccess = wait;
+        };
+        if (html.hold) html.hold = "held";
+        wait();
+      }
+      return getAllKeys.apply(this, args);
+    };
+    const bus = new BroadcastChannel("gallery-wall");
+    bus.postMessage({ from: "another page" });
+    bus.close();
+  });
+  await expect(page.locator("html")).toHaveAttribute("data-hold", "held");
+  return () => page.evaluate(() => delete document.documentElement.dataset.hold);
+}
+
+/** Holds the page's next renders, which React queues as port messages, until the returned function is called. */
+async function holdRender(page: Page) {
+  await page.evaluate(() => {
+    const html = document.documentElement.dataset;
+    const post = MessagePort.prototype.postMessage as (message: unknown) => void;
+    html.render = "held";
+    MessagePort.prototype.postMessage = function (this: MessagePort, message: unknown) {
+      const send = () => (html.render ? void setTimeout(send) : post.call(this, message));
+      send();
+    };
+  });
+  return () => page.evaluate(() => delete document.documentElement.dataset.render);
+}
+
+for (const [picture, late, how] of [
+  [true, false, "with a picture"],
+  [false, false, "without a picture"],
+  // The frame is saved before the held wall is drawn: the click's own change still looks waiting.
+  [false, true, "without a picture, drawn late"],
+] as const) {
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-try-ends-by-adding-the-print-or-going-back} */
+  test(`a wall read under way at Add does not take the frame away, ${how}`, async ({
+    context,
+    extensionId,
+  }) => {
+    const pictures = picture ? [[300, 450]] : [];
+    const keys = picture ? [expect.stringMatching(/^art:a1-[0-9a-f]{8}$/), "current"] : ["current"];
+    const page = await openPanel(context, extensionId);
+    await seedTry(page, [inches(24, 36)]);
+    if (!picture) await swapPicture(page, "none");
+    await reopen(page, extensionId);
+    await hangButton(page).click();
+    await expect(addButton(page)).toBeVisible();
+
+    const release = await holdLoad(page);
+    await addButton(page).click();
+    await expect(frameF(page)).toBeVisible();
+    const render = late ? await holdRender(page) : null;
+    await release();
+    await expect.poll(async () => (await storedPrints(page)).map((p) => p.w)).toEqual([24]);
+    // The held read brings the wall without the frame, and one more read brings it back. Two
+    // frames for that one to render.
+    await expect(page.locator("html")).toHaveAttribute("data-reads", "2");
+    await render?.();
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))),
+        ),
+    );
+    await expect(frameF(page)).toBeVisible();
+    await expect.poll(() => pictureSizes(planner(page).locator(".wf-art-img"))).toEqual(pictures);
+
+    await saveGap(page);
+    await expect.poll(() => storedKeys(page)).toEqual(keys);
+    await reopen(page, extensionId);
+    await expect(frameF(page)).toBeVisible();
+    await expect(planner(page).getByLabel("Gap between frames", { exact: true })).toHaveValue("2");
+    await expect.poll(() => pictureSizes(planner(page).locator(".wf-art-img"))).toEqual(pictures);
+  });
+}
+
 /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-full-layout} */
 test("a full layout cannot take the print", async ({ context, extensionId }) => {
   const page = await openPanel(context, extensionId);
