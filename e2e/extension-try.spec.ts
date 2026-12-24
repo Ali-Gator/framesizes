@@ -783,6 +783,108 @@ test("an older change of the tab that lands just after Add does not take the pri
   await expect.poll(() => pictureSizes(planner(page).locator(".wf-art-img"))).toEqual([[300, 450]]);
 });
 
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-frame-removed-after-a-failed-save} */
+test("a print dropped by a template switch after a failed save stays gone", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  await hang(page);
+  await refuseWall(page);
+  await addButton(page).click();
+  await expect(page.locator("html")).toHaveAttribute("data-refused", "1");
+  await planner(page).locator(".g-tpl input:not(:checked)").first().dispatchEvent("click");
+  await page.getByRole("button", { name: "Switch template" }).click();
+  await expect(frameF(page)).toHaveCount(0);
+  await reopen(page, extensionId);
+  await expect(planner(page).locator(".wf-hit").first()).toBeVisible();
+  await expect(sizeStep(page)).toHaveCount(0);
+  await expect.poll(() => storedKeys(page)).not.toContain("try");
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-wall-could-not-be-saved-after-adding} */
+test("Delete on the last frame, which stays, does not lose an unsaved print", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  await hang(page);
+  await refuseWall(page);
+  await addButton(page).click();
+  await expect(page.locator("html")).toHaveAttribute("data-refused", "1");
+  const hits = planner(page).locator(".wf-hit");
+  for (let left = 5; left > 0; left--) {
+    await hits.first().press("Delete");
+    await expect(hits).toHaveCount(left);
+  }
+  await hits.first().press("Delete");
+  await expect(hits).toHaveCount(1);
+  await reopen(page, extensionId);
+  // On the wall from the closing panel's journal, or offered again: the try held the only picture.
+  await expect
+    .poll(() => pictureSizes(page.locator(".wf-art-img, .x-thumb img")))
+    .toEqual([[300, 450]]);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall} */
+test("a frame selected in the panel does not undo a gap just set in the tab", async ({
+  context,
+  extensionId,
+}) => {
+  const gap = (page: Page) => planner(page).getByLabel("Gap between frames", { exact: true });
+  const page = await openPanel(context, extensionId);
+  await gap(page).fill("4");
+  await gap(page).press("Enter");
+  await expect.poll(() => storedGap(page)).toBe(4);
+  const tab = await context.newPage();
+  await tab.goto(`chrome-extension://${extensionId}/tab.html`);
+  await expect(gap(tab)).toHaveValue("4");
+
+  await gap(tab).fill("2");
+  await gap(tab).press("Enter");
+  // The tab writes in 300 ms: the click below is still waiting for its own write then.
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+  await planner(page).locator(".wf-hit").first().dispatchEvent("pointerdown", { button: 0 });
+  await planner(page).locator(".wf-hit").first().dispatchEvent("click");
+
+  await expect(gap(page)).toHaveValue("2");
+  await expect(gap(tab)).toHaveValue("2");
+  expect(await storedGap(page)).toBe(2);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-panel-closed-right-after-adding} */
+test("a print taken off the wall before its picture is written keeps it in the try", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  await saveGap(page);
+  await hang(page);
+  // The tab's older write lands between the wall's write and the picture's, and the panel closes.
+  await addButton(page).evaluate(async (button: HTMLElement) => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const open = indexedDB.open("gallery-wall");
+      open.onsuccess = () => resolve(open.result);
+    });
+    const get = db.transaction("wall").objectStore("wall").get("current");
+    const old = await new Promise<object>((resolve) => {
+      get.onsuccess = () => resolve(get.result as object);
+    });
+    button.click();
+    // The panel's write has queued its transaction by now; this one goes right behind it.
+    for (let i = 0; i < 20; i++) await null;
+    const tx = db.transaction("wall", "readwrite");
+    tx.objectStore("wall").put({ ...old, at: Date.now() }, "current");
+    await new Promise((resolve) => (tx.oncomplete = resolve));
+    db.close();
+  });
+  await reopen(page, extensionId);
+  await expect(frameF(page).or(sizeStep(page))).toBeVisible();
+  await expect
+    .poll(() => pictureSizes(page.locator(".wf-art-img, .x-thumb img")))
+    .toEqual([[300, 450]]);
+});
+
 /** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-try-ends-by-adding-the-print-or-going-back} */
 test("a second panel opened right after Add shows the frame and no try", async ({
   context,

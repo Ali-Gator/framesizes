@@ -112,7 +112,9 @@ export function useWall() {
   const pending = useRef<{ planner: PlannerState; timer: ReturnType<typeof setTimeout> } | null>(
     null,
   );
-  /** The other page wrote while a change waited here: that change is written even if saved before. */
+  /** The frame "Add" put on the wall, until the 300 ms write after it: that write looks after it. */
+  const justAdded = useRef<string | null>(null);
+  /** The other page wrote in that time: the write goes ahead though the frame was saved before. */
   const overtaken = useRef(false);
   /** Bumped on every load: a write that started before one is stale and dropped. */
   const loads = useRef(0);
@@ -162,6 +164,7 @@ export function useWall() {
     }
     loads.current += 1;
     overtaken.current = false;
+    justAdded.current = null;
     const before = record.current?.photo;
     const shown = current.current.photo?.url;
     // The same stored photo already on screen keeps its URL: no reload, no flicker.
@@ -203,8 +206,9 @@ export function useWall() {
 
   /**
    * Writes the layout, then the pictures of its prints that are not stored yet. `true` when the
-   * wall is saved as given, whether or not each picture fitted; `false` when this planner was stale
-   * or the layout's write failed. Never rejects.
+   * wall is saved as given, whether or not each picture fitted; `false` when this planner was stale,
+   * the layout's write failed, or the other page took a new print off the wall before its picture's
+   * write. Never rejects.
    */
   const write = useCallback(
     async (planner: PlannerState, why?: "closing" | "added"): Promise<boolean> => {
@@ -250,11 +254,15 @@ export function useWall() {
       }
       // Only now that the layout has committed: a picture that does not fit fails alone.
       let newPictures = false;
-      for (const [id, picture] of pictures)
-        if (await writeArt(id, picture).catch(() => false)) newPictures = true;
+      let onWall = true;
+      for (const [id, picture] of pictures) {
+        const put = await writeArt(id, picture).catch(() => false);
+        if (put) newPictures = true;
+        if (put === null) onWall = false;
+      }
       // The other page may have drawn the frame plain: it reads the picture now.
       if (newPictures) channel.current?.postMessage({ from: pageId.current });
-      return true;
+      return onWall;
     },
     [bytesOf],
   );
@@ -265,22 +273,31 @@ export function useWall() {
     if (!waiting) return;
     clearTimeout(waiting.timer);
     pending.current = null;
+    justAdded.current = null;
     void write(waiting.planner, "closing");
   }, [write]);
 
   /**
-   * Another page wrote: read its wall, unless a change of this page's own is still to write or a
-   * task is under way here. Those win: this page's write comes next and the other page reads it
-   * then. But "Add" is written at the click (`added`), so it is later than a change waiting here
-   * and wins over it: this page's write would take the print off the wall.
+   * Another page wrote: read its wall, unless a task is under way here or a change of this page's
+   * own is still to write. That one wins: its write comes next and the other page reads it then.
+   * - "Add" is written at the click (`added`), so it is later than a change waiting here and wins.
+   * - What waits right after an "Add" here is written again, so an older write of the other page
+   *   does not take the print off the wall.
+   * - A waiting change that alters nothing saved, such as a selection, holds nothing off.
    * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-change-waiting-in-the-tab-when-the-print-is-added}
    */
   const loadNewer = useCallback(
     (added = false) => {
       if (inFlow(current.current)) return;
-      if (pending.current && !added) {
-        overtaken.current = true;
-        return;
+      const waiting = pending.current?.planner;
+      if (waiting && !added) {
+        if (waiting.added.some((a) => a.id === justAdded.current)) {
+          overtaken.current = true;
+          return;
+        }
+        // On a photo wall this is a new object, never the same: the waiting write goes ahead there.
+        const photo = savedPhoto(waiting, record.current?.photo ?? null, null, true);
+        if (!sameSaved(record.current, { planner: toSaved(waiting), photo })) return;
       }
       clearTimeout(pending.current?.timer);
       pending.current = null;
@@ -331,6 +348,7 @@ export function useWall() {
     const planner = wall.planner;
     const timer = setTimeout(() => {
       if (pending.current?.planner === planner) pending.current = null;
+      justAdded.current = null;
       void write(planner);
     }, WRITE_AFTER_MS);
     pending.current = { planner, timer };
@@ -341,12 +359,14 @@ export function useWall() {
   }, [wall.ready, wall.planner, write]);
 
   const dispatch: Dispatch = useCallback((action: Action) => {
-    // The visitor took the added print off: its try is over whether or not a wall was saved with it.
+    // The visitor took the added print off, with its frame or the whole layout: its try is over
+    // whether or not a wall was saved with it.
     // {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-frame-removed-after-a-failed-save}
-    if (action.type === "remove") {
-      const ended = endedTry();
-      if (ended?.frame === action.id) void finishEndedTry(endTry(ended.id, undefined, action.id));
-    }
+    const before = current.current;
+    const ended = before.added.length ? endedTry() : null;
+    const holds = (p: PlannerState) => p.added.some((a) => a.id === ended?.frame);
+    if (ended && holds(before) && !holds(reducer(before, action)))
+      void finishEndedTry(endTry(ended.id, undefined, ended.frame));
     send(
       action.type === "applyPicker" && current.current.picker?.mode === "add"
         ? { ...action, id: freshId(current.current.nextId) }
@@ -385,6 +405,7 @@ export function useWall() {
         pendingArt.current.set(id, picture);
       }
       const startedAt = loads.current;
+      justAdded.current = id;
       send(action);
       // At once: a panel closed right after "Add" must not lose the print.
       const saved = write(planner, "added");

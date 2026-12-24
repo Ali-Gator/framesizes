@@ -268,13 +268,13 @@ export const writeWall = (current: StoredRecord, putPhoto: Blob | null) =>
 
 /**
  * A print's picture, only while the stored wall holds its frame and lacks the picture; `true` when
- * it was put. Call it once `writeWall` has resolved: with storage full, a picture's write started
- * before the layout has committed fails them both.
+ * it was put, `null` when that wall does not hold the frame. Call it once `writeWall` has resolved:
+ * with storage full, a picture's write started before the layout has committed fails them both.
  */
 export const writeArt = (frameId: string, picture: Blob) =>
   transact("readwrite", async (store) => {
     const current = await done<Partial<StoredRecord> | undefined>(store.get(CURRENT));
-    if (!current?.planner) return false;
+    if (!current?.planner?.added.some((a) => a.id === frameId)) return null;
     const pending = new Map([[frameId, picture]]);
     const { put } = artChanges(await done(store.getAllKeys()), current.planner, pending);
     for (const [id, blob] of put) await done(store.put(blob, artKey(id)));

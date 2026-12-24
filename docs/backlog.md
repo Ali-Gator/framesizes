@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-227**
+_Next id:_ **BL-228**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -103,6 +103,12 @@ when to add and when to fold items in.
   print's save settles. In both the try is already gone.
   _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`, `addPrint`) · _Status:_ deferred — a report of either, or the next
   change to how the panel and the tab share a wall (backlog-21 review)
+- **[BL-227] Two pages saving at once can pair a photo with the wrong scale** — a page decides from its own memory
+  whether the photo's bytes need writing, so when the other page saves a new wall photo while a change waits here,
+  this page's write puts the old photo's scale and marks over the new photo's bytes, and sizes on that wall are
+  wrong. Compare the stamp with the stored one inside `writeWall`'s transaction. Needs both pages open and two
+  changes within 300 ms.
+  _Refs:_ `apps/extension/src/saved-wall.ts` (`toStored`, `writeWall`), `apps/extension/src/use-wall.ts` (`write`) · _Status:_ open (backlog-21 review)
 - **[BL-218] A swatch or artist link hides the name beside a print's link** — in a grid card whose picture
   link holds no words, the heading beside it is read only while the card holds no link to another address. A
   `?variant=` swatch or an artist link ends the search, and so does a card that is itself a `section`, so the
