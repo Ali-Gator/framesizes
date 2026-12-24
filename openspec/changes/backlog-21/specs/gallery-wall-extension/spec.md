@@ -76,7 +76,7 @@ The stored try of an added print SHALL be deleted only once a saved wall holds i
 
 #### Scenario: The wall could not be saved after adding
 
-- **GIVEN** a print with a picture hanging, and a device that refuses to save the wall
+- **GIVEN** a print with a picture hanging on a wall photo whose bytes are not saved yet, and a device that refuses to save the wall
 - **WHEN** "Add to my layout" is pressed, the panel closes and is opened again
 - **THEN** the print is offered as a try again, with its picture
 

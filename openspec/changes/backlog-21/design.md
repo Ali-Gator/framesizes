@@ -46,7 +46,7 @@ A 60 MB picture under a 90 MB quota, the try already holding one copy. "Fails" i
 - `writeWall(current, putPhoto)` writes `current`, the photo's bytes and the removal of `art:` keys whose print is gone, in one transaction, as today, and no longer puts pictures. The photo must stay with `current`: scale and marks belong to those bytes. `replayJournal` already passes no pictures.
 - `writeArt(frameId, picture)` becomes a write that, in one transaction, reads the stored `current` and the keys and puts the picture only when the stored wall holds that print and the key is missing. It uses `artChanges` with a one-entry map, whose contract and unit tests do not change. A picture is therefore never left behind for a frame no saved wall holds.
 
-`use-wall.ts`, `write`, after the layout has committed: drop the journal, prune `pendingArt`, set `record.current`, send "saved" and post on the channel, as today. Only then write the pending pictures of this wall's prints, one after another, each failure swallowed. When at least one was stored, post on the channel again, so the other page, which may have drawn the frame plain, reads its picture. A picture that failed stays in `pendingArt` and is tried again after the next layout write.
+`use-wall.ts`, `write`, after the layout has committed: drop the journal, prune `pendingArt`, set `record.current`, send "saved" and post on the channel, as today. Only then write the pictures, one after another, each failure swallowed: those of the prints on the wall this write saved, picked before the prune, which looks at the wall on screen. When at least one was stored, post on the channel again, so the other page, which may have drawn the frame plain, reads its picture. A picture that failed stays in `pendingArt` and is tried again after the next layout write.
 
 `write` returns a promise of a boolean: `true` when the wall is saved as given (also when there was nothing to save) and every picture's write has settled either way; `false` when the page was stale or the layout's write failed.
 
@@ -54,6 +54,7 @@ A 60 MB picture under a 90 MB quota, the try already holding one copy. "Fails" i
 
 - `addPrint` keeps the planner its probe computes, sets `pendingArt` as today, dispatches, and calls `write` with that planner at once. `saved` is that write's result. It no longer calls `writeArt` itself. The debounced write 300 ms later finds nothing new in the sample room (`toSaved` drops the picture's object URL); on a photo wall it writes the layout once more, without the photo's bytes.
 - `useTry.clear` still calls `endTry` first. For an added print it then waits for `saved`: when `true`, `finishEndedTry({ id })` deletes the try without writing its picture again; when `false`, the try stays stored. This page does not show it again (`endedHere`); the next page to load offers it if no saved wall holds its frame, or deletes it if one does. "Back" is unchanged.
+- A load under way at the click can finish after it and put a wall without the new frame on screen; the next edit would then save that wall. So when `loads` has moved by the time `write` is done, it loads the wall again, unless a change is waiting or a photo step is open (the check the channel's listener makes).
 - `journalFor` does not change: a replay would pair the new scale with the old photo's bytes.
 - Comments that say the opposite change with it: `clear`, `AddedPrint`, `pendingArt`, and in `store.ts` the notes on `JOURNAL`, `TryRecord` and `finishEndedTry`.
 
@@ -65,6 +66,8 @@ A 60 MB picture under a 90 MB quota, the try already holding one copy. "Fails" i
 | after the picture, before the try's delete | the try is over and is deleted                                                    |
 
 BL-217's first leftover (a second panel offers the finished try while the picture is being written) closes with this: a panel that loads after the click sees the frame as soon as the small layout write lands. Its other two stay.
+
+The two fixes land together. With the new `writeArt` but the wall still written 300 ms later, the picture would find no saved frame and be skipped, and `finishEndedTry` would then need room for it.
 
 ### BL-222: a named landmark
 
