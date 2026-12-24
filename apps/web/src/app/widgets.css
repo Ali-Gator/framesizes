@@ -542,6 +542,13 @@
     display: none;
   }
 }
+/* The narrowest phones: room for "calculator" in fonts that run a few px wider, as on Linux. */
+@media (width < 22.5rem) {
+  .fs-tool {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+}
 
 /* FAQ: the question is an h3 inside the summary. */
 .fs-faq {

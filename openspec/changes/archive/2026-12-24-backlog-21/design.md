@@ -105,6 +105,7 @@ Below 33rem (528 px), the width where today's cards still fall into one column:
 - `.fs-tool`: 10 px padding, 10 px between thumbnail and name, 12 px radius, centred vertically. The last card of an odd group, a lone one included, spans both columns (`:last-child:nth-child(odd)`).
 - Thumbnail 32 px, its frame at 0.7 of today's size with a 2 px moulding. Name 15/20 px. Question `display: none`.
 - Group wrapper in `related-tools.tsx`: 16 px above and below, 8 px under the heading.
+- Below 22.5rem (360 px), 8 px at the card's sides and between thumbnail and name, not the board's 10: "calculator" had 1.2 px to spare at 320 px and did not fit in CI's Linux font rendering, which runs about 3% wider.
 
 The rules live in `widgets.css`; only the group's spacing classes change in the component. Measured height of the home block at 390 px: 1,379 px today and 1,570 px once C1 is live; with this layout, 830 px with C1. No name was clipped and no page scrolled sideways at any width checked, and every page's block measured the same as today at 528 px.
 
