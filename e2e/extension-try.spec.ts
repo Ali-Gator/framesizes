@@ -698,6 +698,91 @@ test("a print removed right after it is added stays gone", async ({ context, ext
   await expect.poll(() => storedKeys(page)).toEqual(["current"]);
 });
 
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-frame-removed-after-a-failed-save} */
+test("a print removed after its wall could not be saved stays gone", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  await hang(page);
+  await refuseWall(page);
+  await addButton(page).click();
+  await expect(page.locator("html")).toHaveAttribute("data-refused", "1");
+  await planner(page).getByRole("button", { name: "Remove frame F" }).click();
+  await reopen(page, extensionId);
+  await expect(planner(page).locator(".wf-hit")).toHaveCount(5);
+  await expect(sizeStep(page)).toHaveCount(0);
+  await expect.poll(() => storedKeys(page)).not.toContain("try");
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-change-waiting-in-the-tab-when-the-print-is-added} */
+test("a change waiting in the full-size tab does not take an added print away", async ({
+  context,
+  extensionId,
+}) => {
+  const tab = await context.newPage();
+  await tab.goto(`chrome-extension://${extensionId}/tab.html`);
+  await expect(planner(tab).locator(".wf-hit")).toHaveCount(5);
+  const page = await openPanel(context, extensionId);
+  await hang(page);
+  const gap = planner(tab).getByLabel("Gap between frames", { exact: true });
+  await gap.fill("2");
+  await gap.press("Enter");
+  await addButton(page).evaluate((button: HTMLElement) => button.click());
+
+  await expect(frameF(tab)).toBeVisible();
+  await expect(frameF(page)).toBeVisible();
+  await expect.poll(() => pictureSizes(planner(tab).locator(".wf-art-img"))).toEqual([[300, 450]]);
+  await reopen(page, extensionId);
+  await expect(frameF(page)).toBeVisible();
+  await expect.poll(() => pictureSizes(planner(page).locator(".wf-art-img"))).toEqual([[300, 450]]);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-change-waiting-in-the-tab-when-the-print-is-added} */
+test("an older change of the tab that lands just after Add does not take the print away", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  await saveGap(page);
+  await hang(page);
+  // In one task chain, well inside 300 ms: "Add", its write, then the tab's write of the old wall.
+  await addButton(page).evaluate(async (button: HTMLElement) => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const open = indexedDB.open("gallery-wall");
+      open.onsuccess = () => resolve(open.result);
+    });
+    const run = <T>(work: (store: IDBObjectStore) => IDBRequest<T>) =>
+      new Promise<T>((resolve) => {
+        const tx = db.transaction("wall", "readwrite");
+        const request = work(tx.objectStore("wall"));
+        tx.oncomplete = () => resolve(request.result);
+      });
+    const old = await run((store) => store.get("current"));
+    button.click();
+    let art: IDBValidKey | undefined;
+    while (!art)
+      art = (await run((store) => store.getAllKeys())).find((k) => String(k).startsWith("art:"));
+    const gone = art;
+    await run((store) => {
+      store.delete(gone);
+      return store.put({ ...old, at: Date.now() }, "current");
+    });
+    db.close();
+    const bus = new BroadcastChannel("gallery-wall");
+    bus.postMessage({ from: "the tab" });
+    bus.close();
+  });
+
+  await expect
+    .poll(() => storedKeys(page))
+    .toEqual([expect.stringMatching(/^art:a1-[0-9a-f]{8}$/), "current"]);
+  await expect(frameF(page)).toBeVisible();
+  await reopen(page, extensionId);
+  await expect(frameF(page)).toBeVisible();
+  await expect.poll(() => pictureSizes(planner(page).locator(".wf-art-img"))).toEqual([[300, 450]]);
+});
+
 /** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-try-ends-by-adding-the-print-or-going-back} */
 test("a second panel opened right after Add shows the frame and no try", async ({
   context,

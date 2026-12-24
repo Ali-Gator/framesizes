@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-226**
+_Next id:_ **BL-227**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -97,6 +97,12 @@ when to add and when to fold items in.
   hides the added print until the next open; an ended try whose picture never fits stays stored, unseen, until
   the next "Try on my wall".
   _Refs:_ `apps/extension/src/saved-wall.ts` (`replayJournal`), `apps/extension/src/store.ts` (`readTry`, `finishEndedTry`) · _Status:_ deferred — a report of either, or the next change to `replayJournal` or `finishEndedTry` (backlog-18 review)
+- **[BL-226] Two rare ways an added print still leaves the wall** — the full-size tab is in a photo step while "Add
+  to my layout" is pressed in the panel, so it never reads the wall with the print and its next save drops it; or
+  a wall read under way at the click lands and the visitor changes something else in the milliseconds before the
+  print's save settles. In both the try is already gone.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`, `addPrint`) · _Status:_ deferred — a report of either, or the next
+  change to how the panel and the tab share a wall (backlog-21 review)
 - **[BL-218] A swatch or artist link hides the name beside a print's link** — in a grid card whose picture
   link holds no words, the heading beside it is read only while the card holds no link to another address. A
   `?variant=` swatch or an artist link ends the search, and so does a card that is itself a `section`, so the

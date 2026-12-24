@@ -36,7 +36,9 @@ When the device has no room for an added print's picture, the wall SHALL be save
 
 The try view SHALL offer "Add to my layout", which adds the print to the planner as the next lettered frame with its picture, size and frame, placed beside the layout; "Back to my layout", which leaves the print out; and "Change size", which returns to the size step. Both of the first two SHALL return to the planner as it was, with the print added or not. Once ended, a try SHALL NOT come back, and an added print SHALL keep its picture, even when the panel closes right after the click. The one picture it may lose is one the device has no room for ("The wall is saved on this device").
 
-The stored try of an added print SHALL be deleted only once a saved wall holds its frame. A try still stored whose added frame is on no saved wall and in no newer journal SHALL be offered again, since it is all that is left of the print.
+The stored try of an added print SHALL be deleted only once a saved wall holds its frame. A try still stored whose added frame is on no saved wall and in no newer journal SHALL be offered again, since it is all that is left of the print. A print whose frame the visitor removed SHALL NOT be offered again, saved or not.
+
+A change made in the other page before the print was added, and not saved yet, SHALL NOT take the added print away: the later action wins.
 
 #### Scenario: Adding the print
 
@@ -85,3 +87,15 @@ The stored try of an added print SHALL be deleted only once a saved wall holds i
 - **GIVEN** a print hanging
 - **WHEN** "Add to my layout" is pressed, frame F is removed at once, and the panel is reloaded
 - **THEN** the planner shows the layout without the print, and no try is offered
+
+#### Scenario: The frame removed after a failed save
+
+- **GIVEN** a print hanging, and a device that refuses to save the wall
+- **WHEN** "Add to my layout" is pressed, frame F is removed, and the panel is opened again
+- **THEN** the planner shows the layout without the print, and no try is offered
+
+#### Scenario: A change waiting in the tab when the print is added
+
+- **GIVEN** the panel and the full-size tab open on the same wall, a print hanging, and the gap just changed in the tab and not saved yet
+- **WHEN** "Add to my layout" is pressed in the panel
+- **THEN** both pages show the print as frame F with its picture, and it is still there after a reload
