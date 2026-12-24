@@ -7,7 +7,7 @@ export const nl = {
     description:
       "Zo gebruik je de browserextensie Gallery Wall Layout Generator: plan een wand in het zijpaneel of probeer een poster uit een webshop op ware grootte.",
   },
-  crumbs: { home: "Home", hub: "Fotowand", page: "Browserextensie" },
+  crumbs: { home: "Home", hub: "Fotowand", page: "Browserextensie", nav: "Kruimelpad" },
   answer:
     "Klik op de knop van de extensie in de werkbalk van Chrome om het zijpaneel te openen en een fotowand te plannen. Klik in een willekeurige webshop met de rechtermuisknop op een poster en kies ‘Try on my wall’ om hem op ware grootte aan je muur te hangen.",
   store: "Download in de Chrome Web Store",

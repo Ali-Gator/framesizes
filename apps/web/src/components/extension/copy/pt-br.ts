@@ -8,7 +8,12 @@ export const ptBr = {
     description:
       "Como usar a extensão de navegador Gallery Wall Layout Generator: monte a parede no painel lateral ou teste um pôster de uma loja no tamanho real.",
   },
-  crumbs: { home: "Início", hub: "Parede de quadros", page: "Extensão para navegador" },
+  crumbs: {
+    home: "Início",
+    hub: "Parede de quadros",
+    page: "Extensão para navegador",
+    nav: "Trilha de navegação",
+  },
   answer:
     "Clique no botão da extensão na barra de ferramentas do Chrome para abrir o painel lateral e montar uma parede de quadros. Em qualquer loja, clique com o botão direito em um pôster e escolha “Try on my wall” para pendurá-lo na sua parede no tamanho real.",
   store: "Baixe na Chrome Web Store",

@@ -7,7 +7,7 @@ export const no = {
     description:
       "Slik bruker du nettleserutvidelsen Gallery Wall Layout Generator: planlegg en bildevegg i sidepanelet, eller prøv en plakat fra en nettbutikk i ekte størrelse.",
   },
-  crumbs: { home: "Hjem", hub: "Bildevegg", page: "Nettleserutvidelse" },
+  crumbs: { home: "Hjem", hub: "Bildevegg", page: "Nettleserutvidelse", nav: "Brødsmulesti" },
   answer:
     "Klikk på knappen til utvidelsen i verktøylinjen i Chrome for å åpne sidepanelet og planlegge en bildevegg. I hvilken som helst nettbutikk høyreklikker du på en plakat og velger «Try on my wall» for å henge den på veggen din i ekte størrelse.",
   store: "Hent den i Chrome Nettmarked",

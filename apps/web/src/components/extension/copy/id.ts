@@ -7,7 +7,12 @@ export const id = {
     description:
       "Cara menggunakan ekstensi browser Gallery Wall Layout Generator: rencanakan dinding di panel samping, atau coba poster dari toko dalam ukuran sebenarnya.",
   },
-  crumbs: { home: "Beranda", hub: "Dinding galeri", page: "Ekstensi browser" },
+  crumbs: {
+    home: "Beranda",
+    hub: "Dinding galeri",
+    page: "Ekstensi browser",
+    nav: "Jejak navigasi",
+  },
   answer:
     "Klik tombol ekstensi di toolbar Chrome untuk membuka panel samping dan merencanakan dinding galeri. Di toko mana pun, klik kanan sebuah poster dan pilih “Try on my wall” untuk menggantungnya di dinding Anda dalam ukuran sebenarnya.",
   store: "Dapatkan dari Chrome Web Store",

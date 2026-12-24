@@ -7,7 +7,7 @@ export const sv = {
     description:
       "Så använder du webbläsartillägget Gallery Wall Layout Generator: planera en tavelvägg i sidopanelen eller prova en affisch från en butik i verklig storlek.",
   },
-  crumbs: { home: "Start", hub: "Tavelvägg", page: "Webbläsartillägg" },
+  crumbs: { home: "Start", hub: "Tavelvägg", page: "Webbläsartillägg", nav: "Länkstig" },
   answer:
     "Klicka på tilläggets knapp i Chromes verktygsfält för att öppna sidopanelen och planera en tavelvägg. Högerklicka på en affisch i valfri webbutik och välj ”Try on my wall” för att hänga den på din vägg i verklig storlek.",
   store: "Hämta det i Chrome Web Store",

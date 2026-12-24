@@ -147,7 +147,10 @@ export function ExtensionHowTo({ copy, locale }: { copy: ExtensionCopy; locale: 
       <script dangerouslySetInnerHTML={{ __html: storeScript(true) }} />
       <ModeSwitch extensionId={EXTENSION_ID} edgeId={EDGE_EXTENSION_ID} />
       <div className="flex flex-col gap-3">
-        <Breadcrumbs items={crumbs.map((crumb) => ({ href: crumb.path, label: crumb.name }))} />
+        <Breadcrumbs
+          label={copy.crumbs.nav}
+          items={crumbs.map((crumb) => ({ href: crumb.path, label: crumb.name }))}
+        />
         <h1 className="display md:display-xl">{rich(copy.seo.h1)}</h1>
         {/* {@link openspec/specs/extension-site/spec.md#scenario-the-answer-paragraph} */}
         <p className="max-w-prose md:body-lg">

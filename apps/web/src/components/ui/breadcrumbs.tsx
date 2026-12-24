@@ -1,9 +1,16 @@
 import Link from "next/link";
 
 /** Design system Breadcrumbs: links up the trail, the last item the current page. */
-export function Breadcrumbs({ items }: { items: readonly { href?: string; label: string }[] }) {
+export function Breadcrumbs({
+  items,
+  label = "Breadcrumb",
+}: {
+  items: readonly { href?: string; label: string }[];
+  /** The landmark's name, in the page's language. */
+  label?: string;
+}) {
   return (
-    <nav aria-label="Breadcrumb">
+    <nav aria-label={label}>
       <ol className="fs-crumbs">
         {items.map((item, index) => (
           <li key={item.label}>

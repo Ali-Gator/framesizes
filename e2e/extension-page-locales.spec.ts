@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-import { LOCALES } from "../apps/web/src/lib/locales";
+import { COPY } from "../apps/web/src/components/extension/copy";
+import { LOCALES, localizedPath } from "../apps/web/src/lib/locales";
 import { builtPage } from "../apps/web/src/lib/site-map";
 
 const PATH = "/extensions/gallery-wall-layout-generator";
@@ -216,7 +217,7 @@ test("the French answer paragraph keeps Try on my wall in English", async ({ pag
  */
 test("the Spanish breadcrumbs are in Spanish and link to the English pages", async ({ page }) => {
   const crumbs = await serverDoc(page, `/es${PATH}`, (doc) => ({
-    items: [...doc.querySelectorAll('nav[aria-label="Breadcrumb"] li')].map((li) => ({
+    items: [...doc.querySelectorAll('nav[aria-label="Ruta de navegación"] li')].map((li) => ({
       text: li.textContent?.trim(),
       href: li.querySelector("a")?.getAttribute("href") ?? null,
       current: li.querySelector('[aria-current="page"]') !== null,
@@ -232,6 +233,21 @@ test("the Spanish breadcrumbs are in Spanish and link to the English pages", asy
     { text: "Extensión de navegador", href: null, current: true },
   ]);
   expect(crumbs.list).toEqual(["Inicio", "Pared de cuadros", "Extensión de navegador"]);
+});
+
+/** {@link openspec/specs/extension-site/spec.md#scenario-the-breadcrumb-landmarks-name-in-every-language} */
+test("each version names its one breadcrumb landmark in its own language", async ({ page }) => {
+  const names: Record<string, (string | null)[]> = {};
+  for (const { code } of LOCALES) {
+    // Found by the trail it holds, not by its label, so a wrongly named one is caught.
+    names[code] = await serverDoc(page, localizedPath(code, PATH), (doc) =>
+      [...doc.querySelectorAll("nav:has(.fs-crumbs)")].map((nav) => nav.getAttribute("aria-label")),
+    );
+  }
+  expect(names.en).toEqual(["Breadcrumb"]);
+  expect(names).toEqual(
+    Object.fromEntries(LOCALES.map(({ code }) => [code, [COPY[code]?.crumbs.nav]])),
+  );
 });
 
 /** {@link openspec/specs/extension-site/spec.md#scenario-the-last-crumb-in-the-spanish-breadcrumblist} */

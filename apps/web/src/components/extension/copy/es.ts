@@ -7,7 +7,12 @@ export const es = {
     description:
       "Cómo usar la extensión de navegador Gallery Wall Layout Generator: planifica una pared en el panel lateral o prueba una lámina de una tienda a tamaño real.",
   },
-  crumbs: { home: "Inicio", hub: "Pared de cuadros", page: "Extensión de navegador" },
+  crumbs: {
+    home: "Inicio",
+    hub: "Pared de cuadros",
+    page: "Extensión de navegador",
+    nav: "Ruta de navegación",
+  },
   answer:
     "Haz clic en el botón de la extensión en la barra de herramientas de Chrome para abrir el panel lateral y planificar una pared de cuadros. En cualquier tienda, haz clic derecho en una lámina y elige «Try on my wall» para colgarla en tu pared a tamaño real.",
   store: "Consíguela en Chrome Web Store",

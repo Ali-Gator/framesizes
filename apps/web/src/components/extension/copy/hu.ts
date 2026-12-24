@@ -7,7 +7,7 @@ export const hu = {
     description:
       "Így használhatja a Gallery Wall Layout Generator böngészőbővítményt: tervezzen falat az oldalpanelen, vagy próbáljon fel egy bolti posztert valódi méretben.",
   },
-  crumbs: { home: "Főoldal", hub: "Képfal", page: "Böngészőbővítmény" },
+  crumbs: { home: "Főoldal", hub: "Képfal", page: "Böngészőbővítmény", nav: "Navigációs útvonal" },
   answer:
     "Kattintson a bővítmény gombjára a Chrome eszköztárán, hogy megnyissa az oldalpanelt és megtervezzen egy képfalat. Bármelyik webáruházban kattintson jobb gombbal egy poszterre, és válassza a „Try on my wall” lehetőséget, hogy valódi méretben a falára kerüljön.",
   store: "Töltse le a Chrome Internetes áruházból",
