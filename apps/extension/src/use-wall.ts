@@ -377,11 +377,11 @@ export function useWall() {
   /** The "Wall" select: the sample room, or the saved photo (the upload step with none saved). */
   const chooseWall = useCallback(
     (choice: "sample" | "photo") => {
-      if (choice === "sample") return send({ type: "toSample" });
+      if (choice === "sample") return dispatch({ type: "toSample" });
       const photo = record.current?.photo;
-      send(photo ? restoreAction(photo, makeUrl(photo.blob)) : { type: "upload" });
+      dispatch(photo ? restoreAction(photo, makeUrl(photo.blob)) : { type: "upload" });
     },
-    [makeUrl],
+    [makeUrl, dispatch],
   );
 
   /**

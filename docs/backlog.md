@@ -97,11 +97,12 @@ when to add and when to fold items in.
   hides the added print until the next open; an ended try whose picture never fits stays stored, unseen, until
   the next "Try on my wall".
   _Refs:_ `apps/extension/src/saved-wall.ts` (`replayJournal`), `apps/extension/src/store.ts` (`readTry`, `finishEndedTry`) · _Status:_ deferred — a report of either, or the next change to `replayJournal` or `finishEndedTry` (backlog-18 review)
-- **[BL-226] Two rare ways an added print still leaves the wall** — the full-size tab is in a photo step while "Add
+- **[BL-226] Three rare ways an added print still leaves the wall** — the full-size tab is in a photo step while "Add
   to my layout" is pressed in the panel, so it never reads the wall with the print and its next save drops it; or
   a wall read under way at the click lands and the visitor changes something else in the milliseconds before the
-  print's save settles. In both the try is already gone.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`, `addPrint`) · _Status:_ deferred — a report of either, or the next
+  print's save settles; or the tab starts a slow save (a new photo's bytes) just before it hears of the "Add", it
+  lands over 300 ms later, and the print has no picture. In all three the try is already gone.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`, `addPrint`) · _Status:_ deferred — a report of any, or the next
   change to how the panel and the tab share a wall (backlog-21 review)
 - **[BL-227] Two pages saving at once can pair a photo with the wrong scale** — a page decides from its own memory
   whether the photo's bytes need writing, so when the other page saves a new wall photo while a change waits here,

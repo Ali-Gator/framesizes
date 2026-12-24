@@ -802,6 +802,24 @@ test("a print dropped by a template switch after a failed save stays gone", asyn
   await expect.poll(() => storedKeys(page)).not.toContain("try");
 });
 
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-frame-removed-after-a-failed-save} */
+test("a print dropped by the Wall select after a failed save stays gone", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  await hang(page);
+  await refuseWall(page);
+  await scalePhoto(page);
+  await addButton(page).click();
+  await expect(page.locator("html")).toHaveAttribute("data-refused", "1");
+  await page.getByRole("combobox", { name: "Wall" }).selectOption("sample");
+  await expect(frameF(page)).toHaveCount(0);
+  await reopen(page, extensionId);
+  await expect(planner(page).locator(".wf-hit")).toHaveCount(5);
+  await expect(sizeStep(page)).toHaveCount(0);
+});
+
 /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-wall-could-not-be-saved-after-adding} */
 test("Delete on the last frame, which stays, does not lose an unsaved print", async ({
   context,
