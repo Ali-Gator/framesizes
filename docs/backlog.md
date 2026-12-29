@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-231**
+_Next id:_ **BL-233**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -95,13 +95,23 @@ when to add and when to fold items in.
   _Refs:_ `apps/extension/src/use-wall.ts` (`load`, `loadNewer`) · _Status:_ deferred — a report of it, or the next change to which page's layout wins (backlog-22 review)
 - **[BL-229] A change undone while its save is running stays saved** — the page notes what is saved only once the write
   lands, so an undo written before that looks like nothing to save, and the stored wall then differs from the screen
-  under a "saved" line. Needs a save slower than 300 ms, or one that starts at once ("Add", a hidden page). Read in
+  under a "saved" line. The same goes for a mark put back in "Change photo". Needs a save slower than 300 ms, or one that starts at once ("Add", a hidden page). Read in
   the code, not reproduced.
   _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `sameSaved`) · _Status:_ deferred — a report of it, or the next change to `write` (backlog-22)
 - **[BL-230] Backing out of a photo step can show an old wall** — a page in a photo step ignores the other page's save,
   and backing out with no change neither writes nor reads, so it shows the older wall until the next change in either
   page. Nothing stored is lost. Read in the code, not reproduced.
   _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`) · _Status:_ deferred — a report of it, or the next change to `loadNewer` (backlog-22)
+- **[BL-231] A slow photo save can end up with the older photo's scale** — with photo A saved and photo B's save still
+  running, "Sample room" then "My wall photo" brings A back; B lands, and A's next write takes B's file with A's scale
+  and marks, so sizes on that wall are wrong after a reload. The store URL says only that its photo was stored, not
+  which one: keep each URL's own Blob beside it. Read in the code, not reproduced.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`madeFromStore`, `write`), `apps/extension/src/saved-wall.ts` (`savedPhoto`) · _Status:_ open (backlog-22 review)
+- **[BL-232] On a full device, a new photo can vanish without the warning** — a write that kept the other page's photo reads
+  the wall again while a newer write here is making the smaller copy of a new photo; the read lands first and that
+  write drops itself as stale. Checking the write's own turn before the read is not enough: a newer write that found
+  nothing to save would then leave the page on the old photo. Read in the code, not reproduced.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `load`) · _Status:_ deferred — a report of it, or the next change to `write` (backlog-22 review)
 - **[BL-220] A product picture linked to its zoom page loses the page's sizes** — on a product page whose picture
   links to a page of its own (`…/blue-hour/zoom`) or to a full-size address with no extension on another path
   (`…/abc/small` to `…/abc/large`), the link counts as another page: no size is found, and a heading such as
