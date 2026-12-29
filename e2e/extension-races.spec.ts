@@ -5,6 +5,7 @@ import { type BrowserContext, chromium, expect, type Page, test as base } from "
 
 import { JOURNAL } from "../apps/extension/src/store";
 import { wallDelete, wallGet, wallHandle } from "./fixtures/wall-db";
+import { scalePhoto, storedWall } from "./fixtures/wall-photo";
 
 /*
  * The saved wall's write races (BL-59) and the Wall select in the upload step (BL-56): a panel
@@ -179,26 +180,6 @@ test("a stale page's added frame gets its own id", async ({ context, extensionId
   expect(f2?.id).not.toBe(f1?.id);
 });
 
-/** Picks a photo in the upload step or from the layout, and sets the scale from the marked sofa. */
-async function scalePhoto(page: Page, file: string) {
-  await planner(page)
-    .getByRole("button", { name: /^(Use my wall photo|Change photo)$/ })
-    .click();
-  await planner(page).locator('input[type="file"]').setInputFiles(file);
-  await planner(page)
-    .getByRole("radio", { name: /^A sofa/ })
-    .check();
-  await planner(page).getByRole("button", { name: "Next", exact: true }).click();
-  await planner(page).getByRole("button", { name: "Next", exact: true }).click();
-  await planner(page).getByRole("button", { name: "Set the scale" }).click();
-}
-
-interface StoredWall {
-  planner: { gap: number };
-  photo: { width: number; scale: number; stamp: string } | null;
-}
-const storedWall = (page: Page) => wallGet<StoredWall>(page, "current");
-
 /** The stored photo, scale and marks included, with its file's size, once it is `width` px wide. */
 async function storedPhoto(page: Page, width: number) {
   await expect.poll(async () => (await storedWall(page))?.photo?.width).toBe(width);
@@ -319,4 +300,96 @@ test("a stored photo whose file is gone holds no later change", async ({
   await setGap(page, "2");
   await expect.poll(() => storedGap(page)).toBe(2);
   expect((await storedWall(page))?.photo).toBeNull();
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall} */
+test("a change made while the other page's kept photo is read is saved", async ({
+  context,
+  extensionId,
+}) => {
+  const panel = await open(context, extensionId, "sidepanel");
+  await scalePhoto(panel, PHOTO);
+  await storedPhoto(panel, 1200);
+  const tab = await open(context, extensionId, "tab");
+  await planner(tab).getByRole("button", { name: "Change photo" }).click();
+  await scalePhoto(panel, NEW_PHOTO);
+  const theirs = await storedPhoto(panel, 3024);
+
+  await wallSelect(tab).selectOption("photo");
+  await gap(tab).evaluate((el) => {
+    // Types 5 while the tab reads the wall after its write that kept the panel's photo.
+    const input = el as HTMLInputElement;
+    const { put, getAllKeys } = IDBObjectStore.prototype;
+    let kept = false;
+    IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+      const wall = value as { photo?: { width: number } | null };
+      if (key === "current" && wall.photo?.width === 3024) kept = true;
+      return put.call(this, value, key);
+    };
+    IDBObjectStore.prototype.getAllKeys = function (...args) {
+      if (kept && this.transaction.mode === "readonly") {
+        IDBObjectStore.prototype.put = put;
+        IDBObjectStore.prototype.getAllKeys = getAllKeys;
+        input.focus();
+        const value = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+        value?.set?.call(input, "5");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.blur();
+        document.documentElement.dataset.typed = "5";
+      }
+      return getAllKeys.apply(this, args);
+    };
+  });
+  await setGap(tab, "2");
+  await expect(tab.locator("html")).toHaveAttribute("data-typed", "5");
+  await expect.poll(() => storedGap(tab)).toBe(5);
+  expect(await storedPhoto(tab, 3024)).toEqual(theirs);
+  for (const page of [tab, panel]) {
+    await expect.poll(() => shownWidth(page)).toBe(3024);
+    await expect(gap(page)).toHaveValue("5");
+  }
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
+test("a photo saved while the next one's file is read stays saved", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await scalePhoto(page, PHOTO);
+  await storedPhoto(page, 1200);
+  // Writes wait behind a transaction kept busy, and the third photo's file is slow to read.
+  const held = await page.evaluateHandle(async () => {
+    const hold = { store: true, file: false, reading: false };
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const open = indexedDB.open("gallery-wall");
+      open.onsuccess = () => resolve(open.result);
+    });
+    const store = db.transaction("wall", "readwrite").objectStore("wall");
+    const spin = () => {
+      if (hold.store) store.count().onsuccess = spin;
+      else db.close();
+    };
+    spin();
+    const { fetch } = window;
+    window.fetch = async (...args) => {
+      hold.reading = hold.file;
+      while (hold.file) await new Promise((resolve) => setTimeout(resolve, 10));
+      return fetch(...args);
+    };
+    return hold;
+  });
+  await scalePhoto(page, NEW_PHOTO);
+  await page.waitForTimeout(600);
+  await held.evaluate((hold) => (hold.file = true));
+  await planner(page).getByRole("button", { name: "Change photo" }).click();
+  await planner(page).locator('input[type="file"]').setInputFiles(PHOTO);
+  await expect.poll(() => held.evaluate((hold) => hold.reading)).toBe(true);
+  await page.waitForTimeout(600);
+  await held.evaluate((hold) => (hold.store = false));
+  const second = await storedPhoto(page, 3024);
+  await held.evaluate((hold) => (hold.file = false));
+  await page.waitForTimeout(600);
+  expect((await storedWall(page))?.photo?.width).toBe(3024);
+  expect((await storedPhoto(page, 3024)).size).toBe(second.size);
 });

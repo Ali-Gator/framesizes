@@ -1,5 +1,7 @@
 import { useId } from "react";
 
+import type { SaveState } from "./use-wall";
+
 /*
  * The panel toolbar's and the tab bar's parts, from the T23 canvas (PanelHead, board h).
  * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-toolbar-holds-the-wall-the-units-and-open-full-size}
@@ -83,7 +85,7 @@ export const SavedLine = ({
   saved,
   failed,
 }: {
-  save: "unknown" | "saved" | "failed";
+  save: SaveState;
   saved?: string;
   failed: string;
 }) => (

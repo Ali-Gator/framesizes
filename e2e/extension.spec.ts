@@ -6,6 +6,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type BrowserContext, chromium, expect, type Page, test as base } from "@playwright/test";
 
 import { wallGet, wallHandle } from "./fixtures/wall-db";
+import { scalePhoto, storedWall } from "./fixtures/wall-photo";
 
 /*
  * The Chrome extension, loaded unpacked from apps/extension/dist (the root `test:e2e` builds it
@@ -328,25 +329,6 @@ test("axe finds nothing on the panel, its Nail marks and the tab", async ({
   await check(tab, "tab");
 });
 
-/** Picks a photo in the upload step or from the layout, and sets the scale from the marked sofa. */
-async function scalePhoto(page: Page, file: string) {
-  await planner(page)
-    .getByRole("button", { name: /^(Use my wall photo|Change photo)$/ })
-    .click();
-  await planner(page).locator('input[type="file"]').setInputFiles(file);
-  await planner(page)
-    .getByRole("radio", { name: /^A sofa/ })
-    .check();
-  await planner(page).getByRole("button", { name: "Next", exact: true }).click();
-  await planner(page).getByRole("button", { name: "Next", exact: true }).click();
-  await planner(page).getByRole("button", { name: "Set the scale" }).click();
-}
-
-interface StoredWall {
-  planner: { gap: number; wall: string };
-  photo: { width: number; height: number; scale: number; marks: object; stamp: string } | null;
-}
-const storedWall = (page: Page) => wallGet<StoredWall>(page, "current");
 const storedGap = async (page: Page) => (await storedWall(page))?.planner.gap;
 const setGap = (page: Page, value: string) => setField(page, "Gap between frames", value);
 
@@ -746,4 +728,18 @@ test("axe finds nothing on the panel and the tab while they warn", async ({
       file,
     ).toEqual([]);
   }
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
+test("Change photo on a saved photo writes nothing", async ({ context, extensionId }) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await scalePhoto(page, PHOTO);
+  await expect.poll(async () => (await storedWall(page))?.photo?.width).toBe(1200);
+  // Saved by the page itself, then read from the store.
+  await page.reload();
+  await expect(wallSelect(page)).toHaveValue("photo");
+  const saved = await storedWall(page);
+  await planner(page).getByRole("button", { name: "Change photo" }).click();
+  await pastTheWrite(page);
+  expect(await storedWall(page)).toEqual(saved);
 });

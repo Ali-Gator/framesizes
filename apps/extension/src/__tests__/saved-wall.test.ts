@@ -165,6 +165,16 @@ describe("the saved wall", () => {
     expect(savedPhoto(loaded, kept, null, true)?.blob).toBe(BLOB);
   });
 
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
+  it("finds nothing to save in Change photo on the stored photo, unless it changed", () => {
+    const loaded = run(ON_SOFA);
+    const kept = savedPhoto(loaded, null, BLOB);
+    const changing = reducer(loaded, { type: "upload" });
+    expect(savedPhoto(changing, kept, null, true)).toBe(kept);
+    const floor = { ...changing, floor: 700 };
+    expect(savedPhoto(floor, kept, null, true)).toMatchObject({ blob: BLOB, floor: 700 });
+  });
+
   it("keeps the old photo when a new photo's bytes could not be read", () => {
     const kept = savedPhoto(run(ON_SOFA), null, BLOB);
     const other = run([

@@ -118,7 +118,12 @@ export function savedPhoto(
   if (!bytes) return kept;
   const { width, height } = state.photo;
   const { known, marks, floor, scale } = state;
-  return { blob: bytes, width, height, known, marks, floor, scale };
+  const photo = { blob: bytes, width, height, known, marks, floor, scale };
+  if (!fromStore || state.mode === "photo") return photo;
+  // "Change photo" on the stored photo as it is: the very same one, so there is nothing to write.
+  const same = (key: keyof typeof photo) =>
+    JSON.stringify(photo[key]) === JSON.stringify(kept?.[key]);
+  return (Object.keys(photo) as (keyof typeof photo)[]).every(same) ? kept : photo;
 }
 
 /** The action that puts a saved photo back, on an object URL made from its Blob. */

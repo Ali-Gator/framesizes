@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-228**
+_Next id:_ **BL-231**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -88,6 +88,20 @@ when to add and when to fold items in.
   lands over 300 ms later, and the print has no picture. In all three the try is already gone.
   _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`, `addPrint`) · _Status:_ deferred — a report of any, or the next
   change to which page's layout wins (backlog-21 review)
+- **[BL-228] A change made while the other page's wall is read is lost** — when the panel or the tab hears that the
+  other one saved, it reads the wall and shows it over a change made here in those few milliseconds, which is then
+  never saved. The read after a kept photo already gives way to such a change (`load(true)`); here the other page's
+  change would be lost instead, so decide which one wins.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`load`, `loadNewer`) · _Status:_ deferred — a report of it, or the next change to which page's layout wins (backlog-22 review)
+- **[BL-229] A change undone while its save is running stays saved** — the page notes what is saved only once the write
+  lands, so an undo written before that looks like nothing to save, and the stored wall then differs from the screen
+  under a "saved" line. Needs a save slower than 300 ms, or one that starts at once ("Add", a hidden page). Read in
+  the code, not reproduced.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `sameSaved`) · _Status:_ deferred — a report of it, or the next change to `write` (backlog-22)
+- **[BL-230] Backing out of a photo step can show an old wall** — a page in a photo step ignores the other page's save,
+  and backing out with no change neither writes nor reads, so it shows the older wall until the next change in either
+  page. Nothing stored is lost. Read in the code, not reproduced.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`) · _Status:_ deferred — a report of it, or the next change to `loadNewer` (backlog-22)
 - **[BL-220] A product picture linked to its zoom page loses the page's sizes** — on a product page whose picture
   links to a page of its own (`…/blue-hour/zoom`) or to a full-size address with no extension on another path
   (`…/abc/small` to `…/abc/large`), the link counts as another page: no size is found, and a heading such as
