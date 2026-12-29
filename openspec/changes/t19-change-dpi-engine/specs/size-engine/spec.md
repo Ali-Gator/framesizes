@@ -40,6 +40,11 @@ The new file SHALL hold the new DPI per inch in EXIF, changed where the file has
 - **WHEN** a JPEG whose Photoshop segment holds a resolution of 72 per inch, then a resource longer than the rest of the segment, is set to 300 DPI
 - **THEN** its Photoshop resolution says 300 per inch, and the rest of that segment is unchanged
 
+#### Scenario: Photoshop data split over two segments
+
+- **WHEN** a JPEG whose Photoshop data starts with a resource signed `MeSa` and one that runs on into a second segment, and holds a resolution of 72 per inch after them, is set to 300 DPI
+- **THEN** its Photoshop resolution says 300 per inch, and no other byte of the two segments changes
+
 #### Scenario: A JPEG with only a JFIF header
 
 - **WHEN** a JPEG with JFIF 72 and no EXIF is set to 300 DPI
@@ -72,6 +77,11 @@ A PNG given a new DPI SHALL hold exactly one physical-size chunk, before the ima
 
 - **WHEN** a PNG whose EXIF chunk has neither byte order mark is set to 300 DPI
 - **THEN** the new file holds one EXIF chunk, which says 300 per inch
+
+#### Scenario: A PNG whose EXIF starts with a JPEG's EXIF label
+
+- **WHEN** a PNG whose EXIF chunk holds the label `Exif` and two zero bytes, then 72 per inch and an orientation of 6, is set to 300 DPI
+- **THEN** its EXIF chunk still starts with the label, says 300 per inch and holds the orientation 6
 
 ### Requirement: Setting a DPI changes nothing else in the file
 
@@ -117,7 +127,7 @@ From a file's first bytes, and not from its name, the engine SHALL say whether i
 
 ### Requirement: A file or a DPI that cannot be set gives no new file
 
-The engine SHALL give no new file, and SHALL NOT throw, for a file that is not a JPEG or PNG, a JPEG that ends or breaks before its image data, a PNG that does not start with its header chunk or ends before its end chunk, EXIF with no room for the added resolution, or a DPI that is not a whole number from 1 to 9999. EXIF that cannot be read SHALL NOT stop a JPEG: its bytes stay, and new EXIF goes ahead of them.
+The engine SHALL give no new file, and SHALL NOT throw, for a file that is not a JPEG or PNG, a JPEG that ends or breaks before its image data, a PNG that does not start with its header chunk or ends before its end chunk, EXIF with no room for the added resolution, EXIF whose main entries run past its end, or a DPI that is not a whole number from 1 to 9999. Entries that run past the end stop the file because a viewer may still read an orientation from the ones that fit. Any other EXIF that cannot be read SHALL NOT stop a JPEG: its bytes stay, and new EXIF goes ahead of them.
 
 #### Scenario: Files it cannot change
 
@@ -133,6 +143,11 @@ The engine SHALL give no new file, and SHALL NOT throw, for a file that is not a
 
 - **WHEN** a JPEG whose EXIF fills its segment and holds no resolution is set to 300 DPI
 - **THEN** there is no new file
+
+#### Scenario: EXIF whose entries run past its end
+
+- **WHEN** a JPEG and a PNG whose EXIF holds an orientation of 6 and counts more entries than it has room for are set to 300 DPI
+- **THEN** there is no new file for either
 
 #### Scenario: EXIF that cannot be read
 

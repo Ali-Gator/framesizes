@@ -93,10 +93,11 @@ By the tables, EXIF is the one field that beats a stale XMP value in both format
 
 One helper takes a TIFF block (what follows `Exif\0\0` in a JPEG, or the whole `eXIf` chunk in a PNG) and returns it with XResolution and YResolution at `dpi/1` and ResolutionUnit 2 (inch). It keeps the block's byte order, `II` or `MM`.
 
-- **Both resolutions are there** (type RATIONAL, count 1, value inside the block): write in place. The length does not change. A missing unit tag means inches by the TIFF rule, so it is not a reason to rebuild; a unit of 1 or 3 becomes 2.
+- **Both resolutions are there** (type RATIONAL, count 1, value inside the block, clear of the header and of IFD0, the two values equal in place or apart): write in place. The length does not change. A missing unit tag means inches by the TIFF rule, so it is not a reason to rebuild; a unit of 1 or 3 becomes 2.
 - **One is missing or of the wrong type**: rebuild IFD0. Copy its entries without the three tags, add the three, sort by tag, copy the **old pointer to the next IFD** (the thumbnail hangs on it), then the two values. Append this at the end of the block, at an even offset, and point the header at it. Every other offset in the block stays true, the maker note's included, because nothing moved. The old IFD0 stays as dead bytes, 6 + 12 per entry.
 - **No block**: a new big-endian one with the three entries, 66 bytes.
 - **Unreadable** (no byte order mark, no 42, an IFD outside the block): no answer from the helper; decisions 5 and 6 say what the caller does.
+- **Cut off** (IFD0 counts more entries than the block holds): no new file. Chromium and Pillow still read an orientation from the entries that fit and macOS does not, so new EXIF without it, or a repaired one with it, would turn the picture in one of them (phase review, 2026-12-29).
 
 A rebuilt block has both resolutions, so a second run writes in place: this is what makes the function repeatable.
 
@@ -107,9 +108,9 @@ A rebuilt block has both resolutions, so a second run writes in place: this is w
 Walk to the image data (`SOS`). A walk that ends any other way gives no new file. Then, in one pass over the segments:
 
 - **JFIF** (APP0 `JFIF\0`): unit 1, both densities the new DPI, in place.
-- **EXIF** (APP1 `Exif\0\0`): the first one `withResolution` can read is replaced by its answer. If the new payload would pass 65,533 bytes, no new file.
-- **Photoshop** (APP13 `Photoshop 3.0\0`): walk its `8BIM` resources (id, padded name, 4-byte size, padded data) to id 1005, ResolutionInfo, at least 16 bytes. Write both resolutions as 16.16 fixed-point pixels per inch and both units as 1, in place. Change 1005 when the walk reaches it and stop at the first resource that does not fit: a large resource may run on into the next APP13 segment.
-- **No readable EXIF**: insert a new APP1 after the leading run of APP0 segments, or right after `SOI`. It is always ahead of any unreadable EXIF, which stays, and ahead of an APP2 multi-picture index, whose offsets count from its own position. So a phone photo's second image is still found.
+- **EXIF** (APP1 `Exif\0\0`): the first one is replaced by `withResolution`'s answer. If the new payload would pass 65,533 bytes, no new file.
+- **Photoshop** (APP13 `Photoshop 3.0\0`): join the data of all such segments, since a resource may run on into the next one, and walk its resources (a signature, `8BIM` or one of four rarer ones, id, padded name, 4-byte size, padded data) to id 1005, ResolutionInfo, at least 16 bytes. Write both resolutions as 16.16 fixed-point pixels per inch and both units as 1, in place. Change 1005 when the walk reaches it and stop at the first resource that does not fit.
+- **No EXIF, or the first cannot be read**: insert a new APP1 after the leading run of APP0 segments, or right after `SOI`. It is always ahead of any unreadable EXIF, which stays, and ahead of an APP2 multi-picture index, whose offsets count from its own position. So a phone photo's second image is still found.
 - Everything from `SOS` on is copied as it is, with anything after the end marker (a motion photo's video, a Samsung trailer).
 
 ### 6. PNG
@@ -117,7 +118,7 @@ Walk to the image data (`SOS`). A walk that ends any other way gives no new file
 The first chunk must be `IHDR`, and the walk must reach `IEND`. Drop every `pHYs` and put the new one right after `IHDR`. Change the first `eXIf` where it stands and drop any other; with none, put a new one after the `pHYs`. Copy every other chunk, and any bytes after `IEND`, as they are.
 
 - `pHYs`: `Math.round(dpi / 0.0254)` per metre on both sides, unit 1. Read back by `storedDpi`'s rounding, every whole DPI from 1 to 9999 comes back as itself (checked 2026-12-29).
-- `eXIf`: `withResolution` over the first old chunk, or a new block when there is none or it cannot be read. A PNG may hold only one, so an unreadable one is replaced.
+- `eXIf`: `withResolution` over the first old chunk, or a new block when there is none or it cannot be read. A PNG may hold only one, so an unreadable one is replaced. Some writers put a JPEG's `Exif\0\0` label first; it is skipped and written back, since macOS and Chromium ignore such a chunk and would start to apply its orientation without the label.
 - An `eXIf` after the image data stays there. macOS ignores it in that place, so moving it forward could switch on an orientation the visitor has never seen applied, and turn the picture.
 - Checksums: a CRC-32 of the type and data, computed bit by bit in about six lines. The blocks are tiny, so no table.
 - Adding `eXIf` where there is none is what beats a stale XMP value. It is a standard optional chunk, and a program that does not know it skips it.
@@ -134,8 +135,9 @@ JFIF holds up to 65,535, Photoshop's field up to 32,767. 9999 is above any scann
 - [Hand-built files miss what real ones do] → task 4.2 runs real files: a phone JPEG with an orientation and a maker note, a Photoshop export, a JPEG stored as RGB and a screenshot PNG, comparing decoded pixels before and after.
 - [A file with two different DPIs changes its print shape: a 1728 × 1100 px scan at 200 × 100 DPI is 8.64 × 11 in, and 5.76 × 3.67 in at 300 on both sides, so programs that use the DPI show it squashed] → the page asks for one DPI, as every lab does, and warns on such a file; the pixels are untouched and the original file stays.
 - [A PNG with its EXIF after the image data and a stale XMP value still shows the old DPI on macOS] → both together are rare; accepted.
-- [An EXIF resolution shares its 8 bytes with the thumbnail's] → the thumbnail's DPI changes too. Harmless.
-- [A multi-picture index lists the first image's size, which grows by the added EXIF] → phone files that have the index already store a DPI in EXIF, so they are changed in place and do not grow.
+- [An EXIF resolution shares its 8 bytes with the thumbnail's] → the thumbnail's DPI changes too. Harmless. Another entry that shares them, such as a focal length of 72/1, would change as well (BL-233).
+- [A PNG keeps its EXIF only in an old ImageMagick text chunk] → the new `eXIf` hides it from Pillow (BL-234).
+- [A multi-picture index lists the first image's size, which grows by the added EXIF] → phone files that have the index already store a DPI in EXIF, so they are changed in place and do not grow. A file with the index ahead of EXIF that has to grow would lose its second image (BL-235).
 - [Visitors read "300 DPI" as "sharper"] → page copy and the before-and-after print size; the engine gives no verdict.
 
 ## Migration Plan

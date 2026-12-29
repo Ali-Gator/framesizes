@@ -86,8 +86,8 @@ const segment = (marker: number, payload: number[]) => [
 const jfif = (unit: number, x: number, y = x) =>
   segment(0xe0, [...text("JFIF\0"), 1, 1, unit, ...u16(x), ...u16(y), 0, 0]);
 const exif = (block: number[]) => segment(0xe1, [...text("Exif\0\0"), ...block]);
-const resource = (id: number, name: string, size: number, data: number[]) => [
-  ...text("8BIM"),
+const resource = (id: number, name: string, size: number, data: number[], sign = "8BIM") => [
+  ...text(sign),
   ...u16(id),
   name.length,
   ...text(name),
@@ -353,6 +353,7 @@ describe("every stored density", () => {
       photoshop(resource(1005, "", 4, [0, 72, 0, 0]), next),
       photoshop(resource(1005, "", 90_000, [0, 72, 0, 0])),
       photoshop(resource(1005, "", 16, []).slice(0, 9)),
+      photoshop([...text("8BIM"), ...u16(1005), 200, ...zeros(9)]), // a name past the end
     ]) {
       const out = set(jpeg(short), 300);
       const kept = segments(out).list.filter((s) => s.marker === short[1]);
@@ -369,6 +370,26 @@ describe("every stored density", () => {
     expect(segments(out).list.filter((s) => s.marker === 0xed)).toMatchObject([
       { data: new Uint8Array(withInfo(info300).slice(4)) },
     ]);
+  });
+
+  /** {@link openspec/specs/size-engine/spec.md#scenario-photoshop-data-split-over-two-segments} */
+  it("changes the resolution past a rarer signature and a split at any byte", () => {
+    const resources = (info: number[]) => [
+      ...resource(7000, "", 2, [1, 2], "MeSa"),
+      ...resource(1028, "", 20, zeros(20)),
+      ...resource(1005, "", 16, info),
+      ...resource(1030, "", 2, [4, 5]),
+    ];
+    const split = (info: number[], at: number) => {
+      const all = resources(info);
+      return jpeg(photoshop(all.slice(0, at)), comment, photoshop(all.slice(at)));
+    };
+    for (let at = 0; at <= resources(info300).length; at++) {
+      const { list } = segments(set(split(resolutionInfo(72), at), 300));
+      expect(list.slice(1), `${at}`).toEqual(
+        segments(split(info300, at)).list.map((s) => ({ ...s, at: expect.any(Number) as number })),
+      );
+    }
   });
 
   /** {@link openspec/specs/size-engine/spec.md#scenario-a-jpeg-with-only-a-jfif-header} */
@@ -423,6 +444,19 @@ describe("a PNG's chunks", () => {
     const out = set(png(ihdr, exifChunk(text("not a tiff block")), idat, iend), 300);
     expect(types(out)).toEqual(["IHDR", "pHYs", "eXIf", "IDAT", "IEND"]);
     expect(dataOf(out, "eXIf").map(resolution)).toEqual([perInch(300)]);
+  });
+});
+
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-png-holds-one-physical-size-and-one-exif-chunk} */
+describe("a PNG's EXIF label", () => {
+  /** {@link openspec/specs/size-engine/spec.md#scenario-a-png-whose-exif-starts-with-a-jpegs-exif-label} */
+  it("keeps the label and what follows it", () => {
+    const label = text("Exif\0\0");
+    const old = exifChunk([...label, ...tiff({ x: 72, y: 72, unit: 2, orientation: 6 })]);
+    const block = nth(dataOf(set(png(ihdr, old, idat, iend), 300), "eXIf"), 0);
+    expect([...block.slice(0, 6)]).toEqual(label);
+    expect(resolution(block.slice(6))).toEqual(perInch(300));
+    expect(readTiff(block.slice(6)).ifd0.get(0x0112)).toBe(6);
   });
 });
 
@@ -501,8 +535,9 @@ describe("malformed EXIF", () => {
     for (const block of [
       patched(22 + 2, u16(10)), // a signed ratio
       patched(34 + 4, u32(2)), // two values
-      patched(22 + 8, u32(whole.length - 4)), // a value past the block
+      patched(22 + 8, u32(whole.length + 50)), // a value past the block
       patched(34, u16(0x011a)), // the width twice, no height
+      patched(34 + 8, u32(62 + 4)), // a height that starts inside the width
       patched(10, u16(0x011a)), // the width twice, one without its value
       patched(46 + 2, [...u16(4), ...u32(1), ...u32(3)]), // a long unit
     ]) {
@@ -512,6 +547,25 @@ describe("malformed EXIF", () => {
       expect(resolution(nth(blocks, 0))).toEqual(perInch(300));
       expect(tags.filter((tag) => tag === 0x011a || tag === 0x011b)).toHaveLength(2);
     }
+  });
+
+  /** {@link openspec/specs/size-engine/spec.md#scenario-exif-whose-entries-run-past-its-end} */
+  it("gives no new file when the entries run past the block", () => {
+    for (const count of [5, 500]) {
+      const block = patched(8, u16(count));
+      const cut = count === 5 ? block.slice(0, 10 + 12 * 5 - 1) : block;
+      expect(setStoredDpi(jpeg(exif(cut)), 300)).toBeUndefined();
+      expect(setStoredDpi(png(ihdr, exifChunk(cut), idat, iend), 300)).toBeUndefined();
+    }
+  });
+
+  /** {@link openspec/specs/size-engine/spec.md#scenario-exif-that-cannot-be-read} */
+  it("puts new EXIF ahead of an unreadable block that a readable one follows", () => {
+    const broken = text("no byte order");
+    const out = exifBlocks(set(jpeg(exif(broken), exif(whole)), 300));
+    expect(out).toHaveLength(3);
+    expect(resolution(nth(out, 0))).toEqual(perInch(300));
+    expect(out.slice(1)).toEqual([new Uint8Array(broken), new Uint8Array(whole)]);
   });
 
   /** {@link openspec/specs/size-engine/spec.md#requirement-every-density-a-common-reader-uses-says-the-new-dpi} */
@@ -527,7 +581,6 @@ describe("malformed EXIF", () => {
       patched(4, u32(4)), // IFD0 inside the header
       patched(4, u32(whole.length - 1)), // no room for a count
       patched(4, u32(0xffffffff)),
-      patched(8, u16(500)), // entries past the block
       whole.slice(0, 5),
       [],
     ]) {

@@ -24,7 +24,7 @@ The Q3 canvas came first (`designer-prompt.md`): approved 2026-12-29 and recorde
 
 - [x] 4.1 Export `setStoredDpi`, `dpiFormat`, `MAX_STORED_DPI` and the `DpiFormat` type from `packages/sizes/src/index.ts`, with a requirement citation on each. Verify `pnpm typecheck` and `pnpm test:unit` (with the citation gate) pass, and that every new requirement is cited by a test.
 - [x] 4.2 Run the built function over real files in the scratchpad: a phone JPEG with an orientation and a maker note, a Photoshop export with resource 1005 and XMP, a JPEG stored as RGB with no JFIF header (Pillow's `save(..., keep_rgb=True)` makes one; a photo with the Adobe RGB colour profile is not the same thing), and a screenshot PNG. Use files already on this machine or ask the user for them; download nothing without asking and commit none. For each at 300 DPI, verify that `sips -g dpiWidth -g dpiHeight` says 300, that the decoded pixels equal the original's (Pillow), and that the orientation and profile are unchanged. Record the results in `verification.md`, naming any kind of file that was not available.
-- [ ] 4.3 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green, and that `git diff --stat origin/main` touches nothing under `apps/web` and no existing test.
+- [x] 4.3 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green, and that `git diff --stat origin/main` touches nothing under `apps/web` and no existing test.
 
 ## Workflow follow-up
 

@@ -97,10 +97,11 @@ const newExif = (dpi: number) =>
 
 /**
  * A TIFF block with its resolution at `dpi` per inch, in its own byte order; none when it cannot be
- * read. The resolution is written in place where the block has room for both sides; else a new IFD0
+ * read, and `cut` when IFD0 counts more entries than the block holds: a viewer may still read an
+ * orientation from the ones that fit, so neither a new block nor a repaired one is safe. The resolution is written in place where the block has room for both sides; else a new IFD0
  * goes at the block's end, so that no offset in the block (a maker note's included) moves.
  */
-function withResolution(block: Uint8Array, dpi: number): Uint8Array | undefined {
+function withResolution(block: Uint8Array, dpi: number): Uint8Array | "cut" | undefined {
   if (block.length < 8) return undefined;
   const out = new Uint8Array(block);
   const v = viewOf(out);
@@ -111,12 +112,14 @@ function withResolution(block: Uint8Array, dpi: number): Uint8Array | undefined 
   if (ifd < 8 || ifd + 2 > out.length) return undefined;
   const count = v.getUint16(ifd, le);
   const end = ifd + 2 + 12 * count;
-  if (end > out.length) return undefined;
+  if (end > out.length) return "cut";
 
   const entries = Array.from({ length: count }, (_, i) => ifd + 2 + 12 * i);
   const tagged = (tag: number) => entries.filter((e) => v.getUint16(e, le) === tag);
   const sides = [...tagged(X_RESOLUTION), ...tagged(Y_RESOLUTION)];
+  const [x = 0, y = 0] = sides.map((e) => v.getUint32(e + 8, le));
   const inPlace =
+    (x === y || Math.abs(x - y) >= 8) &&
     tagged(X_RESOLUTION).length === 1 &&
     tagged(Y_RESOLUTION).length === 1 &&
     sides.every((e) => {
@@ -159,7 +162,7 @@ function withResolution(block: Uint8Array, dpi: number): Uint8Array | undefined 
 const JFIF = ascii("JFIF\0");
 const EXIF = ascii("Exif\0\0");
 const PHOTOSHOP = ascii("Photoshop 3.0\0");
-const RESOURCE = ascii("8BIM");
+const RESOURCES = ["8BIM", "MeSa", "AgHg", "PHUT", "DCSR"].map(ascii);
 const RESOLUTION_INFO = 1005;
 const MAX_PAYLOAD = 65_533;
 
@@ -171,34 +174,45 @@ function setJpeg(bytes: Uint8Array, dpi: number) {
   const { segments, end } = jpegSegments(bytes);
   if (end !== "data") return undefined;
 
-  // EXIF: the first block that can be read, or a new one after the leading APP0 segments.
+  // EXIF: the first block, or a new one after the leading APP0 segments when it cannot be read.
+  const old = segments.find(
+    (s) => s.marker === 0xe1 && startsWith(bytes.subarray(s.start, s.start + s.length), EXIF),
+  );
+  const changed =
+    old && withResolution(bytes.subarray(old.start + EXIF.length, old.start + old.length), dpi);
+  if (changed === "cut") return undefined;
   let from = 2;
   for (const { marker, start, length } of segments) {
     if (marker !== 0xe0) break;
     from = start + length;
   }
   let to = from;
-  let block: Uint8Array = newExif(dpi);
-  for (const { marker, start, length } of segments) {
-    const payload = bytes.subarray(start, start + length);
-    if (marker !== 0xe1 || !startsWith(payload, EXIF)) continue;
-    const changed = withResolution(payload.subarray(EXIF.length), dpi);
-    if (!changed) continue;
-    block = changed;
-    from = start - 4;
-    to = start + length;
-    break;
+  if (old && changed) {
+    from = old.start - 4;
+    to = old.start + old.length;
   }
+  const block = changed ?? newExif(dpi);
   const length = EXIF.length + block.length;
   if (length > MAX_PAYLOAD) return undefined;
   const head = new Uint8Array([0xff, 0xe1, (length + 2) >> 8, (length + 2) & 0xff]);
   const out = join([bytes.subarray(0, from), head, EXIF, block, bytes.subarray(to)]);
 
   // JFIF and Photoshop: in place, where the file has them.
+  const photoshop: Uint8Array[] = [];
   for (const { marker, start, length } of jpegSegments(out).segments) {
     const payload = out.subarray(start, start + length);
     if (marker === 0xe0) setJfif(payload, dpi);
-    if (marker === 0xed) setPhotoshop(payload, dpi);
+    if (marker === 0xed && startsWith(payload, PHOTOSHOP)) {
+      photoshop.push(payload.subarray(PHOTOSHOP.length));
+    }
+  }
+  // A resource may run on into the next segment, so they are read as one.
+  const resources = join(photoshop);
+  setPhotoshop(resources, dpi);
+  let at = 0;
+  for (const part of photoshop) {
+    part.set(resources.subarray(at, at + part.length));
+    at += part.length;
   }
   return out;
 }
@@ -212,22 +226,21 @@ function setJfif(payload: Uint8Array, dpi: number) {
   v.setUint16(10, dpi);
 }
 
-/**
- * Photoshop APP13 payload: resources of an id, a padded name, a size and padded data. A resource may
- * run on into the next segment, so the walk stops at the first that does not fit.
- */
-function setPhotoshop(payload: Uint8Array, dpi: number) {
-  if (!startsWith(payload, PHOTOSHOP)) return;
-  const v = viewOf(payload);
-  let p = PHOTOSHOP.length;
-  while (p + 12 <= payload.length && startsWith(payload.subarray(p), RESOURCE)) {
+/** Photoshop's resources, each a signature, an id, a padded name, a size and padded data. */
+function setPhotoshop(resources: Uint8Array, dpi: number) {
+  const v = viewOf(resources);
+  let p = 0;
+  while (
+    p + 12 <= resources.length &&
+    RESOURCES.some((signature) => startsWith(resources.subarray(p), signature))
+  ) {
     const id = v.getUint16(p + 4);
     const name = 1 + v.getUint8(p + 6);
     const sizeAt = p + 6 + name + (name % 2);
-    if (sizeAt + 4 > payload.length) return;
+    if (sizeAt + 4 > resources.length) return;
     const size = v.getUint32(sizeAt);
     const data = sizeAt + 4;
-    if (data + size > payload.length) return;
+    if (data + size > resources.length) return;
     if (id === RESOLUTION_INFO && size >= 16) {
       // Each side: 16.16 fixed-point pixels per inch, then the unit it is shown in (1 is inch).
       for (const side of [data, data + 8]) {
@@ -255,8 +268,12 @@ function setPng(bytes: Uint8Array, dpi: number) {
   v.setUint8(8, 1);
 
   const old = rest.find((c) => c.type === "eXIf");
-  const block = old && withResolution(bytes.subarray(old.start, old.start + old.length), dpi);
-  const exif = pngChunk("eXIf", block ?? newExif(dpi));
+  const data = old ? bytes.subarray(old.start, old.start + old.length) : new Uint8Array(0);
+  // Some writers put a JPEG's label first; without it, macOS would start to apply the orientation.
+  const label = startsWith(data, EXIF) ? EXIF : new Uint8Array(0);
+  const block = withResolution(data.subarray(label.length), dpi);
+  if (block === "cut") return undefined;
+  const exif = pngChunk("eXIf", block ? join([label, block]) : newExif(dpi));
 
   let p = first.start + first.length + 4;
   const parts = [bytes.subarray(0, p), pngChunk("pHYs", phys)];

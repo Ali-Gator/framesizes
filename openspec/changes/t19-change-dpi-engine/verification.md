@@ -67,3 +67,5 @@ Run 2026-12-29 on copies in a scratch folder; none is committed. `setStoredDpi` 
 The Photoshop and Lightroom exports already said 300, so they were also set to 240: `sips`, resource 1005 and, where there is one, JFIF all say 240 after, with the pixels and metadata the same.
 
 A sweep over 1,515 JPEG and PNG files on this machine: none refused, every one reads back 300 by 300, and setting 72 first gives the same bytes. Not available: a Windows machine, Photoshop and ExifTool.
+
+Rerun after the phase review's fixes with the same results. A fuzz of 1.3 million built, cut and damaged JPEGs and PNGs then gave no throw, no change to the bytes passed in, no file that reads back another DPI, and no case where setting twice, or 300 and then 72, gave other bytes; `storedDpi` and `headerCut` answered as they did on `main` for every one.
