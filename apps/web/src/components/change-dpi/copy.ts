@@ -66,6 +66,10 @@ export function noteText(note: Note, dpi: number | undefined): string {
   }
 }
 
+/** A note that a pick was refused: shown as an error, with Q2's "The last image stays." */
+export const isRefusal = (note: Note) =>
+  note !== "opened" && note !== "replaced" && note !== "back";
+
 /**
  * The line under the DPI row: what a preset is for, the line for a DPI of one's own, or how a
  * grouped number was read.

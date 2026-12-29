@@ -119,10 +119,10 @@ export async function makePng(
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
 
-/** How long a saved PNG's URL lives: a browser may read it after the click returns (iOS Safari). */
+/** How long a saved file's URL lives: a browser may read it after the click returns (iOS Safari). */
 const KEEP_MS = 60_000;
 
-/** Saves a PNG blob under a name with a temporary link. */
+/** Saves a blob under a name with a temporary link. */
 export function save(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
