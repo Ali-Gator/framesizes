@@ -268,6 +268,114 @@ describe("the title and sizes of a print in a link to another page", () => {
     expect(read(IMG, `${LINK}#top`).title).toBe("Blue Hour");
   });
 
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-swatch-or-an-artist-link-in-the-prints-card} */
+  it.each([
+    `<a href="${LINK}?variant=2">Walnut</a>`,
+    `<a href="${LINK}?variant=2"><img src="https://cdn.shop.example/walnut.png"></a>`,
+    '<a href="https://www.shop.example/artists/ana">Ana Gomez</a>',
+    '<h4><a href="https://www.shop.example/artists/ana">Ana Gomez</a></h4>',
+    // The shop's cart link points at the page it is on, or at the print.
+    '<a href="?add-to-cart=7">Add to cart</a>',
+    `<a href="${LINK}?add-to-cart=7">Add to cart</a>`,
+  ])("takes the heading in a card that also holds %s", (more) => {
+    shop(`<h1>Wall Art</h1>${OTHER}<div class="card"><a href="${LINK}"><img src="${IMG}"></a>
+      ${more}<h3>Blue Hour</h3></div>`);
+    expect(read(IMG).title).toBe("Blue Hour");
+    expect(read().title).toBe("Blue Hour");
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-swatch-or-an-artist-link-in-the-prints-card} */
+  it("counts a variant of a print whose address has a query of its own", () => {
+    const product = "https://www.shop.example/product?id=1";
+    shop(`<h1>Wall Art</h1><div class="card"><a href="${product}"><img src="${IMG}"></a>
+      <a href="${product}&variant=2">Walnut</a><h3>Blue Hour</h3></div>`);
+    expect(read(IMG, product).title).toBe("Blue Hour");
+  });
+
+  // The name stands outside the other print's link: inside it, it is passed over as that link's word.
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-name-of-the-print-next-to-it} */
+  it.each([
+    [
+      "a neighbour's picture",
+      '<a href="https://www.shop.example/p/red-dune"><img src="https://cdn.shop.example/red.jpg"></a>',
+    ],
+    [
+      "an artist's link and a picture in no link",
+      '<a href="https://www.shop.example/artists/ana">Ana</a><img src="https://cdn.shop.example/red.jpg">',
+    ],
+    [
+      "the same path with another query",
+      '<a href="https://www.shop.example/product?id=2">View</a>',
+    ],
+    ["this page with another query", '<a href="?color=red">Red</a>'],
+  ])("takes no name from a box that also holds %s", (_, more) => {
+    const product = "https://www.shop.example/product?id=1";
+    shop(`<h1>Wall Art</h1><div><a href="${product}"><img src="${IMG}"></a>
+      ${more}<h3>Red Dune</h3></div>`);
+    expect(read(IMG, product).title).toBe("Wall Art");
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-name-of-the-print-next-to-it} */
+  it("takes no name past the page's own heading or a section of the page", () => {
+    const card = `<a href="${LINK}"><img src="${IMG}"></a>
+      <a href="https://www.shop.example/artists/ana">Ana Gomez</a><h3>You may also like</h3>`;
+    shop(`<h1>Wall Art</h1><section>${card}</section>`);
+    expect(read(IMG).title).toBe("Wall Art");
+    shop(`<div>${card}<h1>Wall Art</h1></div>`);
+    expect(read(IMG).title).toBe("Wall Art");
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-swatch-or-an-artist-link-in-the-prints-card} */
+  it("takes the link's own words before a heading further out", () => {
+    shop(`<h1>Wall Art</h1><div><h3>Shop by artist</h3>
+      <a href="https://www.shop.example/artists/ana">Ana Gomez</a>
+      <div class="card"><a href="${LINK}"><img src="${IMG}"><p>Blue Hour</p></a></div></div>`);
+    expect(read(IMG).title).toBe("Blue Hour");
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-one-print-at-two-addresses} */
+  it.each(["", "?variant=2"])(
+    "keeps the name of one print at two addresses, one ending %j",
+    (q) => {
+      const inGrid = `https://www.shop.example/collections/art/products/blue-hour${q}`;
+      const seen = "https://shop.example/products/blue-hour/";
+      shop(`<h1>Wall Art</h1>${OTHER}<a href="${inGrid}">Blue Hour</a>
+      <h2>Recently viewed</h2><a href="${seen}">Blue Hour</a>`);
+      expect(read("", inGrid).title).toBe("Blue Hour");
+      expect(read("", seen).title).toBe("Blue Hour");
+    },
+  );
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-one-print-at-two-addresses} */
+  it("keeps a name that a link to the same path with any query repeats", () => {
+    shop(`<h1>Wall Art</h1>${OTHER}<a href="${LINK}">Blue Hour</a>
+      <a href="${LINK}?color=red">Blue Hour</a>`);
+    expect(read().title).toBe("Blue Hour");
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-one-print-at-two-addresses} */
+  it.each([
+    ["another site's same ending", LINK, "https://www.other.example/p/blue-hour"],
+    [
+      "the same ending with another id",
+      "https://www.shop.example/product?id=1",
+      "https://www.shop.example/en/product?id=2",
+    ],
+    ["no ending", "https://www.shop.example/", "https://www.other.example/"],
+  ])("passes over words that a link to %s carries too", (_, link, other) => {
+    shop(`<h1>Wall Art</h1><a href="${link}">Limited edition</a>
+      <a href="${other}">Limited edition</a>`);
+    expect(read("", link).title).toBe("Wall Art");
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-picture-and-the-name-at-two-addresses} */
+  it("takes the card's name when its picture links to the print's other address", () => {
+    const inGrid = "https://www.shop.example/collections/art/products/blue-hour";
+    shop(`<h1>Wall Art</h1>${OTHER}<div class="card"><a href="${inGrid}"><img src="${IMG}"></a>
+      <h3><a href="https://www.shop.example/products/blue-hour">Blue Hour</a></h3></div>`);
+    expect(read(IMG, inGrid).title).toBe("Blue Hour");
+  });
+
   /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-link-with-no-words-of-its-own} */
   it.each([
     "See the print",

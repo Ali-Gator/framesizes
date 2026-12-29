@@ -12,6 +12,7 @@ import {
 import {
   CHANNEL,
   fromSaved,
+  holdsPhoto,
   needsBlob,
   dropJournal,
   JOURNAL,
@@ -32,10 +33,14 @@ import {
   writeJournal,
   writeWall,
 } from "./saved-wall";
+import { smallerCopy } from "./smaller-copy";
 import { endedTry, endTry, finishEndedTry } from "./store";
 
 /** How long after the last change the wall is written. */
 const WRITE_AFTER_MS = 300;
+
+/** How the last save went; "unknown" until the saved wall is read, or when it cannot be. */
+export type SaveState = "unknown" | "saved" | "failed";
 
 interface Wall {
   planner: PlannerState;
@@ -43,19 +48,27 @@ interface Wall {
   ready: boolean;
   /** A wall photo is saved on this device. */
   hasPhoto: boolean;
+  save: SaveState;
 }
 
 type WallAction =
   | Action
-  | { type: "load"; planner: PlannerState; hasPhoto: boolean }
-  | { type: "saved"; hasPhoto: boolean };
+  | { type: "load"; planner: PlannerState; hasPhoto: boolean; read: boolean }
+  | { type: "saved"; hasPhoto: boolean }
+  | { type: "failed" };
 
 function wallReducer(wall: Wall, action: WallAction): Wall {
   switch (action.type) {
-    case "load":
-      return { planner: action.planner, ready: true, hasPhoto: action.hasPhoto };
+    case "load": {
+      const { planner, hasPhoto, read } = action;
+      // A read that failed does not make a failed save good.
+      const unread = wall.save === "failed" ? "failed" : "unknown";
+      return { planner, ready: true, hasPhoto, save: read ? "saved" : unread };
+    }
     case "saved":
-      return { ...wall, hasPhoto: action.hasPhoto };
+      return { ...wall, hasPhoto: action.hasPhoto, save: "saved" };
+    case "failed":
+      return { ...wall, save: "failed" };
     default:
       return { ...wall, planner: reducer(wall.planner, action) };
   }
@@ -89,7 +102,8 @@ const freshId = (nextId: number) => `a${nextId}-${crypto.randomUUID().slice(0, 8
 /**
  * G1's planner on the wall saved on this device: read on start, written 300 ms after a change
  * (at once when the page is hidden or a print is added), and read again when the other page (the
- * panel or the tab) says it wrote. The last write wins.
+ * panel or the tab) says it wrote. The last write wins, but keeps a photo the other page saved
+ * meanwhile (BL-227).
  * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall}
  * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-select-switches-walls-without-losing-the-photo}
  */
@@ -98,6 +112,7 @@ export function useWall() {
     planner: initialState(),
     ready: false,
     hasPhoto: false,
+    save: "unknown",
   });
   const record = useRef<WallRecord | null>(null);
   /** Pictures of prints added here, each written after the layout that holds its frame. */
@@ -114,14 +129,24 @@ export function useWall() {
   );
   /** The frame "Add" put on the wall, until the 300 ms write after it: that write looks after it. */
   const justAdded = useRef<string | null>(null);
-  /** The other page wrote in that time: the write goes ahead though the frame was saved before. */
+  /**
+   * The other page wrote in that time, or its photo was kept over this page's: the next write goes
+   * ahead though it changes nothing saved here.
+   */
   const overtaken = useRef(false);
   /** Bumped on every load: a write that started before one is stale and dropped. */
   const loads = useRef(0);
+  /** Bumped on every write: one still making a smaller copy gives way to a newer one. */
+  const writes = useRef(0);
   /** Object URLs made from the stored photo: their bytes are already saved. */
   const madeFromStore = useRef(new Set<string>());
   /** A picked photo's bytes, read as soon as its URL appears, before anything can revoke it. */
   const picked = useRef(new Map<string, Promise<Blob | null>>());
+  /**
+   * The one smaller copy of a photo whose file did not fit, by the photo's URL. It is made from the
+   * file, and takes the file's place in `picked` only once it is saved (BL-223).
+   */
+  const copies = useRef(new Map<string, Promise<Blob | null>>());
   const channel = useRef<BroadcastChannel | null>(null);
   const pageId = useRef(crypto.randomUUID());
   const persisted = useRef(false);
@@ -145,52 +170,61 @@ export function useWall() {
     return url;
   }, []);
 
-  const load = useCallback(async () => {
-    let saved: unknown = null;
-    let blobs: StoredBlobs = { photo: null, art: {} };
-    try {
-      // A page that closed with a change still to write left it in the journal.
-      if (await replayJournal()) channel.current?.postMessage({ from: pageId.current });
-      // So may a try it had just ended, with the added print's picture (BL-213).
-      await finishEndedTry();
-      // Only the pictures this page lacks: one it holds keeps its URL (BL-65).
-      const known = new Set(artUrls.current.keys());
-      ({ record: saved, blobs } = await readWall(known));
-      // Another load dropped a held URL meanwhile: its bytes are needed after all.
-      if ([...known].some((id) => !artUrls.current.has(id)))
-        ({ record: saved, blobs } = await readWall());
-    } catch {
-      // Storage blocked: the planner starts fresh and nothing is kept.
-    }
-    loads.current += 1;
-    overtaken.current = false;
-    justAdded.current = null;
-    const before = record.current?.photo;
-    const shown = current.current.photo?.url;
-    // The same stored photo already on screen keeps its URL: no reload, no flicker.
-    const urlFor = (blob: Blob) =>
-      shown && madeFromStore.current.has(shown) && samePhoto(before, toWall(saved, blobs)?.photo)
-        ? shown
-        : makeUrl(blob);
-    const planner = fromSaved(saved, urlFor, blobs, artUrlFor, (id) => artUrls.current.get(id));
-    record.current = planner ? toWall(saved, blobs) : null;
-    // Pictures of prints no longer on the wall.
-    const prints = new Set(planner?.added.map((a) => a.id));
-    for (const [id, url] of artUrls.current) {
-      if (prints.has(id)) continue;
-      URL.revokeObjectURL(url);
-      artUrls.current.delete(id);
-    }
-    let next = planner ?? initialState();
-    // The selection survives the other page's write while its frame does.
-    const selected = current.current.selected;
-    if (applied.current && next.selected !== selected) {
-      const kept = reducer(next, { type: "select", id: selected });
-      if (kept.selected === selected) next = kept;
-    }
-    applied.current = next;
-    send({ type: "load", planner: next, hasPhoto: !!record.current?.photo });
-  }, [makeUrl, artUrlFor]);
+  /** Reads the saved wall and shows it; with `yields`, not over a change made here meanwhile. */
+  const load = useCallback(
+    async (yields = false) => {
+      const turn = writes.current;
+      let saved: unknown = null;
+      let blobs: StoredBlobs = { photo: null, art: {} };
+      let read = false;
+      try {
+        // A page that closed with a change still to write left it in the journal.
+        if (await replayJournal()) channel.current?.postMessage({ from: pageId.current });
+        // So may a try it had just ended, with the added print's picture (BL-213).
+        await finishEndedTry();
+        // Only the pictures this page lacks: one it holds keeps its URL (BL-65).
+        const known = new Set(artUrls.current.keys());
+        ({ record: saved, blobs } = await readWall(known));
+        // Another load dropped a held URL meanwhile: its bytes are needed after all.
+        if ([...known].some((id) => !artUrls.current.has(id)))
+          ({ record: saved, blobs } = await readWall());
+        read = true;
+      } catch {
+        // Storage blocked: the planner starts fresh and nothing is kept.
+      }
+      // That change's own write, or one already started, finds the other page's photo again.
+      if (yields && (pending.current || inFlow(current.current) || writes.current !== turn)) return;
+      loads.current += 1;
+      overtaken.current = false;
+      justAdded.current = null;
+      const before = record.current?.photo;
+      const shown = current.current.photo?.url;
+      // The same stored photo already on screen keeps its URL: no reload, no flicker.
+      const urlFor = (blob: Blob) =>
+        shown && madeFromStore.current.has(shown) && samePhoto(before, toWall(saved, blobs)?.photo)
+          ? shown
+          : makeUrl(blob);
+      const planner = fromSaved(saved, urlFor, blobs, artUrlFor, (id) => artUrls.current.get(id));
+      record.current = planner ? toWall(saved, blobs) : null;
+      // Pictures of prints no longer on the wall.
+      const prints = new Set(planner?.added.map((a) => a.id));
+      for (const [id, url] of artUrls.current) {
+        if (prints.has(id)) continue;
+        URL.revokeObjectURL(url);
+        artUrls.current.delete(id);
+      }
+      let next = planner ?? initialState();
+      // The selection survives the other page's write while its frame does.
+      const selected = current.current.selected;
+      if (applied.current && next.selected !== selected) {
+        const kept = reducer(next, { type: "select", id: selected });
+        if (kept.selected === selected) next = kept;
+      }
+      applied.current = next;
+      send({ type: "load", planner: next, hasPhoto: !!record.current?.photo, read });
+    },
+    [makeUrl, artUrlFor],
+  );
 
   const bytesOf = useCallback((url: string | undefined): Promise<Blob | null> => {
     if (!url || !needsBlob(url, madeFromStore.current)) return Promise.resolve(null);
@@ -205,35 +239,56 @@ export function useWall() {
   }, []);
 
   /**
-   * Writes the layout, then the pictures of its prints that are not stored yet. `true` when the
-   * wall is saved as given, whether or not each picture fitted; `false` when this planner was stale,
-   * the layout's write failed, or the other page took a new print off the wall before its picture's
-   * write. Never rejects.
+   * Writes the layout, then the pictures of its prints that are not stored yet. A wall photo whose
+   * file does not fit is written as a smaller copy. `true` when the wall is saved, whether or not
+   * each picture fitted; `false` when this planner was stale, a newer write took over, the layout's
+   * write failed, or the other page took a new print off the wall before its picture's write. Never
+   * rejects.
+   * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-no-room-for-the-wall-photos-file}
    */
   const write = useCallback(
     async (planner: PlannerState, why?: "closing" | "added"): Promise<boolean> => {
       const closing = why === "closing";
       const startedAt = loads.current;
+      const turn = ++writes.current;
+      // The save failed, unless a load or a newer write has the say by now.
+      const failed = () => {
+        if (loads.current === startedAt && writes.current === turn) send({ type: "failed" });
+        return false;
+      };
       const url = planner.photo?.url;
-      const kept = record.current?.photo ?? null;
-      const photo = savedPhoto(
-        planner,
-        kept,
-        await bytesOf(url),
-        !!url && madeFromStore.current.has(url),
-      );
+      const fromStore = !!url && madeFromStore.current.has(url);
+      const bytes = await bytesOf(url);
       // The other page's write landed meanwhile: this planner is stale.
       if (loads.current !== startedAt) return false;
+      // The new photo cannot be read: its layout must not go on the older saved one.
+      if (holdsPhoto(planner) && !fromStore && !bytes) return failed();
+      // Read only now: another photo's save may have landed while this one's file was read.
+      const kept = record.current?.photo ?? null;
+      const photo = savedPhoto(planner, kept, bytes, fromStore);
       const next: WallRecord = { planner: toSaved(planner), photo };
-      if (!overtaken.current && sameSaved(record.current, next)) return true;
-      const stored = toStored(next, record.current);
-      const journaled = closing ? writeJournal(journalFor(stored)) : null;
-      try {
-        await writeWall(stored.current, stored.putPhoto);
-      } catch {
-        return false;
+      if (!overtaken.current && sameSaved(record.current, next)) {
+        send({ type: "saved", hasPhoto: !!photo });
+        return true;
       }
-      overtaken.current = false;
+      let stored = toStored(next, record.current);
+      const journaled = closing ? writeJournal(journalFor(stored)) : null;
+      const put = () => writeWall(stored.current, stored.putPhoto).catch(() => null);
+      let keptTheirs = await put();
+      // No room for the file of the photo held here (`kept` is another's): one smaller copy of it.
+      if (keptTheirs === null && stored.putPhoto && url && photo && photo !== kept) {
+        const making = copies.current.get(url) ?? smallerCopy(stored.putPhoto);
+        copies.current.set(url, making);
+        const copy = await making;
+        // Stale, or a newer write here has the say: it finds the same copy.
+        if (loads.current !== startedAt || writes.current !== turn) return false;
+        if (copy) {
+          stored = toStored({ ...next, photo: { ...photo, blob: copy } }, record.current);
+          keptTheirs = await put();
+        }
+      }
+      if (keptTheirs === null) return failed();
+      overtaken.current = keptTheirs;
       // The page lived to finish the write: no journal needed.
       if (closing) dropJournal(journaled);
       // The saved wall's prints: a load may have put a wall without them on screen meanwhile.
@@ -245,8 +300,12 @@ export function useWall() {
       for (const id of [...pendingArt.current.keys()]) {
         if (!shown.has(id)) pendingArt.current.delete(id);
       }
+      // With the other page's photo kept, still this page's own: its stamp never goes with other bytes.
       record.current = { planner: next.planner, photo: stored.photo };
-      send({ type: "saved", hasPhoto: !!stored.photo });
+      // The bytes saved are this photo's from now on: later saves do not write them again.
+      if (url && stored.photo && photo !== kept && picked.current.has(url))
+        picked.current.set(url, Promise.resolve(stored.photo.blob));
+      send({ type: "saved", hasPhoto: keptTheirs || !!stored.photo });
       channel.current?.postMessage({ from: pageId.current, added: why === "added" });
       if (!persisted.current) {
         persisted.current = true;
@@ -262,9 +321,12 @@ export function useWall() {
       }
       // The other page may have drawn the frame plain: it reads the picture now.
       if (newPictures) channel.current?.postMessage({ from: pageId.current });
+      // The other page's photo was kept: show it, unless a task is under way here or a newer change
+      // waits. The write that follows either finds the photo again.
+      if (keptTheirs && !inFlow(current.current) && !pending.current) void load(true);
       return onWall;
     },
-    [bytesOf],
+    [bytesOf, load],
   );
 
   /** Writes the waiting change now: the page is being hidden or closed. */
@@ -339,6 +401,7 @@ export function useWall() {
   useEffect(() => {
     void bytesOf(url);
     for (const key of picked.current.keys()) if (key !== url) picked.current.delete(key);
+    for (const key of copies.current.keys()) if (key !== url) copies.current.delete(key);
     for (const key of madeFromStore.current) if (key !== url) madeFromStore.current.delete(key);
   }, [url, bytesOf]);
 
@@ -428,6 +491,7 @@ export function useWall() {
     planner: wall.planner,
     ready: wall.ready,
     hasPhoto: wall.hasPhoto,
+    save: wall.save,
     // BL-56: the upload and scale steps read "New wall photo".
     wall:
       mode === "sample"

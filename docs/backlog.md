@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-228**
+_Next id:_ **BL-233**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -77,22 +77,6 @@ when to add and when to fold items in.
 
 ## Chrome extension
 
-- **[BL-223] A wall photo that does not fit blocks every later save** — the original file is stored with no size
-  cap, and while its bytes wait `putPhoto` goes into every write and `journalFor` keeps nothing, so with storage
-  full a new wall photo loses the layout and every later change on reopening. The layout cannot simply be saved
-  without it: the new scale and marks would pair with the old photo's bytes. Store a smaller copy, or keep the
-  last saved wall and say so.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`write`), `apps/extension/src/saved-wall.ts` (`toStored`, `journalFor`) · _Status:_ open (backlog-21 triage)
-- **[BL-224] "Saved on this device" shows after a failed save** — the panel's line depends only on a saved photo
-  and the tab's is fixed text, so a visitor whose storage is full or blocked is told the wall is saved when it is
-  not. Show the line only after a write that landed, and say when one did not.
-  _Refs:_ `apps/extension/src/panel.tsx` (`SavedLine`), `apps/extension/src/tab.tsx` · _Status:_ gated — a drawn
-  board and approved wording for the "not saved" line (backlog-21 triage)
-- **[BL-225] Chrome's pin picture does not mark the extension's name as English** — on the 27 translated pages the
-  name inside Chrome's pin pictures (four places) has no `lang="en"`; the Edge and Opera pictures mark it, and
-  the localization spec asks for it. The picture is one labelled image, so nothing is read aloud wrong today.
-  _Refs:_ `apps/web/src/components/extension/pin-picture.tsx`, localization spec "A language version marks its own
-  language" · _Status:_ open (backlog-21 triage)
 - **[BL-217] Two rare leftovers of an ended try** — nothing is lost in either. A journal replay whose write fails
   hides the added print until the next open; an ended try whose picture never fits stays stored, unseen, until
   the next "Try on my wall".
@@ -103,25 +87,31 @@ when to add and when to fold items in.
   print's save settles; or the tab starts a slow save (a new photo's bytes) just before it hears of the "Add", it
   lands over 300 ms later, and the print has no picture. In all three the try is already gone.
   _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`, `addPrint`) · _Status:_ deferred — a report of any, or the next
-  change to how the panel and the tab share a wall (backlog-21 review)
-- **[BL-227] Two pages saving at once can pair a photo with the wrong scale** — a page decides from its own memory
-  whether the photo's bytes need writing, so when the other page saves a new wall photo while a change waits here,
-  this page's write puts the old photo's scale and marks over the new photo's bytes, and sizes on that wall are
-  wrong. Compare the stamp with the stored one inside `writeWall`'s transaction. Needs both pages open and two
-  changes within 300 ms.
-  _Refs:_ `apps/extension/src/saved-wall.ts` (`toStored`, `writeWall`), `apps/extension/src/use-wall.ts` (`write`) · _Status:_ open (backlog-21 review)
-- **[BL-218] A swatch or artist link hides the name beside a print's link** — in a grid card whose picture
-  link holds no words, the heading beside it is read only while the card holds no link to another address. A
-  `?variant=` swatch or an artist link ends the search, and so does a card that is itself a `section`, so the
-  try is still titled "Wall Art". Decide which
-  links may sit in one print's card (the same path with another query, for example) without ever taking a
-  neighbour's name: `/product?id=1` and `?id=2` are two prints.
-  _Refs:_ `apps/extension/src/read-page.ts` (`inCard`), `openspec/specs/gallery-wall-extension/spec.md` "A print's name beside its link" · _Status:_ gated — the owner picks which links end a card (backlog-19 review)
-- **[BL-219] A print linked at two paths loses its name** — a line that a link to another path carries too is
-  passed over, so where the grid links `/collections/art/products/blue-hour` and "Recently viewed" links
-  `/products/blue-hour`, "Blue Hour" is dropped and the try takes the page's title. Prefer a repeated heading
-  from inside the clicked link over the page's title.
-  _Refs:_ `apps/extension/src/read-page.ts` (`shared`), `openspec/specs/gallery-wall-extension/spec.md` "The page is read only on the click" · _Status:_ gated — the owner agrees to change the "words that links to other pages carry too" rule (backlog-19 review)
+  change to which page's layout wins (backlog-21 review)
+- **[BL-228] A change made while the other page's wall is read is lost** — when the panel or the tab hears that the
+  other one saved, it reads the wall and shows it over a change made here in those few milliseconds, which is then
+  never saved. The read after a kept photo already gives way to such a change (`load(true)`); here the other page's
+  change would be lost instead, so decide which one wins.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`load`, `loadNewer`) · _Status:_ deferred — a report of it, or the next change to which page's layout wins (backlog-22 review)
+- **[BL-229] A change undone while its save is running stays saved** — the page notes what is saved only once the write
+  lands, so an undo written before that looks like nothing to save, and the stored wall then differs from the screen
+  under a "saved" line. The same goes for a mark put back in "Change photo". Needs a save slower than 300 ms, or one that starts at once ("Add", a hidden page). Read in
+  the code, not reproduced.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `sameSaved`) · _Status:_ deferred — a report of it, or the next change to `write` (backlog-22)
+- **[BL-230] Backing out of a photo step can show an old wall** — a page in a photo step ignores the other page's save,
+  and backing out with no change neither writes nor reads, so it shows the older wall until the next change in either
+  page. Nothing stored is lost. Read in the code, not reproduced.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`) · _Status:_ deferred — a report of it, or the next change to `loadNewer` (backlog-22)
+- **[BL-231] A slow photo save can end up with the older photo's scale** — with photo A saved and photo B's save still
+  running, "Sample room" then "My wall photo" brings A back; B lands, and A's next write takes B's file with A's scale
+  and marks, so sizes on that wall are wrong after a reload. The store URL says only that its photo was stored, not
+  which one: keep each URL's own Blob beside it. Read in the code, not reproduced.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`madeFromStore`, `write`), `apps/extension/src/saved-wall.ts` (`savedPhoto`) · _Status:_ open (backlog-22 review)
+- **[BL-232] On a full device, a new photo can vanish without the warning** — a write that kept the other page's photo reads
+  the wall again while a newer write here is making the smaller copy of a new photo; the read lands first and that
+  write drops itself as stale. Checking the write's own turn before the read is not enough: a newer write that found
+  nothing to save would then leave the page on the old photo. Read in the code, not reproduced.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `load`) · _Status:_ deferred — a report of it, or the next change to `write` (backlog-22 review)
 - **[BL-220] A product picture linked to its zoom page loses the page's sizes** — on a product page whose picture
   links to a page of its own (`…/blue-hour/zoom`) or to a full-size address with no extension on another path
   (`…/abc/small` to `…/abc/large`), the link counts as another page: no size is found, and a heading such as
@@ -133,7 +123,9 @@ when to add and when to fold items in.
   over the print's own unheaded name; a print drawn as a background takes a larger banner's heading when the banner
   leads to the same address; a heading set to `display: contents` counts as hidden, so the page's title is used.
   A shop that serves pictures and products from one script (`/index.php?image=1`) is read as one page, sizes included.
-  _Refs:_ `apps/extension/src/read-page.ts` (`inCard`, `own`, `isHidden`, `here`) · _Status:_ deferred — a real shop that does this (backlog-19 review)
+  A card that is itself a `section` ends the search, so the page's title is used. A neighbour's picture is missed
+  when it is a CSS background, or, in a card with no link elsewhere, an `img` in no link: its heading can be taken.
+  _Refs:_ `apps/extension/src/read-page.ts` (`inCard`, `inWiderCard`, `own`, `isHidden`, `here`) · _Status:_ deferred — a real shop that does this (backlog-19 review, backlog-22)
 - **[BL-100] Check the pin switch on production** — install from the store with the button
   unpinned: the tab opens `?pinned=0`; pin it and the page switches to usage mode within 2 s with
   `pinned` gone from the address. The published extension talks only to `https://framesizes.app/*`.

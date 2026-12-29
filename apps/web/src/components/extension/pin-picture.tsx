@@ -112,7 +112,7 @@ export function PinPicture({
           fill="#fff"
         />
         <MarkIcon x={104} y={18} s={16} stroke={1.5} />
-        <text x="130" y="31" fontSize="12.5" fill="#1f1f1f">
+        <text x="130" y="31" fontSize="12.5" fill="#1f1f1f" lang="en">
           Gallery Wall Layout Generator
         </text>
         <path
@@ -219,7 +219,7 @@ export function PinPicture({
           {chrome.noAccessLines[1]}
         </text>
         <MarkIcon x={516} y={200} s={20} stroke={1.8} />
-        <text x="546" y="215" fontSize="13" fill="#1f1f1f">
+        <text x="546" y="215" fontSize="13" fill="#1f1f1f" lang="en">
           Gallery Wall Layout Generator
         </text>
         <circle cx="806" cy="210" r="15" fill="#fff" stroke="#c4c7c5" />
@@ -295,7 +295,7 @@ function RtlPinPicture({
           fill="#fff"
         />
         <MarkIcon x={760} y={18} s={16} stroke={1.5} />
-        <text x="750" y="31" fontSize="12.5" fill="#1f1f1f" textAnchor="end">
+        <text x="750" y="31" fontSize="12.5" fill="#1f1f1f" textAnchor="end" lang="en">
           Gallery Wall Layout Generator
         </text>
         <path
@@ -410,7 +410,7 @@ function RtlPinPicture({
           {chrome.noAccessLines[1]}
         </text>
         <MarkIcon x={344} y={200} s={20} stroke={1.8} />
-        <text x="334" y="215" fontSize="13" fill="#1f1f1f" textAnchor="end">
+        <text x="334" y="215" fontSize="13" fill="#1f1f1f" textAnchor="end" lang="en">
           Gallery Wall Layout Generator
         </text>
         <circle cx="74" cy="210" r="15" fill="#fff" stroke="#c4c7c5" />

@@ -1,9 +1,12 @@
+import { createHash } from "node:crypto";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import AxeBuilder from "@axe-core/playwright";
 import { type BrowserContext, chromium, expect, type Page, test as base } from "@playwright/test";
 
-import { wallGet } from "./fixtures/wall-db";
+import { wallGet, wallHandle } from "./fixtures/wall-db";
+import { scalePhoto, storedWall } from "./fixtures/wall-photo";
 
 /*
  * The Chrome extension, loaded unpacked from apps/extension/dist (the root `test:e2e` builds it
@@ -11,6 +14,7 @@ import { wallGet } from "./fixtures/wall-db";
  */
 const DIST = path.resolve(import.meta.dirname, "../apps/extension/dist");
 const PHOTO = path.resolve(import.meta.dirname, "fixtures/wall-1200x900.png");
+const NEW_PHOTO = path.resolve(import.meta.dirname, "fixtures/photo-3024x4032.png");
 const HOW_TO = "https://framesizes.app/extensions/gallery-wall-layout-generator";
 const WCAG_22_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"];
 
@@ -323,4 +327,419 @@ test("axe finds nothing on the panel, its Nail marks and the tab", async ({
   await expect(planner(panel).getByLabel("Hanger for")).toBeVisible();
   await check(panel, "panel nail marks");
   await check(tab, "tab");
+});
+
+const storedGap = async (page: Page) => (await storedWall(page))?.planner.gap;
+const setGap = (page: Page, value: string) => setField(page, "Gap between frames", value);
+
+/** The stored photo's file: its size, its SHA-256 and the picture's own size in pixels. */
+async function storedFile(page: Page) {
+  const file = await wallHandle(page, "photo");
+  return file.evaluate(async (value) => {
+    const blob = value as Blob;
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()));
+    const { width, height } = await createImageBitmap(blob);
+    return { size: blob.size, sha: hash.toHex(), width, height };
+  });
+}
+
+/**
+ * Has the page refuse a wall photo's file over `room` bytes, as a full device does: the whole write
+ * is undone. `sizes` lists the files refused, `copies` counts the smaller copies begun, and a copy is
+ * not ready while `slow`.
+ */
+const fillDevice = (page: Page) =>
+  page.evaluateHandle(() => {
+    const device = { room: 0, slow: false, sizes: [] as number[], copies: 0 };
+    const { put } = IDBObjectStore.prototype;
+    IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+      const request = put.call(this, value, key);
+      if (key === "photo" && (value as Blob).size > device.room) {
+        device.sizes.push((value as Blob).size);
+        this.transaction.abort();
+      }
+      return request;
+    };
+    const { convertToBlob } = OffscreenCanvas.prototype;
+    OffscreenCanvas.prototype.convertToBlob = async function (options) {
+      device.copies += 1;
+      while (device.slow) await new Promise((resolve) => setTimeout(resolve, 10));
+      return convertToBlob.call(this, options);
+    };
+    return device;
+  });
+
+/** Longer than the 300 ms a change waits for its write, for a write that must not come. */
+const pastTheWrite = (page: Page) => page.waitForTimeout(600);
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-no-room-for-the-wall-photos-file} */
+test("a wall photo whose file does not fit is kept as a smaller copy", async ({
+  context,
+  extensionId,
+}, testInfo) => {
+  // 40 MB more after the PNG's end: it still draws. Random bytes, so nothing packs them.
+  const large = testInfo.outputPath("large.png");
+  const noise = Buffer.alloc(40 * 1024 * 1024);
+  for (let at = 0; at < noise.length; at += 65536)
+    crypto.getRandomValues(noise.subarray(at, at + 65536));
+  writeFileSync(large, Buffer.concat([readFileSync(NEW_PHOTO), noise]));
+
+  const page = await open(context, extensionId, "sidepanel");
+  // Set before the first write: Chrome keeps the room it found then for some seconds.
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Storage.overrideQuotaForOrigin", {
+    origin: `chrome-extension://${extensionId}`,
+    quotaSize: 30 * 1024 * 1024,
+  });
+  await scalePhoto(page, large);
+  await expect.poll(async () => (await storedWall(page))?.photo?.width).toBe(3024);
+  const saved = (await storedWall(page))?.photo;
+  expect(saved?.height).toBe(4032);
+  await setGap(page, "2");
+  await expect.poll(() => storedGap(page)).toBe(2);
+  // The same photo as before the layout change.
+  expect((await storedWall(page))?.photo).toEqual(saved);
+  const caption = await planner(page).locator(".wf-caption").innerText();
+  const below = await field(page, "Below").inputValue();
+
+  await open(context, extensionId, "sidepanel", page);
+  await expect(wallSelect(page)).toHaveValue("photo");
+  await expect(field(page, "Gap between frames")).toHaveValue("2");
+  await expect(planner(page).locator(".wf-caption")).toHaveText(caption, { useInnerText: true });
+  await expect(field(page, "Below")).toHaveValue(below);
+  const file = await storedFile(page);
+  expect(file.size).toBeLessThan(statSync(NEW_PHOTO).size + noise.length);
+  expect([file.width, file.height]).toEqual([1800, 2400]);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
+test("a wall photo that fits is kept byte for byte", async ({ context, extensionId }) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await scalePhoto(page, NEW_PHOTO);
+  await expect.poll(async () => (await storedWall(page))?.photo?.width).toBe(3024);
+  const sha = createHash("sha256").update(readFileSync(NEW_PHOTO)).digest("hex");
+  expect(await storedFile(page)).toMatchObject({ sha, width: 3024, height: 4032 });
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-change-photo-on-a-photo-that-is-not-saved-yet} */
+test("Change photo on a photo not saved yet keeps that photo, not the older one", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await scalePhoto(page, PHOTO);
+  await expect.poll(async () => (await storedWall(page))?.photo?.width).toBe(1200);
+  const older = (await storedWall(page))?.photo;
+  const device = await fillDevice(page);
+  await scalePhoto(page, NEW_PHOTO);
+  await expect.poll(() => device.evaluate((d) => d.sizes.length)).toBeGreaterThan(0);
+  await pastTheWrite(page);
+  expect((await storedWall(page))?.photo).toEqual(older);
+
+  await device.evaluate((d) => (d.room = Infinity));
+  await planner(page).getByRole("button", { name: "Change photo" }).click();
+  await expect.poll(async () => (await storedWall(page))?.photo?.width).toBe(3024);
+  const now = await storedWall(page);
+  expect(now?.planner.wall).toBe("photo");
+  expect(now?.photo?.scale).not.toBe(older?.scale);
+  expect((await storedFile(page)).size).toBe(statSync(NEW_PHOTO).size);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
+test("Sample room chosen while the smaller copy is made stays the saved wall", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await setGap(page, "2");
+  await expect.poll(() => storedGap(page)).toBe(2);
+  const device = await fillDevice(page);
+  await device.evaluate((d) => (d.slow = true));
+  await scalePhoto(page, NEW_PHOTO);
+  await expect.poll(() => device.evaluate((d) => d.copies)).toBe(1);
+
+  // Back on the wall as saved: there is nothing to write, and still the copy comes too late.
+  await wallSelect(page).selectOption("sample");
+  await pastTheWrite(page);
+  await device.evaluate((d) => {
+    d.room = Infinity;
+    d.slow = false;
+  });
+  await pastTheWrite(page);
+  expect(await storedWall(page)).toMatchObject({
+    planner: { wall: "sample", gap: 2 },
+    photo: null,
+  });
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
+test("a photo refused twice is kept whole once there is room, from one copy", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  const device = await fillDevice(page);
+  await scalePhoto(page, NEW_PHOTO);
+  const sizes = () => device.evaluate((d) => d.sizes);
+  await expect.poll(async () => (await sizes()).length).toBe(2);
+  await setGap(page, "2");
+  await expect.poll(async () => (await sizes()).length).toBe(4);
+  // Each save tries the picked file, then the one copy made from it.
+  const [original, copy] = await sizes();
+  expect(original).toBe(statSync(NEW_PHOTO).size);
+  expect(copy).toBeLessThan(original ?? 0);
+  expect(await sizes()).toEqual([original, copy, original, copy]);
+  expect(await device.evaluate((d) => d.copies)).toBe(1);
+
+  await device.evaluate((d) => (d.room = Infinity));
+  await setGap(page, "4");
+  await expect.poll(() => storedGap(page)).toBe(4);
+  expect((await storedFile(page)).size).toBe(original);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
+test("a smaller copy once saved stands in for the file, and a later save writes the layout alone", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  const device = await fillDevice(page);
+  const original = statSync(NEW_PHOTO).size;
+  await device.evaluate((d, room) => (d.room = room), original - 1);
+  await scalePhoto(page, NEW_PHOTO);
+  await expect.poll(async () => (await storedWall(page))?.photo?.width).toBe(3024);
+  const saved = (await storedWall(page))?.photo;
+  await setGap(page, "2");
+  await expect.poll(() => storedGap(page)).toBe(2);
+  expect((await storedWall(page))?.photo).toEqual(saved);
+  // The picked file was refused once and not tried again.
+  expect(await device.evaluate((d) => d.sizes)).toEqual([original]);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
+test("a layout on a new photo that cannot be read leaves the older saved photo alone", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await setGap(page, "1");
+  await scalePhoto(page, PHOTO);
+  await expect.poll(async () => (await storedWall(page))?.photo?.width).toBe(1200);
+  const older = await storedWall(page);
+  await page.evaluate(() => {
+    const real = window.fetch;
+    window.fetch = (input, init) =>
+      String(input).startsWith("blob:") ? Promise.reject(new TypeError()) : real(input, init);
+  });
+  await scalePhoto(page, NEW_PHOTO);
+  await setGap(page, "2");
+  await pastTheWrite(page);
+  expect(await storedWall(page)).toMatchObject({ planner: { gap: 1 }, photo: older?.photo });
+  await planner(page).getByRole("button", { name: "Change photo" }).click();
+  await pastTheWrite(page);
+  expect(await storedWall(page)).toMatchObject({ planner: { gap: 1 }, photo: older?.photo });
+  expect((await storedFile(page)).size).toBe(statSync(PHOTO).size);
+});
+
+const PANEL_SAVED = "Your wall is saved on this device";
+const PANEL_UNSAVED = "Your last changes are not saved on this device";
+const TAB_SAVED = "Saved on this device";
+const TAB_UNSAVED = "Last changes not saved";
+/** The toolbar's live region: in the page from the start, with the warning in it after a failed save. */
+const warning = (page: Page) => page.locator("header").getByRole("status");
+const savedLine = (page: Page, text: string) => page.getByText(text, { exact: true });
+
+/** Has the page refuse every write of the wall, layout and all, while `full`. */
+const refuseWall = (page: Page) =>
+  page.evaluateHandle(() => {
+    const device = { full: true };
+    const { put } = IDBObjectStore.prototype;
+    IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+      if (device.full && key === "current") throw new DOMException("No room", "QuotaExceededError");
+      return put.call(this, value, key);
+    };
+    return device;
+  });
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-save-that-fails-in-the-panel} */
+test("a failed save in the sample room says so in the panel", async ({ context, extensionId }) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await expect(warning(page)).toHaveCount(1);
+  await expect(warning(page)).toHaveText("");
+  await refuseWall(page);
+  await setGap(page, "2");
+  await expect(warning(page)).toHaveText(PANEL_UNSAVED);
+  await expect(savedLine(page, PANEL_UNSAVED)).toBeVisible();
+  await expect(savedLine(page, PANEL_SAVED)).toHaveCount(0);
+  await expect(field(page, "Gap between frames")).toBeFocused();
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-next-save-lands} */
+test("the next save that lands takes the warning away", async ({ context, extensionId }) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await scalePhoto(page, PHOTO);
+  await expect(savedLine(page, PANEL_SAVED)).toBeVisible();
+  const device = await refuseWall(page);
+  await setGap(page, "2");
+  await expect(warning(page)).toHaveText(PANEL_UNSAVED);
+  await expect(savedLine(page, PANEL_SAVED)).toHaveCount(0);
+
+  await device.evaluate((d) => (d.full = false));
+  await setGap(page, "4");
+  await expect(savedLine(page, PANEL_SAVED)).toBeVisible();
+  await expect(warning(page)).toHaveText("");
+  expect(await storedGap(page)).toBe(4);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-save-that-fails-in-the-tab} */
+test("a failed save says so in the tab until the wall is as saved again", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "tab");
+  await setGap(page, "1");
+  await expect.poll(() => storedGap(page)).toBe(1);
+  await expect(savedLine(page, TAB_SAVED)).toBeVisible();
+  await refuseWall(page);
+  await setGap(page, "2");
+  await expect(warning(page)).toHaveText(TAB_UNSAVED);
+  await expect(savedLine(page, TAB_SAVED)).toHaveCount(0);
+
+  // Back to the saved gap: nothing is left to save.
+  await setGap(page, "1");
+  await expect(savedLine(page, TAB_SAVED)).toBeVisible();
+  await expect(warning(page)).toHaveText("");
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-storage-that-cannot-be-read} */
+test("the tab claims no saved wall when storage cannot be read", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => {
+      throw new DOMException("Blocked", "SecurityError");
+    };
+  });
+  await open(context, extensionId, "tab", page);
+  await expect(frames(page)).toHaveCount(5);
+  await expect(savedLine(page, TAB_SAVED)).toHaveCount(0);
+  await expect(warning(page)).toHaveText("");
+
+  // A change is then a save that fails.
+  await setGap(page, "2");
+  await expect(warning(page)).toHaveText(TAB_UNSAVED);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-open-full-size-opens-the-planner-in-its-own-tab} */
+test("a wall that cannot be read again leaves the tab's warning", async ({
+  context,
+  extensionId,
+}) => {
+  const tab = await open(context, extensionId, "tab");
+  const panel = await open(context, extensionId, "sidepanel");
+  await refuseWall(tab);
+  await setGap(tab, "2");
+  await expect(warning(tab)).toHaveText(TAB_UNSAVED);
+  await tab.evaluate(() => {
+    IDBDatabase.prototype.transaction = () => {
+      throw new DOMException("Blocked", "UnknownError");
+    };
+  });
+  await setGap(panel, "1");
+  // The tab read again, in vain: a fresh planner, at the default gap.
+  await expect(field(tab, "Gap between frames")).toHaveValue("3");
+  await expect(warning(tab)).toHaveText(TAB_UNSAVED);
+  await expect(savedLine(tab, TAB_SAVED)).toHaveCount(0);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-not-even-a-smaller-copy-fits} */
+test("a new photo that fits in no size warns, and the saved wall stays", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await setGap(page, "1");
+  await expect.poll(() => storedGap(page)).toBe(1);
+  const device = await fillDevice(page);
+  await device.evaluate((d) => (d.slow = true));
+  await scalePhoto(page, NEW_PHOTO);
+  await expect.poll(() => device.evaluate((d) => d.copies)).toBe(1);
+  // The file was refused, and its copy may still fit: too early to warn.
+  await pastTheWrite(page);
+  await expect(warning(page)).toHaveText("");
+  await device.evaluate((d) => (d.slow = false));
+  await expect(warning(page)).toHaveText(PANEL_UNSAVED);
+  expect(await device.evaluate((d) => d.sizes.length)).toBe(2);
+
+  await open(context, extensionId, "sidepanel", page);
+  await expect(field(page, "Gap between frames")).toHaveValue("1");
+  await expect(wallSelect(page)).toHaveValue("sample");
+  await expect(warning(page)).toHaveText("");
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-toolbar-holds-the-wall-the-units-and-open-full-size} */
+test("a photo that cannot be read warns, unless the wall was saved since", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await setGap(page, "1");
+  await expect.poll(() => storedGap(page)).toBe(1);
+  // The photo's bytes are held back, then cannot be read.
+  const reading = await page.evaluateHandle(() => {
+    const held = { fail: () => {} };
+    const failed = new Promise<never>((_, reject) => (held.fail = () => reject(new TypeError())));
+    const real = window.fetch;
+    window.fetch = (input, init) =>
+      String(input).startsWith("blob:") ? failed : real(input, init);
+    return held;
+  });
+  await scalePhoto(page, NEW_PHOTO);
+  await pastTheWrite(page);
+  await wallSelect(page).selectOption("sample");
+  await pastTheWrite(page);
+  await reading.evaluate((held) => held.fail());
+  await pastTheWrite(page);
+  // The sample room is as saved: the photo's late failure is not news.
+  await expect(warning(page)).toHaveText("");
+
+  await scalePhoto(page, NEW_PHOTO);
+  await expect(warning(page)).toHaveText(PANEL_UNSAVED);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-no-detectable-violations} */
+test("axe finds nothing on the panel and the tab while they warn", async ({
+  context,
+  extensionId,
+}) => {
+  for (const [file, text] of [
+    ["sidepanel", PANEL_UNSAVED],
+    ["tab", TAB_UNSAVED],
+  ] as const) {
+    const page = await open(context, extensionId, file);
+    await refuseWall(page);
+    await setGap(page, "2");
+    await expect(warning(page)).toHaveText(text);
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_22_AA).analyze();
+    expect(
+      violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`),
+      file,
+    ).toEqual([]);
+  }
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
+test("Change photo on a saved photo writes nothing", async ({ context, extensionId }) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await scalePhoto(page, PHOTO);
+  await expect.poll(async () => (await storedWall(page))?.photo?.width).toBe(1200);
+  // Saved by the page itself, then read from the store.
+  await page.reload();
+  await expect(wallSelect(page)).toHaveValue("photo");
+  const saved = await storedWall(page);
+  await planner(page).getByRole("button", { name: "Change photo" }).click();
+  await pastTheWrite(page);
+  expect(await storedWall(page)).toEqual(saved);
 });
