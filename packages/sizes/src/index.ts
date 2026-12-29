@@ -253,3 +253,8 @@ export { type Largest, largestSharp } from "./dpi";
 export { storedDpi } from "./dpi";
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-header-cut-short-is-told-apart-from-one-with-no-density} */
 export { headerCut } from "./dpi";
+
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-jpeg-or-png-file-gets-a-new-stored-dpi} */
+export { MAX_STORED_DPI, setStoredDpi } from "./set-dpi";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-file-is-told-apart-as-a-jpeg-a-png-or-neither} */
+export { dpiFormat, type DpiFormat } from "./set-dpi";

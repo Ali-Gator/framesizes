@@ -176,12 +176,6 @@ function toDpi(
     : undefined;
 }
 
-/** A view of `length` bytes from `start`, or none when the bytes end first. Reads past it throw. */
-const view = (bytes: Uint8Array, start: number, length: number) =>
-  length >= 0 && start + length <= bytes.length
-    ? new DataView(bytes.buffer, bytes.byteOffset + start, length)
-    : undefined;
-
 const ascii = (v: DataView, at: number, text: string) =>
   [...text].every((c, i) => v.getUint8(at + i) === c.charCodeAt(0));
 
@@ -238,69 +232,96 @@ interface Scan {
   cut: boolean;
 }
 
-function scanJpeg(bytes: Uint8Array): Scan {
-  let fromJfif: ReturnType<typeof jfif>;
-  let fromExif: ReturnType<typeof exif>;
-  let cut = true;
+/**
+ * A JPEG's whole segments up to its image data, each payload's start and length, and how the walk
+ * ended: at the image data, at the end marker without any, at a malformed byte, or out of bytes.
+ */
+export function jpegSegments(bytes: Uint8Array): {
+  segments: { marker: number; start: number; length: number }[];
+  end: "data" | "end" | "malformed" | "cut";
+} {
+  const segments: { marker: number; start: number; length: number }[] = [];
   let p = 2;
   while (p < bytes.length) {
     const marker = bytes[p + 1];
-    if (bytes[p] !== 0xff) {
-      cut = false; // malformed
-      break;
-    }
+    if (bytes[p] !== 0xff) return { segments, end: "malformed" };
     if (marker === undefined) break;
     if (marker === 0xff) {
       p += 1; // fill byte
       continue;
     }
-    if (marker === 0xda || marker === 0xd9) {
-      cut = false; // image data or end
-      break;
-    }
+    if (marker === 0xda) return { segments, end: "data" };
+    if (marker === 0xd9) return { segments, end: "end" };
     if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
       p += 2; // no length
       continue;
     }
     if (p + 4 > bytes.length) break;
     const length = ((bytes[p + 2] ?? 0) << 8) | (bytes[p + 3] ?? 0);
-    if (length < 2) {
-      cut = false; // malformed
-      break;
-    }
-    const payload = view(bytes, p + 4, length - 2);
-    if (payload && marker === 0xe0) fromJfif ??= attempt(() => jfif(payload));
-    if (payload && marker === 0xe1) fromExif ??= attempt(() => exif(payload));
+    if (length < 2) return { segments, end: "malformed" };
+    if (p + 2 + length > bytes.length) break;
+    segments.push({ marker, start: p + 4, length: length - 2 });
     p += 2 + length;
   }
-  return { dpi: fromExif ?? fromJfif, cut };
+  return { segments, end: "cut" };
 }
 
-function scanPng(bytes: Uint8Array): Scan {
+/**
+ * A PNG's chunks up to its end chunk, each one's data start and length, and whether the end chunk is
+ * whole. The last chunk's data may run past the bytes.
+ */
+export function pngChunks(bytes: Uint8Array): {
+  chunks: { type: string; start: number; length: number }[];
+  whole: boolean;
+} {
+  const chunks: { type: string; start: number; length: number }[] = [];
   const head = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
   let p = 8;
   while (p + 8 <= bytes.length) {
     const length = head.getUint32(p);
     const type = String.fromCharCode(...bytes.subarray(p + 4, p + 8));
+    chunks.push({ type, start: p + 8, length });
+    p += 12 + length;
+    if (type === "IEND") return { chunks, whole: p <= bytes.length };
+  }
+  return { chunks, whole: false };
+}
+
+function scanJpeg(bytes: Uint8Array): Scan {
+  const { segments, end } = jpegSegments(bytes);
+  let fromJfif: ReturnType<typeof jfif>;
+  let fromExif: ReturnType<typeof exif>;
+  for (const { marker, start, length } of segments) {
+    const payload = new DataView(bytes.buffer, bytes.byteOffset + start, length);
+    if (marker === 0xe0) fromJfif ??= attempt(() => jfif(payload));
+    if (marker === 0xe1) fromExif ??= attempt(() => exif(payload));
+  }
+  return { dpi: fromExif ?? fromJfif, cut: end === "cut" };
+}
+
+function scanPng(bytes: Uint8Array): Scan {
+  for (const { type, start, length } of pngChunks(bytes).chunks) {
     if (type === "pHYs") {
       if (length < 9) return { cut: false }; // malformed
-      const v = view(bytes, p + 8, 9);
-      if (!v) return { cut: true };
+      if (start + 9 > bytes.length) return { cut: true };
+      const v = new DataView(bytes.buffer, bytes.byteOffset + start, 9);
       const perInch = v.getUint8(8) === 1 ? 0.0254 : undefined;
       return { dpi: toDpi(v.getUint32(0), v.getUint32(4), perInch), cut: false };
     }
     if (type === "IDAT" || type === "IEND") return { cut: false };
-    p += 12 + length;
   }
   return { cut: true };
 }
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
+export const isJpeg = (bytes: Uint8Array) => bytes[0] === 0xff && bytes[1] === 0xd8;
+export const isPng = (bytes: Uint8Array) => PNG_SIGNATURE.every((b, i) => bytes[i] === b);
+
 /** The header scan of a JPEG or a PNG; none for any other format. */
 function scan(bytes: Uint8Array): Scan | undefined {
-  if (bytes[0] === 0xff && bytes[1] === 0xd8) return scanJpeg(bytes);
-  if (PNG_SIGNATURE.every((b, i) => bytes[i] === b)) return scanPng(bytes);
+  if (isJpeg(bytes)) return scanJpeg(bytes);
+  if (isPng(bytes)) return scanPng(bytes);
   return undefined;
 }
 
