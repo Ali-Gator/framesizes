@@ -21,8 +21,8 @@ No existing test may be edited. If a fix needs one changed, stop and ask the own
 
 ## 3. Verify, delete, review, archive, ship
 
-- [ ] 3.1 pnpm fix, pnpm test, and the full e2e suite
-- [ ] 3.2 docs/backlog.md: delete shipped BL-218, BL-219, BL-223, BL-224, BL-225, BL-227. BL-221 gains the two leftovers of BL-218 (a print whose card is itself a `section`; a neighbour drawn as a CSS background). BL-226 stays deferred, its trigger now "a report of any, or the next change to which page's layout wins": this batch changes only whose photo is kept. BL-217 stays: `replayJournal` and `finishEndedTry` are not edited (if they are, take it in or say why not)
+- [x] 3.1 pnpm fix, pnpm test, and the full e2e suite
+- [x] 3.2 docs/backlog.md: delete shipped BL-218, BL-219, BL-223, BL-224, BL-225, BL-227. BL-221 gains the two leftovers of BL-218 (a print whose card is itself a `section`; a neighbour drawn as a CSS background). BL-226 stays deferred, its trigger now "a report of any, or the next change to which page's layout wins": this batch changes only whose photo is kept. BL-217 stays: `replayJournal` and `finishEndedTry` are not edited (if they are, take it in or say why not)
 - [ ] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
 - [ ] 3.4 archive (/opsx:archive flow, no Tracker), then by hand in `openspec/specs/gallery-wall-extension/spec.md`: Public Interface (`writeWall`'s result, the new functions, `useWall`'s `save`, `SavedLine`), Behavior (what a write puts, the smaller copy, "The last write wins" and the kept photo, the title's wider card) and Edge Cases (storage that throws, a photo that does not fit)
 - [ ] 3.5 Preflight, push, PR, auto-merge. Say in the PR that the five extension fixes reach visitors with the next upload to the Chrome, Edge and Opera stores
