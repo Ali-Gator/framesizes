@@ -164,6 +164,17 @@ test("no text of Q1's chart covers the next cell or leaves the table on a phone"
   ]).toEqual([]);
 });
 
+/** {@link openspec/specs/change-dpi/spec.md#scenario-the-table-at-every-width} */
+test("no text of Q3's table covers the next cell or leaves the table on a phone", async ({
+  page,
+}) => {
+  const path = "/change-dpi";
+  expect([
+    ...(await atEveryWidth(page, path, overlaps)),
+    ...(await atEveryWidth(page, path, pastTheEdge)),
+  ]).toEqual([]);
+});
+
 /** Scrolls every size table to its end: last cells whose text is cut there or lies under the first. */
 const hiddenAtTheEnd = () =>
   [...document.querySelectorAll(".fs-table-wrap")].flatMap((box) => {

@@ -268,7 +268,7 @@ test("the inches-to-pixels section names print sizes", async ({ page }) => {
   ]);
 });
 
-/** {@link openspec/specs/pixels-to-inches/spec.md#scenario-the-printing-section-with-q2-live-and-q3-not-live} */
+/** {@link openspec/specs/pixels-to-inches/spec.md#scenario-the-printing-section-with-q2-and-q3-live} */
 test("the printing section explains DPI without a verdict", async ({ page }) => {
   const { printing, ownText } = await serverHtml(page);
   expect(printing.in).toContain("1800 × 600 px is 6 × 2 in at 300 DPI and 12 × 4 in at 150 DPI");
@@ -281,9 +281,9 @@ test("the printing section explains DPI without a verdict", async ({ page }) => 
   expect(printing.in).toContain("Printers say DPI");
   expect(printing.in).toContain("Screens say PPI");
   expect(printing.in).toContain(
-    "For this sum they mean the same thing: pixels in one inch.To check a file, use the DPI checker.DPI uses",
+    "For this sum they mean the same thing: pixels in one inch.To check a file, use the DPI checker.To change the DPI written in a file, use Change DPI.DPI uses",
   );
-  expect(printing.links).toEqual(["/dpi-checker"]);
+  expect(printing.links).toEqual(["/dpi-checker", "/change-dpi"]);
   expect(printing.last).toBe(
     "DPI uses from photo labs’ and print shops’ file guides and screen standards, checked December 2026.",
   );
@@ -313,16 +313,15 @@ test("the questions answer with numbers", async ({ page }) => {
   expect(questions[3]?.a).toContain("150 DPI is used for large prints seen from a few feet away");
 });
 
-/** {@link openspec/specs/pixels-to-inches/spec.md#scenario-q1-and-q2-live-with-q3-not-live} */
+/** {@link openspec/specs/pixels-to-inches/spec.md#scenario-q1-q2-and-q3-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, hrefs } = await serverHtml(page);
   expect(related).toEqual([
     { group: "Frames", links: ["/"] },
     { group: "Posters", links: ["/poster-sizes"] },
     { group: "Photo prints", links: ["/photo-print-sizes", "/art-print-sizes"] },
-    { group: "Print quality", links: ["/dpi-checker"] },
+    { group: "Print quality", links: ["/dpi-checker", "/change-dpi"] },
   ]);
-  expect(hrefs).not.toContain("/change-dpi");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });
 

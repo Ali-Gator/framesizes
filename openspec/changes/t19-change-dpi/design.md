@@ -123,7 +123,7 @@ The canvas's strings, exactly as the spec's scenarios quote them. Points that ar
 
 - `writeQuery(state)` gives `""` for 300, `dpi=N` for any other valid DPI, and `undefined` for an error, which leaves the address alone.
 - `readQuery(search)` reads whole digits from 1 to 9999. 72, 150 and 300 press their chip. Any other number, 96 included, goes in "Other DPI", because the 96 chip is hidden on phones (Q1's rule). Anything else opens 300, and the address is cleaned.
-- The effect that follows the address is Q2's: load only when the page's own key differs from what the state writes.
+- The effect that follows the address is Q2's, with one difference: it loads when the page's key differs from the last query written or opened, not from what the state writes. So a new address also loads while the field is in error.
 
 ### 8. The widget: one DOM, a container query at 48 rem
 

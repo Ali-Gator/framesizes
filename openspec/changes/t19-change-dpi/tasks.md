@@ -42,9 +42,9 @@ Read the bundled Next.js docs named in a task before writing that code.
 
 ## 3. Widget UI
 
-- [ ] 3.1 Move Q2's upload box into `components/ui/image-drop.tsx` (design decision 5). Verify that `dpi-checker.test.tsx`, `e2e/dpi-checker.spec.ts` and `e2e/dpi-checker-content.spec.ts` pass unedited.
-- [ ] 3.2 Write a markup test of the widget's server render for "The widget in the server HTML" and "The sample's line", with both units, the group named "New DPI", the field's name and the `aria-live` regions. Build `change-dpi.tsx` (design decision 8) and `app/change-dpi/change-dpi.css` from the canvas's `q3.css`. Verify the test passes.
-- [ ] 3.3 Verify with DOM tests, each citing its scenario. Build the JPEG and PNG fixtures as bytes with `Image.decode` stubbed, as Q2's DOM tests do:
+- [x] 3.1 Move Q2's upload box into `components/ui/image-drop.tsx` (design decision 5). Verify that `dpi-checker.test.tsx`, `e2e/dpi-checker.spec.ts` and `e2e/dpi-checker-content.spec.ts` pass unedited.
+- [x] 3.2 Write a markup test of the widget's server render for "The widget in the server HTML" and "The sample's line", with both units, the group named "New DPI", the field's name and the `aria-live` regions. Build `change-dpi.tsx` (design decision 8) and `app/change-dpi/change-dpi.css` from the canvas's `q3.css`. Verify the test passes.
+- [x] 3.3 Verify with DOM tests, each citing its scenario. Build the JPEG and PNG fixtures as bytes with `Image.decode` stubbed, as Q2's DOM tests do:
   - a pick, a second pick, a newer pick over a running read, the reading line with the pick and download buttons disabled, and back to the sample;
   - a JPEG named `scan` whose `File` has an empty `type`, as a browser gives a name with no extension, and a file of another kind with an empty `type` (refused as not an image);
   - the four refusals, each keeping the last image, its DPI and its download, and each revoking the refused file's URL;
@@ -55,8 +55,8 @@ Read the bundled Next.js docs named in a task before writing that code.
 
 ## 4. The page (`app/change-dpi/`)
 
-- [ ] 4.1 Set Q3 live in `site-map.ts` with the SEO guide's title, `h1` and description, and `lastModified` set to the merge date. Add `"Q3"` to PH1's `RelatedTools`. Verify that `checkSiteMap` passes (title 49 characters with the suffix, description 148) and that `site-map.test.ts`, `seo.test.ts`, `related-tools.test.tsx` and `site-footer.test.tsx` pass unedited.
-- [ ] 4.2 Add `e2e/change-dpi-content.spec.ts`:
+- [x] 4.1 Set Q3 live in `site-map.ts` with the SEO guide's title, `h1` and description, and `lastModified` set to the merge date. Add `"Q3"` to PH1's `RelatedTools`. Verify that `checkSiteMap` passes (title 49 characters with the suffix, description 148) and that `site-map.test.ts`, `seo.test.ts`, `related-tools.test.tsx` and `site-footer.test.tsx` pass unedited.
+- [x] 4.2 Add `e2e/change-dpi-content.spec.ts`:
   - the outline, the answer in both units, and the widget's server render;
   - the how-to, increase and helps sections with their links;
   - the table in both units, the five questions with the first open, and Related tools;
@@ -66,8 +66,8 @@ Read the bundled Next.js docs named in a task before writing that code.
 
   Add a new Q3 test to `e2e/table-spill.spec.ts` (1280 px, both units) and to `e2e/table-phone.spec.ts` (its phone widths, both units). Build `page.tsx` (design decision 9). Verify the tests pass, and that `updated-line.spec.ts`, `seo-pages.spec.ts` (three content links to `/change-dpi`) and the shell's 320 px and accessibility checks pass.
 
-- [ ] 4.3 Build `opengraph-image.tsx` (read `01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.md`; design decision 10). Verify `pnpm build` prerenders it at 1200 × 630, under 300 KB, and look at the PNG.
-- [ ] 4.4 Add `e2e/change-dpi.spec.ts` with real images, so the browser decodes them. Take the PNG from `e2e/fixtures/photo-6000x4000.png` with a pHYs chunk of 2835 added, as `dpi-checker.spec.ts` does. Make the JPEG in the browser with `canvas.toBlob("image/jpeg")` and add a 72 DPI JFIF density in the test.
+- [x] 4.3 Build `opengraph-image.tsx` (read `01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.md`; design decision 10). Verify `pnpm build` prerenders it at 1200 × 630, under 300 KB, and look at the PNG.
+- [x] 4.4 Add `e2e/change-dpi.spec.ts` with real images, so the browser decodes them. Take the PNG from `e2e/fixtures/photo-6000x4000.png` with a pHYs chunk of 2835 added, as `dpi-checker.spec.ts` does. Make the JPEG in the browser with `canvas.toBlob("image/jpeg")` and add a 72 DPI JFIF density in the test.
   - At 1280 × 800: the layout in "Desktop"; pick the PNG and download it at 300 DPI; catch the `download` event and check the name, that `storedDpi` reads 300 by 300, and that every IDAT chunk equals the picked file's; check that no request made after the pick sends a body or names the file.
   - Pick the JPEG, type 240 and download it: the name, 240 by 240, and the same bytes from the start-of-scan marker on.
   - A JPEG with cut-off EXIF after a good pick: the refusal, with the good file's download still on.
@@ -83,7 +83,7 @@ Read the bundled Next.js docs named in a task before writing that code.
 
 ## 5. Live-page links elsewhere (approved test edits only)
 
-- [ ] 5.1 Point the approved tests at their new scenarios. Each edit adds only Q3:
+- [x] 5.1 Point the approved tests at their new scenarios. Each edit adds only Q3:
   - `e2e/dpi-checker-content.spec.ts` → `dpi-checker` "The section with Q3 live" and "Q2 and Q3 live";
   - `e2e/pixels-inches-content.spec.ts` → `pixels-to-inches` "The printing section with Q2 and Q3 live" and "Q1, Q2 and Q3 live";
   - `e2e/photo-prints-content.spec.ts` "links only to live pages" → `photo-print-sizes` "PH1, PH2, Q1, Q2 and Q3 live";

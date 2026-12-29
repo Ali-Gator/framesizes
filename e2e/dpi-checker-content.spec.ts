@@ -207,8 +207,8 @@ test("how to check DPI: steps, verdicts, formula and the crop", async ({ page })
   expect(howTo.links).toEqual([["Standard photo print sizes", "/photo-print-sizes"]]);
 });
 
-/** {@link openspec/specs/dpi-checker/spec.md#scenario-the-section-with-q3-not-live} */
-test("how to find the DPI of an image, with no Change DPI link", async ({ page }) => {
+/** {@link openspec/specs/dpi-checker/spec.md#scenario-the-section-with-q3-live} */
+test("how to find the DPI of an image, with a Change DPI link", async ({ page }) => {
   const { find } = await serverHtml(page);
   expect(find.all).toContain("Windows shows it in the file’s Properties, under Details");
   expect(find.all).toContain("a Mac shows it in Preview’s Inspector");
@@ -219,7 +219,10 @@ test("how to find the DPI of an image, with no Change DPI link", async ({ page }
     "A 4032 × 3024 px photo that says 72 DPI still prints an 8x10 at 378 DPI.",
   );
   expect(find.all).toContain("This page reads the DPI; it never writes one into your file.");
-  expect(find.links).toEqual([]);
+  expect(find.all).toMatch(
+    /If a lab asks for a file that says 300 DPI, Change DPI sets the number without touching the pixels\.$/,
+  );
+  expect(find.links).toEqual([["Change DPI", "/change-dpi"]]);
 });
 
 /** {@link openspec/specs/dpi-checker/spec.md#scenario-the-300-dpi-section} */
@@ -297,15 +300,14 @@ test("no colour names a verdict", async ({ page }) => {
     expect(mainText.toLowerCase()).not.toMatch(new RegExp(`\\b${colour}\\b`));
 });
 
-/** {@link openspec/specs/dpi-checker/spec.md#scenario-q2-live-with-q3-not-live} */
+/** {@link openspec/specs/dpi-checker/spec.md#scenario-q2-and-q3-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, hrefs } = await serverHtml(page);
   expect(related).toEqual([
     { group: "Posters", links: ["/poster-sizes"] },
     { group: "Photo prints", links: ["/photo-print-sizes", "/art-print-sizes"] },
-    { group: "Print quality", links: ["/pixels-to-inches"] },
+    { group: "Print quality", links: ["/pixels-to-inches", "/change-dpi"] },
   ]);
-  expect(hrefs).not.toContain("/change-dpi");
   expect(hrefs.filter((h) => h.startsWith("#"))).toEqual([]);
 });
 
