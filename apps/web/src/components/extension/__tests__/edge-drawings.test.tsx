@@ -94,3 +94,22 @@ describe("the right-click figure", () => {
     }
   });
 });
+
+describe("the extension's name in the pin picture", () => {
+  /** {@link openspec/specs/localization/spec.md#requirement-a-language-version-marks-its-own-language} */
+  it.each([
+    ["chrome", "ltr"],
+    ["chrome", "rtl"],
+    ["edge", "ltr"],
+    ["edge", "rtl"],
+    ["opera", "ltr"],
+    ["opera", "rtl"],
+  ] as const)("is marked English on the tab and in the menu: %s, %s", (store, dir) => {
+    const doc = parse(renderToStaticMarkup(<PinPicture label="x" store={store} dir={dir} />));
+    const name = "Gallery Wall Layout Generator";
+    expect(texts(doc, "text").filter(([t]) => t === name)).toEqual([
+      [name, "en"],
+      [name, "en"],
+    ]);
+  });
+});
