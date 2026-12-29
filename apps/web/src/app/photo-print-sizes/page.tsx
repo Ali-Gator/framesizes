@@ -336,7 +336,7 @@ export default function PhotoPrintSizesPage() {
         <FAQ items={QUESTIONS} />
       </Section>
 
-      <RelatedTools current="PH1" outside={["F1", "F3", "F7", "Q1", "Q2"]} />
+      <RelatedTools current="PH1" outside={["F1", "F3", "F7", "Q1", "Q2", "Q3"]} />
       <UpdatedLine id="PH1" />
 
       <script

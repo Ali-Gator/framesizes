@@ -291,13 +291,13 @@ test("six questions, the first open", async ({ page }) => {
   for (const q of questions) expect(q.a).not.toMatch(/unless/);
 });
 
-/** {@link openspec/specs/photo-print-sizes/spec.md#scenario-ph1-ph2-q1-and-q2-live} */
+/** {@link openspec/specs/photo-print-sizes/spec.md#scenario-ph1-ph2-q1-q2-and-q3-live} */
 test("links only to live pages", async ({ page }) => {
   const { related, largeLinks, steps, hrefs, mainText } = await serverHtml(page);
   expect(related).toEqual([
     { group: "Frames", links: ["/", "/how-big-is-8x10", "/frame-mockup"] },
     { group: "Photo prints", links: ["/art-print-sizes"] },
-    { group: "Print quality", links: ["/pixels-to-inches", "/dpi-checker"] },
+    { group: "Print quality", links: ["/pixels-to-inches", "/dpi-checker", "/change-dpi"] },
   ]);
   expect(largeLinks).toEqual([
     ["DPI checker", "/dpi-checker"],

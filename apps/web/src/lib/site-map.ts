@@ -246,7 +246,14 @@ const PAGE_LIST = [
     hub: "quality",
     name: "Change DPI",
     card: { question: "How do I change the DPI of my image?", ratio: [1, 1] },
-    live: false,
+    live: true,
+    seo: {
+      title: "Change or Increase Image DPI Online",
+      h1: "Change the DPI of an Image",
+      description:
+        "Upload an image, set 300 DPI or any other value, and download it with the new DPI. Learn when a DPI change helps print quality and when it does not.",
+      lastModified: "2026-12-29",
+    },
   },
   {
     id: "G1",

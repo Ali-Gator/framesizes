@@ -71,3 +71,8 @@ test("no cell of Q2's checker or resolution table spills at 1280, in inches or c
 }) => {
   expect(await spills(page, "/dpi-checker")).toEqual([]);
 });
+
+/** {@link openspec/specs/change-dpi/spec.md#scenario-the-table-at-every-width} */
+test("no cell of Q3's four DPIs table spills at 1280, in inches or cm", async ({ page }) => {
+  expect(await spills(page, "/change-dpi")).toEqual([]);
+});

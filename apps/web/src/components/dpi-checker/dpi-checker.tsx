@@ -1,9 +1,10 @@
 "use client";
 
 import type { Unit } from "@framesizes/sizes";
-import { type ReactNode, useEffect, useId, useReducer, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useReducer, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ImageDrop } from "@/components/ui/image-drop";
 import { QualityBadge } from "@/components/ui/quality-badge";
 import { SizeTable, type SizeTableRow } from "@/components/ui/size-table";
 import { U } from "@/components/ui/u";
@@ -55,11 +56,6 @@ import {
   storedOf,
 } from "./state";
 
-const UploadIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className="mk-icon">
-    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
-  </svg>
-);
 const CheckIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className="mk-icon">
     <path d="M20 6 9 17l-5-5" />
@@ -190,11 +186,6 @@ export function DpiChecker() {
     cancel();
     act(action);
   }
-
-  const input = useRef<HTMLInputElement>(null);
-  const [over, setOver] = useState(false);
-  // Enter and leave fire for each child the file passes over; Safari gives no relatedTarget.
-  const overCount = useRef(0);
 
   const r = read(state, unit);
   const { source } = state;
@@ -381,58 +372,13 @@ export function DpiChecker() {
   return (
     <section className="fs-widget q2" aria-label="DPI checker">
       <div className="q2-in">
-        <input
-          ref={input}
-          type="file"
-          accept="image/*"
-          hidden
-          tabIndex={-1}
-          onChange={(e) => {
-            choose(e.target.files?.[0]);
-            e.target.value = "";
-          }}
+        <ImageDrop
+          busy={Boolean(state.reading)}
+          onFile={choose}
+          label="Choose a photo"
+          variant="secondary"
+          privacy={PRIVACY}
         />
-        <div className="q2-up">
-          <div
-            className={`ph-drop q2-drop${over ? " is-over" : ""}${state.reading ? " is-busy" : ""}`}
-            onDragEnter={(e) => {
-              e.preventDefault();
-              overCount.current++;
-              setOver(true);
-            }}
-            onDragOver={(e) => e.preventDefault()}
-            onDragLeave={() => {
-              overCount.current = Math.max(0, overCount.current - 1);
-              if (!overCount.current) setOver(false);
-            }}
-            onDrop={(e) => {
-              e.preventDefault();
-              overCount.current = 0;
-              setOver(false);
-              choose(e.dataTransfer.files[0]);
-            }}
-          >
-            <span className="ph-drop-icon" aria-hidden="true">
-              <UploadIcon />
-            </span>
-            <span className="ph-drop-t">
-              <span className="mk-drop-title">
-                {over ? "Drop to use this file" : "Drop an image here"}
-              </span>
-              <span className="mk-drop-sub">{PRIVACY}</span>
-            </span>
-            <Button
-              variant="secondary"
-              className="ph-choose"
-              disabled={Boolean(state.reading)}
-              onClick={() => input.current?.click()}
-            >
-              <UploadIcon />
-              Choose a photo
-            </Button>
-          </div>
-          <p className="ph-priv">{PRIVACY}</p>
-        </div>
 
         <div className="q2-side">
           <div className="q2-file">

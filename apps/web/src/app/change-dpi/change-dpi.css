@@ -1,0 +1,401 @@
+/* Q3: the change-DPI widget and the page's parts, from the approved canvas's q3.css. Builds on F5's frame-mat.css, F7's frame-mockup.css, PH1's photo-print-sizes.css, Q1's pixels-to-inches.css and Q2's dpi-checker.css, whose `.q2` container and grid it extends. */
+
+/* The widget: button, file row, then the body: the DPI, before and after, the line and the download. */
+.q3-body {
+  order: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.q3-out,
+.q3-dl {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.q3-out {
+  gap: 14px;
+}
+.q3-dl {
+  gap: 8px;
+}
+.q3-shape:empty {
+  display: none;
+}
+
+/* The DPI row: Q1's rules for a phone, which hang on its own container. */
+.q3 .q1-row {
+  flex-wrap: wrap;
+}
+.q3 .q1-chip {
+  min-width: 60px;
+  padding: 0 12px;
+  flex: none;
+}
+.q3 .q1-chip.q1-dk {
+  display: none;
+}
+.q3 .q1-other {
+  flex: 1 1 92px;
+}
+.q3 .mc-input {
+  padding-right: 40px;
+}
+/* The field holds no length: the unit switch never hides what was typed. */
+[data-unit-pending] .q3 .mc-input {
+  color: var(--ink) !important;
+}
+
+/* A size in the file row is never split over two lines. */
+.q3 .q2-stored .q1-mono {
+  white-space: nowrap;
+}
+
+/* before and after */
+.q3-cmp {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-radius: var(--radius-md);
+  background: var(--wall);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.q3-cmp-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.q3-scale {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--ink-muted);
+}
+.q3-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+.q3-draw {
+  display: flex;
+  align-items: flex-end;
+  height: 64px;
+  border-bottom: 1.5px solid var(--line-strong);
+}
+.q3-print {
+  position: relative;
+  flex: none;
+  width: min(var(--pw), var(--pmax));
+  aspect-ratio: var(--pr);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--ink);
+}
+/* Filled, not cropped: a print whose two sides had two numbers changes shape, and shows it. */
+.q3-print img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.q3-noprint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: calc(100% - 6px);
+  margin-bottom: 6px;
+  padding: 0 8px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+.q3-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+.q3-dpi {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 24px;
+  border-bottom: 3px solid transparent;
+  font-variant-numeric: tabular-nums;
+}
+.q3-end.is-after .q3-dpi {
+  border-bottom-color: var(--tape);
+}
+.q3-end.is-wait .q3-dpi {
+  border-bottom-color: transparent;
+  color: var(--ink-muted);
+}
+.q3-size {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.q3-size.is-t {
+  font-family: var(--font-sans);
+  color: var(--ink-muted);
+}
+.q3-px {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 20px;
+}
+.q3-px b {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.q3-px span {
+  color: var(--ink-muted);
+}
+
+/* the line under the numbers, and the download */
+.q3-line,
+.q3-as,
+.q3-pick {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.q3-line b {
+  font-weight: 600;
+}
+.q3-as,
+.q3-pick {
+  color: var(--ink-muted);
+}
+.q3-pick {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--line-strong);
+}
+.q3-name {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.q3-get {
+  width: 100%;
+  height: var(--spacing-control-lg);
+  font-size: 17px;
+  border-radius: var(--radius-md);
+}
+.q3 .fs-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+.q3 .mk-wait {
+  display: flex;
+  gap: 8px;
+}
+.q3 .mk-wait .mk-icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+.q3 .mk-saved {
+  align-items: flex-start;
+}
+
+@container q2 (width >= 48rem) {
+  .q3 .q2-in {
+    grid-template-areas:
+      "up side"
+      "body body";
+  }
+  .q3-body {
+    grid-area: body;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 20px 32px;
+    align-items: start;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .q3-out {
+    grid-column: 1;
+    grid-row: 2;
+    gap: 18px;
+  }
+  .q3 .q1-chip {
+    min-width: 56px;
+  }
+  .q3 .q1-chip.q1-dk {
+    display: inline-flex;
+  }
+  .q3 .q1-other {
+    flex: 1 1 120px;
+    max-width: 150px;
+  }
+  .q3-cmp {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    padding: 20px 24px;
+    gap: 14px;
+  }
+  .q3-two {
+    gap: 12px 24px;
+  }
+  .q3-draw {
+    height: 168px;
+  }
+  .q3-print {
+    width: min(var(--dw), var(--dmax));
+    aspect-ratio: var(--dr);
+  }
+  .q3-dpi {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  .q3-size {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .q3-px {
+    padding-top: 12px;
+    margin-top: auto;
+  }
+  .q3-line {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+/* page parts */
+.q3-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 16px;
+}
+.q3-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.q3-card h3 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.q3-card p {
+  margin: 0;
+}
+.q3-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.q3-list li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+}
+.q3-list svg {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--ink-muted);
+}
+.q3-list.is-yes svg {
+  color: var(--good);
+}
+.q3-eg {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.q3-eg li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--wall);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+}
+.q3-eg b {
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 24px;
+}
+/* Three short columns fit 390px, so the table drops the shared 600px floor. */
+.q3-tbl {
+  max-width: 760px;
+}
+.q3-tbl .fs-table {
+  min-width: 0;
+}
+.q3-tbl .fs-table col.fs-col-num {
+  width: auto;
+}
+@media (width < 40rem) {
+  .q3-tbl .fs-table th,
+  .q3-tbl .fs-table td {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .q3-tbl .fs-table thead th {
+    white-space: normal;
+  }
+  /* "142.24 × 106.68 cm" needs half of 358px. */
+  .q3-tbl .fs-table col:first-child {
+    width: 14%;
+  }
+  .q3-tbl .fs-table col.fs-col-num:nth-child(2) {
+    width: 50%;
+  }
+}
+/* The narrowest phones: "142.24 × 106.68 cm" wraps rather than leave the table. */
+@media (width < 24rem) {
+  .q3-tbl .fs-table {
+    font-size: 13px;
+  }
+  .q3-tbl .fs-table td.fs-num {
+    white-space: normal;
+  }
+}
