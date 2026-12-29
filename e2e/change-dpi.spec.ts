@@ -30,9 +30,11 @@ async function download(page: Page, label: string) {
   return { name: saved.suggestedFilename(), bytes: readFileSync(await saved.path()) };
 }
 
+/** A 6000 × 4000 px PNG that stores no DPI. */
+const LARGE = join(import.meta.dirname, "fixtures", "photo-6000x4000.png");
 /** The 6000 × 4000 px fixture with a pHYs chunk of 2835 pixels per metre (72 DPI) after IHDR. */
 function png72() {
-  const src = readFileSync(join(import.meta.dirname, "fixtures", "photo-6000x4000.png"));
+  const src = readFileSync(LARGE);
   const afterIhdr = 8 + 12 + src.readUInt32BE(8);
   const body = Buffer.concat([Buffer.from("pHYs"), Buffer.alloc(9)]);
   body.writeUInt32BE(2835, 4);
@@ -113,6 +115,26 @@ test.describe("at 1280", () => {
     const [before, after] = [await box(prints.nth(0)), await box(prints.nth(1))];
     expect(Math.abs(after.width - (before.width * 26.88) / 56)).toBeLessThanOrEqual(1);
     await expect(widget(page).getByText("Drawn at one scale")).toBeVisible();
+  });
+
+  /** {@link openspec/specs/change-dpi/spec.md#scenario-each-drawing-stays-in-its-column} */
+  test("keeps each drawing in its column at every width", async ({ page }) => {
+    const prints = widget(page).locator(".q3-print");
+    const column = widget(page).locator(".q3-draw").last();
+    for (const width of [1280, 840, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(PATH);
+      // Room for the field's "Other" beside its "dpi".
+      expect((await box(other(page))).width, `field at ${width}`).toBeGreaterThan(110);
+      const [before, after] = [await box(prints.nth(0)), await box(prints.nth(1))];
+      expect(before.width, `sample at ${width}`).toBeLessThanOrEqual((await box(column)).width);
+      expect(Math.abs(after.width - (before.width * 13.44) / 56)).toBeLessThanOrEqual(1);
+      expect(Math.abs(before.height - (before.width * 3) / 4)).toBeLessThanOrEqual(1);
+      await pick(page, "none.png", "image/png", readFileSync(LARGE));
+      await expect(widget(page).getByText("No size to draw")).toBeVisible();
+      const only = await box(prints);
+      expect(only.width, `no DPI at ${width}`).toBeLessThanOrEqual((await box(column)).width);
+    }
   });
 
   /**
@@ -213,6 +235,8 @@ test.describe("on a phone", () => {
     await expect(w.getByText("Drop an image here")).toBeHidden();
     await expect(chip(page, 96)).toBeHidden();
     await expect(w.getByText("To one scale")).toBeVisible();
+    // The print size in the file row is never split over two lines.
+    expect((await box(w.locator(".q2-stored .q1-mono"))).height).toBeLessThan(24);
     const inner = await box(w.locator(".q2-in"));
     const button = w.getByRole("button", { name: "Choose another photo" });
     expect((await box(button)).width).toBeGreaterThan(inner.width - 40);

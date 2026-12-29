@@ -18,6 +18,7 @@ import {
   changeLine,
   chosenLine,
   downloadLabel,
+  BOXES,
   drawn,
   errorText,
   fileName,
@@ -58,13 +59,18 @@ const Length = ({ inches }: { inches: Size }) => {
   return <U in={size.in} cm={size.cm} />;
 };
 
-/** One print drawn at the scale both share; the container query picks the width's pair. */
+/**
+ * One print drawn at the scale both share; the container query picks the width's pair. The cap is
+ * its share of the column, so in a column narrower than the box both prints shrink alike.
+ */
 function Print({ url, size }: { url: string; size: { desk: Size; phone: Size } }) {
   const style = {
     "--dw": `${size.desk.w}px`,
-    "--dh": `${size.desk.h}px`,
+    "--dmax": `${(size.desk.w / BOXES.desk.w) * 100}%`,
+    "--dr": `${size.desk.w} / ${size.desk.h}`,
     "--pw": `${size.phone.w}px`,
-    "--ph": `${size.phone.h}px`,
+    "--pmax": `${(size.phone.w / BOXES.phone.w) * 100}%`,
+    "--pr": `${size.phone.w} / ${size.phone.h}`,
   } as CSSProperties;
   return (
     <span className="q3-print" style={style}>

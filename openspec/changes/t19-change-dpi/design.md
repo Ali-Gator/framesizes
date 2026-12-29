@@ -128,7 +128,7 @@ The canvas's strings, exactly as the spec's scenarios quote them. Points that ar
 ### 8. The widget: one DOM, a container query at 48 rem
 
 - `section.fs-widget.q2.q3`, as in the canvas. The page imports the CSS files Q2 imports, Q2's own, and a new `change-dpi.css` with the canvas's `q3.css` rules.
-- **The two drawings** share one scale, which depends on the box: 222 × 166 px on desktop, 142 × 62 on a phone. `copy.ts` computes both pairs of sizes, the markup sets them as CSS variables, and the container query picks one. Each drawing is at least 4 × 3 px. Below 22 rem of widget width a phone's two columns are narrower than 142 px, so CSS draws both prints at three quarters of that size: still one scale, and a panorama stays in its own column.
+- **The two drawings** share one scale, which depends on the box: 222 × 166 px on desktop, 142 × 62 on a phone. `copy.ts` computes both pairs of sizes, the markup sets them as CSS variables, and the container query picks one. Each drawing is at least 4 × 3 px. The columns are often narrower than the box (207 px at 1280, 135 px on a tablet), so a drawing's width is also capped at its share of the column, `width / box`, and its height follows by `aspect-ratio`: both columns are equal, so both prints shrink alike.
 - The drawings hold the image as `<img alt="">` inside an `aria-hidden` box; the text beside them carries the numbers.
 - The before and after comes ahead of the line and the download in the DOM, which is the phone's order. The desktop grid puts it in the right column across both rows. Only the line's link and the download can take focus there, so the tab order still follows the eye.
 - `Button` has no size prop. The large download button is a class in `change-dpi.css`.

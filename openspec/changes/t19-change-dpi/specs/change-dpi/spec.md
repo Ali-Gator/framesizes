@@ -172,12 +172,17 @@ A DPI that is empty, zero, not a whole number, over 9999 or not a number SHALL s
 
 ### Requirement: The print before and after is drawn at one scale
 
-"Print size in the file" SHALL show the print the file says now and the one it will say, each with its DPI and size, drawn from one image at one scale, and the pixels, "before and after", once.
+"Print size in the file" SHALL show the print the file says now and the one it will say, each with its DPI and size, drawn from one image at one scale, and the pixels, "before and after", once. Neither drawing SHALL be wider than its own column at any width.
 
 #### Scenario: From 72 to 150 DPI
 
 - **WHEN** the sample is shown and the visitor picks 150
 - **THEN** Before reads "72 DPI" "56 × 42 in" and After "150 DPI" "26.88 × 20.16 in", the drawn widths stand in the ratio 56 to 26.88 within 1 px, and the header says "Drawn at one scale" ("To one scale" below 48 rem)
+
+#### Scenario: Each drawing stays in its column
+
+- **WHEN** the sample is shown at 1280, 840 or 390 px, then a 6000 × 4000 px PNG that stores no DPI
+- **THEN** no drawing is wider than its column, and the sample's two drawings keep one scale
 
 #### Scenario: A file with no DPI
 

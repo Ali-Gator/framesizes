@@ -147,7 +147,7 @@ export function fileName(name: string, dpi: number, format: DpiFormat) {
 }
 
 /** The box each drawing fits in, CSS px, by the widget's width. */
-const BOXES = { desk: { w: 222, h: 166 }, phone: { w: 142, h: 62 } };
+export const BOXES = { desk: { w: 222, h: 166 }, phone: { w: 142, h: 62 } };
 
 /**
  * The two prints' drawn sizes, at one scale per width, never under 4 × 3 px.

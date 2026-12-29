@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-236**
+_Next id:_ **BL-239**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -55,6 +55,11 @@ when to add and when to fold items in.
   It also needs `Vary: Accept` without overwriting Next's own `Vary` list, and every tool page is a widget
   with no text body to convert.
   _Refs:_ `apps/web/next.config.ts`, `apps/web/src/lib/seo.ts` `llmsText` · _Status:_ deferred — until agent traffic that asks for Markdown shows in Vercel logs or analytics (backlog-12 triage)
+
+- **[BL-236] Post-launch checks for Q3** — once `/change-dpi` is deployed: the preview card
+  shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
+  URL Inspection shows it indexed with its own canonical.
+  _Refs:_ On-page SEO guide, pre-publish checklist, t19-change-dpi · _Status:_ gated — the page's first deploy
 
 - **[BL-211] Post-launch checks for Q2** — once `/dpi-checker` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
@@ -209,3 +214,10 @@ when to add and when to fold items in.
   with no resolution grows by 70 bytes, and the index's offsets do not move; refuse such a file or fix the
   offsets. Phones and cameras tried put EXIF first and store a DPI, so nothing grows.
   _Refs:_ `packages/sizes/src/set-dpi.ts` (`setJpeg`) · _Status:_ deferred — a real file in this order: none seen
+- **[BL-237] Q3 can name the wrong shape for a rotated photo with two different densities** — the "before"
+  size pairs the across density with the turned width; read the EXIF orientation and swap the two.
+  _Refs:_ `apps/web/src/components/change-dpi/state.ts`, t19-change-dpi `design.md` (Risks) · _Status:_ deferred — a real
+  file with both an orientation and two densities: none seen
+- **[BL-238] A disabled button looks enabled outside Q3** — `.fs-btn` has no `:disabled` style, so Q2's "Choose a
+  photo" and F7's buttons look pressable while a file loads. Move Q3's rule into `widgets.css`.
+  _Refs:_ `apps/web/src/app/widgets.css`, `apps/web/src/app/change-dpi/change-dpi.css` · _Status:_ open

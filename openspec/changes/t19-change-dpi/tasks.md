@@ -77,9 +77,13 @@ Read the bundled Next.js docs named in a task before writing that code.
 
   Verify the tests pass.
 
-- [ ] 4.5 Try the widget on an iPhone in the iOS Simulator against the local build: pick a HEIC and a JPEG from Photos, download each at 300 DPI, and open the saved file. If the page receives the HEIC and refuses it, set `accept="image/jpeg,image/png"` on Q3 and repeat (design decision 12). Record the iOS version and results here. If no simulator is available, log a backlog item gated on an iPhone run and say so in the PR.
+- [x] 4.5 Try the widget on an iPhone in the iOS Simulator against the local build: pick a HEIC and a JPEG from Photos, download each at 300 DPI, and open the saved file. If the page receives the HEIC and refuses it, set `accept="image/jpeg,image/png"` on Q3 and repeat (design decision 12). Record the iOS version and results here. If no simulator is available, log a backlog item gated on an iPhone run and say so in the PR.
 
-- [ ] 4.6 Run `humanizer:humanizer` over any visitor-facing text added or changed since task 1.2, before its commit. Verify the unit, DOM and content tests pass.
+  Done 2026-12-29 in the iOS Simulator, iPhone 17, iOS 27.2, Safari, against the local build. Two 2400 × 1600 px photos in Photos, one HEIC and one JPEG: Safari hands the page a JPEG, `photo.jpeg`, for both, so the page never sees the HEIC and `accept` stays `image/*`. Each downloaded at 300 DPI; Safari asks "Do you want to download", and both saved files open as JPEGs at 300 × 300 DPI, 2400 px wide.
+
+- [x] 4.6 Run `humanizer:humanizer` over any visitor-facing text added or changed since task 1.2, before its commit. Verify the unit, DOM and content tests pass.
+
+  Done 2026-12-29. The page's prose is the canvas copy already edited in 1.2. The only text added since is two `aria-label`s (Q1's "Other DPI", the widget's name) and the social image's alt from proposal item 3, checked against the skill's patterns: no edits.
 
 ## 5. Live-page links elsewhere (approved test edits only)
 
@@ -94,8 +98,18 @@ Read the bundled Next.js docs named in a task before writing that code.
 ## 6. Gate
 
 - [ ] 6.1 Run `pnpm fix`, `pnpm test`, `pnpm build`, the full e2e suite and `openspec validate --all --no-interactive`. Verify each is green.
-- [ ] 6.2 On the built page at 1280 and 390 px, compare each widget state with the canvas's boards by screenshot. Verify the differences are only those in proposal items 4 and 5 and the edits recorded in 1.2.
-- [ ] 6.3 Run the SEO guide's pre-publish checklist for Q3 on the built HTML and record the result here. Log the checks that need the live URL (preview card, Rich Results Test, URL Inspection) as one backlog item, as BL-211 is for Q2. Log the rotated two-density file (`design.md`, Risks) as another.
+- [x] 6.2 On the built page at 1280 and 390 px, compare each widget state with the canvas's boards by screenshot. Verify the differences are only those in proposal items 4 and 5 and the edits recorded in 1.2.
+
+  Done 2026-12-29 on the built page: sample, a pick, no stored DPI, two numbers, saved, 72.5 and a refused file, at 1280 and 390, plus 840, the narrowest two-column width. Differences from the canvas:
+
+  - items 4 and 5, and the wording edits from 1.2 ("image" for a picked file);
+  - the drop box is Q2's shared one, so its icon is white on the wall colour (design decision 5);
+  - the canvas draws prints in a fixed 222 px box, wider than its own 207 px column at 1280, so a 6000 × 4000 px file ran past the panel. The page caps each drawing at its column;
+  - near 840 px the canvas's single DPI row cut "Other" short. The row wraps there.
+
+- [x] 6.3 Run the SEO guide's pre-publish checklist for Q3 on the built HTML and record the result here. Log the checks that need the live URL (preview card, Rich Results Test, URL Inspection) as one backlog item, as BL-211 is for Q2. Log the rotated two-density file (`design.md`, Risks) as another.
+
+  Done 2026-12-29 on the built HTML. Pass: status 200, the trailing slash redirects once, no `noindex`, one absolute canonical, the guide's title, description and `h1`, Open Graph and Twitter tags with the page's own 1200 × 630 image (47 KB) and alt, JSON-LD, decorative images with an empty alt, a footer link, three content links in, and a sitemap entry dated 2026-12-29. Not applicable: affiliate links. Needs the live URL: BL-236. The rotated two-density file: BL-237.
 
 ## Workflow follow-up
 
