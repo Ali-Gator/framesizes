@@ -189,6 +189,9 @@ describe("the download", () => {
     ["scan", "jpeg", "scan-300dpi.jpg"],
     ["scan", "png", "scan-300dpi.png"],
     [".hidden", "png", ".hidden-300dpi.png"],
+    ["Scan 2026.12.29", "jpeg", "Scan 2026.12.29-300dpi.jpg"],
+    ["Mr. Smith portrait", "png", "Mr. Smith portrait-300dpi.png"],
+    ["photo.webp", "jpeg", "photo-300dpi.webp"],
   ] as const)("names %s, a %s, %s", (name, format, want) => {
     expect(fileName(name, 300, format)).toBe(want);
   });

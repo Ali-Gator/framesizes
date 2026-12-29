@@ -97,7 +97,10 @@ Read the bundled Next.js docs named in a task before writing that code.
 
 ## 6. Gate
 
-- [ ] 6.1 Run `pnpm fix`, `pnpm test`, `pnpm build`, the full e2e suite and `openspec validate --all --no-interactive`. Verify each is green.
+- [x] 6.1 Run `pnpm fix`, `pnpm test`, `pnpm build`, the full e2e suite and `openspec validate --all --no-interactive`. Verify each is green.
+
+  Done 2026-12-29 at 0c8eb49: unit and lint gates green, the build is green, the full e2e suite has 902 passed, 10 skipped and none failed, and `openspec validate` passes 27 of 27.
+
 - [x] 6.2 On the built page at 1280 and 390 px, compare each widget state with the canvas's boards by screenshot. Verify the differences are only those in proposal items 4 and 5 and the edits recorded in 1.2.
 
   Done 2026-12-29 on the built page: sample, a pick, no stored DPI, two numbers, saved, 72.5 and a refused file, at 1280 and 390, plus 840, the narrowest two-column width. Differences from the canvas:

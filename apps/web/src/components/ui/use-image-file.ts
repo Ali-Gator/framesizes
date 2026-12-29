@@ -30,6 +30,13 @@ export function useImageFile(
   useEffect(() => () => (url ? URL.revokeObjectURL(url) : undefined), [url]);
 
   const latest = useRef(0);
+  // Leaving the page drops a decode still running, so its URL is revoked when it ends. A flag set
+  // back on mount, not a new ticket: Strict Mode's extra cleanup would drop a pick made meanwhile.
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => void (gone.current = true);
+  }, []);
   async function pick(file: File | undefined) {
     if (!file) return;
     const ticket = ++latest.current;
@@ -48,7 +55,7 @@ export function useImageFile(
     } catch {
       size = undefined;
     }
-    if (ticket !== latest.current) {
+    if (gone.current || ticket !== latest.current) {
       URL.revokeObjectURL(objectUrl);
       return;
     }

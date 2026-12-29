@@ -234,12 +234,12 @@ A line SHALL say what the new DPI does to the image shown, calling the sample a 
 
 ### Requirement: The download's name says its DPI
 
-The saved file SHALL be named after the picked one, with "-Ndpi" before its extension, and a name with no extension SHALL get ".jpg" or ".png" by the file's format. The widget SHALL show the name before the download.
+The saved file SHALL be named after the picked one, with "-Ndpi" before its extension, and a name with no image extension SHALL get ".jpg" or ".png" by the file's format. The widget SHALL show the name before the download.
 
 #### Scenario: The names
 
-- **WHEN** `IMG_2041.jpg`, `my.photo.JPG`, `Screenshot 2026-12-29.png` and `scan`, a JPEG, are each shown with 300 picked
-- **THEN** the line under the button reads "Saves as IMG_2041-300dpi.jpg. Your original stays as it is.", with `my.photo-300dpi.JPG`, `Screenshot 2026-12-29-300dpi.png` and `scan-300dpi.jpg` for the others, and each file is saved under that name
+- **WHEN** `IMG_2041.jpg`, `my.photo.JPG`, `Screenshot 2026-12-29.png` `scan` and `Scan 2026.12.29`, both JPEGs, are each shown with 300 picked
+- **THEN** the line under the button reads "Saves as IMG_2041-300dpi.jpg. Your original stays as it is.", with `my.photo-300dpi.JPG`, `Screenshot 2026-12-29-300dpi.png` `scan-300dpi.jpg` and `Scan 2026.12.29-300dpi.jpg` for the others, and each file is saved under that name
 
 ### Requirement: The download says how it went
 

@@ -289,6 +289,13 @@ test.describe("at 320", () => {
     await pick(page, "fax-page.jpg", "image/jpeg", await jpeg(page, 1728, 1100, 200, 100));
     await expect(widget(page).locator(".q2-stored")).toContainText("The file says 200 × 100 DPI.");
     expect(await sideways(page)).toBe(0);
+    // The card clips what runs past it, so the page's width alone would not show a cut line.
+    const column = await box(widget(page).locator(".q3-body"));
+    for (const part of [".q2-stored .q1-mono", ".q3-size", ".q3-dpi", ".q3-get"])
+      for (const el of await widget(page).locator(part).all()) {
+        const b = await box(el);
+        expect(b.x + b.width, part).toBeLessThanOrEqual(column.x + column.width);
+      }
     // A wide panorama: each drawing stays in its own column.
     await pick(page, "wide.jpg", "image/jpeg", await jpeg(page, 4000, 500, 300));
     await expect(widget(page).locator(".q2-file")).toContainText("wide.jpg");

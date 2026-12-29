@@ -135,14 +135,15 @@ export const sampleLine = (dpi: number | undefined) =>
 
 const EXTENSION: Record<DpiFormat, string> = { jpeg: ".jpg", png: ".png" };
 
+const IMAGE_NAME = /^(.+)(\.(?:jpe?g?|jfif|pjpe?g?|a?png|webp|gif|avif|hei[cf]|bmp|tiff?))$/is;
+
 /**
  * "IMG_2041.jpg" at 300 DPI is "IMG_2041-300dpi.jpg".
  * {@link openspec/specs/change-dpi/spec.md#requirement-the-downloads-name-says-its-dpi}
  */
 export function fileName(name: string, dpi: number, format: DpiFormat) {
-  const dot = name.lastIndexOf(".");
-  const [stem, extension] =
-    dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, EXTENSION[format]];
+  // Only an image's extension counts: "Scan 2026.12.29" has a dot and none.
+  const [, stem = name, extension = EXTENSION[format]] = IMAGE_NAME.exec(name) ?? [];
   return `${stem}-${dpi}dpi${extension}`;
 }
 

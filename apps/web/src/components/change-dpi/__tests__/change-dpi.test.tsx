@@ -327,6 +327,46 @@ describe("picking images", () => {
     expect(img.revoke).toHaveBeenCalledWith("blob:test/3");
   });
 
+  /** {@link openspec/specs/change-dpi/spec.md#requirement-the-visitors-image-stays-on-the-device} */
+  it("lets go of an image still being opened when the visitor leaves", async () => {
+    let decoded = () => {};
+    const decode = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "decode")
+      ?.value as () => Promise<void>;
+    Object.defineProperty(HTMLImageElement.prototype, "decode", {
+      configurable: true,
+      value(this: HTMLImageElement) {
+        return new Promise<void>((r) => (decoded = r)).then(() => decode.call(this));
+      },
+    });
+    img.next(5000, 5000);
+    await choose(file(jpeg(72), "big.jpg"));
+    await act(async () => root?.unmount());
+    root = undefined;
+    decoded();
+    await settle();
+    expect(img.revoke).toHaveBeenCalledWith("blob:test/1");
+  });
+
+  /** {@link openspec/specs/change-dpi/spec.md#scenario-a-newer-pick-wins-over-a-read-still-running} */
+  it("takes a drop while another file is being read", async () => {
+    const slow = slowFile(jpeg(72), "big.jpg");
+    img.next(5000, 5000);
+    await choose(slow.f);
+    expect(button("Choose another photo") ?? button("Choose a photo")).toHaveProperty(
+      "disabled",
+      true,
+    );
+    img.next(6000, 4000);
+    const drop = Object.assign(new Event("drop", { bubbles: true, cancelable: true }), {
+      dataTransfer: { files: [file(jpeg(300), "DSC_0815.jpg")] },
+    });
+    await act(async () => void q(".q2-drop")?.dispatchEvent(drop));
+    await settle();
+    await slow.release();
+    expect(drop.defaultPrevented).toBe(true);
+    expect([title(), pixels()]).toEqual(["DSC_0815.jpg", "6000 × 4000 px"]);
+  });
+
   /**
    * {@link openspec/specs/change-dpi/spec.md#scenario-a-newer-pick-wins-over-a-read-still-running}
    * {@link openspec/specs/change-dpi/spec.md#scenario-a-file-with-no-extension}

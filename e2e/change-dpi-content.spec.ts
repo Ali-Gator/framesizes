@@ -333,6 +333,8 @@ for (const viewport of [
     page,
   }) => {
     await page.setViewportSize(viewport);
+    // Settled colours only: after a pick the button fades from primary to secondary.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(PATH);
     const widget = page.getByRole("region", { name: "Change the DPI of an image" });
     const check = async (state: string) => {
