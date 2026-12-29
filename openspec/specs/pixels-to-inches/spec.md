@@ -418,6 +418,12 @@ The chart section SHALL hold one sentence and a table captioned with "pixels to 
 - **THEN** after the DPI and PPI sentence it reads "To check a file, use the DPI checker." with "DPI checker" linking to `/dpi-checker`; it holds no link to `/change-dpi`; its last line is the source line
 - **AND** no text on the page outside Related tools says a file is sharp enough or too small (a Related tools card asks the site map's question, such as "Is my image sharp enough to print at this size?", and gives no verdict)
 
+#### Scenario: The printing section with Q2 and Q3 live
+
+- **WHEN** `/pixels-to-inches` is requested while Q2 and Q3 are live
+- **THEN** after the DPI and PPI sentence it reads "To check a file, use the DPI checker." with "DPI checker" linking to `/dpi-checker`, then "To change the DPI written in a file, use Change DPI." with "Change DPI" linking to `/change-dpi`; its last line is the source line
+- **AND** no text on the page outside Related tools says a file is sharp enough or too small
+
 ### Requirement: The questions answer with numbers
 
 "Questions" SHALL hold five questions, the first open: "How many pixels is an inch?", "How many inches is 1920 pixels?", "How many pixels is 8x10 at 300 DPI?", "What DPI should I use for printing?" and "Is DPI the same as PPI?", each answered from the size engine with lengths in both units.
@@ -440,6 +446,11 @@ Related tools SHALL list F1 under Frames, P1 under Posters, PH1 and PH2 under Ph
 
 - **WHEN** `/pixels-to-inches` is requested while Q2 is live and Q3 is not
 - **THEN** Related tools holds the groups Frames, linking to `/`; Posters, linking to `/poster-sizes`; Photo prints, linking to `/photo-print-sizes` and `/art-print-sizes` in that order; and Print quality, linking to `/dpi-checker`; no link points to `/change-dpi`; and no `href` starts with `#`
+
+#### Scenario: Q1, Q2 and Q3 live
+
+- **WHEN** `/pixels-to-inches` is requested while Q2 and Q3 are live
+- **THEN** Related tools holds the groups Frames, linking to `/`; Posters, linking to `/poster-sizes`; Photo prints, linking to `/photo-print-sizes` and `/art-print-sizes` in that order; and Print quality, linking to `/dpi-checker` and `/change-dpi` in that order; and no `href` starts with `#`
 
 ### Requirement: The page carries its head values and breadcrumbs
 
