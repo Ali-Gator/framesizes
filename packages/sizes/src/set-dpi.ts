@@ -26,7 +26,7 @@ export function dpiFormat(bytes: Uint8Array): DpiFormat | undefined {
 
 /**
  * The whole file's bytes storing `dpi` on both sides, as a new array; none for another format, a
- * file cut short or malformed, EXIF with no room, or a DPI that is not a whole number in range.
+ * file cut short or malformed, EXIF with no room or cut off, or a DPI that is not a whole number in range.
  * {@link openspec/specs/size-engine/spec.md#requirement-a-jpeg-or-png-file-gets-a-new-stored-dpi}
  * {@link openspec/specs/size-engine/spec.md#requirement-setting-a-dpi-changes-nothing-else-in-the-file}
  * {@link openspec/specs/size-engine/spec.md#requirement-a-file-or-a-dpi-that-cannot-be-set-gives-no-new-file}

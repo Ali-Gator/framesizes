@@ -22,7 +22,7 @@ Most of the page's math exists. `storedDpi` (Q2) reads the DPI a JPEG or PNG sto
 - **Repeatable.** Setting the same DPI twice gives the same bytes; setting 300 and then 72 gives what setting 72 gives.
 - **The range.** A DPI is a whole number from 1 to 9999.
 - **Which files it takes.** The engine tells a JPEG and a PNG from any other file by its first bytes, so the page can say why a WebP or HEIC gets no download.
-- **Refusals.** No file, and never a throw, for another format, a header cut short or malformed, camera data with no room left for the DPI, or a DPI out of range.
+- **Refusals.** No file, and never a throw, for another format, a header cut short or malformed, camera data with no room left for the DPI or cut off inside its main entries, or a DPI out of range.
 - `packages/sizes/src/dpi.ts`: the walks over a JPEG's segments and a PNG's chunks become shared helpers the reader and the writer both use. What `storedDpi` and `headerCut` answer does not change, and their tests are not edited.
 - Not here: adding pixels (upscaling or resampling, "later" in the research), converting a WebP or HEIC, a quality verdict (Q2 owns it), and the download, file name and typed-DPI errors (page).
 

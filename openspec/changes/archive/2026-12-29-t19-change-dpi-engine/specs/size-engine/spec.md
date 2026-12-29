@@ -61,7 +61,7 @@ The engine SHALL NOT add a JFIF header to a JPEG that has none, since the header
 
 ### Requirement: A PNG holds one physical size and one EXIF chunk
 
-A PNG given a new DPI SHALL hold exactly one physical-size chunk, before the image data, and exactly one EXIF chunk, and both SHALL have valid checksums. An EXIF chunk the PNG already has SHALL stay in its place; a PNG with none SHALL get one before the image data. An EXIF chunk that cannot be read SHALL be replaced, the one case where metadata is dropped, since a PNG may hold only one.
+A PNG given a new DPI SHALL hold exactly one physical-size chunk, before the image data, and exactly one EXIF chunk, and both SHALL have valid checksums. An EXIF chunk the PNG already has SHALL stay in its place; a PNG with none SHALL get one before the image data. An EXIF chunk that cannot be read SHALL be replaced, the one case where metadata is dropped, since a PNG may hold only one; one whose main entries run past its end stops the file instead.
 
 #### Scenario: A PNG with an old EXIF chunk
 
