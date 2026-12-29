@@ -16,7 +16,7 @@ function Tab() {
       <header className="x-tabbar">
         <AppIcon />
         <h1>Gallery Wall Layout Generator</h1>
-        <SavedLine text="Saved on this device" />
+        <SavedLine save={wall.save} saved="Saved on this device" failed="Last changes not saved" />
         <WallSelect value={wall.wall} onChange={wall.chooseWall} />
         <UnitToggle />
       </header>

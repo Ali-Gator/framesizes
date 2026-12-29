@@ -45,19 +45,28 @@ interface Wall {
   ready: boolean;
   /** A wall photo is saved on this device. */
   hasPhoto: boolean;
+  /** How the last save went; "unknown" until the saved wall is read, or when it cannot be. */
+  save: "unknown" | "saved" | "failed";
 }
 
 type WallAction =
   | Action
-  | { type: "load"; planner: PlannerState; hasPhoto: boolean }
-  | { type: "saved"; hasPhoto: boolean };
+  | { type: "load"; planner: PlannerState; hasPhoto: boolean; read: boolean }
+  | { type: "saved"; hasPhoto: boolean }
+  | { type: "failed" };
 
 function wallReducer(wall: Wall, action: WallAction): Wall {
   switch (action.type) {
-    case "load":
-      return { planner: action.planner, ready: true, hasPhoto: action.hasPhoto };
+    case "load": {
+      const { planner, hasPhoto, read } = action;
+      // A read that failed does not make a failed save good.
+      const unread = wall.save === "failed" ? "failed" : "unknown";
+      return { planner, ready: true, hasPhoto, save: read ? "saved" : unread };
+    }
     case "saved":
-      return { ...wall, hasPhoto: action.hasPhoto };
+      return { ...wall, hasPhoto: action.hasPhoto, save: "saved" };
+    case "failed":
+      return { ...wall, save: "failed" };
     default:
       return { ...wall, planner: reducer(wall.planner, action) };
   }
@@ -101,6 +110,7 @@ export function useWall() {
     planner: initialState(),
     ready: false,
     hasPhoto: false,
+    save: "unknown",
   });
   const record = useRef<WallRecord | null>(null);
   /** Pictures of prints added here, each written after the layout that holds its frame. */
@@ -161,6 +171,7 @@ export function useWall() {
   const load = useCallback(async () => {
     let saved: unknown = null;
     let blobs: StoredBlobs = { photo: null, art: {} };
+    let read = false;
     try {
       // A page that closed with a change still to write left it in the journal.
       if (await replayJournal()) channel.current?.postMessage({ from: pageId.current });
@@ -172,6 +183,7 @@ export function useWall() {
       // Another load dropped a held URL meanwhile: its bytes are needed after all.
       if ([...known].some((id) => !artUrls.current.has(id)))
         ({ record: saved, blobs } = await readWall());
+      read = true;
     } catch {
       // Storage blocked: the planner starts fresh and nothing is kept.
     }
@@ -202,7 +214,7 @@ export function useWall() {
       if (kept.selected === selected) next = kept;
     }
     applied.current = next;
-    send({ type: "load", planner: next, hasPhoto: !!record.current?.photo });
+    send({ type: "load", planner: next, hasPhoto: !!record.current?.photo, read });
   }, [makeUrl, artUrlFor]);
 
   const bytesOf = useCallback((url: string | undefined): Promise<Blob | null> => {
@@ -230,6 +242,11 @@ export function useWall() {
       const closing = why === "closing";
       const startedAt = loads.current;
       const turn = ++writes.current;
+      // The save failed, unless a load or a newer write has the say by now.
+      const failed = () => {
+        if (loads.current === startedAt && writes.current === turn) send({ type: "failed" });
+        return false;
+      };
       const url = planner.photo?.url;
       const kept = record.current?.photo ?? null;
       const fromStore = !!url && madeFromStore.current.has(url);
@@ -237,10 +254,13 @@ export function useWall() {
       // The other page's write landed meanwhile: this planner is stale.
       if (loads.current !== startedAt) return false;
       // The new photo cannot be read: its layout must not go on the older saved one.
-      if (holdsPhoto(planner) && !fromStore && !bytes) return false;
+      if (holdsPhoto(planner) && !fromStore && !bytes) return failed();
       const photo = savedPhoto(planner, kept, bytes, fromStore);
       const next: WallRecord = { planner: toSaved(planner), photo };
-      if (!overtaken.current && sameSaved(record.current, next)) return true;
+      if (!overtaken.current && sameSaved(record.current, next)) {
+        send({ type: "saved", hasPhoto: !!photo });
+        return true;
+      }
       let stored = toStored(next, record.current);
       const journaled = closing ? writeJournal(journalFor(stored)) : null;
       const put = () => writeWall(stored.current, stored.putPhoto).catch(() => null);
@@ -257,8 +277,7 @@ export function useWall() {
           keptTheirs = await put();
         }
       }
-      // The save failed.
-      if (keptTheirs === null) return false;
+      if (keptTheirs === null) return failed();
       overtaken.current = keptTheirs;
       // The page lived to finish the write: no journal needed.
       if (closing) dropJournal(journaled);
@@ -462,6 +481,7 @@ export function useWall() {
     planner: wall.planner,
     ready: wall.ready,
     hasPhoto: wall.hasPhoto,
+    save: wall.save,
     // BL-56: the upload and scale steps read "New wall photo".
     wall:
       mode === "sample"

@@ -99,6 +99,13 @@ p.x-saved {
   height: 14px;
   color: var(--good);
 }
+.x-saved.x-unsaved {
+  color: var(--ink);
+  background: var(--fair-soft);
+}
+.x-unsaved svg {
+  color: var(--fair);
+}
 
 /* the panel page */
 .x-panel {
@@ -127,15 +134,15 @@ p.x-saved {
   line-height: 24px;
   font-weight: 700;
 }
-.x-tabbar p.x-saved {
-  margin: 0;
-}
-.x-saved {
+.x-tabbar .x-saved {
   padding: 0;
   border: 0;
-  background: none;
   font-size: 14px;
   line-height: 20px;
+}
+.x-tabbar .x-unsaved {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
 }
 .x-tabbar .x-wallsel {
   flex: 0 0 220px;

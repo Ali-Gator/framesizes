@@ -70,7 +70,11 @@ function Panel() {
           <UnitToggle />
           <OpenFull />
         </div>
-        {wall.hasPhoto ? <SavedLine text="Your wall is saved on this device" /> : null}
+        <SavedLine
+          save={wall.save}
+          saved={wall.hasPhoto ? "Your wall is saved on this device" : undefined}
+          failed="Your last changes are not saved on this device"
+        />
       </header>
       <main>{body}</main>
     </div>

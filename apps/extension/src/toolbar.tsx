@@ -57,12 +57,52 @@ const Check = () => (
   </svg>
 );
 
-/** The saved line under the panel toolbar, or beside the tab's title. */
-export const SavedLine = ({ text }: { text: string }) => (
-  <p className="x-saved">
-    <Check />
-    {text}
-  </p>
+const Warning = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3.5L2.5 20h19L12 3.5z" />
+    <path d="M12 10v4.5M12 17.4v.1" />
+  </svg>
+);
+
+/**
+ * How the last save went, under the panel toolbar or beside the tab's title: `failed` after one
+ * that failed, else `saved`, when given. The warning's live region is always in the page, so a
+ * screen reader hears it appear (BL-224).
+ * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-save-that-fails-in-the-panel}
+ */
+export const SavedLine = ({
+  save,
+  saved,
+  failed,
+}: {
+  save: "unknown" | "saved" | "failed";
+  saved?: string;
+  failed: string;
+}) => (
+  <div>
+    {save === "saved" && saved ? (
+      <p className="x-saved">
+        <Check />
+        {saved}
+      </p>
+    ) : null}
+    <div role="status">
+      {save === "failed" ? (
+        <p className="x-saved x-unsaved">
+          <Warning />
+          {failed}
+        </p>
+      ) : null}
+    </div>
+  </div>
 );
 
 /** "Open full size": the planner in the extension's own tab. */
