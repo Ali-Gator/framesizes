@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-233**
+_Next id:_ **BL-236**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -197,3 +197,15 @@ when to add and when to fold items in.
   Rechecked 2026-12-15 (t16 `verification.md`): Target lists both, mostly Americanflat, PosterPalooza
   and Craig Frames; no change. PH2 lists 24x30 and 30x40 art prints with no frame of their own size.
   _Refs:_ `packages/sizes/src/frames.ts`, `openspec/changes/t6-poster-frame-engine/design.md` · _Status:_ deferred — the next size data check
+- **[BL-233] Q3 changes an EXIF value that shares its bytes with the resolution** — a file whose focal
+  length of 72/1 points at the same 8 bytes as its 72 DPI gets a focal length of 300; rebuilding IFD0
+  when another entry points there would avoid it.
+  _Refs:_ `packages/sizes/src/set-dpi.ts` (`withResolution`), t19-change-dpi-engine `design.md` · _Status:_ deferred — a real file that does this: none seen
+- **[BL-234] Q3's new `eXIf` hides the EXIF of an old ImageMagick PNG** — with EXIF only in a
+  `Raw profile type exif` text chunk, Pillow stops applying its orientation (macOS still does, Chromium
+  never did); convert that chunk or refuse the file.
+  _Refs:_ `packages/sizes/src/set-dpi.ts` (`setPng`) · _Status:_ deferred — a real file that does this: none seen
+- **[BL-235] Q3 can lose a photo's second image when the multi-picture index comes before EXIF** — EXIF
+  with no resolution grows by 70 bytes, and the index's offsets do not move; refuse such a file or fix the
+  offsets. Phones and cameras tried put EXIF first and store a DPI, so nothing grows.
+  _Refs:_ `packages/sizes/src/set-dpi.ts` (`setJpeg`) · _Status:_ deferred — a real file in this order: none seen
