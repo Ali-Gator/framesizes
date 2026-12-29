@@ -30,9 +30,12 @@ export interface PageRead {
  * the product title (the first `h1`, else `og:title`, else the document's, cut at 80) and the
  * picture with its box: the clicked image, or with only `linkUrl`, the largest `<img>` or CSS
  * background image in the largest link to it. When `linkUrl` leads to another page, the text is
- * the words of the links to it, and the title comes from them or a heading beside them first.
+ * the words of the links to it, and the title comes from them or a heading beside them first, then
+ * from a heading in a wider card, past links to the print's variants, its cart and other pages.
  * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-print-drawn-as-a-links-background}
  * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-print-in-a-shops-grid}
+ * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-swatch-or-an-artist-link-in-the-prints-card}
+ * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-one-print-at-two-addresses}
  */
 export function readPage(srcUrl: string, linkUrl = ""): PageRead {
   const clean = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
@@ -81,6 +84,20 @@ export function readPage(srcUrl: string, linkUrl = ""): PageRead {
     const linksIn = (root: ParentNode) => Array.from(root.querySelectorAll("a[href]"));
     const to = (a: Element) => abs(a.getAttribute("href") ?? "");
     const isOwn = (a: Element) => bare(to(a)) === bare(linkUrl);
+    const query = (url: string) => bare(url).slice(path(url).length + 1);
+    // Which print the query names, whatever its variant.
+    const printQuery = (url: string) =>
+      query(url)
+        .split("&")
+        .filter((part) => !/^variant(?:=|$)/.test(part))
+        .join("&");
+    const isVariant = (a: Element) =>
+      path(to(a)) === path(linkUrl) && printQuery(to(a)) === printQuery(linkUrl);
+    // One print at two addresses: "/collections/art/products/blue-hour" and "/products/blue-hour".
+    // With no last part the host is left alone, and equals no address that has one.
+    const ending = (url: string) => path(url).replace(/\/.*\//, "/");
+    const isSamePrint = (url: string) =>
+      ending(url) === ending(linkUrl) && printQuery(url) === printQuery(linkUrl);
     // As the page shows it: `textContent` runs blocks together ("$24" and "18 x 24 in"), and so does
     // `innerText` in a hidden link, so both take one line per text node instead.
     const isHidden = (el: Element) => el.checkVisibility?.() === false;
@@ -124,20 +141,43 @@ export function readPage(srcUrl: string, linkUrl = ""): PageRead {
         const url = to(a);
         return isOwn(a) || !isWeb(url) || leadsToFile(url) || bare(url) === bare(location.href);
       });
+    // The wider card, for a name found nowhere else: it may also hold the print's variants, "Add to
+    // cart" (often a link to this page) and links to other pages, but no other print's picture.
+    const inWiderCard = (el: Element) =>
+      !el.matches("section,main,aside,body") &&
+      !el.contains(pageHeading) &&
+      Array.from(el.querySelectorAll("img")).every((img) => {
+        const a = img.closest("a[href]");
+        return a && isVariant(a);
+      }) &&
+      linksIn(el).every((a) => {
+        const url = to(a);
+        return (
+          isVariant(a) ||
+          !isWeb(url) ||
+          leadsToFile(url) ||
+          bare(url) === bare(location.href) ||
+          /^add-to-cart(?:=[^&]*)?$/.test(query(url)) ||
+          (leaves(url) && path(url) !== path(linkUrl))
+        );
+      });
     const inOwn = (h: Element) => (own.some((a) => a.contains(h) || h.contains(a)) ? 1 : 0);
-    const headings = own.flatMap((a) => {
-      const near = Array.from(a.querySelectorAll(HEADING));
-      for (let el = a.parentElement; el && inCard(el); el = el.parentElement) {
-        if (el.matches(HEADING)) near.push(el);
-        // The linked name before an artist's or a badge's heading.
-        const beside = Array.from(el.querySelectorAll(HEADING));
-        near.push(...beside.sort((x, y) => inOwn(y) - inOwn(x)));
-      }
-      return near.filter((h) => !isHidden(h));
-    });
+    const headings = (isCard: (el: Element) => boolean) =>
+      own
+        .flatMap((a) => {
+          const near = Array.from(a.querySelectorAll(HEADING));
+          for (let el = a.parentElement; el && isCard(el); el = el.parentElement) {
+            if (el.matches(HEADING)) near.push(el);
+            // The linked name before an artist's or a badge's heading.
+            const beside = Array.from(el.querySelectorAll(HEADING));
+            near.push(...beside.sort((x, y) => inOwn(y) - inOwn(x)));
+          }
+          return near.filter((h) => !isHidden(h));
+        })
+        .map((h) => clean((h as HTMLElement).innerText ?? h.textContent));
     const shared = new Set(
       linksIn(document)
-        .filter((a) => leaves(to(a)) && path(to(a)) !== path(linkUrl))
+        .filter((a) => leaves(to(a)) && path(to(a)) !== path(linkUrl) && !isSamePrint(to(a)))
         .flatMap(words)
         .map((line) => line.toLowerCase()),
     );
@@ -164,12 +204,10 @@ export function readPage(srcUrl: string, linkUrl = ""): PageRead {
         shared.has(line.toLowerCase())
       );
     };
-    name = [
-      ...headings.map((h) => clean((h as HTMLElement).innerText ?? h.textContent)),
-      ...own.flatMap(lines),
-      ...own.map(label),
-      ...own.flatMap(alts),
-    ].find(names);
+    name =
+      [...headings(inCard), ...own.flatMap(lines), ...own.map(label), ...own.flatMap(alts)].find(
+        names,
+      ) ?? headings(inWiderCard).find(names);
   } else {
     text = document.body?.innerText ?? "";
   }
