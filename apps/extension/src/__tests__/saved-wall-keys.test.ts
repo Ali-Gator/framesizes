@@ -13,6 +13,7 @@ import {
   artChanges,
   fromSaved,
   journalFor,
+  photoToKeep,
   type SavedPhoto,
   type StoredRecord,
   savedPhoto,
@@ -182,6 +183,42 @@ describe("the saved wall's keys", () => {
     const moved = reducer(state, { type: "nudge", id: "t0", dx: -2, dy: 0 });
     const layoutOnly = toStored(wall(moved, savedPhoto(moved, fresh.photo, null, true)), before);
     expect(journalFor(layoutOnly)).toBe(layoutOnly.current);
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall} */
+  describe("a stored photo the other page saved meanwhile (BL-227)", () => {
+    const state = run(ON_SOFA);
+    const onPhoto = () => toStored(wall(state, savedPhoto(state, null, BLOB)), null, stamp).current;
+    const noPhoto = toStored(wall(initialState()), null, stamp).current;
+
+    it("stays when the write names another photo", () => {
+      const [mine, theirs] = [onPhoto(), onPhoto()];
+      expect(theirs.photo?.stamp).not.toBe(mine.photo?.stamp);
+      expect(photoToKeep(mine, theirs)).toBe(theirs.photo);
+    });
+
+    it("stays when the write names none", () => {
+      const theirs = onPhoto();
+      expect(photoToKeep(noPhoto, theirs)).toBe(theirs.photo);
+    });
+
+    it("gives way to a write on the same photo, whose scale may be new", () => {
+      const mine = onPhoto();
+      expect(photoToKeep(mine, clone(mine))).toBeNull();
+    });
+
+    it("is not there with nothing stored, or a wall with no photo", () => {
+      for (const stored of [undefined, null, noPhoto]) {
+        expect(photoToKeep(onPhoto(), stored)).toBeNull();
+        expect(photoToKeep(noPhoto, stored)).toBeNull();
+      }
+    });
+
+    it("is not kept from a v1 record, whose photo has no stamp", () => {
+      const v1 = { v: 1, ...wall(state, savedPhoto(state, null, BLOB)) };
+      expect(photoToKeep(onPhoto(), v1)).toBeNull();
+      expect(photoToKeep(noPhoto, v1)).toBeNull();
+    });
   });
 
   it("reads a try record the panel can show, and nothing else", () => {

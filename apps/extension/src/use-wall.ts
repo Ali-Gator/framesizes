@@ -89,7 +89,8 @@ const freshId = (nextId: number) => `a${nextId}-${crypto.randomUUID().slice(0, 8
 /**
  * G1's planner on the wall saved on this device: read on start, written 300 ms after a change
  * (at once when the page is hidden or a print is added), and read again when the other page (the
- * panel or the tab) says it wrote. The last write wins.
+ * panel or the tab) says it wrote. The last write wins, but keeps a photo the other page saved
+ * meanwhile (BL-227).
  * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall}
  * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-select-switches-walls-without-losing-the-photo}
  */
@@ -114,7 +115,10 @@ export function useWall() {
   );
   /** The frame "Add" put on the wall, until the 300 ms write after it: that write looks after it. */
   const justAdded = useRef<string | null>(null);
-  /** The other page wrote in that time: the write goes ahead though the frame was saved before. */
+  /**
+   * The other page wrote in that time, or its photo was kept over this page's: the next write goes
+   * ahead though it changes nothing saved here.
+   */
   const overtaken = useRef(false);
   /** Bumped on every load: a write that started before one is stale and dropped. */
   const loads = useRef(0);
@@ -228,12 +232,13 @@ export function useWall() {
       if (!overtaken.current && sameSaved(record.current, next)) return true;
       const stored = toStored(next, record.current);
       const journaled = closing ? writeJournal(journalFor(stored)) : null;
+      let keptTheirs: boolean;
       try {
-        await writeWall(stored.current, stored.putPhoto);
+        keptTheirs = await writeWall(stored.current, stored.putPhoto);
       } catch {
         return false;
       }
-      overtaken.current = false;
+      overtaken.current = keptTheirs;
       // The page lived to finish the write: no journal needed.
       if (closing) dropJournal(journaled);
       // The saved wall's prints: a load may have put a wall without them on screen meanwhile.
@@ -245,8 +250,9 @@ export function useWall() {
       for (const id of [...pendingArt.current.keys()]) {
         if (!shown.has(id)) pendingArt.current.delete(id);
       }
+      // With the other page's photo kept, still this page's own: its stamp never goes with other bytes.
       record.current = { planner: next.planner, photo: stored.photo };
-      send({ type: "saved", hasPhoto: !!stored.photo });
+      send({ type: "saved", hasPhoto: keptTheirs || !!stored.photo });
       channel.current?.postMessage({ from: pageId.current, added: why === "added" });
       if (!persisted.current) {
         persisted.current = true;
@@ -262,9 +268,12 @@ export function useWall() {
       }
       // The other page may have drawn the frame plain: it reads the picture now.
       if (newPictures) channel.current?.postMessage({ from: pageId.current });
+      // The other page's photo was kept: show it, unless a task is under way here or a newer change
+      // waits. The write that follows either finds the photo again.
+      if (keptTheirs && !inFlow(current.current) && !pending.current) void load();
       return onWall;
     },
-    [bytesOf],
+    [bytesOf, load],
   );
 
   /** Writes the waiting change now: the page is being hidden or closed. */

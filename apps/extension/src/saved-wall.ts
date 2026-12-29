@@ -211,6 +211,16 @@ export function artChanges(
   return { put, remove };
 }
 
+/**
+ * The stored photo a write without photo bytes must leave as it is: one saved by the other page,
+ * which this write does not name (BL-227). `null` when the write may name its own, or none.
+ * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall}
+ */
+export function photoToKeep(current: StoredRecord, stored: unknown): PhotoMeta | null {
+  const photo = (stored as Partial<StoredRecord> | null | undefined)?.photo;
+  return photo?.stamp && photo.stamp !== current.photo?.stamp ? photo : null;
+}
+
 /** The stored photo when it can be drawn: bytes, a size and a scale. */
 function usablePhoto(photo: SavedPhoto | null | undefined): SavedPhoto | null {
   if (!photo || !(photo.blob instanceof Blob)) return null;
@@ -255,15 +265,25 @@ export const readWall = (known: ReadonlySet<string> = new Set()) =>
  * One write in one transaction: `current`, the photo's bytes when they changed (none kept with no
  * photo), and no picture of a print that is gone. New pictures follow in `writeArt`: one there is
  * no room for must not take the layout with it.
+ * With no bytes to put, a photo the other page saved meanwhile stays, with its own meta under this
+ * layout: `true` then, for this page to read it. Meta with no bytes stored is no photo.
  * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-no-room-for-a-prints-picture}
  */
 export const writeWall = (current: StoredRecord, putPhoto: Blob | null) =>
   transact("readwrite", async (store) => {
-    await done(store.put({ ...current, at: current.at ?? Date.now() }, CURRENT));
+    let keep: PhotoMeta | null = null;
+    // New bytes are put first: a closing page has no journal for them, so its write starts at once.
+    if (!putPhoto) {
+      keep = photoToKeep(current, await done<unknown>(store.get(CURRENT)));
+      if (keep && !((await done<unknown>(store.get(PHOTO))) instanceof Blob)) keep = null;
+    }
+    const photo = keep ?? current.photo;
+    await done(store.put({ ...current, photo, at: current.at ?? Date.now() }, CURRENT));
     if (putPhoto) await done(store.put(putPhoto, PHOTO));
-    else if (!current.photo) await done(store.delete(PHOTO));
+    else if (!photo) await done(store.delete(PHOTO));
     const { remove } = artChanges(await done(store.getAllKeys()), current.planner, new Map());
     for (const key of remove) await done(store.delete(key));
+    return keep !== null;
   });
 
 /**

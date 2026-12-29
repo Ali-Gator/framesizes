@@ -1,16 +1,19 @@
+import { statSync } from "node:fs";
 import path from "node:path";
 
 import { type BrowserContext, chromium, expect, type Page, test as base } from "@playwright/test";
 
-import { wallGet } from "./fixtures/wall-db";
+import { JOURNAL } from "../apps/extension/src/store";
+import { wallDelete, wallGet, wallHandle } from "./fixtures/wall-db";
 
 /*
  * The saved wall's write races (BL-59) and the Wall select in the upload step (BL-56): a panel
  * closed before its 300 ms write, two pages edited at once, and back to the saved photo from
- * "Change photo".
+ * "Change photo". And a save that knows nothing of the photo the other page saved (BL-227).
  */
 const DIST = path.resolve(import.meta.dirname, "../apps/extension/dist");
 const PHOTO = path.resolve(import.meta.dirname, "fixtures/wall-1200x900.png");
+const NEW_PHOTO = path.resolve(import.meta.dirname, "fixtures/photo-3024x4032.png");
 
 const test = base.extend<{ context: BrowserContext; extensionId: string }>({
   // eslint-disable-next-line no-empty-pattern
@@ -174,4 +177,146 @@ test("a stale page's added frame gets its own id", async ({ context, extensionId
     .toEqual([true]);
   const [f2] = (await storedAdded(second)) ?? [];
   expect(f2?.id).not.toBe(f1?.id);
+});
+
+/** Picks a photo in the upload step or from the layout, and sets the scale from the marked sofa. */
+async function scalePhoto(page: Page, file: string) {
+  await planner(page)
+    .getByRole("button", { name: /^(Use my wall photo|Change photo)$/ })
+    .click();
+  await planner(page).locator('input[type="file"]').setInputFiles(file);
+  await planner(page)
+    .getByRole("radio", { name: /^A sofa/ })
+    .check();
+  await planner(page).getByRole("button", { name: "Next", exact: true }).click();
+  await planner(page).getByRole("button", { name: "Next", exact: true }).click();
+  await planner(page).getByRole("button", { name: "Set the scale" }).click();
+}
+
+interface StoredWall {
+  planner: { gap: number };
+  photo: { width: number; scale: number; stamp: string } | null;
+}
+const storedWall = (page: Page) => wallGet<StoredWall>(page, "current");
+
+/** The stored photo, scale and marks included, with its file's size, once it is `width` px wide. */
+async function storedPhoto(page: Page, width: number) {
+  await expect.poll(async () => (await storedWall(page))?.photo?.width).toBe(width);
+  const bytes = await wallHandle(page, "photo");
+  return {
+    meta: (await storedWall(page))?.photo,
+    size: await bytes.evaluate((blob) => (blob as Blob | undefined)?.size),
+  };
+}
+
+/** The width of the wall photo on screen, in its own pixels. */
+const shownWidth = (page: Page) =>
+  planner(page)
+    .getByAltText("Your wall photo")
+    .first()
+    .evaluate((img) => (img as HTMLImageElement).naturalWidth);
+
+async function setGap(page: Page, value: string) {
+  await gap(page).fill(value);
+  await gap(page).press("Enter");
+}
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-change-made-over-a-photo-the-other-page-replaced} */
+test("a change made over a photo the other page replaced keeps the new photo", async ({
+  context,
+  extensionId,
+}) => {
+  const panel = await open(context, extensionId, "sidepanel");
+  await scalePhoto(panel, PHOTO);
+  const old = await storedPhoto(panel, 1200);
+  const tab = await open(context, extensionId, "tab");
+  await planner(tab).getByRole("button", { name: "Change photo" }).click();
+
+  await scalePhoto(panel, NEW_PHOTO);
+  const theirs = await storedPhoto(panel, 3024);
+  expect(theirs.size).toBe(statSync(NEW_PHOTO).size);
+  expect(theirs.meta?.scale).not.toBe(old.meta?.scale);
+
+  // In a photo step the tab took no notice: it goes back to the photo it knows.
+  await wallSelect(tab).selectOption("photo");
+  await setGap(tab, "2");
+  await expect.poll(() => storedGap(tab)).toBe(2);
+  expect(await storedPhoto(tab, 3024)).toEqual(theirs);
+  for (const page of [tab, panel]) {
+    await expect.poll(() => shownWidth(page)).toBe(3024);
+    await expect(gap(page)).toHaveValue("2");
+  }
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-back-to-the-sample-room-after-the-other-page-saved-the-first-photo} */
+test("back to the sample room keeps the first photo, saved by the other page", async ({
+  context,
+  extensionId,
+}) => {
+  const panel = await open(context, extensionId, "sidepanel");
+  const tab = await open(context, extensionId, "tab");
+  await planner(tab).getByRole("button", { name: "Use my wall photo" }).click();
+  // The tab's own write of the step lands first.
+  await expect.poll(() => storedGap(tab)).not.toBeNull();
+
+  await scalePhoto(panel, PHOTO);
+  const theirs = await storedPhoto(panel, 1200);
+
+  await wallSelect(tab).selectOption("sample");
+  await setGap(tab, "2");
+  await expect.poll(() => storedGap(tab)).toBe(2);
+  expect(await storedPhoto(tab, 1200)).toEqual(theirs);
+  await expect(gap(panel)).toHaveValue("2");
+  for (const page of [tab, panel]) {
+    await expect(wallSelect(page)).toHaveValue("sample");
+    await wallSelect(page).selectOption("photo");
+    await expect.poll(() => shownWidth(page)).toBe(1200);
+    // The other page follows, so it starts from the sample room as well.
+    await wallSelect(page).selectOption("sample");
+    for (const other of [tab, panel]) await expect(wallSelect(other)).toHaveValue("sample");
+  }
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall} */
+test("a closing page's change on an older photo keeps the newer photo", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await scalePhoto(page, PHOTO);
+  await storedPhoto(page, 1200);
+  const old = await storedWall(page);
+  await scalePhoto(page, NEW_PHOTO);
+  const theirs = await storedPhoto(page, 3024);
+
+  // What a page still on the older photo leaves when it closes: its layout, with that photo's meta.
+  await page.evaluate(
+    ([key, wall]) =>
+      localStorage.setItem(
+        key,
+        JSON.stringify({ ...wall, planner: { ...wall?.planner, gap: 2 }, at: Date.now() }),
+      ),
+    [JOURNAL, old] as const,
+  );
+  await page.reload();
+  await expect(gap(page)).toHaveValue("2");
+  expect(await storedGap(page)).toBe(2);
+  expect(await storedPhoto(page, 3024)).toEqual(theirs);
+  await expect.poll(() => shownWidth(page)).toBe(3024);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall} */
+test("a stored photo whose file is gone holds no later change", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await scalePhoto(page, PHOTO);
+  await storedPhoto(page, 1200);
+  await wallDelete(page, "photo");
+  await page.reload();
+  await expect(wallSelect(page)).toHaveValue("sample");
+  await setGap(page, "2");
+  await expect.poll(() => storedGap(page)).toBe(2);
+  expect((await storedWall(page))?.photo).toBeNull();
 });
