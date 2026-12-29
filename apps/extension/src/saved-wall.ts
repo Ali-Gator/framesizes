@@ -34,7 +34,9 @@ export type SavedPlanner = Pick<PlannerState, (typeof KEPT)[number]> & {
 };
 
 export interface SavedPhoto {
+  /** The picked file, or a smaller copy of it when the device had no room for that (BL-223). */
   blob: Blob;
+  /** The picked photo's size, which the marks and the scale are in: a copy has fewer pixels. */
   width: number;
   height: number;
   known: RestorePhoto["known"];
@@ -75,6 +77,12 @@ export interface SavedRecord {
   photo: SavedPhoto | null;
 }
 
+/** Whether the planner holds a photo with its scale, on screen or behind "Change photo". */
+export const holdsPhoto = (
+  state: PlannerState,
+): state is PlannerState & { photo: NonNullable<PlannerState["photo"]>; scale: number } =>
+  state.mode !== "sample" && state.photo !== null && state.scale !== null;
+
 /** The planner's part of the record. */
 export function toSaved(state: PlannerState): SavedPlanner {
   const kept = Object.fromEntries(KEPT.map((key) => [key, state[key]])) as Pick<
@@ -83,7 +91,7 @@ export function toSaved(state: PlannerState): SavedPlanner {
   >;
   // In the upload or a scale step the layout is still on the wall it came from: the scaled photo
   // ("Change photo") while that photo and its scale are held, else the sample room.
-  const wall = state.mode !== "sample" && state.photo && state.scale !== null ? "photo" : "sample";
+  const wall = holdsPhoto(state) ? "photo" : "sample";
   // A print's picture is an object URL of this page: its bytes are under `art:<id>`.
   const added = kept.added.map((a) => {
     if (!a.print) return a;
@@ -94,9 +102,10 @@ export function toSaved(state: PlannerState): SavedPlanner {
 }
 
 /**
- * The photo the record keeps: the planner's photo once its scale is set, else the record's photo as
- * it was. `blob` is the planner photo's bytes; `fromStore` says the planner shows the stored photo
- * itself, whose bytes are the record's. A new photo whose bytes could not be read changes nothing.
+ * The photo the record keeps: the planner's photo while it is held with its scale, as in `toSaved`,
+ * else the record's photo as it was. `blob` is the planner photo's bytes; `fromStore` says the
+ * planner shows the stored photo itself, whose bytes are the record's. A new photo whose bytes could
+ * not be read changes nothing.
  */
 export function savedPhoto(
   state: PlannerState,
@@ -104,7 +113,7 @@ export function savedPhoto(
   blob: Blob | null,
   fromStore = false,
 ): SavedPhoto | null {
-  if (state.mode !== "photo" || !state.photo || state.scale === null) return kept;
+  if (!holdsPhoto(state)) return kept;
   const bytes = blob ?? (fromStore ? kept?.blob : undefined);
   if (!bytes) return kept;
   const { width, height } = state.photo;

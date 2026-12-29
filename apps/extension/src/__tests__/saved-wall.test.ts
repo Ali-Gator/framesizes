@@ -177,6 +177,24 @@ describe("the saved wall", () => {
     expect(savedPhoto(other, kept, null, false)).toBe(kept);
   });
 
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-change-photo-on-a-photo-that-is-not-saved-yet} */
+  it("keeps a photo held with its scale through Change photo, not the older saved one", () => {
+    const kept = savedPhoto(run(ON_SOFA), null, BLOB);
+    const other = run([
+      { type: "upload" },
+      { type: "photo", photo: { url: "blob:other", width: 800, height: 600 } },
+      { type: "toPlace" },
+      { type: "placeNext" },
+      { type: "setScale", unit: "in" },
+    ]);
+    const bytes = new Blob(["other bytes"]);
+    const changing = reducer(other, { type: "upload" });
+    expect(savedPhoto(changing, kept, bytes)).toEqual(savedPhoto(other, kept, bytes));
+    expect(savedPhoto(changing, kept, bytes)).toMatchObject({ blob: bytes, width: 800 });
+    // Out in the sample room there is no photo to save: the very same saved one, so no write.
+    expect(savedPhoto(reducer(changing, { type: "toSample" }), kept, null)).toBe(kept);
+  });
+
   it("brings back the photo's moves when the page closed in Change photo", () => {
     const moved = run([...ON_SOFA, { type: "nudge", id: "t0", dx: -4, dy: 0 }]);
     const photo = savedPhoto(moved, null, BLOB);
