@@ -95,7 +95,12 @@ export function readPage(srcUrl: string, linkUrl = ""): PageRead {
       path(to(a)) === path(linkUrl) && printQuery(to(a)) === printQuery(linkUrl);
     // One print at two addresses: "/collections/art/products/blue-hour" and "/products/blue-hour".
     // With no last part the host is left alone, and equals no address that has one.
-    const ending = (url: string) => path(url).replace(/\/.*\//, "/");
+    // After a fixed word with no query to name the print, the part before it does: "/blue-hour/p".
+    // ponytail: the words are a guess. A shop with another one still mixes up its prints: add it here.
+    const ending = (url: string) =>
+      /\/(?:p|details?)$/.test(path(url)) && !printQuery(url)
+        ? path(url).replace(/\/.*\/(?=[^/]+\/[^/]+$)/, "/")
+        : path(url).replace(/\/.*\//, "/");
     const isSamePrint = (url: string) =>
       ending(url) === ending(linkUrl) && printQuery(url) === printQuery(linkUrl);
     // As the page shows it: `textContent` runs blocks together ("$24" and "18 x 24 in"), and so does

@@ -175,6 +175,17 @@ describe("the saved wall", () => {
     expect(savedPhoto(floor, kept, null, true)).toMatchObject({ blob: BLOB, floor: 700 });
   });
 
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
+  it("keeps the planner's own file in Change photo when another photo is saved by then", () => {
+    const loaded = run(ON_SOFA);
+    const kept = savedPhoto(loaded, null, BLOB);
+    const changing = reducer(loaded, { type: "upload" });
+    // As many bytes, the same size, marks and scale: only the file tells the two apart.
+    const own = new Blob(["other bytes"]);
+    expect(own.size).toBe(BLOB.size);
+    expect(savedPhoto(changing, kept, own, true)?.blob).toBe(own);
+  });
+
   it("keeps the old photo when a new photo's bytes could not be read", () => {
     const kept = savedPhoto(run(ON_SOFA), null, BLOB);
     const other = run([

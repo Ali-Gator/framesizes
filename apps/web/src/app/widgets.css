@@ -27,6 +27,13 @@
 .fs-btn:active {
   transform: translateY(1px);
 }
+/* After `:active`, which it ties with: a disabled button must not press in. */
+.fs-btn:disabled,
+.fs-btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
 .fs-btn-primary {
   background: var(--action);
   color: var(--on-action);
@@ -36,7 +43,8 @@
   color: var(--ink);
   border-color: var(--line-strong);
 }
-.fs-btn-secondary:hover {
+/* Not `:enabled`: links use the class too. */
+.fs-btn-secondary:hover:where(:not(:disabled, [aria-disabled="true"])) {
   background: var(--stage);
 }
 .fs-btn-ghost {
@@ -48,7 +56,7 @@
   text-underline-offset: 4px;
   padding: 0 8px;
 }
-.fs-btn-ghost:hover {
+.fs-btn-ghost:hover:where(:not(:disabled, [aria-disabled="true"])) {
   background: var(--stage);
 }
 .fs-btn svg {

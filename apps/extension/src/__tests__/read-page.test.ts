@@ -368,6 +368,40 @@ describe("the title and sizes of a print in a link to another page", () => {
     expect(read("", link).title).toBe("Wall Art");
   });
 
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-prints-whose-addresses-end-in-the-same-word} */
+  it.each([
+    ["/blue-hour/p", "/red-dune/p"],
+    ["/item/1/details", "/item/2/details"],
+  ])("passes over a slogan that %s and %s both carry", (link, other) => {
+    shop(`<h1>Wall Art</h1>
+      <a href="https://www.shop.example${link}"><p>Limited edition</p><p>Blue Hour</p></a>
+      <a href="https://www.shop.example${other}"><p>Limited edition</p><p>Red Dune</p></a>`);
+    expect(read("", `https://www.shop.example${link}`).title).toBe("Blue Hour");
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-next-prints-name-where-addresses-end-in-the-same-word} */
+  it("takes no name from the next print's link where addresses end in the same word", () => {
+    const link = "https://www.shop.example/blue-hour/p";
+    shop(`<h1>Wall Art</h1><div><a href="${link}"><img src="${IMG}"></a>
+      <h3><a href="https://www.shop.example/red-dune/p">Red Dune</a></h3></div>`);
+    expect(read(IMG, link).title).toBe("Wall Art");
+  });
+
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-one-print-at-two-addresses} */
+  it.each([
+    ["/blue-hour/p", "/en/blue-hour/p"],
+    ["/blue-hour/p", "/blue-hour/p?variant=2"],
+    ["/blue-hour/p", "/en/blue-hour/p?variant=2"],
+    ["/fr/details?id=1", "/en/details?id=1"],
+  ])("keeps the name of one print at %s and %s", (one, two) => {
+    const [first, second] = [one, two].map((path) => `https://www.shop.example${path}`);
+    shop(
+      `<h1>Wall Art</h1>${OTHER}<a href="${first}">Blue Hour</a><a href="${second}">Blue Hour</a>`,
+    );
+    expect(read("", first).title).toBe("Blue Hour");
+    expect(read("", second).title).toBe("Blue Hour");
+  });
+
   /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-picture-and-the-name-at-two-addresses} */
   it("takes the card's name when its picture links to the print's other address", () => {
     const inGrid = "https://www.shop.example/collections/art/products/blue-hour";

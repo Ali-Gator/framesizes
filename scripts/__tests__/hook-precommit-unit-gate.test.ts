@@ -53,6 +53,19 @@ function runGate(root: string, command = "git commit -m x") {
   return { status: result.status, stderr: result.stderr };
 }
 
+// A stub pnpm whose `target` check prints 200 numbered lines to stdout and exits 1; the
+// others pass. Zero-padded, so the first line's text is not inside a later one's.
+function installNoisyStubPnpm(root: string, target: string): void {
+  writeFileSync(
+    join(root, "bin/pnpm"),
+    "#!/usr/bin/env bash\n" +
+      `if [[ "$1" != "${target}" ]]; then exit 0; fi\n` +
+      'for ((i = 1; i <= 200; i++)); do printf "line %03d\\n" "$i"; done\n' +
+      "exit 1\n",
+    { mode: 0o755 },
+  );
+}
+
 const roots: string[] = [];
 afterAll(() => roots.forEach((r) => rmSync(r, { recursive: true, force: true })));
 
@@ -85,6 +98,22 @@ describe("the pre-commit gate", () => {
     expect(status).toBe(2);
     expect(stderr).toContain("BLOCKED: Tests failed.");
   });
+
+  /** {@link openspec/specs/spec-workflow/spec.md#scenario-a-failing-check-names-its-failure} */
+  it.each(["format:check", "lint", "typecheck", "test:unit"])(
+    "shows the end of the output when %s fails",
+    (target) => {
+      const root = makeRoot({ installed: true });
+      roots.push(root);
+      installNoisyStubPnpm(root, target);
+
+      const { status, stderr } = runGate(root);
+
+      expect(status).toBe(2);
+      expect(stderr).toContain("line 200");
+      expect(stderr).not.toContain("line 001");
+    },
+  );
 
   /** {@link openspec/specs/spec-workflow/spec.md#scenario-dependencies-not-installed} */
   it("blocks with exit 2 when dependencies are not installed", () => {

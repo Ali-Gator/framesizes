@@ -21,9 +21,9 @@ function selectedFrame(state: ChartState): Frame;
 function withOrientation(state: ChartState, orientation: Orientation): ChartState;
 
 // apps/web/src/lib/url-state.ts
-function useSearch(): string; // the query string on the client, "" on the server and in hydration
+function useSearch(): string; // the query string of the page the widget is on, "" on the server, in hydration and until that page's address is there
 function currentSearch(): string; // the query string as the widget sees it now
-function replaceSearch(search: string, keys: readonly string[]): void; // replaces only the caller's keys, others kept first; one history.replaceState, skipped when unchanged
+function replaceSearch(search: string, keys: readonly string[]): void; // replaces only the caller's keys, others kept first; one history.replaceState, skipped when unchanged or when the address is not the mounted widget's page
 
 // apps/web/src/components/frame-chart/
 function FrameChart(props: { footer: ReactNode }): JSX.Element; // "use client"
@@ -43,7 +43,7 @@ Props-in widgets under `apps/web/src/components/ui/` (ported from the design sys
 
 `page.tsx` is a server component: the `h1` and answer paragraph, the `FrameChart` island, then the static sections, all reading the size engine. The static sections and the widget footer hold both units in the HTML as `u-in` / `u-cm` spans; CSS on `<html data-unit>` shows the visitor's unit and hides the other, so cm stays crawlable. Next prerenders the island with its default state, so the server HTML holds the whole table and the default drawing. On the client, `useSearch` and `useUnit` (both `useSyncExternalStore`) hydrate with the server values and re-render once with the query string and the stored unit. The table's size, other-unit and mat cells and its second header are `<U>` pairs, the wall view's preview holds both units too (`u-in` / `u-cm` tspans in its dimension labels, one size legend per unit, `<U>` in its reference sentence and "Next size up"), and the Units toggle's checked look follows `<html data-unit>` in CSS, so all of them show the stored unit from first paint; fixed table column widths (from a widget width of 600px; below it, rows of a fixed 68px) and a fixed-ratio stage keep that re-render from moving the page.
 
-The store also wraps `history.pushState` once, so a soft navigation (the logo link back to `/`) resets the widget, and it keeps its last write in memory until the address bar shows it, so a `replaceState` call the browser drops (Chrome throttles, Safari throws) cannot desync the widget. Each selection writes the URL once: the row's own click handler ignores clicks that start on its label or radio.
+The store also wraps `history.pushState` once, so a soft navigation (the logo link back to `/`) resets the widget, and it keeps its last write in memory until the address bar shows it, so a `replaceState` call the browser drops (Chrome throttles, Safari throws) cannot desync the widget. A widget takes its page from Next's `usePathname` once, when it mounts. While the address is another page's (a link's first render, or Back before the widget unmounts) it keeps the last query it saw on its own page, and `replaceSearch` writes nothing. Each selection writes the URL once: the row's own click handler ignores clicks that start on its label or radio.
 
 The table is the chooser: each row's first cell is a `th scope="row"` holding a visually hidden radio and its label, one radio group, the label stretched over the row by an `::after` overlay. The table elements carry explicit ARIA roles, which survive a `display` change in WebKit, and a mat cell carries `data-mat`. All 19 rows are always in the HTML; rows of the other shape carry `hidden`. Orientation is read from the selected id; Portrait and Landscape turn it, Square selects 12x12, leaving Square selects 16x20 turned as chosen.
 
@@ -644,3 +644,31 @@ Below 528 px (33rem) of viewport width, on every page with a "Related tools" sec
 
 - **WHEN** `/` is requested
 - **THEN** each "Related tools" card in the response HTML is an `<a href>` holding the page's name and its question
+
+### Requirement: A page's query stays with its page
+
+A widget that keeps its state in the address SHALL read and write only its own page's query. A move to another page without a full load, by a link or by the browser's Back and Forward, SHALL open that page with the query its own address carries, or with its defaults when it has none. It SHALL NOT change the query of the page left behind or of the page moved to, other than the keys the opened page's own widget writes for the state it opened.
+
+#### Scenario: A link to another tool
+
+- **GIVEN** `/change-dpi?dpi=150` is open
+- **WHEN** the visitor follows the page's link to `/pixels-to-inches`
+- **THEN** that page opens at 300 DPI and its address has no query string
+
+#### Scenario: A link that carries its own query
+
+- **GIVEN** a widget page is open with a query
+- **WHEN** the visitor follows a link to another widget page whose address carries a query of its own
+- **THEN** the other page's widget shows the state of the link's query, and the address keeps that query
+
+#### Scenario: Back to a page with a query
+
+- **GIVEN** the visitor went from `/pixels-to-inches?px=1800x600&dpi=72.5` to `/change-dpi` by a link
+- **WHEN** they press the browser's Back button
+- **THEN** the address is `/pixels-to-inches?px=1800x600&dpi=72.5` again and the widget shows 72.5 DPI
+
+#### Scenario: Back to the chart from the art prints
+
+- **GIVEN** the visitor went from `/?size=11x14` to `/art-print-sizes` by a link
+- **WHEN** they press the browser's Back button
+- **THEN** the address is `/?size=11x14` again and 11x14 is the checked size

@@ -202,11 +202,6 @@
   font-size: 17px;
   border-radius: var(--radius-md);
 }
-.q3 .fs-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  transform: none;
-}
 .q3 .mk-wait {
   display: flex;
   gap: 8px;
