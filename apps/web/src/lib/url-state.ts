@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { useState, useSyncExternalStore } from "react";
 
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
@@ -30,11 +31,8 @@ function watchHistory() {
   });
 }
 
-function subscribe(listener: () => void) {
-  watchHistory();
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+/** The page of the mounted widget; a page has one widget on this store. */
+let mounted: { path: string } | null = null;
 
 /** The query string as the widget sees it right now (a write the browser dropped included). */
 export function currentSearch() {
@@ -45,20 +43,52 @@ export function currentSearch() {
 const serverSnapshot = () => "";
 
 /**
+ * One widget's view of the address, made once per mount. On a link the new page renders before its
+ * address is there, and on Back the old page is still there after its address has gone: meanwhile
+ * the widget keeps the last query of its own page. `path` is null without a router (unit tests).
+ * {@link openspec/specs/frame-size-chart/spec.md#requirement-a-pages-query-stays-with-its-page}
+ */
+function widgetPage(path: string | null) {
+  let last = "";
+  return {
+    subscribe(listener: () => void) {
+      watchHistory();
+      listeners.add(listener);
+      const mine = path === null ? null : { path };
+      mounted = mine;
+      return () => {
+        listeners.delete(listener);
+        // The next page's widget may already be there.
+        if (mounted === mine) mounted = null;
+      };
+    },
+    search() {
+      if (path === null || path === window.location.pathname) last = currentSearch();
+      return last;
+    },
+  };
+}
+
+/**
  * The page's query string (`?…` or `""`). Hydration renders with `""`, matching the static HTML,
  * then React re-renders once with the real query string.
  * {@link openspec/specs/frame-size-chart/spec.md#requirement-the-widgets-state-lives-in-the-url}
  */
 export function useSearch(): string {
-  return useSyncExternalStore(subscribe, currentSearch, serverSnapshot);
+  const path = usePathname();
+  const [page] = useState(() => widgetPage(path));
+  return useSyncExternalStore(page.subscribe, page.search, serverSnapshot);
 }
 
 /**
  * Replaces the caller's own `keys` in the query string with `search` (without `?`; `""` deletes
- * them all), without a history entry. Every other key stays, before the caller's keys.
+ * them all), without a history entry. Every other key stays, before the caller's keys. Does nothing
+ * while the address is not the mounted widget's page.
  * {@link openspec/specs/frame-size-chart/spec.md#requirement-the-widgets-state-lives-in-the-url}
+ * {@link openspec/specs/frame-size-chart/spec.md#requirement-a-pages-query-stays-with-its-page}
  */
 export function replaceSearch(search: string, keys: readonly string[]) {
+  if (mounted && mounted.path !== window.location.pathname) return;
   // Pairs kept as written: URLSearchParams would re-encode them (`4:5` as `4%3A5`).
   const pairs = currentSearch().replace(/^\?/, "").split("&").filter(Boolean);
   const own = (pair: string) => keys.includes(new URLSearchParams(pair).keys().next().value ?? "");
