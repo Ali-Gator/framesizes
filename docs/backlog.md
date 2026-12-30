@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-242**
+_Next id:_ **BL-243**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -26,12 +26,6 @@ and defects or gaps found along the way that are worth fixing later. CLAUDE.md (
 when to add and when to fold items in.
 
 ## Tooling
-
-- **[BL-241] A commit is sometimes blocked by a unit test nobody can name** — twice on 2026-12-29 the
-  pre-commit hook said "Tests failed" on a busy machine, and the same tree then passed every rerun. The hook
-  prints the checks' output to stdout, which a blocked agent never sees. Send it to stderr, then find and fix
-  the test the next block names.
-  _Refs:_ `scripts/hooks/pre-commit-tests.sh` · _Status:_ open
 
 - **[BL-1] Drop the TypeScript 6 alias** — `typescript` is aliased to `@typescript/typescript6` only because
   typescript-eslint lacks TS 7 support; once it ships, depend on plain `typescript@^7` and remove
@@ -62,13 +56,6 @@ when to add and when to fold items in.
   with no text body to convert.
   _Refs:_ `apps/web/next.config.ts`, `apps/web/src/lib/seo.ts` `llmsText` · _Status:_ deferred — until agent traffic that asks for Markdown shows in Vercel logs or analytics (backlog-12 triage)
 
-- **[BL-239] One page's query leaks into the next on a soft navigation** — `useSearch` and `replaceSearch`
-  are not tied to a pathname, so a widget still mounted can read or rewrite the next page's address. From
-  `/change-dpi?dpi=150` the link to Q1 opens it at 150 DPI with a query, and going back from Q3 to
-  `/pixels-to-inches?…&dpi=72.5` drops that DPI. Seen live between Q2 and Q1 too. Tie the snapshot and the
-  write to the pathname the widget mounted on, and test Q3 to Q1 and back in a browser.
-  _Refs:_ `apps/web/src/lib/url-state.ts`, `apps/web/src/components/change-dpi/change-dpi.tsx` (the `search` effect), t19-change-dpi review · _Status:_ open
-
 - **[BL-236] Post-launch checks for Q3** — once `/change-dpi` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
@@ -95,11 +82,6 @@ when to add and when to fold items in.
 
 ## Chrome extension
 
-- **[BL-240] A shop whose product addresses all end alike mixes up its prints** — `ending` compares only an
-  address's last part, so on a shop with `/blue-hour/p` and `/red-dawn/p` every product counts as the clicked
-  print, and a try can take another print's words for its title. Found by reading, not on a real shop.
-  _Refs:_ `apps/extension/src/read-page.ts` (`ending`, `isSamePrint`), t19-change-dpi review · _Status:_ open
-
 - **[BL-217] Two rare leftovers of an ended try** — nothing is lost in either. A journal replay whose write fails
   hides the added print until the next open; an ended try whose picture never fits stays stored, unseen, until
   the next "Try on my wall".
@@ -125,16 +107,16 @@ when to add and when to fold items in.
   and backing out with no change neither writes nor reads, so it shows the older wall until the next change in either
   page. Nothing stored is lost. Read in the code, not reproduced.
   _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`) · _Status:_ deferred — a report of it, or the next change to `loadNewer` (backlog-22)
-- **[BL-231] A slow photo save can end up with the older photo's scale** — with photo A saved and photo B's save still
-  running, "Sample room" then "My wall photo" brings A back; B lands, and A's next write takes B's file with A's scale
-  and marks, so sizes on that wall are wrong after a reload. The store URL says only that its photo was stored, not
-  which one: keep each URL's own Blob beside it. Read in the code, not reproduced.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`madeFromStore`, `write`), `apps/extension/src/saved-wall.ts` (`savedPhoto`) · _Status:_ open (backlog-22 review)
 - **[BL-232] On a full device, a new photo can vanish without the warning** — a write that kept the other page's photo reads
   the wall again while a newer write here is making the smaller copy of a new photo; the read lands first and that
   write drops itself as stale. Checking the write's own turn before the read is not enough: a newer write that found
   nothing to save would then leave the page on the old photo. Read in the code, not reproduced.
   _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `load`) · _Status:_ open — its trigger, the next change to `write`, is BL-231's fix in backlog-23; left out there because the batch was full (backlog-23 triage)
+- **[BL-242] The extension can show the older wall photo while the new one is stored** — "My wall photo", pressed while
+  a new photo's file is still being read, brings back the older one, and the new one's save can land after it. The same
+  when a read of the wall is under way as a new photo's save starts: the next change here then saves the older photo
+  over the new one. File and scale always match. Read in the code, not reproduced.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`chooseWall`, `load`) · _Status:_ open (backlog-23)
 - **[BL-220] A product picture linked to its zoom page loses the page's sizes** — on a product page whose picture
   links to a page of its own (`…/blue-hour/zoom`) or to a full-size address with no extension on another path
   (`…/abc/small` to `…/abc/large`), the link counts as another page: no size is found, and a heading such as
@@ -236,6 +218,3 @@ when to add and when to fold items in.
   size pairs the across density with the turned width; read the EXIF orientation and swap the two.
   _Refs:_ `apps/web/src/components/change-dpi/state.ts`, t19-change-dpi `design.md` (Risks) · _Status:_ deferred — a real
   file with both an orientation and two densities: none seen
-- **[BL-238] A disabled button looks enabled outside Q3** — `.fs-btn` has no `:disabled` style, so Q2's "Choose a
-  photo" and F7's buttons look pressable while a file loads. Move Q3's rule into `widgets.css`.
-  _Refs:_ `apps/web/src/app/widgets.css`, `apps/web/src/app/change-dpi/change-dpi.css` · _Status:_ open
