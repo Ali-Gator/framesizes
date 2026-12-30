@@ -72,7 +72,7 @@ when to add and when to fold items in.
 - **[BL-236] Post-launch checks for Q3** — once `/change-dpi` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t19-change-dpi · _Status:_ gated — the page's first deploy
+  _Refs:_ On-page SEO guide, pre-publish checklist, t19-change-dpi · _Status:_ open — the page is live (200 on 2026-12-30): run the three checks (backlog-23 triage)
 
 - **[BL-211] Post-launch checks for Q2** — once `/dpi-checker` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
@@ -120,7 +120,7 @@ when to add and when to fold items in.
   lands, so an undo written before that looks like nothing to save, and the stored wall then differs from the screen
   under a "saved" line. The same goes for a mark put back in "Change photo". Needs a save slower than 300 ms, or one that starts at once ("Add", a hidden page). Read in
   the code, not reproduced.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `sameSaved`) · _Status:_ deferred — a report of it, or the next change to `write` (backlog-22)
+  _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `sameSaved`) · _Status:_ open — its trigger, the next change to `write`, is BL-231's fix in backlog-23; left out there because the batch was full (backlog-23 triage)
 - **[BL-230] Backing out of a photo step can show an old wall** — a page in a photo step ignores the other page's save,
   and backing out with no change neither writes nor reads, so it shows the older wall until the next change in either
   page. Nothing stored is lost. Read in the code, not reproduced.
@@ -134,7 +134,7 @@ when to add and when to fold items in.
   the wall again while a newer write here is making the smaller copy of a new photo; the read lands first and that
   write drops itself as stale. Checking the write's own turn before the read is not enough: a newer write that found
   nothing to save would then leave the page on the old photo. Read in the code, not reproduced.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `load`) · _Status:_ deferred — a report of it, or the next change to `write` (backlog-22 review)
+  _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `load`) · _Status:_ open — its trigger, the next change to `write`, is BL-231's fix in backlog-23; left out there because the batch was full (backlog-23 triage)
 - **[BL-220] A product picture linked to its zoom page loses the page's sizes** — on a product page whose picture
   links to a page of its own (`…/blue-hour/zoom`) or to a full-size address with no extension on another path
   (`…/abc/small` to `…/abc/large`), the link counts as another page: no size is found, and a heading such as
