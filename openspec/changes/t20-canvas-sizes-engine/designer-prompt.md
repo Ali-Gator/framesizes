@@ -141,13 +141,14 @@ Draft series lines: Figure "Portraits; the widest shape at each number"; Landsca
 - A square size, 24x24, where turning does nothing.
 - A panoramic size, 12x36, on its side above the sofa.
 - A small size, 5x7, on the wall: it must still be visible and tappable.
-- Too tall: 40x60 upright above the sofa (Q4), then turned, then beside the person.
+- Too tall: 40x60 picked with the sofa on, shown on its side with its line, and the Portrait button off with the reason (Q4). Then the same canvas upright beside the person.
+- 120F upright beside the door, then the visitor switches to the sofa (it turns, with the line), then back to the door (it stands upright again).
 - Artist formats: 10F, then 10P and 10M at the same number, then 120F beside the door (130 × 195 cm).
 - A painting-only size (9x12) and a prints-only size (16x24): how the page says so, and what the file line does for a canvas that is only painted.
 - Inches and cm.
 - The chart table and the 20-row French table on a phone, with no side scroll if possible.
 - Back: switching tabs keeps each tab's last pick; the browser's back button after a pick (Q8).
-- There is no typed input, so there is no bad-input state. Draw one for a bad address, such as `?size=99x99`: the page opens on its default.
+- Under Q11 A nothing is typed, so there is no bad-input state on the boards. A bad address, such as `?size=99x99`, opens the page on its default.
 
 ## Boards
 
@@ -162,10 +163,11 @@ Show the recommended option (A) on the boards. Note the other options in a margi
 - Q1. Opens on. A: Standard sizes, 24x36, upright, 1½ in deep, above the sofa. B: 16x20, which some guides call the most common size.
 - Q2. The size list. A: the 26 sizes above. B: drop the panoramic group and 40x60 (22 sizes).
 - Q3. What the depth selector shows. A: a close-up of the canvas's corner at true proportion, with the edge ¾ in or 1½ in deep, plus the print file's size. B: the file size and the use line only, no drawing.
-- Q4. A canvas too tall above the sofa. A: keep the pick, turn it sideways, and say so in one line: "40 × 60 in is too tall above a sofa upright, so it is shown on its side." B: move it beside the person and say so. C: switch the sofa off for that size.
-- Q5. The artist tab. A: French formats only, with a Figure / Landscape / Marine switch and number chips; US painting sizes stay in the first tab, marked "for painting". B: the tab also holds the US blank canvas sizes, as a fourth choice beside the three series. C: A plus the nearest US size for each French format (needs a new engine rule).
+- Q4. A canvas too tall above the sofa. A: keep the pick, turn it sideways, and say so in one line: "40 × 60 in is too tall above a sofa upright, so it is shown on its side." While the sofa is on, the Portrait button is off for that size and gives the same reason. The page remembers that the visitor had it upright, so a switch to the person or the door, or to a size that fits, stands it up again. B: move it beside the person and say so. C: switch the sofa off for that size.
+- Q5. The artist tab. The research plan put US and French sizes here; A moves the US ones out. A: French formats only, with a Figure / Landscape / Marine switch and number chips; US painting sizes stay in the first tab, marked "for painting". B: the tab also holds the US blank canvas sizes, as a fourth choice beside the three series. C: A plus the nearest US size for each French format (needs a new engine rule).
 - Q6. Prints or painting. A: one list, each size marked prints, painting or both. B: a Prints / Painting filter above the chips.
 - Q7. Use lines. A: one line per group (the drafts above). B: one line per size.
 - Q8. The page's address. A: the pick lives in the query, `?size=24x36&depth=1.5` or `?size=10F`, written with `replaceState`, so a visitor can share it. B: no query.
 - Q9. The shop block. A: draw it now, under the h2 "Where to buy an 8x10 canvas", with its disclosure line, but build it later with the other shop blocks (T21), when the shops are chosen and the privacy policy is updated. B: leave it out until then.
 - Q10. The file size on the French tab. A: hidden, with the depth, since these are painters' canvases. B: shown for every canvas.
+- Q11. A size that is not listed. The description says "Preview any size on a wall". A: the listed sizes only, 26 standard and 60 French, as on Poster sizes. B: a Width × Height field as on Poster frame sizes, with its bad-input states (empty, zero, letters, larger than the wall).

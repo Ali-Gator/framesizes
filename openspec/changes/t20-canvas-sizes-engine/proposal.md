@@ -31,7 +31,7 @@ Most of the math exists. 19 of the 26 draft sizes are in another list, `posterSc
 - **Check record.** The date the sizes were checked and the sellers they were checked against.
 - **No answer** for a size or a depth that is not a positive number.
 
-Not here: comparing sizes (P1), naming a frame for a canvas (F6 says a canvas takes a frame of its own size), a print quality verdict (Q2), uploads, custom sizes, floater frames, and the affiliate block (see Impact).
+Not here: comparing sizes (P1), naming a frame for a canvas (F6 says a canvas takes a frame of its own size), a print quality verdict (Q2), uploads, custom sizes (designer prompt Q11 asks the owner), floater frames, and the affiliate block (see Impact).
 
 Backlog: read 2026-12-30 (`_Next id:_` BL-244). BL-17 (20x30 and 27x40 frames with a mat) and BL-119 (24x30 and 30x40 frames at retail) wait for "the next size data check". This change runs one, so both are folded in as record-only rechecks, as T9, T15 and T16 did: a catalog change would edit F1, F2, F4, F5 and existing tests, so evidence that asks for one goes to the user first. No other item is in the engine's area.
 
@@ -75,4 +75,4 @@ None. The page's `canvas-sizes` capability comes with phase 2.
   - Sibling boundaries: "canvas sizes on wall" is F2's key, so C1 links to F2 and gives it no heading. F6 owns "painting frame sizes". P1 owns comparing sizes, Q2 owns print quality: C1 states pixels at 300 DPI as a fact.
   - Affiliate block: T20's row names one, and it waits for T21, as F3's and G1's do. No program is wired, and T21 updates the Privacy Policy before any affiliate link ships. The canvas draws the block (designer prompt Q9), so T21 has a design.
   - C1 going live adds a sixth hub to the header (T18 had to rework it to fit five in German), the Canvas crumb, and C1 in F1's, F2's and PH2's Related tools, where it is already listed.
-  - Existing tests and specs that assume C1 is not live change at go-live, and the user approves each test edit: `apps/web/src/lib/__tests__/seo.test.ts` (line 237), `apps/web/src/lib/__tests__/site-map.test.ts` (lines 44 and 160), `e2e/art-prints-content.spec.ts` (line 351), and the `art-print-sizes` scenarios that say no link points to `/canvas-sizes`. No other launch page is left to take C1's place as the example of a page that is not live, so those tests need a made-up page.
+  - Existing tests and specs that assume C1 is not live change at go-live, and the user approves each test edit. At least: `apps/web/src/lib/__tests__/seo.test.ts` (line 237), `apps/web/src/lib/__tests__/site-map.test.ts` (lines 44 and 160, and the list of live hubs at line 71), `e2e/photo-prints-content.spec.ts` (the header's hubs, line 433), `e2e/art-prints-content.spec.ts` (line 351), and the `art-print-sizes` scenarios that say no link points to `/canvas-sizes`. No other launch page is left to take C1's place as the example of a page that is not live, so those tests need a made-up page.

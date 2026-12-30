@@ -27,6 +27,7 @@ See `proposal.md` for the motivation and the two-change split. What this change 
 - A nearest US size for a French format. The canvas can ask for it (designer prompt Q5 B); it would join with `/opsx:update`.
 - Mirrored or solid edges, which need no extra picture. Copy only.
 - Drawing the depth. The wall scene is seen from the front, where a canvas's depth does not show. The page draws it as an edge detail from the depth value (designer prompt Q3).
+- A typed custom size. The canvas decides (designer prompt Q11). `wrapFile` and `canvasOnWall` take any size, so a yes needs only limits, added with `/opsx:update`.
 - Changing any existing list, `wallScene` or `posterScene`.
 - Which size, tab, depth or reference the widget opens on. Page state, settled by the canvas.
 
