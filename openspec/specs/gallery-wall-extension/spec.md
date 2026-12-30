@@ -109,7 +109,7 @@ type SavedPlanner = Pick<
 > & { wall: "sample" | "photo" };
 function toSaved(state): SavedPlanner;
 function holdsPhoto(state): boolean; // a photo with its scale, on screen or behind "Change photo"
-function savedPhoto(state, kept, blob, fromStore?): SavedPhoto | null; // the held photo, else kept; kept itself in "Change photo" on the stored photo unchanged
+function savedPhoto(state, kept, blob, fromStore?): SavedPhoto | null; // the held photo with its own bytes (`blob`; kept's only without one), else kept; kept itself in "Change photo" on the stored photo unchanged, its file the same object
 function fromSaved(record: unknown, makeUrl, blobs?: StoredBlobs, artUrl?, held?): PlannerState | null; // v1 or v2; held: the URL the page already has for a print whose bytes were not read
 function toStored(
   next: WallRecord,
@@ -139,14 +139,14 @@ type SaveState = "unknown" | "saved" | "failed"; // useWall's save: unknown unti
 
 - The extension renders G1's own `GalleryWall` and reducer, imported from `apps/web/src` through the `@/` alias; Vite builds the two pages and the worker into `apps/extension/dist`. The worker bundle imports nothing from G1.
 - A page reads the wall on start and renders the planner once it has. A visitor's change is written 300 ms after the last one, or at once when the page is hidden or a print is added; a write that changes nothing saved is skipped.
-- A write puts `current`, the photo's bytes only when their `stamp` changes, and deletes `art:` keys whose print is gone, in one transaction. Once it has committed, each new print's picture follows in a write of its own, put only while the stored wall holds its frame; then the page posts on the channel again. A picture that fails is tried again after the next layout write. A v1 record is read as it is and split into keys on the next write.
+- A write puts `current`, the photo's bytes only when their `stamp` changes, and deletes `art:` keys whose print is gone, in one transaction. Once it has committed, each new print's picture follows in a write of its own, put only while the stored wall holds its frame; then the page posts on the channel again. A picture that fails is tried again after the next layout write. A v1 record is read as it is and split into keys on the next write. The bytes are always those of the photo on screen: each object URL has its own file, one made from the stored photo included.
 - A write that names no new photo bytes reads the stored photo first, in the same transaction. When the `photo` key holds bytes and the stored `stamp` is not the one being written, that photo stays with its own meta and only the layout is written. The page then reads the wall again, unless a photo step is open, a change waits or another write has started here: that write finds the photo again.
-- When a write with new photo bytes fails, the page makes one smaller copy from the picked file (`smallerCopy`) and tries the write once more with it, unless the other page's wall was read or a newer write started here meanwhile. The copy takes the file's place only once it is saved; until then each save tries the file first. The photo's `width`, `height` and marks stay those of the picked file.
+- When a write with new photo bytes fails, the page makes one smaller copy from the picked file (`smallerCopy`) and tries the write once more with it, unless the other page's wall was read or a newer write started here meanwhile. When the write before it has stored that very file by then, it makes no copy and writes only the layout. A photo has one copy, whatever URL shows it. The copy takes the file's place only once it is saved; until then each save tries the file first. The photo's `width`, `height` and marks stay those of the picked file.
 - `save` follows the last write: `saved` after a read of storage, a write that landed or one with nothing to save; `failed` after a write whose last try failed, or a new photo whose bytes could not be read. A stale or overtaken write, and a print's picture that does not fit, change nothing.
 - After a write the page posts on the channel; the other page reads the wall again and keeps its selection, unless it has a change of its own waiting or a photo flow open. A write started before the other page's write landed is dropped. The last write wins, on the photo saved last. Three exceptions keep that true when "Add" is written at the click: its message (`added`) wins over a change waiting in the other page, which is given up; a page that hears of another write in the 300 ms after its own "Add" writes its wall once more; and a waiting change that alters nothing saved, such as a selection, does not hold off the other page's wall (on a photo wall it still does).
 - Chrome drops an IndexedDB write started while a page closes, so the hide flush also journals `current` in `localStorage` with its time. The next page to read the wall, or an open page on the `storage` event, writes it when the stored `current` is older, then drops it. A write with new photo bytes is not journaled.
 - "Add" and "Back" note the ended try in `localStorage` at once, with the added frame. "Back" deletes the stored try at once. After "Add" the panel deletes it only when the wall's write has saved the frame and the picture's write has settled, stored or not; when no saved wall holds the frame the try stays. An action that takes the added frame off the wall (remove, a template switch, the "Wall" select) drops the frame from the note and deletes the try. A page that loads later hides a try that is over and, after replaying the journal and before reading the wall, puts its picture under the frame when missing and deletes it, in one transaction. A try whose frame is on no saved wall and in no newer journal is not over: it is offered again.
-- "Sample room" dispatches `toSample`; "My wall photo" dispatches `restorePhoto` on a fresh object URL of the stored photo, or `upload` with none saved. In the upload and scale steps the select reads a disabled "New wall photo".
+- "Sample room" dispatches `toSample`; "My wall photo" dispatches `restorePhoto` on a fresh object URL of this page's new photo while a write is putting it, else of the stored photo, or `upload` with neither. In the upload and scale steps the select reads a disabled "New wall photo".
 - "Try on my wall": the worker injects `readPage` with the clicked image's and link's addresses (a link to another page gives its own words and name in place of the page's; with no name there, a heading from a wider card around it, past links to its variants, "Add to cart" and other pages, up to any other picture), captures the tab (main frame only) and opens the panel in the click's own tick, and clears the last try. It then keeps the picture (fetch, else the screenshot cropped to the image's box, else none), the title, the host, the image's natural size and `findSizes` of the text as the `try` record, unless a newer click's try is stored, and pings the channel.
 - The panel shows the try while one is stored and the planner is not in a photo flow step. The try's own state is in memory: a reload returns to the size step. The print hangs by `hangPrint` on `placeOf(planner)`'s wall, turned to the picture's shape, with the visitor's move on top; "Add to my layout" dispatches G1's `addPrint` and ends the try, "Back to my layout" ends it. The tab ignores the try.
 - Units reuse the site's `localStorage["unit"]`; each page sets `<html data-unit>` before its first render. A typed print size keeps the unit it was typed in.
@@ -238,7 +238,7 @@ The extension SHALL keep the planner's wall on the device: the template, the gap
 
 When the device has no room for an added print's picture, the wall SHALL be saved without that picture: the print's frame and every later change are kept, and after a reload the frame hangs plain, at its size.
 
-A wall photo SHALL be kept as the file the visitor picked. When the device has no room for that file, the extension SHALL keep a smaller copy of the same photo instead, its longer side at most 2,400 px, with the scale, the marks and the floor line unchanged. When not even the copy fits, the last saved wall SHALL stay as it was, whole, and the panel and the tab SHALL say that the last changes are not saved.
+A wall photo SHALL be kept as the file the visitor picked. The stored scale, marks and floor line SHALL always be the ones made on the stored file. When the device has no room for that file, the extension SHALL keep a smaller copy of the same photo instead, its longer side at most 2,400 px, with the scale, the marks and the floor line unchanged. When not even the copy fits, the last saved wall SHALL stay as it was, whole, and the panel and the tab SHALL say that the last changes are not saved.
 
 A page SHALL NOT store a layout made on its own new photo with an older saved photo: not when "Change photo" is pressed, and not when the new photo's file cannot be read, where nothing is written and the save counts as failed. The one layout stored on a photo it was not made on is a change made after the other page saved a new photo ("The panel and the tab show one wall").
 
@@ -283,6 +283,12 @@ A page SHALL NOT store a layout made on its own new photo with an older saved ph
 - **GIVEN** an older wall photo saved, and a new photo scaled whose saves have failed
 - **WHEN** storage takes the wall again and "Change photo" is pressed
 - **THEN** the stored wall holds the new photo with its own scale, not the older photo
+
+#### Scenario: Leaving "Change photo" while the new photo is still saving
+
+- **GIVEN** an older wall photo saved, and a new photo scaled whose save is still running
+- **WHEN** "Change photo" is pressed, the "Wall" select is set to "My wall photo", and the save then lands
+- **THEN** the stored file is the new photo's, with the new photo's size, scale and marks
 
 ### Requirement: The extension works offline and sends nothing
 
@@ -344,7 +350,7 @@ When one page saves a new wall photo and the other, which has not read it yet, t
 
 ### Requirement: The wall select switches walls without losing the photo
 
-"Sample room" SHALL lay the template out in the sample room and keep any saved wall photo with its scale, one the other page saved meanwhile included. "My wall photo" SHALL return to the saved photo and lay the template out on it, or open the upload step when no photo is saved.
+"Sample room" SHALL lay the template out in the sample room and keep any saved wall photo with its scale, one the other page saved meanwhile included. "My wall photo" SHALL return to the saved photo, or to a newer one scaled on this page while its save is still running, and lay the template out on it. With neither, it SHALL open the upload step.
 
 #### Scenario: To the sample room and back
 
@@ -363,6 +369,12 @@ When one page saves a new wall photo and the other, which has not read it yet, t
 - **GIVEN** no saved wall photo, and the tab in its upload step
 - **WHEN** a photo is scaled in the panel, and the tab then goes back to the sample room and sets the gap to 2 in
 - **THEN** the panel's photo is still stored with its scale, and "My wall photo" shows it in both pages
+
+#### Scenario: Back to a new photo that is still saving
+
+- **GIVEN** an older wall photo saved, and a new photo scaled whose save is still running
+- **WHEN** the "Wall" select is set to "Sample room" and then to "My wall photo", the save lands, the gap is set to 2 in, and the page is reloaded
+- **THEN** before and after the reload the new photo is shown with its own scale and marks, and the gap reads 2 in
 
 ### Requirement: Units are shared and kept
 
@@ -474,7 +486,7 @@ The extension SHALL add one context-menu item, "Try on my wall", shown for image
 
 ### Requirement: The page is read only on the click
 
-The extension SHALL read a page only when "Try on my wall" is chosen on it, and only that page's frame. It SHALL take the image, the print's title, the host name and the print sizes, and nothing else. The title SHALL be the page's own title, unless the click was on a link to another page, or on a picture inside one: then it SHALL come from the words of the links to that address, query included, in this order: a heading in the link or beside it in its card (the box around it with no link elsewhere), the link's text, its `aria-label`, its picture's alternative text. Words that name no print SHALL be passed over: a price, a size alone, a file name, a button's words such as "Quick view" or "Shop now", and words that links to other pages carry too. A link to the same path is never another page's here, whatever its query. Nor is another address on the same site whose last path part and query are the same, a variant's query aside.
+The extension SHALL read a page only when "Try on my wall" is chosen on it, and only that page's frame. It SHALL take the image, the print's title, the host name and the print sizes, and nothing else. The title SHALL be the page's own title, unless the click was on a link to another page, or on a picture inside one: then it SHALL come from the words of the links to that address, query included, in this order: a heading in the link or beside it in its card (the box around it with no link elsewhere), the link's text, its `aria-label`, its picture's alternative text. Words that name no print SHALL be passed over: a price, a size alone, a file name, a button's words such as "Quick view" or "Shop now", and words that links to other pages carry too. A link to the same path is never another page's here, whatever its query. Nor is another address on the same site whose last path part and query are the same, a variant's query aside. Where that last part is a fixed word ("p", "detail" or "details") and the address has no query but a variant's, the part before it SHALL be the same too.
 
 With none left, the title SHALL be a heading from a wider card around the link, if there is one. The wider card may also hold links to this print's variants (the same path, only `variant` differing), "Add to cart" links (`add-to-cart` as the only query), and links to other pages. It ends before the first box that holds a picture outside a link to this print or its variants, a link to the same path or to this page with any other query, or the page's own heading, or that is a section of the page. With no heading there either, the title SHALL be the page's. A link to the page itself (its canonical address counts), to the clicked picture's own file or to any image file is not a link to another page. When the page cannot be read, the try SHALL still open with no size found.
 
@@ -537,6 +549,18 @@ With none left, the title SHALL be a heading from a wider card around the link, 
 - **GIVEN** a card whose picture links to "/collections/art/products/blue-hour" with no words, and whose heading "Blue Hour" links to "/products/blue-hour"
 - **WHEN** "Try on my wall" is chosen on the picture
 - **THEN** the try is titled "Blue Hour"
+
+#### Scenario: Prints whose addresses end in the same word
+
+- **GIVEN** a page headed "Wall Art" linking to "/blue-hour/p" and "/red-dune/p", each link reading "Limited edition" and then its print's name
+- **WHEN** "Try on my wall" is chosen on the first link
+- **THEN** the try is titled "Blue Hour"
+
+#### Scenario: The next print's name where addresses end in the same word
+
+- **GIVEN** a page headed "Wall Art" where a link to "/blue-hour/p" holds only a picture with no alternative text, in one box with the heading "Red Dune" linked to "/red-dune/p"
+- **WHEN** "Try on my wall" is chosen on that picture
+- **THEN** the try is titled "Wall Art"
 
 ### Requirement: The sizes come from the page text
 

@@ -51,6 +51,7 @@ Members and motivation are in proposal.md. Triage on 2026-12-30 read the code at
   3. A "Sample room" write can start while the new photo's put is running. It finds the new stamp, keeps that photo, and then sets `record.current` back to the older one until `load(true)` ends. When a stored photo was kept, keep the photo the record holds at that moment, not the one this write started with.
   4. A timer that fires between `load` setting the record and React drawing it would now put the old file over the other page's photo. `load` clears the waiting change when it applies a wall: that change is already gone from the screen (BL-228).
   5. The smaller copy takes the file's place in `picked` by the existing lines; they now run for URLs from the store as well, which is right.
+- **Added after the review**, both for a nearly full device: `copies` is keyed by the photo's file, not its URL, so a photo brought back under a new URL uses the copy already made; and a failed put looks at the record again before a copy is made, so a file the write before it stored stays, and that second try counts as a write of its own.
 - `writeWall`, the journal, the stored format, `loadNewer` and `useWall`'s return value stay as they are.
 
 ### BL-240: `read-page.ts`, `ending`

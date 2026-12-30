@@ -29,5 +29,5 @@ No existing test may be edited. If a fix needs one changed, stop and ask the own
 - [x] 3.1 pnpm fix, pnpm test, and the full e2e suite. Run `pnpm test:unit` once more with many processes starting beside it: no timeout
 - [x] 3.2 docs/backlog.md: delete shipped BL-231, BL-238, BL-239, BL-240, BL-241. BL-229 and BL-232 stay `open`; correct their text if `write` now reads differently
 - [x] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
-- [ ] 3.4 archive (/opsx:archive flow, no Tracker), then by hand: `openspec/specs/frame-size-chart/spec.md` (Public Interface comments of `useSearch` and `replaceSearch`, the Behavior paragraph that starts "The store also wraps"), and `openspec/specs/gallery-wall-extension/spec.md` (Public Interface `savedPhoto`, the Behavior lines on what a write puts and on the "Wall" select)
-- [ ] 3.5 Preflight, push, PR, auto-merge. Say in the PR that BL-231 and BL-240 reach visitors with the next upload to the Chrome, Edge and Opera stores
+- [x] 3.4 archive (/opsx:archive flow, no Tracker), then by hand: `openspec/specs/frame-size-chart/spec.md` (Public Interface comments of `useSearch` and `replaceSearch`, the Behavior paragraph that starts "The store also wraps"), and `openspec/specs/gallery-wall-extension/spec.md` (Public Interface `savedPhoto`, the Behavior lines on what a write puts and on the "Wall" select)
+- [x] 3.5 Preflight, push, PR, auto-merge. Say in the PR that BL-231 and BL-240 reach visitors with the next upload to the Chrome, Edge and Opera stores
