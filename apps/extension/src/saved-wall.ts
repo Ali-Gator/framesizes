@@ -103,9 +103,9 @@ export function toSaved(state: PlannerState): SavedPlanner {
 
 /**
  * The photo the record keeps: the planner's photo while it is held with its scale, as in `toSaved`,
- * else the record's photo as it was. `blob` is the planner photo's bytes; `fromStore` says the
- * planner shows the stored photo itself, whose bytes are the record's. A new photo whose bytes could
- * not be read changes nothing.
+ * else the record's photo as it was. `blob` is the planner photo's own bytes; `fromStore` says its
+ * URL was made from a stored photo, so with no `blob` the bytes are the record's. The record may hold
+ * another photo by now (BL-231). A new photo whose bytes could not be read changes nothing.
  */
 export function savedPhoto(
   state: PlannerState,
@@ -121,8 +121,11 @@ export function savedPhoto(
   const photo = { blob: bytes, width, height, known, marks, floor, scale };
   if (!fromStore || state.mode === "photo") return photo;
   // "Change photo" on the stored photo as it is: the very same one, so there is nothing to write.
+  // Any Blob is `{}` in JSON: the file is compared as the object it is.
   const same = (key: keyof typeof photo) =>
-    JSON.stringify(photo[key]) === JSON.stringify(kept?.[key]);
+    key === "blob"
+      ? photo.blob === kept?.blob
+      : JSON.stringify(photo[key]) === JSON.stringify(kept?.[key]);
   return (Object.keys(photo) as (keyof typeof photo)[]).every(same) ? kept : photo;
 }
 

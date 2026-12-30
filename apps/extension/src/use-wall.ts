@@ -138,15 +138,20 @@ export function useWall() {
   const loads = useRef(0);
   /** Bumped on every write: one still making a smaller copy gives way to a newer one. */
   const writes = useRef(0);
-  /** Object URLs made from the stored photo: their bytes are already saved. */
+  /** Object URLs made from a stored photo: their bytes were saved, though another photo may be now. */
   const madeFromStore = useRef(new Set<string>());
-  /** A picked photo's bytes, read as soon as its URL appears, before anything can revoke it. */
+  /**
+   * The bytes of the photo at each URL: a picked one's read as soon as its URL appears, before
+   * anything can revoke it, a stored one's the Blob the URL was made from (BL-231).
+   */
   const picked = useRef(new Map<string, Promise<Blob | null>>());
   /**
    * The one smaller copy of a photo whose file did not fit, by the photo's URL. It is made from the
    * file, and takes the file's place in `picked` only once it is saved (BL-223).
    */
   const copies = useRef(new Map<string, Promise<Blob | null>>());
+  /** This page's own photo while a write is putting it: `record` holds it once it is saved. */
+  const saving = useRef<SavedPhoto | null>(null);
   const channel = useRef<BroadcastChannel | null>(null);
   const pageId = useRef(crypto.randomUUID());
   const persisted = useRef(false);
@@ -155,9 +160,10 @@ export function useWall() {
     current.current = wall.planner;
   }, [wall.planner]);
 
-  const makeUrl = useCallback((blob: Blob) => {
+  const makeUrl = useCallback((blob: Blob, stored = true) => {
     const url = URL.createObjectURL(blob);
-    madeFromStore.current.add(url);
+    if (stored) madeFromStore.current.add(url);
+    picked.current.set(url, Promise.resolve(blob));
     return url;
   }, []);
 
@@ -195,6 +201,9 @@ export function useWall() {
       // That change's own write, or one already started, finds the other page's photo again.
       if (yields && (pending.current || inFlow(current.current) || writes.current !== turn)) return;
       loads.current += 1;
+      // A change still waiting goes off the screen here: its write must not follow.
+      clearTimeout(pending.current?.timer);
+      pending.current = null;
       overtaken.current = false;
       justAdded.current = null;
       const before = record.current?.photo;
@@ -206,6 +215,9 @@ export function useWall() {
           : makeUrl(blob);
       const planner = fromSaved(saved, urlFor, blobs, artUrlFor, (id) => artUrls.current.get(id));
       record.current = planner ? toWall(saved, blobs) : null;
+      // Each read gives a new Blob: a kept URL goes with the record's, or a save puts it again.
+      if (planner?.photo && record.current?.photo)
+        picked.current.set(planner.photo.url, Promise.resolve(record.current.photo.blob));
       // Pictures of prints no longer on the wall.
       const prints = new Set(planner?.added.map((a) => a.id));
       for (const [id, url] of artUrls.current) {
@@ -227,9 +239,10 @@ export function useWall() {
   );
 
   const bytesOf = useCallback((url: string | undefined): Promise<Blob | null> => {
-    if (!url || !needsBlob(url, madeFromStore.current)) return Promise.resolve(null);
+    if (!url) return Promise.resolve(null);
     let read = picked.current.get(url);
     if (!read) {
+      if (!needsBlob(url, madeFromStore.current)) return Promise.resolve(null);
       read = fetch(url)
         .then((response) => response.blob())
         .catch(() => null);
@@ -274,6 +287,12 @@ export function useWall() {
       let stored = toStored(next, record.current);
       const journaled = closing ? writeJournal(journalFor(stored)) : null;
       const put = () => writeWall(stored.current, stored.putPhoto).catch(() => null);
+      // This page's own photo is at hand for "My wall photo" until this write is over, not longer.
+      const own = stored.putPhoto && photo !== kept ? stored.photo : null;
+      if (own) saving.current = own;
+      const settled = () => {
+        if (saving.current === own) saving.current = null;
+      };
       let keptTheirs = await put();
       // No room for the file of the photo held here (`kept` is another's): one smaller copy of it.
       if (keptTheirs === null && stored.putPhoto && url && photo && photo !== kept) {
@@ -281,12 +300,17 @@ export function useWall() {
         copies.current.set(url, making);
         const copy = await making;
         // Stale, or a newer write here has the say: it finds the same copy.
-        if (loads.current !== startedAt || writes.current !== turn) return false;
+        if (loads.current !== startedAt || writes.current !== turn) {
+          settled();
+          return false;
+        }
         if (copy) {
           stored = toStored({ ...next, photo: { ...photo, blob: copy } }, record.current);
           keptTheirs = await put();
         }
       }
+      // From here to the new record nothing is awaited.
+      settled();
       if (keptTheirs === null) return failed();
       overtaken.current = keptTheirs;
       // The page lived to finish the write: no journal needed.
@@ -300,10 +324,12 @@ export function useWall() {
       for (const id of [...pendingArt.current.keys()]) {
         if (!shown.has(id)) pendingArt.current.delete(id);
       }
-      // With the other page's photo kept, still this page's own: its stamp never goes with other bytes.
-      record.current = { planner: next.planner, photo: stored.photo };
+      // With another photo kept, the one the record holds by now, which may be this page's own new
+      // one saved meanwhile: a stamp never goes with other bytes.
+      const held = keptTheirs ? (record.current?.photo ?? null) : stored.photo;
+      record.current = { planner: next.planner, photo: held };
       // The bytes saved are this photo's from now on: later saves do not write them again.
-      if (url && stored.photo && photo !== kept && picked.current.has(url))
+      if (!keptTheirs && url && stored.photo && photo !== kept && picked.current.has(url))
         picked.current.set(url, Promise.resolve(stored.photo.blob));
       send({ type: "saved", hasPhoto: keptTheirs || !!stored.photo });
       channel.current?.postMessage({ from: pageId.current, added: why === "added" });
@@ -437,12 +463,17 @@ export function useWall() {
     );
   }, []);
 
-  /** The "Wall" select: the sample room, or the saved photo (the upload step with none saved). */
+  /**
+   * The "Wall" select: the sample room, or the wall photo: this page's new one while it is being
+   * saved, else the saved one, else the upload step.
+   * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-back-to-a-new-photo-that-is-still-saving}
+   */
   const chooseWall = useCallback(
     (choice: "sample" | "photo") => {
       if (choice === "sample") return dispatch({ type: "toSample" });
-      const photo = record.current?.photo;
-      dispatch(photo ? restoreAction(photo, makeUrl(photo.blob)) : { type: "upload" });
+      const photo = saving.current ?? record.current?.photo;
+      if (!photo) return dispatch({ type: "upload" });
+      dispatch(restoreAction(photo, makeUrl(photo.blob, photo !== saving.current)));
     },
     [makeUrl, dispatch],
   );
