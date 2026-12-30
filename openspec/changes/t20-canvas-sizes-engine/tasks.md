@@ -2,12 +2,12 @@
 
 Branch `t20-canvas-sizes-engine`, cut from `origin/main` at PR 91's merge. Order inside every group: tests first, then code. Each test cites its scenario as `{@link openspec/specs/size-engine/spec.md#<anchor>}`. Until archive, the anchors resolve against this change's delta.
 
-The C1 canvas comes first (`designer-prompt.md`). Before group 1 starts, the user has approved it, its link is under "Design source" in CLAUDE.md, and whatever it changes in the engine is folded in with `/opsx:update`.
+The C1 canvas is approved (2026-12-30), its link is under "Design source" in CLAUDE.md, and its two engine rules are folded in: no print file for a painting-only size, and a canvas too tall upright shown on its side. Group 1 can start.
 
 ## 1. Set-up and data check
 
 - [ ] 1.1 Check the branch contains `origin/main` (rebase if `main` has moved). Run `pnpm test` and verify it is green before any edit.
-- [ ] 1.2 Check the list and start `verification.md` in this change. For each of the 26 sizes, name two or more US sellers of canvas prints and two or more US sellers of blank stretched canvas that list it, with URLs and today's date, and from that its `sold` value (design decision 3). Record the evidence for the six common sizes. Dick Blick's pages refuse automated reads: read them in the browser, or use other art shops. Verify every size has a line; a size, `sold` value or common mark that fails is changed with `/opsx:update` in the spec, design and designer prompt.
+- [ ] 1.2 Check the list and start `verification.md` in this change. For each of the 26 sizes, name two or more US sellers of canvas prints and two or more US sellers of blank stretched canvas that list it, with URLs and today's date, and from that its `sold` value (design decision 3). Record the evidence for the six common sizes. Dick Blick's pages refuse automated reads: read them in the browser, or use other art shops. Verify every size has a line; a size, `sold` value or common mark that fails is changed with `/opsx:update` in the spec and design, and the user is told how it differs from the approved canvas.
 - [ ] 1.3 Check the French table's 60 values against at least one canvas maker or art shop, besides Wikipedia and ArtMajeur, and the three series' use lines. Record any value that differs. Verify all 20 numbers have a line in `verification.md`.
 - [ ] 1.4 Check the depths and the wrap rule: that ¾ in and 1½ in are the common US depths for prints and for blank canvas (record that some 1½ in canvases are 1⅜ in); that a ¾ in canvas is sold to be framed and a 1½ in one to hang bare; and what at least three printers ask per side at each depth. Verify at least one printer states 1¼ in for ¾ in canvas and two state 2 in for 1½ in; otherwise stop and settle the rule with `/opsx:update`.
 - [ ] 1.5 BL-119 and BL-17: in the same check, look at how 24x30 and 30x40 frames are sold, and how 20x30 and 27x40 frames are sold with a mat (16x24 / 24x36 openings). Record both. Verify the outcome: if the evidence says to change the catalog, stop and ask the user before any data or test edit; otherwise add the check's date to each item's note in `docs/backlog.md` and keep it deferred.
@@ -23,21 +23,22 @@ The C1 canvas comes first (`designer-prompt.md`). Before group 1 starts, the use
 
 ## 4. Depths and the print file
 
-- [ ] 4.1 Add tests for the two depths and for `wrapFile`: 16x20 at both depths, its pixels at 300 DPI through `pixelSize`, 36 by 24 on its side, and the refusals for a size and a depth. Implement `CANVAS_DEPTHS`, `WRAP_BACK` and `wrapFile` (decision 5). Verify the tests pass.
+- [ ] 4.1 Add tests for the two depths and for `wrapFile`: 16x20 at both depths, its pixels at 300 DPI through `pixelSize`, 36 by 24 on its side, no file for 9x12 either way round and one for every other listed size, and the refusals for a size and a depth. Implement `CANVAS_DEPTHS`, `WRAP_BACK` and `wrapFile` (decision 5). Verify the tests pass.
 
 ## 5. On the wall
 
 - [ ] 5.1 Add tests for `canvasOnWall`: 24x36 above the sofa; 40x60 upright and on its side; every canvas size and French format beside each reference in both orientations, failing only for the ten in the spec; nothing below the floor or over the person or door; the refusals. Implement it on `posterScene` (decision 6). Verify the tests pass and `poster-sizes.test.ts` and `scene.test.ts` pass unedited.
+- [ ] 5.2 Add tests for `shownCanvas`: 40x60 turned above the sofa and upright beside the person; 120F upright beside the door; 80P already on its side; 24x36 both ways; every size and format, wanted both ways beside each reference, shown under the ceiling; the refusals. Implement it on `canvasOnWall` (decision 7). Verify the tests pass.
 
 ## 6. Exports and gate
 
-- [ ] 6.1 Export `CANVAS_GROUPS`, `CANVAS_SIZES`, `CANVAS_CHECK`, `CANVAS_DEPTHS`, `WRAP_BACK`, `FRENCH_SERIES`, `FRENCH_FORMATS`, `wrapFile`, `canvasOnWall` and the `CanvasGroup`, `CanvasSold`, `CanvasSize`, `FrenchSeries` and `FrenchFormat` types from `packages/sizes/src/index.ts`, with a requirement citation on each. Verify `pnpm typecheck` and `pnpm test:unit` (with the citation gate) pass, and that every new requirement is cited by a test.
+- [ ] 6.1 Export `CANVAS_GROUPS`, `CANVAS_SIZES`, `CANVAS_CHECK`, `CANVAS_DEPTHS`, `WRAP_BACK`, `FRENCH_SERIES`, `FRENCH_FORMATS`, `wrapFile`, `canvasOnWall`, `shownCanvas` and the `CanvasGroup`, `CanvasSold`, `CanvasSize`, `FrenchSeries` and `FrenchFormat` types from `packages/sizes/src/index.ts`, with a requirement citation on each. Verify `pnpm typecheck` and `pnpm test:unit` (with the citation gate) pass, and that every new requirement is cited by a test.
 - [ ] 6.2 Run `pnpm fix`, then `pnpm test`, then `openspec validate --all --no-interactive`. Verify all three are green, and that `git diff --stat origin/main` touches nothing under `apps/web`, no existing test, and no source file but `canvas.ts` and `index.ts`.
 
 ## Workflow follow-up
 
 - Phase review in a fresh `general-purpose` subagent (`phase-review` skill). Fix its findings and log the rest in `docs/backlog.md` as `BL-nn` items (next id from the file's `_Next id:_`, BL-244 today).
 - `/opsx:archive`. Then update the Public Interface, Behavior and Edge Cases sections of `openspec/specs/size-engine/spec.md` by hand for the new exports. The README row stays as it is.
-- Tracker: set T20 to `In progress`, put `t20-canvas-sizes-engine` in its Change cell, and add the Log line "T20 phase 1 (t20-canvas-sizes-engine): canvas size engine shipped (26 canvas sizes for prints and painting in five groups with a check record, the 60 French formats, two depths and the print file each needs, and whether a canvas clears the ceiling on the wall scene); C1 page change next", with the size count as shipped.
+- Tracker: set T20 to `In progress`, put `t20-canvas-sizes-engine` in its Change cell, and add the Log line "T20 phase 1 (t20-canvas-sizes-engine): canvas size engine shipped (26 canvas sizes for prints and painting in five groups with a check record, the 60 French formats, two depths and the print file each needs, and which way round a canvas fits under the ceiling on the wall scene); C1 page change next", with the size count as shipped.
 - Push, open the PR to `main`, name any added `BL-nn` ids, and turn on auto-merge with a merge commit.
-- Next: `/opsx:propose` the C1 page change (`t20-canvas-sizes`) from the approved canvas, with the humanizer step, the sixth hub in the header, and the test and spec edits the proposal lists (the user approves the test edits). The affiliate block stays with T21.
+- Next: `/opsx:propose` the C1 page change (`t20-canvas-sizes`) from the approved canvas and the four build fixes the proposal lists, with the humanizer step, the sixth hub in the header, and the test and spec edits the proposal lists (the user approves the test edits). The affiliate block stays with T21.

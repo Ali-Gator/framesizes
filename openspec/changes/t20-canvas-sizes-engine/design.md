@@ -24,12 +24,12 @@ See `proposal.md` for the motivation and the two-change split. What this change 
 
 - Comparing canvases. That is P1 (`comparePosters`).
 - Naming a frame. F6 covers a canvas framed at its own size; the page can call `findFrame`.
-- A nearest US size for a French format. The canvas can ask for it (designer prompt Q5 B); it would join with `/opsx:update`.
+- A nearest US size for a French format. The approved canvas does without it (Q5 A).
 - Mirrored or solid edges, which need no extra picture. Copy only.
-- Drawing the depth. The wall scene is seen from the front, where a canvas's depth does not show. The page draws it as an edge detail from the depth value (designer prompt Q3).
-- A typed custom size. The canvas decides (designer prompt Q11). `wrapFile` and `canvasOnWall` take any size, so a yes needs only limits, added with `/opsx:update`.
+- Drawing the depth. The wall scene is seen from the front, where a canvas's depth does not show. The page draws it as an edge detail from the depth value (Q3 A).
+- A typed custom size. The approved canvas has none (Q11 A).
 - Changing any existing list, `wallScene` or `posterScene`.
-- Which size, tab, depth or reference the widget opens on. Page state, settled by the canvas.
+- Page state, settled by the canvas: which size, tab, depth and reference the widget opens on, the orientation the visitor wants on each tab, and what the address holds.
 
 ## Decisions
 
@@ -75,11 +75,19 @@ const FRENCH_FORMATS: readonly FrenchFormat[]; // upright; Figure, then Landscap
 const CANVAS_DEPTHS: readonly { depth: number; use: string }[];
 const WRAP_BACK = 0.5; // in, turned onto the back of the bars
 
-function wrapFile(front: Size, depth: number): { side: number; file: Size } | undefined;
+function wrapFile(
+  front: Size & { sold?: CanvasSold },
+  depth: number,
+): { side: number; file: Size } | undefined; // also undefined when sold is "painting"
 function canvasOnWall(
   size: Size,
   reference: ReferenceId,
 ): { rect: Rect; clears: boolean } | undefined;
+function shownCanvas(
+  size: Size,
+  wanted: "portrait" | "landscape",
+  reference: ReferenceId,
+): { orientation: "portrait" | "landscape"; tooTall: boolean; rect: Rect } | undefined;
 ```
 
 - Use lines live on the group and the series, not on 86 sizes, as PH2's do.
@@ -108,25 +116,33 @@ Extra per side = depth + ½ in. WHCC asks for 2 in on a 1½ in wrap and 3 in on 
 
 - Alternative: a table of two values. Rejected: the rule is one line and is the same for both depths.
 - Alternative: no file size, only the depth's use line. Rejected: the selector would change no number.
+- A painting-only size gets `undefined`, as the canvas's "No print file" box and the chart's "No file" cells need. The check sits in `wrapFile` so the widget and the chart cannot disagree. `sold` is optional, so a plain size still gets a file, and a turned canvas keeps its `sold` (`{ ...canvas, w: canvas.h, h: canvas.w }`).
 
 ### 6. The ceiling check wraps `posterScene`
 
-`canvasOnWall` calls `posterScene([size], reference)`, takes its one `rect` and sets `clears` when `rect.y + rect.h <= WALL_HEIGHT`. The rectangle comes back either way, so the page can say how tall the canvas is or offer to turn it (designer prompt Q4).
+`canvasOnWall` calls `posterScene([size], reference)`, takes its one `rect` and sets `clears` when `rect.y + rect.h <= WALL_HEIGHT`. The rectangle comes back either way, so `shownCanvas` (decision 7) can decide what to show.
 
 - `posterScene` already refuses a size that is not positive, so `canvasOnWall` needs no guard of its own.
 - Alternative: move the check into `posterScene`. Rejected: P1's charted posters always fit, and its scenarios would change.
 - Computed 2026-12-30 with the engine: of 26 + 60 sizes in both orientations beside three references, only the ten named in the spec fail, all upright above the sofa, and nothing overlaps the person or the door.
 
-### 7. Check record
+### 7. The orientation to show is worked out, never stored
+
+`shownCanvas(size, wanted, reference)` sorts the sides, asks `canvasOnWall` about the upright canvas and sets `tooTall` when it does not clear. It shows the canvas on its side when `tooTall`, else as wanted, and returns the shown rectangle.
+
+- The page keeps only `wanted`. Two texts come from the pair: `tooTall` with `wanted` upright is "so it is shown on its side"; `tooTall` with `wanted` sideways is only "is too tall above a sofa upright". `tooTall` also turns Portrait off.
+- A square returns `wanted` as it came; both ways are the same rectangle, and the page turns its switch off.
+- Alternative: let the page combine two `canvasOnWall` calls. Rejected: the rule would live in a component, where only a browser test sees it.
+
+### 8. Check record
 
 `CANVAS_CHECK` mirrors `ART_CHECK`, with one more field: each source says whether it sells prints or blank canvas, because the page makes a claim about each.
 
 ## Risks / Trade-offs
 
-- [A draft size or its `sold` value fails the check (5x7 prints, 40x60 blank, 10x20)] → `verification.md` decides before any code, and `/opsx:update` changes the spec, the design and the designer prompt together. The SEO description names no size.
+- [A draft size or its `sold` value fails the check (5x7 prints, 40x60 blank, 10x20)] → `verification.md` decides before any code, and `/opsx:update` changes the spec and the design together. The approved canvas draws the draft, so the page change takes its sizes from the engine and the user is told what differs. The SEO description names no size.
 - ["1.5 inch" is a nominal depth: Blick's cotton gallery canvas is listed at 1⅜ in] → recorded in `verification.md`; the page says depths are nominal.
 - [½ in on the back is wrong for ¾ in canvases] → tasks 1.4 needs one printer that states it. If none does, or most say another number, stop and use `/opsx:update` on the rule.
-- [The canvas changes the list, the depths or the French part] → the canvas is approved before this change is applied, and its answers are folded in first.
 
 ## Migration Plan
 

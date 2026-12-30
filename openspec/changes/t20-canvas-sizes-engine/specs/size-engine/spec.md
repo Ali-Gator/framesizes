@@ -112,7 +112,7 @@ The engine SHALL offer two canvas depths, 0.75 and 1.5 inches, each with a short
 
 ### Requirement: A wrapped canvas print needs a file larger than its front
 
-For a canvas front and a depth, the engine SHALL give the extra length on each side, the depth plus ½ inch for the back, and the size of the print file, the front plus that extra on all four sides.
+For a canvas front and a depth, the engine SHALL give the extra length on each side, the depth plus ½ inch for the back, and the size of the print file, the front plus that extra on all four sides. A canvas size sold only for painting SHALL have no print file.
 
 #### Scenario: A 16x20 canvas at both depths
 
@@ -128,6 +128,11 @@ For a canvas front and a depth, the engine SHALL give the extra length on each s
 
 - **WHEN** the print file is asked for a canvas 36 inches wide, 24 tall and 1.5 deep
 - **THEN** the file is 40 by 28 inches
+
+#### Scenario: A size sold only for painting has no file
+
+- **WHEN** the print file is asked for every size in the canvas list, at both depths
+- **THEN** 9x12, upright or on its side, gets none, and every other size gets one
 
 ### Requirement: A canvas on the wall scene says whether it clears the ceiling
 
@@ -153,13 +158,42 @@ The engine SHALL hang one canvas, unframed and at true scale, beside a wall scen
 - **WHEN** every canvas size and every French format hangs beside the person and beside the door, upright and on its side
 - **THEN** each has its centre 57 inches above the floor, stays above the floor and does not overlap the person or the door
 
+### Requirement: A canvas too tall upright is shown on its side
+
+For a canvas, the orientation a visitor wants and a wall scene reference, the engine SHALL give the orientation to show and SHALL say whether the canvas is too tall upright there. A canvas too tall upright SHALL be shown on its side, and any other canvas the way the visitor wants it.
+
+#### Scenario: Turned above the sofa
+
+- **WHEN** a 40x60 canvas is wanted upright above the sofa
+- **THEN** it is shown on its side with its top edge 82 inches above the floor, and upright is said to be too tall
+
+#### Scenario: Upright again beside the person or the door
+
+- **WHEN** a 40x60 canvas is wanted upright beside the person, and 120F upright beside the door
+- **THEN** both are shown upright, and upright is not said to be too tall
+
+#### Scenario: Already on its side
+
+- **WHEN** 80P is wanted on its side above the sofa
+- **THEN** it is shown on its side, and upright is said to be too tall
+
+#### Scenario: A canvas that fits either way
+
+- **WHEN** a 24x36 canvas is wanted upright, and then on its side, above the sofa
+- **THEN** it is shown upright, and then on its side, and upright is not said to be too tall
+
+#### Scenario: What is shown always clears the ceiling
+
+- **WHEN** every canvas size and every French format is wanted upright and on its side beside each reference
+- **THEN** each is shown at or below the 96 inch ceiling
+
 ### Requirement: A canvas or a depth that is not a positive number gets no answer
 
-The engine SHALL give no print file and no place on the wall for a canvas whose width or height is not a positive finite number, and no print file for a depth that is not a positive finite number.
+The engine SHALL give no print file, no place on the wall and no orientation to show for a canvas whose width or height is not a positive finite number, and no print file for a depth that is not a positive finite number.
 
 #### Scenario: Not a positive canvas
 
-- **WHEN** a print file and a place on the wall are asked for a 0 by 20 canvas, a −16 by 20 canvas, a 16 by NaN canvas and a 16 by Infinity canvas
+- **WHEN** a print file, a place on the wall and an orientation to show are asked for a 0 by 20 canvas, a −16 by 20 canvas, a 16 by NaN canvas and a 16 by Infinity canvas
 - **THEN** none of them gets an answer
 
 #### Scenario: Not a positive depth
