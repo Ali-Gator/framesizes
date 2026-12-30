@@ -154,7 +154,7 @@ Draft series lines: Figure "Portraits; the widest shape at each number"; Landsca
 
 - Desktop 1280 and phone 390 for the whole page.
 - Phone first: on a 390 screen the h1, the answer and the top of the widget show without scrolling.
-- The site header with a sixth section link, Canvas, at 1024 and 1280. Five links already fit tightly in German.
+- The site header with a sixth section link, Canvas, at 600, 1024 and 1280. Today five links fit on one line from 600 up, and tightly in German.
 
 ## Open product questions
 
