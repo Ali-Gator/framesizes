@@ -113,10 +113,12 @@ when to add and when to fold items in.
   nothing to save would then leave the page on the old photo. Read in the code, not reproduced.
   _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `load`) · _Status:_ open — its trigger, the next change to `write`, is BL-231's fix in backlog-23; left out there because the batch was full (backlog-23 triage)
 - **[BL-242] The extension can show the older wall photo while the new one is stored** — "My wall photo", pressed while
-  a new photo's file is still being read, brings back the older one, and the new one's save can land after it. The same
-  when a read of the wall is under way as a new photo's save starts: the next change here then saves the older photo
-  over the new one. File and scale always match. Read in the code, not reproduced.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`chooseWall`, `load`) · _Status:_ open (backlog-23)
+  a new photo's file is still being read, brings back the older one, and the new one's save can land after it; a later
+  read can then draw the older picture at the new one's scale until a reload. When a read of the wall is under way as a
+  new photo's save starts, or "Add to my layout" is pressed just as a read lands, the older photo can be saved over the
+  new one. The stored file and scale always match. Read in the code, not reproduced. Add tests for two guards that have
+  none: the photo `write` keeps when another was kept, and `load` clearing the waiting change.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`chooseWall`, `load`, `write`, `addPrint`) · _Status:_ open (backlog-23)
 - **[BL-243] On a full device, a photo save tried again can land after the other page's wall was read** — the second try
   checks for a newer wall only before it starts, so a read that ends while it runs leaves the other page's wall on
   screen and this page's in the store, until the next change. Read in the code, not reproduced. Reading the wall once
