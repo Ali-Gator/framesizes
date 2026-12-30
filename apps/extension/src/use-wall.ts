@@ -146,10 +146,11 @@ export function useWall() {
    */
   const picked = useRef(new Map<string, Promise<Blob | null>>());
   /**
-   * The one smaller copy of a photo whose file did not fit, by the photo's URL. It is made from the
-   * file, and takes the file's place in `picked` only once it is saved (BL-223).
+   * The one smaller copy of a photo whose file did not fit, by that file: a photo brought back by
+   * "My wall photo" has a new URL. It takes the file's place in `picked` only once it is saved
+   * (BL-223).
    */
-  const copies = useRef(new Map<string, Promise<Blob | null>>());
+  const copies = useRef(new WeakMap<Blob, Promise<Blob | null>>());
   /** This page's own photo while a write is putting it: `record` holds it once it is saved. */
   const saving = useRef<SavedPhoto | null>(null);
   const channel = useRef<BroadcastChannel | null>(null);
@@ -294,18 +295,25 @@ export function useWall() {
         if (saving.current === own) saving.current = null;
       };
       let keptTheirs = await put();
-      // No room for the file of the photo held here (`kept` is another's): one smaller copy of it.
-      if (keptTheirs === null && stored.putPhoto && url && photo && photo !== kept) {
-        const making = copies.current.get(url) ?? smallerCopy(stored.putPhoto);
-        copies.current.set(url, making);
-        const copy = await making;
+      // No room for the file of the photo held here (`kept` is another's).
+      if (keptTheirs === null && stored.putPhoto && photo && photo !== kept) {
+        // The write before this one may have stored that very file by now: only the layout is left.
+        let retry: typeof stored | null = toStored(next, record.current);
+        const file = retry.putPhoto;
+        // Else one smaller copy of it.
+        if (file) {
+          const making = copies.current.get(file) ?? smallerCopy(file);
+          copies.current.set(file, making);
+          const copy = await making;
+          retry = copy && toStored({ ...next, photo: { ...photo, blob: copy } }, record.current);
+        }
         // Stale, or a newer write here has the say: it finds the same copy.
         if (loads.current !== startedAt || writes.current !== turn) {
           settled();
           return false;
         }
-        if (copy) {
-          stored = toStored({ ...next, photo: { ...photo, blob: copy } }, record.current);
+        if (retry) {
+          stored = retry;
           keptTheirs = await put();
         }
       }
@@ -427,7 +435,6 @@ export function useWall() {
   useEffect(() => {
     void bytesOf(url);
     for (const key of picked.current.keys()) if (key !== url) picked.current.delete(key);
-    for (const key of copies.current.keys()) if (key !== url) copies.current.delete(key);
     for (const key of madeFromStore.current) if (key !== url) madeFromStore.current.delete(key);
   }, [url, bytesOf]);
 

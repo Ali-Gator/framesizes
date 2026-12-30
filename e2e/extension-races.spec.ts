@@ -512,3 +512,74 @@ test("a gap set in the tab and then in the panel leaves the photo's file alone",
     expect((await storedWall(page))?.photo?.stamp).toBe(stamp);
   }
 });
+
+/**
+ * Has the page refuse a wall photo's file over `room` bytes, or any put beside one already stored,
+ * as a nearly full device does. `copies` counts the smaller copies begun; none is ready while `slow`.
+ */
+const nearlyFull = (page: Page, room: number, slow = false) =>
+  page.evaluateHandle(
+    ([room, slow]) => {
+      const device = { slow, stored: false, copies: 0 };
+      const { put } = IDBObjectStore.prototype;
+      IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+        const request = put.call(this, value, key);
+        if (key !== "photo") return request;
+        if (device.stored || (value as Blob).size > room) this.transaction.abort();
+        else this.transaction.addEventListener("complete", () => (device.stored = true));
+        return request;
+      };
+      const { convertToBlob } = OffscreenCanvas.prototype;
+      OffscreenCanvas.prototype.convertToBlob = async function (options) {
+        device.copies += 1;
+        while (device.slow) await new Promise((resolve) => setTimeout(resolve, 10));
+        return convertToBlob.call(this, options);
+      };
+      return device;
+    },
+    [room, slow] as const,
+  );
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-no-room-for-the-wall-photos-file} */
+test("back to a new photo whose smaller copy is being made: that copy serves, and saving goes on", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  const device = await nearlyFull(page, NEW_PAIR.size - 1, true);
+  await scalePhoto(page, NEW_PHOTO);
+  await expect.poll(() => device.evaluate((d) => d.copies)).toBe(1);
+  // The copy lands before the write of the photo shown next.
+  await wallSelect(page).evaluate((el, d) => {
+    for (const wall of ["sample", "photo"]) {
+      (el as HTMLSelectElement).value = wall;
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    d.slow = false;
+  }, device);
+  await expect.poll(() => shownWidth(page)).toBe(3024);
+  await setGap(page, "2");
+  await expect.poll(() => storedGap(page)).toBe(2);
+  expect((await storedPair(page)).size).toBeLessThan(NEW_PAIR.size);
+  expect(await device.evaluate((d) => d.copies)).toBe(1);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
+test("a file stored by the first of two writes is not replaced by a smaller copy", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  const device = await nearlyFull(page, NEW_PAIR.size);
+  const held = await holdStore(page);
+  await scalePhoto(page, NEW_PHOTO);
+  await page.waitForTimeout(600);
+  await wallSelect(page).selectOption("sample");
+  await wallSelect(page).selectOption("photo");
+  await page.waitForTimeout(600);
+  await held.evaluate((hold) => (hold.store = false));
+  await setGap(page, "2");
+  await expect.poll(() => storedGap(page)).toBe(2);
+  expect(await storedPair(page)).toEqual(NEW_PAIR);
+  expect(await device.evaluate((d) => d.copies)).toBe(0);
+});
