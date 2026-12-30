@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-243**
+_Next id:_ **BL-244**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -117,6 +117,11 @@ when to add and when to fold items in.
   when a read of the wall is under way as a new photo's save starts: the next change here then saves the older photo
   over the new one. File and scale always match. Read in the code, not reproduced.
   _Refs:_ `apps/extension/src/use-wall.ts` (`chooseWall`, `load`) · _Status:_ open (backlog-23)
+- **[BL-243] On a full device, a photo save tried again can land after the other page's wall was read** — the second try
+  checks for a newer wall only before it starts, so a read that ends while it runs leaves the other page's wall on
+  screen and this page's in the store, until the next change. Read in the code, not reproduced. Reading the wall once
+  more after such a try would settle it.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `loadNewer`) · _Status:_ open (backlog-23 review)
 - **[BL-220] A product picture linked to its zoom page loses the page's sizes** — on a product page whose picture
   links to a page of its own (`…/blue-hour/zoom`) or to a full-size address with no extension on another path
   (`…/abc/small` to `…/abc/large`), the link counts as another page: no size is found, and a heading such as

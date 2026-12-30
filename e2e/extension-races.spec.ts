@@ -574,10 +574,16 @@ test("a file stored by the first of two writes is not replaced by a smaller copy
   const held = await holdStore(page);
   await scalePhoto(page, NEW_PHOTO);
   await page.waitForTimeout(600);
+  // The sample room's own write queues between the two: the read after it must not win either.
   await wallSelect(page).selectOption("sample");
+  await page.waitForTimeout(600);
   await wallSelect(page).selectOption("photo");
   await page.waitForTimeout(600);
   await held.evaluate((hold) => (hold.store = false));
+  await page.waitForTimeout(600);
+  await expect(wallSelect(page)).toHaveValue("photo");
+  expect(await shownWidth(page)).toBe(3024);
+  expect((await storedWall(page))?.planner?.wall).toBe("photo");
   await setGap(page, "2");
   await expect.poll(() => storedGap(page)).toBe(2);
   expect(await storedPair(page)).toEqual(NEW_PAIR);

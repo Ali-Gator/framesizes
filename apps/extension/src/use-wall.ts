@@ -264,7 +264,7 @@ export function useWall() {
     async (planner: PlannerState, why?: "closing" | "added"): Promise<boolean> => {
       const closing = why === "closing";
       const startedAt = loads.current;
-      const turn = ++writes.current;
+      let turn = ++writes.current;
       // The save failed, unless a load or a newer write has the say by now.
       const failed = () => {
         if (loads.current === startedAt && writes.current === turn) send({ type: "failed" });
@@ -313,6 +313,8 @@ export function useWall() {
           return false;
         }
         if (retry) {
+          // A write of its own: a read started since the first try gives way to it (`load`).
+          turn = ++writes.current;
           stored = retry;
           keptTheirs = await put();
         }
