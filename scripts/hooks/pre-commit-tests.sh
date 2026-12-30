@@ -39,9 +39,13 @@ fi
 
 cd "$PROJECT_ROOT"
 
+# On a refusal the agent reads stderr only, so each check sends the end of its output
+# there: that is where a failure is named. `pipefail` keeps the check's status. Never
+# `head`: it can end a passing check with SIGPIPE.
+
 # Run formatter check
 echo "Checking formatting..." >&2
-if ! pnpm format:check 2>&1; then
+if ! pnpm format:check 2>&1 | tail -n 60 >&2; then
   echo "BLOCKED: Formatting issues found. Run 'pnpm format' to fix." >&2
   exit 2
 fi
@@ -49,7 +53,7 @@ echo "Formatting OK." >&2
 
 # Run linter
 echo "Running linter..." >&2
-if ! pnpm lint 2>&1; then
+if ! pnpm lint 2>&1 | tail -n 60 >&2; then
   echo "BLOCKED: Lint errors found. Fix them before committing." >&2
   exit 2
 fi
@@ -57,7 +61,7 @@ echo "Lint OK." >&2
 
 # Run type check
 echo "Running type check..." >&2
-if ! pnpm typecheck 2>&1; then
+if ! pnpm typecheck 2>&1 | tail -n 60 >&2; then
   echo "BLOCKED: Type errors found. Fix them before committing." >&2
   exit 2
 fi
@@ -67,7 +71,7 @@ echo "Types OK." >&2
 # always a suite. `test:unit`, not `test`: Playwright runs in e2e.yml on every push,
 # which also covers hand-typed commits this hook never sees.
 echo "Running unit tests..." >&2
-if ! pnpm test:unit 2>&1; then
+if ! pnpm test:unit 2>&1 | tail -n 60 >&2; then
   echo "BLOCKED: Tests failed. Fix tests before committing." >&2
   exit 2
 fi

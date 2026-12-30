@@ -12,6 +12,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // The hook tests spawn many processes and went over the default 5 s on a busy machine.
+    testTimeout: 30_000,
     include: [
       "scripts/**/*.test.ts",
       "packages/*/src/**/*.test.ts",
