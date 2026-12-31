@@ -104,7 +104,7 @@ type Action =
 
 ## Risks / Trade-offs
 
-- [The longest language button leaves no room at 1120 px] → the header test opens all 28 versions of X1's page once at 1120 px before the change is called done; the committed test keeps English, German and the two Portuguese versions. European Portuguese has the longest button, "Português (Portugal)": it left 7 px, less than a scrollbar takes on Windows, so a header with the language button has 16 px between its parts on one row, not 24.
+- [The longest language button leaves no room at 1120 px] → the header test opens all 28 versions of X1's page once at 1120 px before the change is called done; the committed test keeps English, German and the two Portuguese versions. European Portuguese has the longest button, "Português (Portugal)": it left 7 px on macOS, less than a scrollbar takes on Windows, and Linux draws the row about 28 px wider still. So on one row a header with the language button has 12 px between its parts, not 24, and no gap between the links, whose padding stays 8 px.
 - [Less than three quarters of the canvas fits the first screen at 390 × 664, the canvas's own mark] → the title is hidden visually on phones, as drawn, and the gaps are 10 px. If it still does not fit, the owner decides; the test is not loosened.
 - [Hidden table columns repeat text in the HTML] → the same as Q2; `display: none` keeps it from being read twice.
 - [Printers differ on the wrap] → the copy says "many printers" and sends the visitor to the printer's template.

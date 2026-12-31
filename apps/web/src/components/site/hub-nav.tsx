@@ -42,7 +42,7 @@ export function HubNav({ links }: { links: HubLink[] }) {
         id={LIST_ID}
         aria-label="Hubs"
         onKeyDown={closeOnEscape}
-        className={`${open ? "flex" : "hidden"} order-4 basis-full flex-col border-t border-line min-[600px]:flex min-[600px]:flex-row min-[600px]:overflow-x-auto min-[600px]:border-t-0 one-row:order-2 one-row:flex-1 one-row:basis-auto one-row:gap-1`}
+        className={`${open ? "flex" : "hidden"} order-4 basis-full flex-col border-t border-line min-[600px]:flex min-[600px]:flex-row min-[600px]:overflow-x-auto min-[600px]:border-t-0 one-row:order-2 one-row:flex-1 one-row:basis-auto one-row:gap-1 min-[1120px]:[header:has(.lp-trig)_&]:gap-0`}
       >
         {links.map((link) => {
           const current = pathname !== null && link.paths.includes(pathname);
