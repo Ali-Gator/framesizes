@@ -40,7 +40,7 @@ No size is dropped. Two "sold for" values fail:
 
 **16x24** is the close call. CanvasLot and Modern Memory Design also have a page for a blank 16x24, but both make any size to order, so the page does not show a standard size. The three shops whose stock lists were read (Blick, Sunbelt, Wholesale Arts & Frames) do not list it. It stays prints only.
 
-Two values rest on one seller whose page was read plus search results: 5x7 as a print (WHCC; CVS Photo) and 10x10 as a blank canvas (Blick; Jerry's Artarama and U.S. Art Supply). Accepted: both are kept, and `CANVAS_CHECK` names only sellers whose pages were read.
+Three values rest on one seller whose page was read plus search results: 5x7 as a print (WHCC; CVS Photo), 10x10 as a blank canvas (Blick; Jerry's Artarama and U.S. Art Supply) and 16x16 as a blank canvas (Sunbelt; Blick and Jerry's Artarama). Accepted: all three are kept, and `CANVAS_CHECK` names only sellers whose pages were read.
 
 Hits that were menu links for photo prints or gift notes (5x7 at Walmart, Nations Photo Lab and Bay Photo) are not counted.
 

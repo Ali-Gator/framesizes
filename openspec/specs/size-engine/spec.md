@@ -736,7 +736,7 @@ The canvas list (`canvas.ts`, C1) works in inches. `CANVAS_SIZES` takes its size
 - Above the sofa ten canvases are too tall upright: 40x60 and the French 80, 100 and 120 in all three series. A top edge at exactly 96 in clears (54 in tall above the sofa).
 - `shownCanvas` covers the listed sizes: a canvas too tall both ways (a 60 × 60) comes back on its side with `tooTall`, still over the ceiling. Ask `canvasOnWall` before offering a typed size.
 - 40x60, 24x24, 30x30, 36x36, 10x20, 12x24 and 12x36 are canvas sizes only; `findFrame` does not know them.
-- 16x24 is the only size sold as a print only: the art shops checked do not stock it blank.
+- 16x24 is the only size sold as a print only: one US seller was found stocking it blank, and the rule needs two.
 
 ## Requirements
 
