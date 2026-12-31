@@ -34,9 +34,9 @@ Branch `t20-canvas-sizes`. Tests come before code and cite the scenario at its p
 
 ## 6. Gate
 
-- [ ] 6.1 `pnpm fix`, `pnpm test`, `pnpm build`, the full e2e suite and `openspec validate --all --no-interactive` are green
-- [ ] 6.2 Compare screenshots at 1280 and 390 px with the canvas boards, both tabs, both units, 40x60 above the sofa and a square; look at 320, 768 and 1024 px, which the canvas does not draw, and at the header at 600, 1024, 1119 and 1120 px. Differences other than the approved ones are fixed
-- [ ] 6.3 Pass the SEO guide's pre-publish checklist for C1, and note the result in the PR text
+- [x] 6.1 `pnpm fix`, `pnpm test`, `pnpm build`, the full e2e suite and `openspec validate --all --no-interactive` are green
+- [x] 6.2 Compare screenshots at 1280 and 390 px with the canvas boards, both tabs, both units, 40x60 above the sofa and a square; look at 320, 768 and 1024 px, which the canvas does not draw, and at the header at 600, 1024, 1119 and 1120 px. Differences other than the approved ones are fixed
+- [x] 6.3 Pass the SEO guide's pre-publish checklist for C1, and note the result in the PR text
 
 ## Workflow follow-up
 
