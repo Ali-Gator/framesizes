@@ -85,7 +85,7 @@ A pick goes through `useImageFile`, which drops an older decode. On a decode the
 
 The query holds `px=WxH` and `print=WxH`, with `cm` after a print size typed in cm and lengths to 6 decimals, written with `replaceState` from the event that changes the state; other keys stay and an uploaded file never goes in. An effect loads the address only when its own keys differ from what the state writes. A unit switch rewrites a print size in the new unit, but never writes an empty address over a link on hydration.
 
-One DOM serves both layouts; a container query at 48 rem puts the upload box beside the file row, the pixel fields under the upload box, and shows the table's print size, DPI and pixels-needed columns. On a phone the order is the "Choose a photo" button, the file row, the summary, the pixel fields, the table and "Check a print size", so the summary fits the first screen; the table keeps two columns with no side scroll. The site header's hub links join the logo's row from 1024 px, so the five hub links fit in German at 1024.
+One DOM serves both layouts; a container query at 48 rem puts the upload box beside the file row, the pixel fields under the upload box, and shows the table's print size, DPI and pixels-needed columns. On a phone the order is the "Choose a photo" button, the file row, the summary, the pixel fields, the table and "Check a print size", so the summary fits the first screen; the table keeps two columns with no side scroll. The site header's hub links join the logo's row from 1024 px, and from 1120 px on a page with the language button (`site-shell`).
 
 ## Edge Cases
 

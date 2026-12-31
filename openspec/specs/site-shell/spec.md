@@ -29,7 +29,7 @@ function U(props: { in: ReactNode; cm: ReactNode }): JSX.Element; // <span.u-in/
 // apps/web/src/components/ui/segmented-control.tsx
 function SegmentedControl<T extends string>(props: {
   options: readonly { value: T; label: string }[];
-  value: T;
+  value: T | null; // null: none picked, for options that are all disabled
   onChange: (value: T) => void;
   label: string;
   size?: "md" | "sm";
@@ -40,7 +40,7 @@ function SegmentedControl<T extends string>(props: {
 
 ## Behavior
 
-The root layout renders `SiteHeader`, `main` and `SiteFooter` around every page, the 404 page included. Header hub links and footer groups come from the site map (`seo-base`): `navHubs()` and `footerGroups()`. `HubNav` marks the hub whose live pages include the current path. Below 600px the link list is hidden until the menu button opens it; choosing a hub or pressing Escape closes it.
+The root layout renders `SiteHeader`, `main` and `SiteFooter` around every page, the 404 page included. Header hub links and footer groups come from the site map (`seo-base`): `navHubs()` and `footerGroups()`. `HubNav` marks the hub whose live pages include the current path. Below 600px the link list is hidden until the menu button opens it; choosing a hub or pressing Escape closes it. From 600px the links stand on a second row below the logo; they join the logo's row from 1024px, and from 1120px in a header with the language button, whose parts then stand 16px apart instead of 24px. The `one-row` variant in `globals.css` holds both widths.
 
 The unit is kept in `localStorage` under the key `unit` and read through `useSyncExternalStore`, so the server HTML and hydration use "in" and the stored choice follows. A choice made while storage throws lives in memory for the page view. A `storage` event from another tab replaces it.
 
@@ -86,6 +86,18 @@ The header SHALL show one link per hub whose head page is live, in the order Fra
 
 - **WHEN** `/extensions/gallery-wall-layout-generator` or `/de/extensions/gallery-wall-layout-generator` is opened at 900, 960 or 1024 px wide while Frames, Posters, Photo prints, Print quality and Gallery wall are live
 - **THEN** every hub link lies inside the hub nav's visible box, the nav does not scroll, and the page does not scroll sideways
+
+#### Scenario: Six hub links beside the language button
+
+- **WHEN** `/extensions/gallery-wall-layout-generator` and its `/de`, `/pt-br` and `/pt-pt` versions are opened at 600, 900, 1024, 1119, 1120 and 1280 px wide while all six hubs are live
+- **THEN** all six hub links lie inside the hub nav's visible box on one line, the nav does not scroll, and the page does not scroll sideways
+- **AND** the hub links stand on a second row below the logo up to 1119 px, and on the logo's row from 1120 px
+- **AND** at 1120 px they still fit when a scrollbar takes 15 px of the page
+
+#### Scenario: Six hub links on a page without the language button
+
+- **WHEN** `/` is opened at 600, 1023, 1024 and 1280 px wide while all six hubs are live
+- **THEN** all six hub links are on one line inside the hub nav's visible box, below the logo at 600 and 1023 px and on the logo's row at 1024 and 1280 px, and the page does not scroll sideways
 
 ### Requirement: Hub links collapse behind a menu button on narrow screens
 
