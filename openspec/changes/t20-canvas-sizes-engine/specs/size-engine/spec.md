@@ -38,12 +38,12 @@ The engine SHALL list the canvas sizes, upright, in five groups, each group with
 
 ### Requirement: Each canvas size says what it is sold for
 
-Every canvas size SHALL say whether it is sold as a canvas print, as a blank canvas for painting, or as both.
+Every canvas size SHALL say whether it is sold both as a canvas print and as a blank canvas for painting, or as a print only.
 
-#### Scenario: Sizes sold for one use
+#### Scenario: What each canvas size is sold for
 
 - **WHEN** the canvas sizes are read by what they are sold for
-- **THEN** 9x12 is for painting only, 16x24 and 40x60 are for prints only, and every other size is for both
+- **THEN** 16x24 is for prints only, and every other size is for both
 
 ### Requirement: Six canvas sizes are marked common
 
@@ -103,21 +103,21 @@ The engine SHALL give each French series its English label, its French name, a s
 
 ### Requirement: Canvases come in two depths
 
-The engine SHALL offer two canvas depths, 0.75 and 1.5 inches, each with a short use.
+The engine SHALL offer two canvas depths, 0.75 and 1.5 inches, each with a short use and the extra length a print needs on each side to wrap it.
 
 #### Scenario: The canvas depths
 
 - **WHEN** the canvas depths are read
-- **THEN** they are 0.75 inches, "Slim edge, made to go in a frame", and 1.5 inches, "Deep edge that can hang without a frame"
+- **THEN** they are 0.75 inches, "Slim edge, made to go in a frame", with 1 inch extra on each side, and 1.5 inches, "Deep edge that can hang without a frame", with 2 inches
 
 ### Requirement: A wrapped canvas print needs a file larger than its front
 
-For a canvas front and a depth, the engine SHALL give the extra length on each side, the depth plus ½ inch for the back, and the size of the print file, the front plus that extra on all four sides. A canvas size sold only for painting SHALL have no print file.
+For a canvas front and one of the two depths, the engine SHALL give the extra length on each side and the size of the print file, the front plus that extra on all four sides.
 
 #### Scenario: A 16x20 canvas at both depths
 
 - **WHEN** the print file is asked for a 16x20 canvas 0.75 and 1.5 inches deep
-- **THEN** the extra is 1.25 and 2 inches on each side, and the files are 18.5 by 22.5 inches and 20 by 24 inches
+- **THEN** the extra is 1 and 2 inches on each side, and the files are 18 by 22 inches and 20 by 24 inches
 
 #### Scenario: The file in pixels
 
@@ -129,10 +129,10 @@ For a canvas front and a depth, the engine SHALL give the extra length on each s
 - **WHEN** the print file is asked for a canvas 36 inches wide, 24 tall and 1.5 deep
 - **THEN** the file is 40 by 28 inches
 
-#### Scenario: A size sold only for painting has no file
+#### Scenario: Every canvas size has a file
 
 - **WHEN** the print file is asked for every size in the canvas list, at both depths
-- **THEN** 9x12, upright or on its side, gets none, and every other size gets one
+- **THEN** every size gets one
 
 ### Requirement: A canvas on the wall scene says whether it clears the ceiling
 
@@ -187,16 +187,16 @@ For a canvas, the orientation a visitor wants and a wall scene reference, the en
 - **WHEN** every canvas size and every French format is wanted upright and on its side beside each reference
 - **THEN** each is shown at or below the 96 inch ceiling
 
-### Requirement: A canvas or a depth that is not a positive number gets no answer
+### Requirement: A canvas that is not a positive size or a depth that is not offered gets no answer
 
-The engine SHALL give no print file, no place on the wall and no orientation to show for a canvas whose width or height is not a positive finite number, and no print file for a depth that is not a positive finite number.
+The engine SHALL give no print file, no place on the wall and no orientation to show for a canvas whose width or height is not a positive finite number, and no print file for a depth other than the two it offers.
 
 #### Scenario: Not a positive canvas
 
 - **WHEN** a print file, a place on the wall and an orientation to show are asked for a 0 by 20 canvas, a −16 by 20 canvas, a 16 by NaN canvas and a 16 by Infinity canvas
 - **THEN** none of them gets an answer
 
-#### Scenario: Not a positive depth
+#### Scenario: Not an offered depth
 
-- **WHEN** a print file is asked for a 16x20 canvas with a depth of 0, −1.5, NaN and Infinity
+- **WHEN** a print file is asked for a 16x20 canvas with a depth of 0, −1.5, 1, 2.5, NaN and Infinity
 - **THEN** none of them gets an answer

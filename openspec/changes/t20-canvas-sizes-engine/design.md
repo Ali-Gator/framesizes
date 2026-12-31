@@ -43,7 +43,7 @@ Exported from `index.ts` with a requirement citation on each export, as `art-pri
 
 ```ts
 type CanvasGroup = "small" | "medium" | "large" | "square" | "panoramic";
-type CanvasSold = "both" | "prints" | "painting";
+type CanvasSold = "both" | "prints";
 interface CanvasSize extends Size {
   id: string; // "16x20"
   group: CanvasGroup;
@@ -72,13 +72,9 @@ const FRENCH_SERIES: readonly {
 }[];
 const FRENCH_FORMATS: readonly FrenchFormat[]; // upright; Figure, then Landscape, then Marine
 
-const CANVAS_DEPTHS: readonly { depth: number; use: string }[];
-const WRAP_BACK = 0.5; // in, turned onto the back of the bars
+const CANVAS_DEPTHS: readonly { depth: number; wrap: number; use: string }[]; // wrap: extra per side
 
-function wrapFile(
-  front: Size & { sold?: CanvasSold },
-  depth: number,
-): { side: number; file: Size } | undefined; // also undefined when sold is "painting"
+function wrapFile(front: Size, depth: number): { side: number; file: Size } | undefined;
 function canvasOnWall(
   size: Size,
   reference: ReferenceId,
@@ -91,7 +87,7 @@ function shownCanvas(
 ```
 
 - Use lines live on the group and the series, not on 86 sizes, as PH2's do.
-- One list with a `sold` field, not a list for prints and one for painting: 23 of the 26 draft sizes are in both, and the page filters by it ("painting canvas sizes" and "sizes for canvas prints" are both C1 keys).
+- One list with a `sold` field, not a list for prints and one for painting: 25 of the 26 sizes are in both, and "painting canvas sizes" and "sizes for canvas prints" are both C1 keys. No size is for painting only, so there is no such value.
 
 ### 3. The list is built from existing records
 
@@ -99,7 +95,7 @@ function shownCanvas(
 - From `PHOTO_PRINTS`: 16x24. From `ART_PRINTS`: 9x12. From `POSTER_CHART`: 24x30, 30x40, 36x48.
 - Literal: 40x60, 24x24, 30x30, 36x36, 10x20, 12x24, 12x36.
 - One lookup over the four lists by id, throwing at import when a literal-free id is missing. None of those modules imports `canvas.ts`, so there is no cycle.
-- The draft is checked before code (tasks 1.2). `sold` and `common` come from the same check: a size is sold for prints when two US canvas print sellers list it, for painting when two US sellers of blank stretched canvas do, and it is dropped when neither holds.
+- The list was checked before code (`verification.md`). `sold` and `common` come from the same check: a size is sold for prints when two US canvas print sellers list it, for painting when two US sellers of blank stretched canvas do, and it is dropped when neither holds. A shop that makes any size to order does not count: its page for a size does not show the size is standard. That keeps 16x24 prints only.
 
 ### 4. French formats from one compact table
 
@@ -112,11 +108,12 @@ function shownCanvas(
 
 ### 5. The wrap rule
 
-Extra per side = depth + ½ in. WHCC asks for 2 in on a 1½ in wrap and 3 in on a 2½ in wrap, which is depth + ½ in both times; Lumaprints and 4OVER4 also ask for 2 in at 1½ in (read or found by search 2026-12-30). For ¾ in the rule gives 1¼ in, which is inferred and needs a source (tasks 1.4). Printers differ: Smartpress asks for 2½ in at 1½ in, and NextDayFlyers' pixel sizes work out to the depth alone. So the page says "many printers ask for" and tells the visitor to check their printer's template.
+The extra per side is a value on each depth: 1 in for ¾ in, 2 in for 1½ in. WHCC, Lumaprints and Simply Color state 2 in at 1½ in; Lumaprints and Printkeg state 1 in at ¾ in and CanvasPop about 1 in (read 2026-12-31). The draft rule, depth plus ½ in, gives 1¼ in at ¾ in, which no printer states. Printers differ: Bay Photo asks for 1⅜ in and Simply Color for 1½ in at ¾ in. So the page says "many printers ask for" and tells the visitor to check their printer's template.
 
-- Alternative: a table of two values. Rejected: the rule is one line and is the same for both depths.
+- `wrapFile` looks the depth up in `CANVAS_DEPTHS`, so a depth that is not offered, not positive or not a number gets `undefined` with no guard of its own.
+- Alternative: keep the formula. Rejected: it is wrong for one of the two depths.
 - Alternative: no file size, only the depth's use line. Rejected: the selector would change no number.
-- A painting-only size gets `undefined`, as the canvas's "No print file" box and the chart's "No file" cells need. The check sits in `wrapFile` so the widget and the chart cannot disagree. `sold` is optional, so a plain size still gets a file, and a turned canvas keeps its `sold` (`{ ...canvas, w: canvas.h, h: canvas.w }`).
+- The approved canvas had no file for a painting-only size. No size is one, so there is no such rule.
 
 ### 6. The ceiling check wraps `posterScene`
 
@@ -140,9 +137,9 @@ Extra per side = depth + ½ in. WHCC asks for 2 in on a 1½ in wrap and 3 in on 
 
 ## Risks / Trade-offs
 
-- [A draft size or its `sold` value fails the check (5x7 prints, 40x60 blank, 10x20)] → `verification.md` decides before any code, and `/opsx:update` changes the spec and the design together. The approved canvas draws the draft, so the page change takes its sizes from the engine and the user is told what differs. The SEO description names no size.
+- [The approved canvas draws the draft: 9x12 painting only, 40x60 prints only, 1¼ in at ¾ in] → the page change takes its sizes and files from the engine, and the proposal lists what differs. The SEO description names no size.
 - ["1.5 inch" is a nominal depth: Blick's cotton gallery canvas is listed at 1⅜ in] → recorded in `verification.md`; the page says depths are nominal.
-- [½ in on the back is wrong for ¾ in canvases] → tasks 1.4 needs one printer that states it. If none does, or most say another number, stop and use `/opsx:update` on the rule.
+- [A visitor's printer asks for more than 1 in at ¾ in] → the page tells them to check the printer's template.
 
 ## Migration Plan
 

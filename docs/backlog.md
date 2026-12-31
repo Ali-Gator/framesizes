@@ -198,7 +198,8 @@ when to add and when to fold items in.
   for 16x24 still mostly Craig Frames plus one Target size chart, 27x40 for 24x36 none; no change.
   Rechecked 2026-12-14 (t15 `verification.md`): Target's page 1 shows 20x30 matted to 11x14 only,
   27x40 for 24x36 none; no change. Rechecked 2026-12-15 (t16 `verification.md`): Target still 20x30
-  matted to 11x14 only, 27x40 for 24x36 none; no change.
+  matted to 11x14 only, 27x40 for 24x36 none; no change. Rechecked 2026-12-31 (t20 `verification.md`):
+  the same at Target; no change.
   _Refs:_ `packages/sizes/src/frames.ts` · _Status:_ deferred — the next size data check
 - **[BL-119] Check 24x30 and 30x40 frames at retail** — they would give 18x24 and 24x36 posters an
   even mat on F6 (3¼ / 3¼ in; 3¼ / 2¼ in), but the 19-size catalog stops at 27x40 and adding them
@@ -208,6 +209,7 @@ when to add and when to fold items in.
   (t15 `verification.md`): same picture, Walmart and Target, mostly frame makers; no change.
   Rechecked 2026-12-15 (t16 `verification.md`): Target lists both, mostly Americanflat, PosterPalooza
   and Craig Frames; no change. PH2 lists 24x30 and 30x40 art prints with no frame of their own size.
+  Rechecked 2026-12-31 (t20 `verification.md`): Target page 1 shows both, mostly Americanflat; no change.
   _Refs:_ `packages/sizes/src/frames.ts`, `openspec/changes/t6-poster-frame-engine/design.md` · _Status:_ deferred — the next size data check
 - **[BL-233] Q3 changes an EXIF value that shares its bytes with the resolution** — a file whose focal
   length of 72/1 points at the same 8 bytes as its 72 DPI gets a focal length of 300; rebuilding IFD0

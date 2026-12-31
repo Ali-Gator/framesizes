@@ -9,28 +9,28 @@ C1 had no approved design when this was proposed, so it ships in two phases, as 
 1. This one, `t20-canvas-sizes-engine`: C1's canvas sizes, the French formats, the two depths with the print file each needs, and where a canvas fits on the drawn wall, in the size engine, with no UI and no page.
 2. A page change, `t20-canvas-sizes`, proposed once this change is applied. It covers the widget, the copy, the SEO head values and C1 going live.
 
-The canvas is approved: https://claude.ai/artifact/JQzKxKjnb6FtRyF2Twpkvq, version 1798657030-316b, 2026-12-30, option A for Q1 to Q11 (the record is under "Design source" in CLAUDE.md). It was drawn from `designer-prompt.md` in this change, which stays as it was sent. The canvas changes no number here and adds two rules: a size sold only for painting has no print file, and a canvas too tall upright is shown on its side.
+The canvas is approved: https://claude.ai/artifact/JQzKxKjnb6FtRyF2Twpkvq, version 1798657030-316b, 2026-12-30, option A for Q1 to Q11 (the record is under "Design source" in CLAUDE.md). It was drawn from `designer-prompt.md` in this change, which stays as it was sent. The canvas changes no number here and adds a rule: a canvas too tall upright is shown on its side. The data check of 2026-12-31 (`verification.md`) then changed three things the canvas draws, and the owner approved following it the same day; they are listed under Impact.
 
 Most of the math exists. 19 of the 26 draft sizes are in another list, `posterScene` (P1) hangs one unframed piece at true scale beside a sofa, a person or a door, and `pixelSize` gives pixels at 300 DPI. Missing are C1's own list, the French formats, anything about depth, and a ceiling check: `posterScene` never had a poster too tall for the wall. Above the sofa there are 54 in of drawn wall, and a 40x60 or a French 120 hung upright is taller.
 
 ## What Changes
 
 - New module `packages/sizes/src/canvas.ts` in the size engine. Lengths in inches.
-- **C1's canvas sizes.** A list of its own, upright, in five groups, each group with a use line. Every size says whether it is sold as a canvas print, as a blank canvas for painting, or both, and six are marked common:
+- **C1's canvas sizes.** A list of its own, upright, in five groups, each group with a use line. Every size says whether it is sold both as a canvas print and as a blank canvas for painting, or as a print only (16x24), and six are marked common:
   - Small: 5x7, 8x10, 9x12, 11x14, 12x16.
   - Medium: 16x20, 16x24, 18x24, 20x24.
   - Large: 20x30, 24x30, 24x36, 30x40, 36x48, 40x60.
   - Square: 8x8, 10x10, 12x12, 16x16, 20x20, 24x24, 30x30, 36x36.
   - Panoramic: 10x20, 12x24, 12x36.
   - A size another list holds is built from that record, so one size never has two values. 40x60, 24x24, 30x30, 36x36, 10x20, 12x24 and 12x36 are new; none joins another list.
-  - The list is a draft. This change checks every size at US sellers of canvas prints and of blank canvas (`verification.md`); a size or a "sold for" that fails is changed with `/opsx:update`.
+  - Every size was checked at US sellers of canvas prints and of blank canvas (`verification.md`). None was dropped; 9x12 and 40x60 turned out to be sold for both.
 - **French formats.** The 20 numbers from 0 to 120, each as Figure, Landscape (Paysage) and Marine: 60 sizes, from whole centimetres. Each series has a use line and the way it usually hangs: Figure upright, Landscape and Marine sideways.
 - **Two depths.** ¾ in and 1½ in, each with a use line.
-- **The print file for a wrapped canvas.** The front plus, on every side, the depth and ½ in for the back: a 16x20 canvas 1½ in deep needs a 20 × 24 in file, 6000 × 7200 px at 300 DPI. This gives the depth selector a number that changes. The ½ in is a draft that the data check confirms. A size sold only for painting (9x12) has no print file.
+- **The print file for a wrapped canvas.** The front plus, on every side, what printers most often ask for at that depth: 1 in for ¾ in, 2 in for 1½ in. A 16x20 canvas needs an 18 × 22 in file at ¾ in, and 20 × 24 in at 1½ in, 6000 × 7200 px at 300 DPI. This gives the depth selector a number that changes.
 - **On the wall.** One canvas, either way round, hangs by the wall scene's rule, and the engine says whether it clears the 96 in ceiling. Of the 86 sizes, ten are too tall above the sofa when upright: 40x60 and the French 80, 100 and 120 in each series. All of them fit sideways, and all fit beside the person or the door.
 - **Which way round to show it.** From the orientation the visitor wants and the reference, the engine gives the one to show: on its side when the canvas is too tall upright there, else the wanted one. It also says that upright is too tall, so the page can turn Portrait off and give the reason. The wanted orientation is an input and is never changed, so the canvas stands up again where it fits.
 - **Check record.** The date the sizes were checked and the sellers they were checked against.
-- **No answer** for a size or a depth that is not a positive number.
+- **No answer** for a size that is not a positive number, or a depth other than the two.
 
 Not here: comparing sizes (P1), naming a frame for a canvas (F6 says a canvas takes a frame of its own size), a print quality verdict (Q2), uploads, custom sizes (the approved canvas keeps to the listed sizes, Q11), floater frames, and the affiliate block (see Impact).
 
@@ -52,7 +52,7 @@ None. The page's `canvas-sizes` capability comes with phase 2.
   - the print file a wrapped canvas needs;
   - a canvas hangs on the wall scene and says whether it clears the ceiling;
   - a canvas too tall upright is shown on its side;
-  - no answer for a canvas or a depth that is not a positive number.
+  - no answer for a canvas that is not a positive size or a depth that is not offered.
 
   The existing requirements do not change. P1's poster scene keeps its scenarios; C1 reuses its code.
 
@@ -67,7 +67,11 @@ None. The page's `canvas-sizes` capability comes with phase 2.
 - Data: `verification.md` records the sizes' sources, the French table's, the depths', the wrap rule's, and the BL-17 and BL-119 rechecks, with the date.
 - Specs: `size-engine` gains requirements. After archive, its Public Interface, Behavior and Edge Cases sections are updated by hand. The README row is unchanged, since `packages/sizes/src/**` already maps to `size-engine`.
 - Tracker: T20 becomes `In progress` at archive (the page change completes it).
-- For the page change, noted here so it is not lost. The four fixes the owner approved with the canvas, to build without a redraw:
+- For the page change: where the engine differs from the approved canvas (owner approved 2026-12-31). The page takes these from the engine, not from the canvas:
+  - 9x12 is for prints and painting, not painting only, so it has a print file like every other size. The "No print file" box and the chart's "No file" cells have no size left to show and are not built.
+  - 40x60 is for prints and painting, not prints only. 16x24 is the one prints-only size.
+  - ¾ in deep asks for 1 in on each side, not 1¼ in: a 16x20 file is 18 × 22 in, not 18½ × 22½ in, and every ¾ in file on the canvas changes the same way. The 1½ in files stay. Copy that says "the depth plus ½ in" is wrong for ¾ in. Printers differ (1 to 1½ in at ¾ in), so the page tells the visitor to check their printer's template.
+- For the page change too, noted here so it is not lost. The four fixes the owner approved with the canvas, to build without a redraw:
   - on phones the depth buttons go above the print file they change;
   - the widget's "Sold as" becomes "Sold for", the chart's words;
   - the header keeps the live order, the language button before in/cm;
