@@ -227,7 +227,3 @@ when to add and when to fold items in.
   size pairs the across density with the turned width; read the EXIF orientation and swap the two.
   _Refs:_ `apps/web/src/components/change-dpi/state.ts`, t19-change-dpi `design.md` (Risks) · _Status:_ deferred — a real
   file with both an orientation and two densities: none seen
-- **[BL-244] CLAUDE.md's C1 design entry describes the draft sizes** — since the seller check of 2026-12-31 the
-  engine differs from the approved canvas: 9x12 and 40x60 are for prints and painting, no size is painting-only
-  (so no "no print file" state), and ¾ in canvas takes 1 in per side. Say so in the entry before `/canvas-sizes` is built.
-  _Refs:_ `CLAUDE.md` (Design source, C1), t20-canvas-sizes-engine `proposal.md` (Impact) · _Status:_ open
