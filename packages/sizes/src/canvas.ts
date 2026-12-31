@@ -213,7 +213,7 @@ export const FRENCH_FORMATS: readonly FrenchFormat[] = FRENCH_SERIES.flatMap(({ 
 
 /**
  * The two depths, each with its use and the extra length a print needs on each side to wrap it.
- * Printers differ on `wrap`; these are the figures most of the checked ones state.
+ * Printers differ on `wrap`; these are the figures the checked ones state most often.
  * {@link openspec/specs/size-engine/spec.md#requirement-canvases-come-in-two-depths}
  */
 export const CANVAS_DEPTHS: readonly { depth: number; wrap: number; use: string }[] = [
@@ -250,7 +250,7 @@ export function canvasOnWall(
 }
 
 /**
- * The way round to show a canvas: as wanted, or on its side when it is too tall upright there.
+ * The way round to show a listed canvas: as wanted, or on its side when it is too tall upright there.
  * {@link openspec/specs/size-engine/spec.md#requirement-a-canvas-too-tall-upright-is-shown-on-its-side}
  * {@link openspec/specs/size-engine/spec.md#requirement-a-canvas-that-is-not-a-positive-size-or-a-depth-that-is-not-offered-gets-no-answer}
  */

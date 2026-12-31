@@ -40,6 +40,8 @@ No size is dropped. Two "sold for" values fail:
 
 **16x24** is the close call. CanvasLot and Modern Memory Design also have a page for a blank 16x24, but both make any size to order, so the page does not show a standard size. The three shops whose stock lists were read (Blick, Sunbelt, Wholesale Arts & Frames) do not list it. It stays prints only.
 
+Two values rest on one seller whose page was read plus search results: 5x7 as a print (WHCC; CVS Photo) and 10x10 as a blank canvas (Blick; Jerry's Artarama and U.S. Art Supply). Accepted: both are kept, and `CANVAS_CHECK` names only sellers whose pages were read.
+
 Hits that were menu links for photo prints or gift notes (5x7 at Walmart, Nations Photo Lab and Bay Photo) are not counted.
 
 ## The common six
@@ -50,7 +52,7 @@ Holds. Blick's "Stretched Canvas by Popular Sizes" names 8x10, 11x14, 12x12, 16x
 
 All 60 values hold.
 
-- Encadrement Paris, a Paris framer that sells the stretchers, prices all 60 (F0 to F120, P0 to P120, M0 to M120). Its table matches the design's 20 rows value for value: 0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100 and 120.
+- Encadrement Paris, a Paris framer that sells the stretchers, prices all 60 (F0 to F120, P0 to P120, M0 to M120). Its table matches the spec's 20 rows value for value: 0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100 and 120.
 - Couleurs Leroux, a French paint maker, publishes numbers 1 to 120. All match but one: it prints 10M as 45 x 33. That is a typo, since its own 10F and 10P are 55 long. It has no number 0.
 - encadreur.org and Jour et Nuit Mag print the same 60 values; Wikipedia's table was read again and agrees.
 

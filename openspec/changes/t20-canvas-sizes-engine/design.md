@@ -104,7 +104,7 @@ function shownCanvas(
 - Stored upright like every other list. `orientation` on the series says how the page shows it at first.
 - The page writes centimetres with `writeSize(size, "cm")`, which gives whole numbers for all 60, and inches with `oneDecimal`, since `writeSize`'s inch form prints the raw float.
 - The labels are English, with the French name beside them, because "landscape" is also the site's word for a turned size. The page should write "Landscape (Paysage)" for the series.
-- Wikipedia's and ArtMajeur's tables agree on all 60 values (read 2026-12-30), but one may be a copy of the other, so tasks 1.3 checks a manufacturer or art shop too.
+- Wikipedia's and ArtMajeur's tables agree on all 60 values (read 2026-12-30), but one may be a copy of the other, so task 1.3 checked Encadrement Paris (all 60 agree) and Couleurs Leroux (1 to 120; one typo, its 10M) too.
 
 ### 5. The wrap rule
 
@@ -128,7 +128,7 @@ The extra per side is a value on each depth: 1 in for ¾ in, 2 in for 1½ in. WH
 `shownCanvas(size, wanted, reference)` sorts the sides, asks `canvasOnWall` about the upright canvas and sets `tooTall` when it does not clear. It shows the canvas on its side when `tooTall`, else as wanted, and returns the shown rectangle.
 
 - The page keeps only `wanted`. Two texts come from the pair: `tooTall` with `wanted` upright is "so it is shown on its side"; `tooTall` with `wanted` sideways is only "is too tall above a sofa upright". `tooTall` also turns Portrait off.
-- A square returns `wanted` as it came; both ways are the same rectangle, and the page turns its switch off.
+- A listed square returns `wanted` as it came; both ways are the same rectangle, and the page turns its switch off.
 - Alternative: let the page combine two `canvasOnWall` calls. Rejected: the rule would live in a component, where only a browser test sees it.
 
 ### 8. Check record
@@ -138,7 +138,7 @@ The extra per side is a value on each depth: 1 in for ¾ in, 2 in for 1½ in. WH
 ## Risks / Trade-offs
 
 - [The approved canvas draws the draft: 9x12 painting only, 40x60 prints only, 1¼ in at ¾ in] → the page change takes its sizes and files from the engine, and the proposal lists what differs. The SEO description names no size.
-- ["1.5 inch" is a nominal depth: Blick's cotton gallery canvas is listed at 1⅜ in] → recorded in `verification.md`; the page says depths are nominal.
+- ["1.5 inch" is a nominal depth: Blick lists an Art Alternatives gallery canvas at 1⅜ in and puts 1⅜ in bars on its Premier Belgian Linen] → recorded in `verification.md`; the page says depths are nominal.
 - [A visitor's printer asks for more than 1 in at ¾ in] → the page tells them to check the printer's template.
 
 ## Migration Plan

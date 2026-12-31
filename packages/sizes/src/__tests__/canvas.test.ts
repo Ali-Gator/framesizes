@@ -215,6 +215,40 @@ describe("the French formats", () => {
     ]);
   });
 
+  /** {@link openspec/specs/size-engine/spec.md#scenario-every-formats-size} */
+  it("have the published size, all sixty", () => {
+    // Number, long side, then the short side in Figure, Landscape and Marine.
+    const table = [
+      [0, 18, 14, 12, 10],
+      [1, 22, 16, 14, 12],
+      [2, 24, 19, 16, 14],
+      [3, 27, 22, 19, 16],
+      [4, 33, 24, 22, 19],
+      [5, 35, 27, 24, 22],
+      [6, 41, 33, 27, 24],
+      [8, 46, 38, 33, 27],
+      [10, 55, 46, 38, 33],
+      [12, 61, 50, 46, 38],
+      [15, 65, 54, 50, 46],
+      [20, 73, 60, 54, 50],
+      [25, 81, 65, 60, 54],
+      [30, 92, 73, 65, 60],
+      [40, 100, 81, 73, 65],
+      [50, 116, 89, 81, 73],
+      [60, 130, 97, 89, 81],
+      [80, 146, 114, 97, 89],
+      [100, 162, 130, 114, 97],
+      [120, 195, 130, 114, 97],
+    ];
+    const cm = (inches: number) => Math.round(inches * 2.54);
+    expect(
+      NUMBERS.map((n) => {
+        const [f, p, m] = [french(`${n}F`), french(`${n}P`), french(`${n}M`)];
+        return [n, cm(f.h), cm(f.w), cm(p.w), cm(m.w)];
+      }),
+    ).toEqual(table);
+  });
+
   /** {@link openspec/specs/size-engine/spec.md#scenario-every-format-is-whole-centimetres} */
   it("are whole centimetres, every one", () => {
     for (const f of FRENCH_FORMATS) {
@@ -332,6 +366,12 @@ describe("a canvas on the wall", () => {
     const side = canvasOnWall(turn(canvas("40x60")), "sofa");
     expect([top(upright?.rect), upright?.clears]).toEqual([102, false]);
     expect([top(side?.rect), side?.clears]).toEqual([82, true]);
+  });
+
+  /** {@link openspec/specs/size-engine/spec.md#scenario-a-canvas-that-touches-the-ceiling} */
+  it("clears the ceiling when its top edge just touches it", () => {
+    const touching = canvasOnWall({ w: 24, h: 54 }, "sofa");
+    expect([top(touching?.rect), touching?.clears]).toEqual([96, true]);
   });
 
   /** {@link openspec/specs/size-engine/spec.md#scenario-which-sizes-are-too-tall} */

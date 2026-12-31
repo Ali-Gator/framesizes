@@ -34,7 +34,7 @@ The engine SHALL list the canvas sizes, upright, in five groups, each group with
 #### Scenario: The other lists do not change with the canvas list
 
 - **WHEN** the frame catalog, the photo print chart, the art print list, the poster frame picker's sizes, the poster size chart and the poster boards are read after the canvas list is added
-- **THEN** they still hold nineteen, fifteen, thirty-two, ten, sixteen and eight sizes, in the same order
+- **THEN** they still hold nineteen, fifteen, thirty-two, ten, sixteen and eight sizes
 
 ### Requirement: Each canvas size says what it is sold for
 
@@ -76,6 +76,34 @@ The engine SHALL list the French canvas formats, stored upright, for the numbers
 
 - **WHEN** 0F, 10F, 10P, 10M, 30F, 120F, 120P and 120M are written upright in the centimetre form
 - **THEN** the results are `14 × 18 cm`, `46 × 55 cm`, `38 × 55 cm`, `33 × 55 cm`, `73 × 92 cm`, `130 × 195 cm`, `114 × 195 cm` and `97 × 195 cm`
+
+#### Scenario: Every format's size
+
+- **WHEN** the long side and the three short sides of each number are read in centimetres
+- **THEN** they are those of this table
+
+| Number | Long side | Figure | Landscape | Marine |
+| ------ | --------- | ------ | --------- | ------ |
+| 0      | 18        | 14     | 12        | 10     |
+| 1      | 22        | 16     | 14        | 12     |
+| 2      | 24        | 19     | 16        | 14     |
+| 3      | 27        | 22     | 19        | 16     |
+| 4      | 33        | 24     | 22        | 19     |
+| 5      | 35        | 27     | 24        | 22     |
+| 6      | 41        | 33     | 27        | 24     |
+| 8      | 46        | 38     | 33        | 27     |
+| 10     | 55        | 46     | 38        | 33     |
+| 12     | 61        | 50     | 46        | 38     |
+| 15     | 65        | 54     | 50        | 46     |
+| 20     | 73        | 60     | 54        | 50     |
+| 25     | 81        | 65     | 60        | 54     |
+| 30     | 92        | 73     | 65        | 60     |
+| 40     | 100       | 81     | 73        | 65     |
+| 50     | 116       | 89     | 81        | 73     |
+| 60     | 130       | 97     | 89        | 81     |
+| 80     | 146       | 114    | 97        | 89     |
+| 100    | 162       | 130    | 114       | 97     |
+| 120    | 195       | 130    | 114       | 97     |
 
 #### Scenario: Every format is whole centimetres
 
@@ -147,6 +175,11 @@ The engine SHALL hang one canvas, unframed and at true scale, beside a wall scen
 
 - **WHEN** a 40x60 canvas hangs above the sofa upright, and then on its side
 - **THEN** upright its top edge would be 102 inches above the floor and it does not clear the ceiling; on its side its top edge is 82 inches and it does
+
+#### Scenario: A canvas that touches the ceiling
+
+- **WHEN** a canvas 24 inches wide and 54 tall hangs above the sofa
+- **THEN** its top edge is 96 inches above the floor, and it clears the ceiling
 
 #### Scenario: Which sizes are too tall
 
