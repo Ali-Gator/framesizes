@@ -578,6 +578,47 @@ const MAX_STORED_DPI = 9999;
 type DpiFormat = "jpeg" | "png";
 function dpiFormat(bytes: Uint8Array): DpiFormat | undefined; // by the first bytes
 function setStoredDpi(bytes: Uint8Array, dpi: number): Uint8Array<ArrayBuffer> | undefined; // the whole file, copied
+
+// canvas.ts (C1)
+type CanvasGroup = "small" | "medium" | "large" | "square" | "panoramic";
+type CanvasSold = "both" | "prints"; // prints and painting, or prints only
+interface CanvasSize extends Size {
+  id: string;
+  group: CanvasGroup;
+  sold: CanvasSold;
+  common: boolean;
+}
+const CANVAS_GROUPS: readonly { id: CanvasGroup; label: string; use: string }[];
+const CANVAS_SIZES: readonly CanvasSize[]; // 26 sizes, upright
+const CANVAS_CHECK: {
+  date: string;
+  sources: readonly { name: string; url: string; sells: "prints" | "blank" }[];
+};
+type FrenchSeries = "F" | "P" | "M";
+interface FrenchFormat extends Size {
+  id: string; // "10F"
+  number: number;
+  series: FrenchSeries;
+}
+const FRENCH_SERIES: readonly {
+  id: FrenchSeries;
+  label: string;
+  french: string;
+  use: string;
+  orientation: "portrait" | "landscape";
+}[];
+const FRENCH_FORMATS: readonly FrenchFormat[]; // 60 formats, upright, inches
+const CANVAS_DEPTHS: readonly { depth: number; wrap: number; use: string }[]; // 0.75 and 1.5
+function wrapFile(front: Size, depth: number): { side: number; file: Size } | undefined;
+function canvasOnWall(
+  size: Size,
+  reference: ReferenceId,
+): { rect: Rect; clears: boolean } | undefined;
+function shownCanvas(
+  size: Size,
+  wanted: "portrait" | "landscape",
+  reference: ReferenceId,
+): { orientation: "portrait" | "landscape"; tooTall: boolean; rect: Rect } | undefined;
 ```
 
 `apps/web` depends on it with `workspace:*` and lists it in `transpilePackages`. There is no build step.
@@ -619,6 +660,8 @@ The pixels converter (`pixels.ts`, Q1) keeps exact values and rounds only when i
 The DPI checker (`dpi.ts`, Q2) reuses PH1's crop: `printDpi` refuses pixels that are not whole and at least 1, divides a cm print by `CM_PER_INCH`, calls `photoCrop` and takes the kept width over the turned print's width, cleaned to 12 significant digits, so Q2 and PH1 cut the same share of one file. The verdict reads that number against `VERDICTS`' `min` (inclusive) and `writeDpi` floors it, so a written 299 is never `close` and a written 300 never `far`. `DPI_SIZES` takes each id from `PHOTO_PRINTS`, then `POSTER_CHART`; a missing id throws at import. `largestSharp` keeps the sizes at or above each edge and picks the largest by area, the earlier on a tie; `at300` and `at150` are `printSize`. `storedDpi` walks a JPEG's segments to SOS and a PNG's chunks, settled at the first pHYs, IDAT or IEND; it reads JFIF APP0 (unit 1 inch, 2 cm), EXIF APP1 IFD0 XResolution, YResolution and ResolutionUnit (2 inch, the default, or 3 cm) in either byte order, and pHYs (unit 1 metre); EXIF wins over JFIF; each side rounds to the nearest DPI. Every segment is read through a `DataView` bounded to it, and a read past it gives that segment no density. The walks, `jpegSegments` and `pngChunks`, are shared with `set-dpi.ts` and not exported from the package. The verdict edges' lab sources and the JFIF-or-EXIF check are in `openspec/changes/archive/2026-12-21-t18-dpi-checker-engine/verification.md`.
 
 Changing a DPI (`set-dpi.ts`, Q3) copies the file and rewrites only its densities; nothing is decoded or compressed again. EXIF is always written, because Windows, macOS, ExifTool and Adobe's XMP Toolkit put it above a leftover XMP value; a JFIF header is changed but never added, because decoders take one to mean YCbCr and an RGB-stored JPEG would turn wrong colours. In EXIF the resolution is written in place when IFD0 holds both sides as single ratios whose values sit clear of the header, of IFD0 and of each other; otherwise a new IFD0 goes at the block's end and the header points at it, so no other offset (a maker note's, the thumbnail's) moves. A JPEG with no EXIF gets a 66-byte block after its leading APP0 segments. Its Photoshop segments are joined, since a resource may run on into the next one, and walked by signature (`8BIM`, `MeSa`, `AgHg`, `PHUT`, `DCSR`) to resource 1005. A PNG gets one pHYs right after IHDR (`round(dpi / 0.0254)` per metre) and one eXIf: the old one in its place, even after the image data, or a new one after pHYs. An eXIf that starts with a JPEG's `Exif\0\0` label keeps it. Which program reads which field, and the real files checked, are in `openspec/changes/archive/2026-12-29-t19-change-dpi-engine/verification.md`.
+
+The canvas list (`canvas.ts`, C1) works in inches. `CANVAS_SIZES` takes its sizes from the records that already hold them (`findFrame`, `PHOTO_PRINTS` for 16x24, `ART_PRINTS` for 9x12, `POSTER_CHART` for 24x30, 30x40 and 36x48) and holds 40x60, 24x24, 30x30, 36x36, 10x20, 12x24 and 12x36 itself; a missing record throws at import, and only the width and height are taken. Use lines live on the group (`CANVAS_GROUPS`). `FRENCH_FORMATS` is built with `fromMm` from one row per number (the long side, then the short side in Figure, Landscape and Marine), all F, then P, then M. The wrap is a value on each depth, not a formula: 1 in for ¾ in, 2 in for 1½ in, the figure printers state most often at each; `wrapFile` adds it on all four sides. `canvasOnWall` is `posterScene` with one canvas; `clears` is a top edge at or below `WALL_HEIGHT`. `shownCanvas` sorts the sides, sets `tooTall` when the upright canvas does not clear, and shows it on its side then, else as wanted; the page keeps only what the visitor wanted, so the canvas stands up again where it fits. The seller evidence for each size, the French table's sources, the printers' wraps, and how the list differs from the approved C1 canvas (9x12 and 40x60 are sold for both, no size is for painting only, ¾ in takes 1 in) are in `openspec/changes/archive/2026-12-31-t20-canvas-sizes-engine/` (`verification.md`, `proposal.md`).
 
 ## Edge Cases
 
@@ -689,6 +732,11 @@ Changing a DPI (`set-dpi.ts`, Q3) copies the file and rewrites only its densitie
 - `storedDpi` returns `undefined`, never throws, for a format other than JPEG or PNG, empty bytes, a header cut short before the density ends, or a density that has no unit, is zero or has a zero denominator. In a JPEG, such a density counts as none, so the other one answers (JFIF unit 0 with EXIF 72 per inch gives 72). The stored DPI does not change the print; the page says so beside it.
 - `setStoredDpi` takes a whole DPI from 1 to 9999 (`MAX_STORED_DPI`) and returns `undefined`, never throws, for any other DPI, another format, a JPEG that ends or breaks before its image data, a PNG that does not start with IHDR or ends before a whole IEND, or EXIF with no room in its 65,533-byte segment for a new IFD0. Whether a file can be changed does not depend on the DPI.
 - EXIF whose IFD0 counts more entries than the block holds also gives `undefined`: Chromium and Pillow still read an orientation from the entries that fit and macOS does not, so a new or repaired block would turn the picture in one of them. Other unreadable EXIF (no byte order mark, IFD0 outside the block) stays in a JPEG behind the new block and is replaced in a PNG.
+- `wrapFile`, `canvasOnWall` and `shownCanvas` return `undefined` for a side that is 0, negative or not finite; `wrapFile` also for a depth other than 0.75 and 1.5. No size is refused a print file: none is sold for painting only.
+- Above the sofa ten canvases are too tall upright: 40x60 and the French 80, 100 and 120 in all three series. A top edge at exactly 96 in clears (54 in tall above the sofa).
+- `shownCanvas` covers the listed sizes: a canvas too tall both ways (a 60 × 60) comes back on its side with `tooTall`, still over the ceiling. Ask `canvasOnWall` before offering a typed size.
+- 40x60, 24x24, 30x30, 36x36, 10x20, 12x24 and 12x36 are canvas sizes only; `findFrame` does not know them.
+- 16x24 is the only size sold as a print only: one US seller was found stocking it blank, and the rule needs two.
 
 ## Requirements
 
@@ -3625,3 +3673,235 @@ The engine SHALL give no new file, and SHALL NOT throw, for a file that is not a
 
 - **WHEN** a JPEG is set to 0, −72, 72.5, 10000, NaN and Infinity DPI
 - **THEN** there is no new file for any of them
+
+### Requirement: The canvas list holds standard canvas sizes for prints and painting
+
+The engine SHALL list the canvas sizes, upright, in five groups, each group with a label and a short use. A size another list already holds SHALL have that list's width and height, and the other lists SHALL NOT change.
+
+#### Scenario: The canvas sizes
+
+- **WHEN** the canvas sizes are read
+- **THEN** they are, in order: 5x7, 8x10, 9x12, 11x14 and 12x16 in the small group; 16x20, 16x24, 18x24 and 20x24 in the medium group; 20x30, 24x30, 24x36, 30x40, 36x48 and 40x60 in the large group; 8x8, 10x10, 12x12, 16x16, 20x20, 24x24, 30x30 and 36x36 in the square group; 10x20, 12x24 and 12x36 in the panoramic group
+
+#### Scenario: The canvas groups
+
+- **WHEN** the canvas groups are read
+- **THEN** they are, in order, labelled "Small", "Medium", "Large", "Square" and "Panoramic", with the uses "Studies, gifts and groups of canvases", "Portraits and one canvas on a small wall", "One canvas above a sofa or a bed", "Square photos, abstracts and sets" and "Skylines, beaches and long narrow walls"
+
+#### Scenario: The canvas uses are their own
+
+- **WHEN** the canvas group uses are compared with the frame catalog's, the photo print chart's, the art print groups', the poster frame picker's, the poster size chart's and the poster boards' use lines
+- **THEN** none of the canvas uses appears in any of those lists
+
+#### Scenario: Canvas sizes held elsewhere have one value
+
+- **WHEN** 5x7, 8x10, 11x14, 12x16, 16x20, 18x24, 20x24, 20x30, 24x36, 8x8, 10x10, 12x12, 16x16 and 20x20 are looked up in the frame catalog, 16x24 in the photo print chart, 9x12 in the art print list, and 24x30, 30x40 and 36x48 in the poster size chart
+- **THEN** each is found at the same width and height as in the canvas list
+
+#### Scenario: The canvas sizes no other list holds
+
+- **WHEN** 40x60, 24x24, 30x30, 36x36, 10x20, 12x24 and 12x36 are written in the inch and centimetre forms
+- **THEN** the results are `40 × 60 in` and `101.6 × 152.4 cm`, `24 × 24 in` and `61 × 61 cm`, `30 × 30 in` and `76.2 × 76.2 cm`, `36 × 36 in` and `91.4 × 91.4 cm`, `10 × 20 in` and `25.4 × 50.8 cm`, `12 × 24 in` and `30.5 × 61 cm`, and `12 × 36 in` and `30.5 × 91.4 cm`; none of the seven is in another list
+
+#### Scenario: The other lists do not change with the canvas list
+
+- **WHEN** the frame catalog, the photo print chart, the art print list, the poster frame picker's sizes, the poster size chart and the poster boards are read after the canvas list is added
+- **THEN** they still hold nineteen, fifteen, thirty-two, ten, sixteen and eight sizes
+
+### Requirement: Each canvas size says what it is sold for
+
+Every canvas size SHALL say whether it is sold both as a canvas print and as a blank canvas for painting, or as a print only.
+
+#### Scenario: What each canvas size is sold for
+
+- **WHEN** the canvas sizes are read by what they are sold for
+- **THEN** 16x24 is for prints only, and every other size is for both
+
+### Requirement: Six canvas sizes are marked common
+
+The engine SHALL mark six canvas sizes as the most common, each of them sold both as a print and as a blank canvas.
+
+#### Scenario: The common canvas sizes
+
+- **WHEN** the common canvas sizes are read
+- **THEN** they are 8x10, 11x14, 16x20, 18x24, 24x36 and 30x40, in that order
+
+### Requirement: The canvas list says when and against what it was checked
+
+The engine SHALL expose the date the canvas sizes were last checked and the sellers they were checked against, so a page can show both.
+
+#### Scenario: The canvas check record
+
+- **WHEN** the canvas check record is read
+- **THEN** it holds a calendar date that is not in the future, at least two named sellers of canvas prints and at least two named sellers of blank canvas, each with a URL
+
+### Requirement: The French canvas formats run from 0 to 120 in three series
+
+The engine SHALL list the French canvas formats, stored upright, for the numbers 0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100 and 120, each in the Figure, Landscape and Marine series, named by number and series letter: `10F`, `10P`, `10M`. At each number the three series SHALL share the long side.
+
+#### Scenario: Sixty formats
+
+- **WHEN** the French formats are read
+- **THEN** there are sixty, twenty in each series, in number order, and no two have the same name
+
+#### Scenario: Formats in centimetres
+
+- **WHEN** 0F, 10F, 10P, 10M, 30F, 120F, 120P and 120M are written upright in the centimetre form
+- **THEN** the results are `14 × 18 cm`, `46 × 55 cm`, `38 × 55 cm`, `33 × 55 cm`, `73 × 92 cm`, `130 × 195 cm`, `114 × 195 cm` and `97 × 195 cm`
+
+#### Scenario: Every format's size
+
+- **WHEN** the long side and the three short sides of each number are read in centimetres
+- **THEN** they are those of this table
+
+| Number | Long side | Figure | Landscape | Marine |
+| ------ | --------- | ------ | --------- | ------ |
+| 0      | 18        | 14     | 12        | 10     |
+| 1      | 22        | 16     | 14        | 12     |
+| 2      | 24        | 19     | 16        | 14     |
+| 3      | 27        | 22     | 19        | 16     |
+| 4      | 33        | 24     | 22        | 19     |
+| 5      | 35        | 27     | 24        | 22     |
+| 6      | 41        | 33     | 27        | 24     |
+| 8      | 46        | 38     | 33        | 27     |
+| 10     | 55        | 46     | 38        | 33     |
+| 12     | 61        | 50     | 46        | 38     |
+| 15     | 65        | 54     | 50        | 46     |
+| 20     | 73        | 60     | 54        | 50     |
+| 25     | 81        | 65     | 60        | 54     |
+| 30     | 92        | 73     | 65        | 60     |
+| 40     | 100       | 81     | 73        | 65     |
+| 50     | 116       | 89     | 81        | 73     |
+| 60     | 130       | 97     | 89        | 81     |
+| 80     | 146       | 114    | 97        | 89     |
+| 100    | 162       | 130    | 114       | 97     |
+| 120    | 195       | 130    | 114       | 97     |
+
+#### Scenario: Every format is whole centimetres
+
+- **WHEN** every French format is written in the centimetre form
+- **THEN** both of its sides are whole numbers
+
+#### Scenario: Formats in inches
+
+- **WHEN** 10F, 30F and 120F are written in inches to one decimal
+- **THEN** the results are `18.1 × 21.7 in`, `28.7 × 36.2 in` and `51.2 × 76.8 in`
+
+#### Scenario: Figure is the widest
+
+- **WHEN** the three formats of any one number are compared
+- **THEN** they have the same long side, and the Figure's short side is longer than the Landscape's, which is longer than the Marine's
+
+### Requirement: Each French series has a use and a usual orientation
+
+The engine SHALL give each French series its English label, its French name, a short use and the way it usually hangs.
+
+#### Scenario: The three series
+
+- **WHEN** the French series are read
+- **THEN** they are, in order: "Figure" (Figure), "Portraits; the widest shape at each number", upright; "Landscape" (Paysage), "Landscapes; narrower than Figure", sideways; "Marine" (Marine), "Seascapes; the narrowest of the three", sideways
+
+### Requirement: Canvases come in two depths
+
+The engine SHALL offer two canvas depths, 0.75 and 1.5 inches, each with a short use and the extra length a print needs on each side to wrap it.
+
+#### Scenario: The canvas depths
+
+- **WHEN** the canvas depths are read
+- **THEN** they are 0.75 inches, "Slim edge, made to go in a frame", with 1 inch extra on each side, and 1.5 inches, "Deep edge that can hang without a frame", with 2 inches
+
+### Requirement: A wrapped canvas print needs a file larger than its front
+
+For a canvas front and one of the two depths, the engine SHALL give the extra length on each side and the size of the print file, the front plus that extra on all four sides.
+
+#### Scenario: A 16x20 canvas at both depths
+
+- **WHEN** the print file is asked for a 16x20 canvas 0.75 and 1.5 inches deep
+- **THEN** the extra is 1 and 2 inches on each side, and the files are 18 by 22 inches and 20 by 24 inches
+
+#### Scenario: The file in pixels
+
+- **WHEN** the file for a 16x20 canvas 1.5 inches deep is converted at 300 DPI
+- **THEN** it is 6000 by 7200 pixels
+
+#### Scenario: A canvas on its side
+
+- **WHEN** the print file is asked for a canvas 36 inches wide, 24 tall and 1.5 deep
+- **THEN** the file is 40 by 28 inches
+
+#### Scenario: Every canvas size has a file
+
+- **WHEN** the print file is asked for every size in the canvas list, at both depths
+- **THEN** every size gets one
+
+### Requirement: A canvas on the wall scene says whether it clears the ceiling
+
+The engine SHALL hang one canvas, unframed and at true scale, beside a wall scene reference by the wall scene's rule, and SHALL say whether its top edge is at or below the 96 inch ceiling. The wall scene and the poster scene SHALL NOT change.
+
+#### Scenario: A 24x36 canvas above the sofa
+
+- **WHEN** an upright 24x36 canvas hangs above the sofa
+- **THEN** its bottom edge is 42 inches above the floor, its top edge 78, it is centred on the sofa, and it clears the ceiling
+
+#### Scenario: A canvas too tall above the sofa
+
+- **WHEN** a 40x60 canvas hangs above the sofa upright, and then on its side
+- **THEN** upright its top edge would be 102 inches above the floor and it does not clear the ceiling; on its side its top edge is 82 inches and it does
+
+#### Scenario: A canvas that touches the ceiling
+
+- **WHEN** a canvas 24 inches wide and 54 tall hangs above the sofa
+- **THEN** its top edge is 96 inches above the floor, and it clears the ceiling
+
+#### Scenario: Which sizes are too tall
+
+- **WHEN** every canvas size and every French format hangs beside each reference, upright and on its side
+- **THEN** the only ones that do not clear the ceiling are 40x60, 80F, 80P, 80M, 100F, 100P, 100M, 120F, 120P and 120M, upright, above the sofa
+
+#### Scenario: Beside a person or a door
+
+- **WHEN** every canvas size and every French format hangs beside the person and beside the door, upright and on its side
+- **THEN** each has its centre 57 inches above the floor, stays above the floor and does not overlap the person or the door
+
+### Requirement: A canvas too tall upright is shown on its side
+
+For a canvas, the orientation a visitor wants and a wall scene reference, the engine SHALL give the orientation to show and SHALL say whether the canvas is too tall upright there. A canvas too tall upright SHALL be shown on its side, and any other canvas the way the visitor wants it.
+
+#### Scenario: Turned above the sofa
+
+- **WHEN** a 40x60 canvas is wanted upright above the sofa
+- **THEN** it is shown on its side with its top edge 82 inches above the floor, and upright is said to be too tall
+
+#### Scenario: Upright again beside the person or the door
+
+- **WHEN** a 40x60 canvas is wanted upright beside the person, and 120F upright beside the door
+- **THEN** both are shown upright, and upright is not said to be too tall
+
+#### Scenario: Already on its side
+
+- **WHEN** 80P is wanted on its side above the sofa
+- **THEN** it is shown on its side, and upright is said to be too tall
+
+#### Scenario: A canvas that fits either way
+
+- **WHEN** a 24x36 canvas is wanted upright, and then on its side, above the sofa
+- **THEN** it is shown upright, and then on its side, and upright is not said to be too tall
+
+#### Scenario: What is shown always clears the ceiling
+
+- **WHEN** every canvas size and every French format is wanted upright and on its side beside each reference
+- **THEN** each is shown at or below the 96 inch ceiling
+
+### Requirement: A canvas that is not a positive size or a depth that is not offered gets no answer
+
+The engine SHALL give no print file, no place on the wall and no orientation to show for a canvas whose width or height is not a positive finite number, and no print file for a depth other than the two it offers.
+
+#### Scenario: Not a positive canvas
+
+- **WHEN** a print file, a place on the wall and an orientation to show are asked for a 0 by 20 canvas, a −16 by 20 canvas, a 16 by NaN canvas and a 16 by Infinity canvas
+- **THEN** none of them gets an answer
+
+#### Scenario: Not an offered depth
+
+- **WHEN** a print file is asked for a 16x20 canvas with a depth of 0, −1.5, 1, 2.5, NaN and Infinity
+- **THEN** none of them gets an answer

@@ -258,3 +258,22 @@ export { headerCut } from "./dpi";
 export { MAX_STORED_DPI, setStoredDpi } from "./set-dpi";
 /** {@link openspec/specs/size-engine/spec.md#requirement-a-file-is-told-apart-as-a-jpeg-a-png-or-neither} */
 export { dpiFormat, type DpiFormat } from "./set-dpi";
+
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-canvas-list-holds-standard-canvas-sizes-for-prints-and-painting} */
+export { CANVAS_GROUPS, CANVAS_SIZES, type CanvasGroup, type CanvasSize } from "./canvas";
+/** {@link openspec/specs/size-engine/spec.md#requirement-each-canvas-size-says-what-it-is-sold-for} */
+export { type CanvasSold } from "./canvas";
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-canvas-list-says-when-and-against-what-it-was-checked} */
+export { CANVAS_CHECK } from "./canvas";
+/** {@link openspec/specs/size-engine/spec.md#requirement-the-french-canvas-formats-run-from-0-to-120-in-three-series} */
+export { FRENCH_FORMATS, type FrenchFormat, type FrenchSeries } from "./canvas";
+/** {@link openspec/specs/size-engine/spec.md#requirement-each-french-series-has-a-use-and-a-usual-orientation} */
+export { FRENCH_SERIES } from "./canvas";
+/** {@link openspec/specs/size-engine/spec.md#requirement-canvases-come-in-two-depths} */
+export { CANVAS_DEPTHS } from "./canvas";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-wrapped-canvas-print-needs-a-file-larger-than-its-front} */
+export { wrapFile } from "./canvas";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-canvas-on-the-wall-scene-says-whether-it-clears-the-ceiling} */
+export { canvasOnWall } from "./canvas";
+/** {@link openspec/specs/size-engine/spec.md#requirement-a-canvas-too-tall-upright-is-shown-on-its-side} */
+export { shownCanvas } from "./canvas";
