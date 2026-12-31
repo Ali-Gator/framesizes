@@ -149,7 +149,9 @@ it("names the corner drawing and says what the depth is for", () => {
   expect(cornerLabel(0.75)).toBe(
     "Corner of a canvas with an edge ¾ in (1.9 cm) deep. The picture runs around the edge.",
   );
-  expect(cornerLabel(1.5)).toContain("1½ in (3.8 cm) deep");
+  expect(cornerLabel(1.5, "the 24x36 canvas")).toBe(
+    "Corner of the 24x36 canvas with an edge 1½ in (3.8 cm) deep. The picture runs around the edge.",
+  );
   expect([depthUse(0.75), depthUse(1.5)]).toEqual([
     "Slim edge, made to go in a frame.",
     "Deep edge that can hang without a frame.",

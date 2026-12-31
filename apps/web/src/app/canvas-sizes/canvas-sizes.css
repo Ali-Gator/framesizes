@@ -469,17 +469,18 @@
     position: static;
     width: auto;
     height: auto;
-    padding: 16px 24px;
+    padding: 16px 20px;
     border-bottom: 1px solid var(--line);
     clip-path: none;
   }
   .cs-body {
     display: grid;
-    grid-template-columns: 470px minmax(0, 1fr);
+    /* At the page's 1054px the wall gets 530px: past 520px it draws the wide stage, not the 4:3. */
+    grid-template-columns: 460px minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    gap: 16px 32px;
+    gap: 16px 24px;
     align-items: start;
-    padding: 24px;
+    padding: 20px;
   }
   .cs-ctl,
   .cs-view {

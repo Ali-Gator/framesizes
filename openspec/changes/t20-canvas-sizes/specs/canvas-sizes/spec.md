@@ -200,8 +200,9 @@ For a standard size the widget SHALL give the print file for the picked depth: i
 
 #### Scenario: The depth drawing
 
-- **WHEN** the depth is ¾ in, and then 1½ in
-- **THEN** the corner drawing is named "Corner of a canvas with an edge ¾ in (1.9 cm) deep. The picture runs around the edge.", then the same with 1½ in (3.8 cm), both at one scale, and the line reads "Slim edge, made to go in a frame.", then "Deep edge that can hang without a frame."
+- **WHEN** the depth is ¾ in, and then 1½ in, with 24x36 picked
+- **THEN** the corner drawing is named "Corner of the 24x36 canvas with an edge ¾ in (1.9 cm) deep. The picture runs around the edge.", then the same with 1½ in (3.8 cm), both at one scale, and the line reads "Slim edge, made to go in a frame.", then "Deep edge that can hang without a frame."
+- **AND** the two drawings in the depth section say "Corner of a canvas" instead, so no two pictures on the page share a name
 
 #### Scenario: A size sold for prints only
 

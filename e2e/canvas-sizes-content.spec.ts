@@ -271,6 +271,18 @@ test("the depth section gives the rule, one example and its picture", async ({ p
   ]);
 });
 
+/** {@link openspec/specs/canvas-sizes/spec.md#scenario-the-depth-drawing} */
+test("no two pictures on the page share a name", async ({ page }) => {
+  await page.goto("/canvas-sizes");
+  const names = await page
+    .locator('main [role="img"]')
+    .evaluateAll((all) => all.map((e) => e.getAttribute("aria-label")));
+  expect(names).toContain(
+    "Corner of the 24x36 canvas with an edge 1½ in (3.8 cm) deep. The picture runs around the edge.",
+  );
+  expect(new Set(names).size).toBe(names.length);
+});
+
 /** {@link openspec/specs/canvas-sizes/spec.md#scenario-the-painting-sizes} */
 test("the painting section lists 25 blank canvas sizes", async ({ page }) => {
   const { painting } = await serverHtml(page);

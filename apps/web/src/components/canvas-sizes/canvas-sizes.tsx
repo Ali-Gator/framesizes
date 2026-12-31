@@ -340,7 +340,7 @@ export function CanvasSizes() {
                     value={state.depth === 0.75 ? "0.75" : "1.5"}
                     onChange={(to) => act({ type: "depth", depth: to === "0.75" ? 0.75 : 1.5 })}
                   />
-                  <CanvasCorner depth={state.depth} />
+                  <CanvasCorner depth={state.depth} canvas={`the ${title(v)}`} />
                   <p className="cs-use">{depthUse(state.depth)}</p>
                 </div>
                 <div className="cs-file" aria-live="polite">

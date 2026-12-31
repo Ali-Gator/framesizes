@@ -174,8 +174,8 @@ export const depthUse = (depth: Depth) =>
   `${CANVAS_DEPTHS.find((d) => d.depth === depth)?.use ?? ""}.`;
 
 /** {@link openspec/specs/canvas-sizes/spec.md#scenario-the-depth-drawing} */
-export const cornerLabel = (depth: Depth) =>
-  `Corner of a canvas with an edge ${thick(depth).in} (${thick(depth).cm}) deep. The picture runs around the edge.`;
+export const cornerLabel = (depth: Depth, canvas = "a canvas") =>
+  `Corner of ${canvas} with an edge ${thick(depth).in} (${thick(depth).cm}) deep. The picture runs around the edge.`;
 
 /**
  * One number in the three series, each the way it usually hangs.

@@ -29,7 +29,7 @@ Branch `t20-canvas-sizes`. Tests come before code and cite the scenario at its p
 
 ## 5. Header and other pages
 
-- [ ] 5.1 `site-header.tsx`, `hub-nav.tsx`: the `one-row` variant and the link padding, with `e2e/shell.spec.ts` (approved edit, plus the two new scenarios) and `e2e/photo-prints-content.spec.ts` (approved edit) written first; open all 28 versions of X1's page once at 1120 px and confirm that no link is cut off
+- [x] 5.1 `site-header.tsx`, `hub-nav.tsx`: the `one-row` variant and the link padding, with `e2e/shell.spec.ts` (approved edit, plus the two new scenarios) and `e2e/photo-prints-content.spec.ts` (approved edit) written first; open all 28 versions of X1's page once at 1120 px and confirm that no link is cut off
 - [x] 5.2 The approved edits in `e2e/seo-home.spec.ts`, `e2e/frame-chart-content.spec.ts`, `e2e/frames-on-wall-content.spec.ts` and `e2e/art-prints-content.spec.ts`, each citing its new scenario; all pass
 
 ## 6. Gate

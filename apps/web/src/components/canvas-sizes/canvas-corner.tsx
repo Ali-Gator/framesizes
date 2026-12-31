@@ -14,14 +14,19 @@ const n = (v: number) => Math.round(v * 1000) / 1000;
  * The corner of a canvas, its picture wrapped around the edge, the depth measured below.
  * {@link openspec/specs/canvas-sizes/spec.md#scenario-the-depth-drawing}
  */
-export function CanvasCorner({ depth }: { depth: Depth }) {
+export function CanvasCorner({ depth, canvas }: { depth: Depth; canvas?: string }) {
   const id = useId();
   const dx = depth * PER_INCH * Math.cos(ANGLE);
   const dy = depth * PER_INCH * Math.sin(ANGLE);
   const [ex, ey] = [n(X + dx), n(Y - dy)];
   const { in: inches, cm } = thick(depth);
   return (
-    <svg className="cs-corner" viewBox="0 0 236 176" role="img" aria-label={cornerLabel(depth)}>
+    <svg
+      className="cs-corner"
+      viewBox="0 0 236 176"
+      role="img"
+      aria-label={cornerLabel(depth, canvas)}
+    >
       <defs>
         <clipPath id={`${id}-front`}>
           <path d={`M0 0H${X}V${Y}H0Z`} />
