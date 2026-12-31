@@ -311,6 +311,7 @@
 }
 .cs-dl dd {
   margin: 0;
+  text-wrap: balance;
 }
 .cs-depth {
   display: flex;
