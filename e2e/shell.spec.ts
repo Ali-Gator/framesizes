@@ -43,7 +43,7 @@ for (const path of [
   }
 }
 
-const LANGUAGE_PAGES = ["", "/de", "/pt-br"].map(
+const LANGUAGE_PAGES = ["", "/de", "/pt-br", "/pt-pt"].map(
   (prefix) => `${prefix}/extensions/gallery-wall-layout-generator`,
 );
 
@@ -96,5 +96,9 @@ for (const { path, widths, oneRow } of [
         `page at ${width}`,
       ).toBe(0);
     }
+    // A scrollbar that takes room (Windows): the media query still sees the full width.
+    await page.setViewportSize({ width: oneRow, height: 800 });
+    await page.addStyleTag({ content: "html { padding-right: 15px }" });
+    expect(await nav.evaluate((el) => el.scrollWidth - el.clientWidth), "with a scrollbar").toBe(0);
   });
 }

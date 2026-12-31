@@ -115,7 +115,8 @@ export function CanvasWall({
           <Label
             text={high}
             x={beside ? right + GAP : right - GAP}
-            y={b.y + b.height / 2}
+            // On the smallest sideways canvases it moves down, clear of the width's label.
+            y={Math.max(b.y + b.height / 2, labelY + 2 * HALF + 2)}
             anchor={beside ? "start" : "end"}
           />
         </svg>

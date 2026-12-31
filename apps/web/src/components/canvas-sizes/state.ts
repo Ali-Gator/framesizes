@@ -85,6 +85,8 @@ export function reducer(state: State, action: Action): State {
     case "group":
       return { ...state, group: action.group };
     case "series":
+      // The pressed series again: its button and its row both send it.
+      if (action.series === format(state.format).series) return state;
       return {
         ...state,
         format: `${format(state.format).number}${action.series}`,

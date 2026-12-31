@@ -63,6 +63,26 @@ describe("every canvas beside every reference", () => {
           expect(ly - 0.75 * NARROW.em, id).toBeGreaterThanOrEqual(0);
           expect(ly + 0.75 * NARROW.em, id).toBeLessThanOrEqual(384);
         }
+        // The two labels never touch, in either unit.
+        const [wide, high] = labels.map((label) => {
+          const [lx, ly] = at(label);
+          return [...label.querySelectorAll("rect")].map((pill) => {
+            const left = lx + parseFloat(pill.getAttribute("x") ?? "") * NARROW.em;
+            return {
+              y: ly,
+              left,
+              right: left + parseFloat(pill.getAttribute("width") ?? "") * NARROW.em,
+            };
+          });
+        });
+        wide?.forEach((a, unit) => {
+          const b = high?.[unit];
+          const apart =
+            Math.abs(a.y - (b?.y ?? 0)) >= 1.5 * NARROW.em ||
+            a.right <= (b?.left ?? 0) ||
+            (b?.right ?? 0) <= a.left;
+          expect(apart, `labels of ${id} ${way} by the ${reference}`).toBe(true);
+        });
       }
   });
 });

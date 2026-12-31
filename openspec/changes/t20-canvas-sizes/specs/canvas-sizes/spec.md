@@ -80,7 +80,7 @@ Below 60 rem of widget width "Standard sizes" SHALL show the sizes of one group,
 
 ### Requirement: The artist formats are picked by series and number
 
-"Artist formats" SHALL offer the series Figure, Landscape (Paysage) and Marine and the 20 numbers from 0 to 120. Changing the series SHALL keep the number and hang the canvas the series' usual way: Figure upright, the other two sideways. Changing the number SHALL keep the way the canvas hangs.
+"Artist formats" SHALL offer the series Figure, Landscape (Paysage) and Marine and the 20 numbers from 0 to 120. Changing the series SHALL keep the number and hang the canvas the series' usual way: Figure upright, the other two sideways. Changing the number, or choosing the series already chosen, SHALL keep the way the canvas hangs.
 
 #### Scenario: Another series
 
@@ -91,6 +91,11 @@ Below 60 rem of widget width "Standard sizes" SHALL show the sizes of one group,
 
 - **WHEN** 10P is picked, turned to portrait, and the visitor picks number 20
 - **THEN** 20P is picked and still portrait
+
+#### Scenario: The same series again
+
+- **WHEN** 10F is turned to landscape and the visitor presses "Figure", or the pressed 10F row under "No. 10 in the three series"
+- **THEN** 10F is still picked and still landscape
 
 #### Scenario: Numbers on a phone
 

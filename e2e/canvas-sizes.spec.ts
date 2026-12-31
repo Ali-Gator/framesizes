@@ -401,7 +401,9 @@ for (const width of [320, 390, 768, 1024, 1280]) {
   test(`nothing is cut off and the page never scrolls sideways at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const unit of [undefined, "cm"] as const) {
-      for (const search of ["?size=40x60", "?size=120P"]) {
+      // Every group and series on the narrowest phone; one of each tab at the other widths.
+      const more = ["5x7", "20x24", "36x36", "12x36", "120F", "120M"].map((id) => `?size=${id}`);
+      for (const search of ["?size=40x60", "?size=120P", ...(width === 320 ? more : [])]) {
         await open(page, search, unit);
         await expect(widget(page).locator(".cs-name")).toContainText(search.slice(6));
         const where = `${search} ${unit ?? "in"}`;

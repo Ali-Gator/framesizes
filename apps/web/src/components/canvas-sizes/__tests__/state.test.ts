@@ -46,6 +46,12 @@ describe("artist formats", () => {
     expect(shown(reducer(p, { type: "series", series: "F" }))[1]).toBe("portrait");
   });
 
+  /** {@link openspec/specs/canvas-sizes/spec.md#scenario-the-same-series-again} */
+  it("the series already chosen keeps the visitor's turn", () => {
+    const s = run(tab("artist"), turn("landscape"), { type: "series", series: "F" });
+    expect(shown(s)).toEqual(["10F", "landscape", null, true]);
+  });
+
   /** {@link openspec/specs/canvas-sizes/spec.md#scenario-another-number} */
   it("a number keeps the way the canvas hangs", () => {
     const s = run(tab("artist"), { type: "series", series: "P" }, turn("portrait"), {

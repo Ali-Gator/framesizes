@@ -23,9 +23,10 @@ The header SHALL show one link per hub whose head page is live, in the order Fra
 
 #### Scenario: Six hub links beside the language button
 
-- **WHEN** `/extensions/gallery-wall-layout-generator` and its `/de` and `/pt-br` versions are opened at 600, 900, 1024, 1119, 1120 and 1280 px wide while all six hubs are live
+- **WHEN** `/extensions/gallery-wall-layout-generator` and its `/de`, `/pt-br` and `/pt-pt` versions are opened at 600, 900, 1024, 1119, 1120 and 1280 px wide while all six hubs are live
 - **THEN** all six hub links lie inside the hub nav's visible box on one line, the nav does not scroll, and the page does not scroll sideways
 - **AND** the hub links stand on a second row below the logo up to 1119 px, and on the logo's row from 1120 px
+- **AND** at 1120 px they still fit when a scrollbar takes 15 px of the page
 
 #### Scenario: Six hub links on a page without the language button
 
