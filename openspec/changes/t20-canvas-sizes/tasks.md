@@ -5,32 +5,32 @@ Branch `t20-canvas-sizes`. Tests come before code and cite the scenario at its p
 ## 1. Set-up
 
 - [x] 1.1 The owner's yes to the six items is recorded in proposal.md (2026-12-31); confirm that `pnpm test` is green on the branch before the first edit
-- [ ] 1.2 Collect all visitor-facing text (page copy, widget sentences, questions, labels, names for screen readers) from the canvas with proposal item 5 applied, and run `humanizer:humanizer` over it; title, `h1` and description stay verbatim, every number and keyword stays, and any change of meaning goes to the owner. Done when the specs' quoted sentences match the final text (`/opsx:update` if one changed)
+- [x] 1.2 Collect all visitor-facing text (page copy, widget sentences, questions, labels, names for screen readers) from the canvas with proposal item 5 applied, and run `humanizer:humanizer` over it; title, `h1` and description stay verbatim, every number and keyword stays, and any change of meaning goes to the owner. Done when the specs' quoted sentences match the final text (`/opsx:update` if one changed)
 
 ## 2. Widget logic
 
-- [ ] 2.1 `components/canvas-sizes/state.ts` (reducer, `INITIAL`, `view`), unit tests first: each action, tabs keeping their picks, a forced and a released orientation, squares, group following the size
-- [ ] 2.2 `copy.ts`, unit tests first: result, hanging height, too-tall lines, captions, print file and depth lines in both units, checked against the spec's numbers for 24x36, 40x60, 16x24, 10F, 10P and 80P
-- [ ] 2.3 `query.ts`, unit tests first: write and read of both forms, a missing or unknown size or depth, other keys left alone
+- [x] 2.1 `components/canvas-sizes/state.ts` (reducer, `INITIAL`, `view`), unit tests first: each action, tabs keeping their picks, a forced and a released orientation, squares, group following the size
+- [x] 2.2 `copy.ts`, unit tests first: result, hanging height, too-tall lines, captions, print file and depth lines in both units, checked against the spec's numbers for 24x36, 40x60, 16x24, 10F, 10P and 80P
+- [x] 2.3 `query.ts`, unit tests first: write and read of both forms, a missing or unknown size or depth, other keys left alone
 
 ## 3. Widget
 
-- [ ] 3.1 `SegmentedControl`: `value` may be `null`; a new unit test shows no option checked with both disabled, and the existing tests pass unedited
-- [ ] 3.2 `canvas-wall.tsx` and the corner drawing, unit tests first: true scale for all 86 sizes against each reference, labels inside the visible stage, the drawing's name, the turn button present only when the canvas can turn
-- [ ] 3.3 `canvas-sizes.tsx` and `canvas-sizes.css`: both tabs, all controls, the address effect with the `seen` ref; unit tests cover the server HTML's default state and the DOM order of depth before print file
+- [x] 3.1 `SegmentedControl`: `value` may be `null`; a new unit test shows no option checked with both disabled, and the existing tests pass unedited
+- [x] 3.2 `canvas-wall.tsx` and the corner drawing, unit tests first: true scale for all 86 sizes against each reference, labels inside the visible stage, the drawing's name, the turn button present only when the canvas can turn
+- [x] 3.3 `canvas-sizes.tsx` and `canvas-sizes.css`: both tabs, all controls, the address effect with the `seen` ref; unit tests cover the server HTML's default state and the DOM order of depth before print file
 
 ## 4. The page
 
-- [ ] 4.1 `site-map.ts` and `seo.ts`: the optional page list, then C1 live with the guide's values and the ship date; the approved unit test edits (`site-map.test.ts`, `seo.test.ts`) pass
-- [ ] 4.2 `e2e/canvas-sizes-content.spec.ts` first (outline, answer, chart, French table, cards, depth, painting, questions, links, head, social image), then `app/canvas-sizes/page.tsx` until it passes
-- [ ] 4.3 `opengraph-image.tsx`: 1200 × 630, under 300 KB, checked by the content e2e and by eye
-- [ ] 4.4 `e2e/canvas-sizes.spec.ts`: picks, groups on a phone, turning, too tall, squares, depth, every address scenario, Back, keyboard, the first screen at 390 × 664, no side scroll at 320, 390, 768, 1024 and 1280 px in both units
-- [ ] 4.5 Add C1's two tables to `e2e/table-spill.spec.ts` and `e2e/table-phone.spec.ts`; both pass
+- [x] 4.1 `site-map.ts` and `seo.ts`: the optional page list, then C1 live with the guide's values and the ship date; the approved unit test edits (`site-map.test.ts`, `seo.test.ts`) pass
+- [x] 4.2 `e2e/canvas-sizes-content.spec.ts` first (outline, answer, chart, French table, cards, depth, painting, questions, links, head, social image), then `app/canvas-sizes/page.tsx` until it passes
+- [x] 4.3 `opengraph-image.tsx`: 1200 × 630, under 300 KB, checked by the content e2e and by eye
+- [x] 4.4 `e2e/canvas-sizes.spec.ts`: picks, groups on a phone, turning, too tall, squares, depth, every address scenario, Back, keyboard, the first screen at 390 × 664, no side scroll at 320, 390, 768, 1024 and 1280 px in both units
+- [x] 4.5 Add C1's two tables to `e2e/table-spill.spec.ts` and `e2e/table-phone.spec.ts`; both pass
 
 ## 5. Header and other pages
 
 - [ ] 5.1 `site-header.tsx`, `hub-nav.tsx`: the `one-row` variant and the link padding, with `e2e/shell.spec.ts` (approved edit, plus the two new scenarios) and `e2e/photo-prints-content.spec.ts` (approved edit) written first; open all 28 versions of X1's page once at 1120 px and confirm that no link is cut off
-- [ ] 5.2 The approved edits in `e2e/seo-home.spec.ts`, `e2e/frame-chart-content.spec.ts`, `e2e/frames-on-wall-content.spec.ts` and `e2e/art-prints-content.spec.ts`, each citing its new scenario; all pass
+- [x] 5.2 The approved edits in `e2e/seo-home.spec.ts`, `e2e/frame-chart-content.spec.ts`, `e2e/frames-on-wall-content.spec.ts` and `e2e/art-prints-content.spec.ts`, each citing its new scenario; all pass
 
 ## 6. Gate
 

@@ -259,10 +259,10 @@ export interface Crumb {
  * the page. The visible `Breadcrumbs` and the `BreadcrumbList` both come from it.
  * {@link openspec/specs/seo-base/spec.md#requirement-pages-below-the-home-page-carry-breadcrumbs}
  */
-export function breadcrumbTrail(target: SitePage): Crumb[] {
+export function breadcrumbTrail(target: SitePage, pages?: readonly SitePage[]): Crumb[] {
   const home = { name: "Home", path: "/" };
   const hub = HUBS.find((h) => h.id === target.hub);
-  const head = hub && page(hub.head);
+  const head = hub && page(hub.head, pages);
   const middle =
     hub && head?.live && head.id !== target.id && head.path !== "/"
       ? [{ name: hub.name, path: head.path }]

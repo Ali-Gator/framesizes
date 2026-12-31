@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { withLive } from "@/components/site/__tests__/fixtures";
+
 import {
   builtPage,
   checkSiteMap,
@@ -41,7 +43,7 @@ describe("the launch pages", () => {
 
   it("have the home page live", () => {
     expect(page("F1").live).toBe(true);
-    expect(() => livePage("C1")).toThrow(/C1/);
+    expect(() => livePage("C1", withLive("F1"))).toThrow(/C1/);
     expect(livePages().map((p) => p.id)).toContain("F1");
   });
 
@@ -72,6 +74,7 @@ describe("the gallery wall planner", () => {
       "frames",
       "posters",
       "photo",
+      "canvas",
       "quality",
       "gallery",
     ]);
@@ -157,7 +160,7 @@ describe("builtPage", () => {
   });
 
   it("throws on a page with no head values, naming it", () => {
-    expect(() => builtPage("C1")).toThrow(/C1/);
+    expect(() => builtPage("C1", withLive("F1"))).toThrow(/C1/);
   });
 });
 

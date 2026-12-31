@@ -2,6 +2,22 @@
 @import "./widgets.css";
 
 /*
+ * The hub links share the logo's row: from 1024px, or from 1120px in a header with the language
+ * button, where six links need the room.
+ * {@link openspec/specs/site-shell/spec.md#scenario-six-hub-links-beside-the-language-button}
+ */
+@custom-variant one-row {
+  @media (width >= 1120px) {
+    @slot;
+  }
+  @media (width >= 1024px) {
+    &:is(header:not(:has(.lp-trig)), header:not(:has(.lp-trig)) *) {
+      @slot;
+    }
+  }
+}
+
+/*
  * Design tokens, light theme only (design system `tokens.css`, version 1794338676-9717).
  * {@link openspec/specs/site-shell/spec.md#requirement-the-site-ships-in-the-light-theme-only}
  */

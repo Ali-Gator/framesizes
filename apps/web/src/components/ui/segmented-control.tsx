@@ -20,8 +20,9 @@ const SIZES = {
 const STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 /**
- * Two to four exclusive options in a pill track (design system SegmentedControl): a radiogroup whose
- * arrow keys move and select, with focus on the selected option only.
+ * Two to five exclusive options in a pill track (design system SegmentedControl): a radiogroup whose
+ * arrow keys move and select, with focus on the selected option only. A `null` value checks none, for
+ * a group whose options are all off.
  */
 export function SegmentedControl<T extends string>({
   options,
@@ -32,7 +33,7 @@ export function SegmentedControl<T extends string>({
   className,
 }: {
   options: readonly SegmentOption<T>[];
-  value: T;
+  value: T | null;
   onChange: (value: T) => void;
   label: string;
   size?: keyof typeof SIZES;

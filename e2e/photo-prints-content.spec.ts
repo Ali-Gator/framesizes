@@ -421,8 +421,8 @@ test.describe("at 390", () => {
   });
 });
 
-/** {@link openspec/specs/photo-print-sizes/spec.md#scenario-five-hubs-in-the-header-just-above-the-menu-width} */
-test("five hub links on one line at 600", async ({ page }) => {
+/** {@link openspec/specs/photo-print-sizes/spec.md#scenario-six-hubs-in-the-header-just-above-the-menu-width} */
+test("six hub links on one line at 600", async ({ page }) => {
   await page.setViewportSize({ width: 600, height: 800 });
   await page.goto(PATH);
   const links = page.locator("header nav a");
@@ -430,6 +430,7 @@ test("five hub links on one line at 600", async ({ page }) => {
     "Frames",
     "Posters",
     "Photo prints",
+    "Canvas",
     "Print quality",
     "Gallery wall",
   ]);

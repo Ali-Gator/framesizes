@@ -57,10 +57,10 @@ type Action =
 
 - The widget is a size container, as on the siblings. Below 60 rem it is one column in the order: tabs, pickers, wall, notes, orientation and "Next to", result, depth, print file, "No. 10 in the three series". From 60 rem the pickers take 470 px on the left.
 - The usual 48 rem was rejected for the two columns: 470 px of pickers would leave the wall about 218 px of a 768 px widget. At 60 rem it gets 410 px. The canvas draws only 390 and 1280, so between them the page keeps the phone's order, with one group at a time and the wall high on the page.
-- The depth stands beside the result from 67 rem, where the result keeps about 260 px, enough for "12000 × 8400 px at 300 DPI" on one line. Between 60 and 67 rem it is stacked.
+- The depth stands beside the result from 65 rem, where the result keeps about 260 px beside a 220 px depth column (the page column gives the widget 1054 px at most), enough for "12000 × 8400 px at 300 DPI" on one line. Between 60 and 65 rem it is stacked.
 - All five groups are always rendered. Below 60 rem CSS shows only the group with `data-shown`, set from `state.group`; from 60 rem the "Group of sizes" control is hidden and all groups show. Rendering by a width hook was rejected: the static HTML would be wrong for one of the two.
 - French number buttons carry the full name in `aria-label`; CSS hides the letter and the centimetres on a phone.
-- The depth control comes before the print file in the DOM, so the owner's phone order needs no `order` rule that would part the visual and focus order. From 67 rem the depth is the right column of the result by grid placement.
+- The depth control comes before the print file in the DOM, so the owner's phone order needs no `order` rule that would part the visual and focus order. From 65 rem the depth is the right column of the result by grid placement.
 - "No. 10 in the three series" is last in the DOM, as the canvas has it on phones, and goes under the numbers in the left column by grid placement from 60 rem. In the pickers' block it would push the wall far down on a phone. On a desktop the focus reaches it after the result, which still reads in a sensible order.
 - The result and the print file are two polite live regions with the depth control between them, outside both.
 
