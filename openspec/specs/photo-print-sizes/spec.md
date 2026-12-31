@@ -367,6 +367,11 @@ The page SHALL take its title, `h1`, description and content date from its site 
 - **WHEN** the page is opened at 600 × 800, with Frames, Posters, Photo prints, Print quality and Gallery wall live
 - **THEN** the five hub links "Frames", "Posters", "Photo prints", "Print quality" and "Gallery wall" are shown in that order on one line without a menu button, each inside the viewport, and the document does not scroll sideways
 
+#### Scenario: Six hubs in the header just above the menu width
+
+- **WHEN** the page is opened at 600 × 800 while all six hubs are live
+- **THEN** the six hub links "Frames", "Posters", "Photo prints", "Canvas", "Print quality" and "Gallery wall" are shown in that order on one line without a menu button, each inside the viewport, and the document does not scroll sideways
+
 ### Requirement: The description's sizes are the chart's
 
 Every size the description names SHALL be a chart size, and its range SHALL run from the chart's smallest size to its largest.

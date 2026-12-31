@@ -76,3 +76,10 @@ test("no cell of Q2's checker or resolution table spills at 1280, in inches or c
 test("no cell of Q3's four DPIs table spills at 1280, in inches or cm", async ({ page }) => {
   expect(await spills(page, "/change-dpi")).toEqual([]);
 });
+
+/** {@link openspec/specs/canvas-sizes/spec.md#requirement-the-chart-lists-every-canvas-size} */
+test("no cell of C1's chart or French table spills at 1280, in inches or cm", async ({ page }) => {
+  // A group's row header runs over the empty cells beside it on purpose.
+  const group = /: th "(Small|Medium|Large|Square|Panoramic)\. /;
+  expect((await spills(page, "/canvas-sizes")).filter((s) => !group.test(s))).toEqual([]);
+});

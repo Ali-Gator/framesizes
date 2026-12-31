@@ -1,0 +1,891 @@
+/*
+ * C1: the canvas size preview and the page's parts, from the approved canvas's c1.css. Builds on
+ * F5's frame-mat.css (mc-*, f5-case) and widgets.css (fs-*). The widget is a size container, so its
+ * two layouts follow its own width; the DOM is in the phone's order.
+ */
+.cs {
+  container: cs / inline-size;
+}
+.cs .cs-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.cs-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px 16px;
+}
+.cs-ctl,
+.cs-view {
+  display: contents;
+}
+.cs :is(.mc-chip, .cs-row, .cs-turn, [role="radio"]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Every control fills the row and wraps instead of cutting a word. */
+.cs .cs-seg {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 22px;
+}
+.cs .cs-seg [role="radio"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: auto;
+  min-height: 35px;
+  padding: 0 4px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.cs .cs-struck [role="radio"]:disabled {
+  text-decoration: line-through;
+}
+
+/* pickers */
+.cs-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.cs-pick-head {
+  display: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cs-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.cs-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.cs-key .cs-dot {
+  background: var(--ink);
+}
+.cs-grp {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cs-grp-l {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.cs-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.cs-numbers {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.cs .cs-chip {
+  position: relative;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 2px;
+  line-height: 20px;
+}
+.cs-chip[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.cs-chip-n {
+  display: block;
+}
+.cs-chip-s {
+  display: none;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--ink-muted);
+}
+.cs-chip[aria-pressed="true"] .cs-chip-s {
+  color: var(--on-tape);
+}
+.cs-chip .cs-dot {
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+}
+.cs-use {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+@container cs (width < 60rem) {
+  .cs-grp:not([data-shown]),
+  .cs-grp-l,
+  .cs-wide {
+    display: none;
+  }
+}
+
+/* wall */
+.cs-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.cs-fig figcaption {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.cs-wall .fs-scale-stage {
+  position: relative;
+  --off: 0;
+  --span: 720;
+}
+.cs-canvas {
+  filter: drop-shadow(0 6px 7px rgba(20, 24, 28, 0.18));
+}
+.cs-canvas-line {
+  fill: none;
+  stroke: rgba(20, 24, 28, 0.35);
+}
+.cs-lb rect {
+  fill: var(--paper);
+  stroke: var(--line-strong);
+}
+/* A stage near its widest 4:3 draws at full size: the wide stage's type is enough. */
+@container (416px <= width <= 520px) {
+  .cs-wall .dim-text {
+    font-size: 17px;
+  }
+}
+/* Over the drawn canvas in the stage's own units; the narrow stage shows 512 of them from 104. */
+.cs-turn {
+  position: absolute;
+  left: calc((var(--x) + var(--w) / 2 - var(--off)) / var(--span) * 100%);
+  top: calc((var(--y) + var(--h) / 2) / 384 * 100%);
+  width: max(44px, var(--w) / var(--span) * 100%);
+  height: max(44px, var(--h) / 384 * 100%);
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+@container (max-width: 520px) {
+  .cs-turn {
+    --off: 104;
+    --span: 512;
+  }
+}
+/* The live region stays mounted; empty, it takes no room. */
+.cs-live:empty {
+  margin-bottom: -10px;
+}
+.cs-note {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--tape-soft);
+  color: var(--tape-ink);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.cs-note svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.cs-segs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cs-f {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* result, depth and print file */
+.cs-out {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.cs-read {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.cs-name {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+.cs-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.cs-size {
+  margin: 0;
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 26px;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+  padding-bottom: 4px;
+  border-bottom: 3px solid var(--tape);
+}
+.cs-alt {
+  margin: -4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink-muted);
+}
+.cs-dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.cs-dl > div {
+  display: contents;
+}
+.cs-dl dt {
+  color: var(--ink-muted);
+}
+.cs-dl dd {
+  margin: 0;
+  text-wrap: balance;
+}
+.cs-depth {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.cs-corner {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  background: var(--stage);
+  border-radius: var(--radius-md);
+}
+.cs-corner text {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.cs-corner .cs-corner-scale {
+  font-size: 12px;
+  font-weight: 400;
+  fill: var(--ink-muted);
+}
+.cs-corner-shadow {
+  fill: rgba(20, 24, 28, 0.12);
+}
+.cs-corner-edge,
+.cs-corner-dim {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.cs-corner-bar {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+}
+.cs-file {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--wall);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 20px;
+}
+.cs-file-v {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 26px;
+}
+.cs-file-p {
+  font-family: var(--font-mono);
+}
+.cs-file-n {
+  color: var(--ink-muted);
+}
+
+/* the three series at one number */
+.cs-three {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cs-three-t {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+}
+.cs-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.cs-rows li + li {
+  border-top: 1px solid var(--line);
+}
+.cs-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 64px 44px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 64px;
+  padding: 8px 14px;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cs-row:hover {
+  background: var(--stage);
+}
+.cs .cs-row:focus-visible {
+  outline-offset: -2px;
+}
+.cs-row[aria-pressed="true"] {
+  background: var(--tape-soft);
+  box-shadow: inset 4px 0 0 var(--ink);
+}
+.cs-mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+}
+.cs-mini i {
+  display: block;
+  border: 1.5px solid var(--ink);
+  background: var(--tape);
+}
+.cs-row b {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 16px;
+}
+.cs-row-t {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.cs-row-t > span:first-child {
+  font-family: var(--font-mono);
+  color: var(--ink);
+}
+
+/* The narrowest phones: "120" and "195 × 114 cm" stay on one line. */
+@container cs (width < 19rem) {
+  .cs-numbers .cs-chip-n {
+    font-size: 13px;
+  }
+  .cs-row {
+    grid-template-columns: 48px 44px minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 10px;
+  }
+}
+
+/* Two columns: the pickers left, the wall and the result right. */
+@container cs (width >= 60rem) {
+  .cs .cs-head {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+    clip-path: none;
+  }
+  .cs-body {
+    display: grid;
+    /* At the page's 1054px the wall gets 530px: past 520px it draws the wide stage, not the 4:3. */
+    grid-template-columns: 460px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 16px 24px;
+    align-items: start;
+    padding: 20px;
+  }
+  .cs-ctl,
+  .cs-view {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .cs-view {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .cs .cs-seg {
+    display: inline-flex;
+    align-self: flex-start;
+    width: auto;
+    min-height: 0;
+  }
+  .cs .cs-ctl > .cs-seg {
+    display: flex;
+    width: 100%;
+  }
+  .cs .cs-seg [role="radio"] {
+    min-height: 36px;
+    padding: 0 16px;
+    font-size: 15px;
+  }
+  .cs .cs-groups {
+    display: none;
+  }
+  .cs-pick {
+    gap: 12px;
+  }
+  .cs-pick-head {
+    display: flex;
+  }
+  .cs-chips {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .cs .cs-chip {
+    min-height: 52px;
+    padding: 6px 4px;
+  }
+  .cs-chip-s {
+    display: block;
+  }
+  .cs-chip .cs-dot {
+    top: 13px;
+    right: 8px;
+    bottom: auto;
+    left: auto;
+    width: 7px;
+    height: 7px;
+  }
+  .cs-live:empty {
+    margin-bottom: -16px;
+  }
+  .cs-segs {
+    flex-flow: row wrap;
+    gap: 12px 24px;
+  }
+}
+/* The depth beside the result, both rows tall. The page gives the widget 1054px at most. */
+@container cs (width >= 65rem) {
+  .cs-out:has(.cs-depth) {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    grid-template-rows: auto 1fr;
+    gap: 16px 20px;
+    align-items: start;
+  }
+  .cs-depth {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+@media (forced-colors: active) {
+  .cs-chip[aria-pressed="true"],
+  .cs-row[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* page parts */
+.cs-src {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.cs-six {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.cs-six .f5-case-v {
+  font-size: 20px;
+  line-height: 26px;
+}
+.cs-li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+@media (width < 22rem) {
+  .cs-li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.cs-li li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.cs-li .k {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 22px;
+}
+.cs-li .v {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.cs-two,
+.cs-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.cs-card,
+.cs-work {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.cs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cs-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+}
+.cs-card .cs-corner {
+  max-width: 300px;
+}
+.cs-ex {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cs-ex li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+  line-height: 22px;
+}
+.cs-ex .v {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 26px;
+}
+.cs-ex .p {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.cs-filefig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cs-filefig figcaption {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.cs-filefig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--stage);
+  border-radius: var(--radius-md);
+}
+.cs-filefig text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+.cs-filefig .file {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.cs-filefig .edge {
+  fill: var(--tape-soft);
+}
+.cs-filefig .front {
+  fill: var(--tape);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.cs-pg {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: var(--container-prose);
+}
+.cs-pg dt {
+  font-weight: 700;
+}
+.cs-pg dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+@media (width >= 48rem) {
+  .cs-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cs-work {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 32px;
+    padding: 24px;
+    align-items: center;
+  }
+  .cs-pg > div {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+/* tables: every column where "111.8 × 162.6 cm" fits (59rem), three columns below; no side scroll */
+.cs-tbl {
+  container: cs-tbl / inline-size;
+}
+.cs-tbl .fs-table {
+  min-width: 0;
+}
+.cs-tbl .fs-table :is(th, td) {
+  padding: 9px 10px;
+}
+.cs-tbl .fs-table thead th {
+  vertical-align: bottom;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cs-tbl .fs-table col {
+  width: 16.75%;
+}
+.cs-chart .fs-table col:first-child {
+  width: 17%;
+}
+.cs-chart .fs-table col:nth-child(3) {
+  width: 16%;
+}
+.cs-french .fs-table col {
+  width: 30%;
+}
+.cs-french .fs-table col:first-child {
+  width: 10%;
+}
+.cs-tbl .fs-table tr:has(.cs-gl) > * {
+  background: var(--wall);
+  padding-top: 12px;
+}
+/* A group's line runs over the empty cells beside it, as wide as the table. */
+.cs-gl {
+  display: block;
+  width: calc(100cqi - 22px);
+}
+.cs-gl b {
+  font-weight: 700;
+}
+.cs-gl span,
+.cs-s {
+  color: var(--ink-muted);
+}
+.cs-nm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 15px;
+}
+.cs-common {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+}
+.cs-m {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.cs-ph.cs-s,
+.cs-ph .cs-s {
+  display: block;
+}
+.cs-tbl .cs-ph {
+  display: none;
+}
+.cs-fr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+}
+.cs-fr > .u-in {
+  color: var(--ink-muted);
+}
+@container cs-tbl (width < 59rem) {
+  .cs-tbl .cs-ph {
+    display: block;
+  }
+  .cs-tbl .cs-hint {
+    font-weight: 400;
+  }
+  .cs-tbl .cs-un {
+    display: none;
+  }
+  .cs-tbl .fs-table :is(th, td) {
+    padding: 9px 6px;
+  }
+  .cs-tbl .fs-table .fs-num,
+  .cs-m,
+  .cs-tbl .cs-s,
+  .cs-gl {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .cs-tbl .fs-table .fs-num,
+  .cs-m {
+    letter-spacing: -0.02em;
+  }
+  /* "106.7 × 157.5" is wider than its column on small phones: it breaks after the ×. */
+  .cs-chart .fs-table .fs-num {
+    white-space: normal;
+  }
+  .cs-chart .fs-table :is(col, th, td):is(:nth-child(2), :nth-child(3), :nth-child(6)) {
+    display: none;
+  }
+  .cs-chart .fs-table col:first-child {
+    width: 36%;
+  }
+  .cs-chart .fs-table col:nth-child(4) {
+    width: 31%;
+  }
+  .cs-chart .fs-table col:nth-child(5) {
+    width: 33%;
+  }
+  .cs-french .fs-table col {
+    width: 29.6%;
+  }
+  .cs-french .fs-table col:first-child {
+    width: 11.2%;
+  }
+  .cs-fr {
+    display: block;
+  }
+  .cs-fr > * {
+    display: block;
+  }
+  .cs-common {
+    font-size: 11px;
+    padding: 0 6px;
+  }
+}
+/* The narrowest phones: "76.8 × 38.2" stays inside its column. */
+@container cs-tbl (width < 20rem) {
+  .cs-french .fs-table :is(th, td) {
+    padding-inline: 4px;
+  }
+  .cs-fr > .u-in {
+    font-size: 12px;
+  }
+}

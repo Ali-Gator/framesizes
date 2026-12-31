@@ -208,7 +208,14 @@ const PAGE_LIST = [
     hub: "canvas",
     name: "Canvas sizes",
     card: { question: "What canvas sizes exist for prints and painting?", ratio: [1, 1] },
-    live: false,
+    live: true,
+    seo: {
+      title: "Canvas Sizes Chart: Prints & Painting",
+      h1: "Standard Canvas Sizes",
+      description:
+        "Standard canvas sizes for prints and painting, in inches and cm, with 0.75 and 1.5 inch depths. Preview any size on a wall or browse artist formats.",
+      lastModified: "2026-12-31",
+    },
   },
   {
     id: "Q1",
@@ -417,15 +424,15 @@ export const HUBS = [
 
 export type Hub = (typeof HUBS)[number];
 
-export function page(id: PageId): SitePage {
-  const found = (PAGES as readonly SitePage[]).find((p) => p.id === id);
+export function page(id: PageId, pages: readonly SitePage[] = PAGES): SitePage {
+  const found = pages.find((p) => p.id === id);
   if (!found) throw new Error(`Unknown page ${id}`);
   return found;
 }
 
 /** A page that must be live, such as the page being rendered. */
-export function livePage(id: PageId): LivePage {
-  const found = page(id);
+export function livePage(id: PageId, pages?: readonly SitePage[]): LivePage {
+  const found = page(id, pages);
   if (!found.live) throw new Error(`${id} is not live: it has no head values`);
   return found;
 }
@@ -435,8 +442,8 @@ export function livePage(id: PageId): LivePage {
  * with `noindex` (lib/seo.ts `pageMetadata`).
  * {@link openspec/specs/seo-base/spec.md#requirement-a-built-page-that-is-not-live-stays-out-of-the-index}
  */
-export function builtPage(id: PageId): BuiltPage {
-  const found = page(id);
+export function builtPage(id: PageId, pages?: readonly SitePage[]): BuiltPage {
+  const found = page(id, pages);
   if (!hasSeo(found)) throw new Error(`${id} has no head values`);
   return found;
 }

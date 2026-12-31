@@ -175,6 +175,22 @@ test("no text of Q3's table covers the next cell or leaves the table on a phone"
   ]).toEqual([]);
 });
 
+/** {@link openspec/specs/canvas-sizes/spec.md#scenario-the-chart-on-a-phone} */
+test("no text of C1's tables covers the next cell or leaves the table, and nothing scrolls", async ({
+  page,
+}) => {
+  const path = "/canvas-sizes";
+  const sideScroll = () =>
+    [...document.querySelectorAll(".fs-table-wrap"), document.documentElement]
+      .filter((el) => el.scrollWidth > el.clientWidth)
+      .map((el) => `${el.className || el.tagName}: ${el.scrollWidth} > ${el.clientWidth}`);
+  expect([
+    ...(await atEveryWidth(page, path, overlaps)),
+    ...(await atEveryWidth(page, path, pastTheEdge)),
+    ...(await atEveryWidth(page, path, sideScroll)),
+  ]).toEqual([]);
+});
+
 /** Scrolls every size table to its end: last cells whose text is cut there or lies under the first. */
 const hiddenAtTheEnd = () =>
   [...document.querySelectorAll(".fs-table-wrap")].flatMap((box) => {

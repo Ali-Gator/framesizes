@@ -42,7 +42,7 @@ export function HubNav({ links }: { links: HubLink[] }) {
         id={LIST_ID}
         aria-label="Hubs"
         onKeyDown={closeOnEscape}
-        className={`${open ? "flex" : "hidden"} order-4 basis-full flex-col border-t border-line min-[600px]:flex min-[600px]:flex-row min-[600px]:overflow-x-auto min-[600px]:border-t-0 min-[1024px]:order-2 min-[1024px]:flex-1 min-[1024px]:basis-auto min-[1024px]:gap-1`}
+        className={`${open ? "flex" : "hidden"} order-4 basis-full flex-col border-t border-line min-[600px]:flex min-[600px]:flex-row min-[600px]:overflow-x-auto min-[600px]:border-t-0 one-row:order-2 one-row:flex-1 one-row:basis-auto one-row:gap-1 min-[1120px]:[header:has(.lp-trig)_&]:gap-0`}
       >
         {links.map((link) => {
           const current = pathname !== null && link.paths.includes(pathname);
@@ -52,10 +52,10 @@ export function HubNav({ links }: { links: HubLink[] }) {
               href={link.href}
               aria-current={current ? "page" : undefined}
               onClick={() => setOpen(false)}
-              className={`whitespace-nowrap border-b border-line px-3 py-3 text-[17px] last:border-b-0 hover:bg-stage hover:text-ink min-[600px]:border-b-0 min-[600px]:py-2.5 min-[600px]:text-[15px] min-[1024px]:py-2 ${
+              className={`whitespace-nowrap border-b border-line px-3 py-3 text-[17px] last:border-b-0 hover:bg-stage hover:text-ink min-[600px]:border-b-0 min-[600px]:px-2.5 min-[600px]:py-2.5 min-[600px]:text-[15px] one-row:px-3 one-row:py-2 min-[1120px]:[header:has(.lp-trig)_&]:px-2 ${
                 current
                   ? "font-bold text-ink shadow-[inset_3px_0_0_var(--ink)] min-[600px]:rounded-none min-[600px]:shadow-[inset_0_-2px_0_var(--ink)] forced-colors:underline forced-colors:underline-offset-4"
-                  : "font-medium text-ink-muted min-[1024px]:rounded-pill"
+                  : "font-medium text-ink-muted one-row:rounded-pill"
               }`}
             >
               {link.label}

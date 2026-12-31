@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-245**
+_Next id:_ **BL-246**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -55,6 +55,11 @@ when to add and when to fold items in.
   It also needs `Vary: Accept` without overwriting Next's own `Vary` list, and every tool page is a widget
   with no text body to convert.
   _Refs:_ `apps/web/next.config.ts`, `apps/web/src/lib/seo.ts` `llmsText` · _Status:_ deferred — until agent traffic that asks for Markdown shows in Vercel logs or analytics (backlog-12 triage)
+
+- **[BL-245] Post-launch checks for C1** — once `/canvas-sizes` is deployed: the preview card
+  shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
+  URL Inspection shows it indexed with its own canonical.
+  _Refs:_ On-page SEO guide, pre-publish checklist, t20-canvas-sizes · _Status:_ gated — the page's deploy
 
 - **[BL-236] Post-launch checks for Q3** — once `/change-dpi` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and

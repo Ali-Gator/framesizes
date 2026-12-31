@@ -227,15 +227,16 @@ describe("breadcrumbTrail", () => {
 
   /** {@link openspec/specs/seo-base/spec.md#requirement-pages-below-the-home-page-carry-breadcrumbs} */
   it("leaves out a hub head that is not live, so no crumb links to a missing page", () => {
-    // A made-up page in the Canvas hub, whose head C1 is not live.
+    // A made-up page in the Canvas hub, in a site map whose head C1 is not live.
+    const pages = withLive("F1", "Q1");
     const canvasPage: SitePage = {
       ...page("Q1"),
       id: "T" as SitePage["id"],
       path: "/t",
       hub: "canvas",
     };
-    expect(page("C1").live).toBe(false);
-    expect(breadcrumbTrail(canvasPage)).toEqual([
+    expect(page("C1", pages).live).toBe(false);
+    expect(breadcrumbTrail(canvasPage, pages)).toEqual([
       { name: "Home", path: "/" },
       { name: "Pixels to inches", path: "/t" },
     ]);
