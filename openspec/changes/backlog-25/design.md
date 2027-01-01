@@ -48,6 +48,13 @@ Members and motivation are in proposal.md. Triage read the code at `bdccd23` on 
 
 **Answer:** A (user, 2027-01-01)
 
+Two ways out of "Change photo" lay the template out afresh with no new photo picked: "Sample room", and "My wall photo" on a layout with frames moved, added or removed. May they drop the print too?
+
+- **A (recommended).** Yes, as within one page: switching walls is the later action. "Back to my photo", and "Sample room" before any photo, keep the print.
+- **B.** No: the print is carried over. Needs a merge rule.
+
+**Answer:** A (user, 2027-01-01)
+
 ### 4. BL-226: its two rarer paths
 
 - **A (recommended).** Park them until a report. The fix for two panels only changes which print is lost; the other needs a new answer from `writeWall` and the picture's bytes put back.
@@ -59,9 +66,9 @@ Members and motivation are in proposal.md. Triage read the code at `bdccd23` on 
 
 Each was asked by name; each answer is **yes (user, 2027-01-01)**.
 
-1. **`e2e/extension-races.spec.ts`, "a stale page's added frame gets its own id", and `e2e/extension-try.spec.ts`, "a stale page's print gets its own id and picture".** They make the second page out of date by leaving it in the upload step; after BL-230 it catches up. Only the setup changes: right after the second page opens, it stops hearing other pages (one `evaluate` that makes `MessageEvent.prototype`'s `data` read `{ from: "worker" }` for any message whose `from` is not "worker"; `seedTry`'s ping must still arrive). Steps and assertions stay. The comments saying that backing out makes the wall stale are corrected.
+1. **`e2e/extension-races.spec.ts`, "a stale page's added frame gets its own id", and `e2e/extension-try.spec.ts`, "a stale page's print gets its own id and picture".** They make the second page out of date by leaving it in the upload step; after BL-230 it catches up. Only the setup changes: right after the second page opens, it stops hearing other pages (one `evaluate` that makes `MessageEvent.prototype`'s `data` read `{ from: "worker" }` for any message whose `from` is not "worker"; `seedTry`'s ping must still arrive; without `try` both listeners ignore that message). Steps and assertions stay. The comments saying that backing out makes the wall stale are corrected.
 2. **`e2e/extension-races.spec.ts`, "back to the sample room keeps the first photo, saved by the other page".** "Sample room" and the gap of 2 run in one `evaluate`, inside 300 ms. Otherwise a slow machine sees the jump of Decision 2. Assertions stay.
-3. **`e2e/extension.spec.ts`, "a wall that cannot be read again leaves the tab's warning".** It expects the default gap 3, which is BL-248. It becomes 2, the comment goes, and the test first waits until the read was refused (count the refusals in its `transaction` override): gap 2 is on screen before the read, too. The warning assertions stay.
+3. **`e2e/extension.spec.ts`, "a wall that cannot be read again leaves the tab's warning".** It expects the default gap 3, which is BL-248. It becomes 2, the comment goes, and the test first waits until the read was refused (count the refusals in its `transaction` override) and 600 ms more: gap 2 is on screen before the read, too, and the count rises before the result is drawn. The warning assertions stay.
 4. **`e2e/extension-try.spec.ts`, "a gap changed just as the tab's new photo arrives does not store the older one".** The comment "The gap itself is lost: BL-228." becomes an assertion that the stored gap is 2.
 
 ### 6. One rule: a wall heard of and not shown is owed (technical, decided by Claude)
@@ -92,7 +99,7 @@ No line, since nothing is known; a warning stays. Keeping "Saved on this device"
 
 1. **`loadNewer` must not compare photos.** It has no bytes at hand, so it calls `savedPhoto` with the stored photo's. With Trap 2's change, a new photo of the same size with the same marks and scale (two phone shots) would read as the stored one, and its waiting save would be dropped. Decision 6 removes that comparison; do not bring it back.
 2. **`savedPhoto`.** Replace the early return at 122 by one for a photo on screen with no stamp on the kept one (`state.mode === "photo" && !kept?.stamp`). `fromStore` no longer matters there: the file is compared as the object it is. A v1 photo has no stamp, so its bytes are put again, and only a new object gets the smaller copy when they do not fit (337). Existing unit tests use photos with no stamp and must pass unedited.
-3. **The ways out of a photo step differ.** "Back to my photo" keeps the layout. "Sample room" keeps it only before a photo is picked. "My wall photo" lays the template out again (`relaid`), so it is unchanged only when nothing was moved, added or removed and the view is "Layout". Each of the others is a real change and is saved over the other page's layout, a print included: that is the spec's "any other way out".
+3. **The ways out of a photo step differ.** "Back to my photo" keeps the layout. "Sample room" keeps it only before a photo is picked. "My wall photo" lays the template out again (`relaid`), so it is unchanged only when nothing was moved, added or removed and the view is "Layout". Each of the others is a real change and is saved over the other page's layout, a print included (Decision 3): the spec's "leaving the step in a way that changes the layout". What counts is the result, not the button.
 4. **"A wall read under way at Add does not take the frame away"** (`e2e/extension-try.spec.ts`, three variants) expects exactly two reads. Its message arrives with nothing waiting, so the count must not change.
 5. **`load` clearing the waiting change (224–225)** is still needed by the `added` read. The test that guarded it guards something else once BL-228 is fixed, hence the new guard in tasks.md.
 6. **A failed `added` read.** `loadNewer` has already given up the waiting change. It stays on screen, unsaved, with no line, until the next change. Do not write it: it would take the new print off the wall.

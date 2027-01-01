@@ -10,7 +10,7 @@ When one page saves a new wall photo and the other, which has not read it yet, t
 
 A page that hears of the other page's save while a save of its own is still running, or while a change of its own waits to be saved, SHALL finish its own first, and the last save wins. A change made while the other page's wall is being read SHALL win over that wall in the same way, and a photo step opened then SHALL stay open. A new wall photo that is still being made smaller to fit SHALL NOT be given up for a change saved in the other page meanwhile: it is saved with the layout of the page it was scaled in. Only a print added in the other page meanwhile SHALL win over it, as it wins over a change made before it or while the wall with that print is being read. Once saves of the two pages that overlapped have landed, with no change waiting and no photo step open, both pages SHALL show the wall that is stored. A waiting change that is put back, or that alters nothing saved, SHALL NOT keep the other page's wall off the screen once its wait is over.
 
-A page in a photo step SHALL NOT show the other page's wall, a print added there included, until the step is left. Leaving the step with the layout as it was SHALL save nothing, on a wall photo too, and the page SHALL then show the stored wall. Picking or scaling a new photo, or any other way out that lays the template out again, is a change of this page and SHALL be saved as one: added frames and prints go, the other page's included, as they do within one page.
+A page in a photo step SHALL NOT show the other page's wall, a print added there included, until the step is left. Leaving the step with the layout as it was SHALL save nothing, on a wall photo too, and the page SHALL then show the stored wall. Picking or scaling a new photo, or leaving the step in a way that changes the layout, is a change of this page and SHALL be saved as one: added frames and prints go, the other page's included, as they do within one page.
 
 When the page's own save fails, it SHALL keep its unsaved wall on screen under the warning, and SHALL NOT replace it with a wall the other page saved while that save was running.
 
@@ -93,6 +93,12 @@ When the saved wall cannot be read again, a page that already shows a wall SHALL
 - **GIVEN** the full-size tab in a photo step, and a print hanging in the panel
 - **WHEN** "Add to my layout" is pressed in the panel, the tab leaves the step with its layout as it was, and its gap is set to 2 in once it shows the print
 - **THEN** both pages show the print with its picture and a gap of 2 in, and so they do after a reload
+
+#### Scenario: To the sample room after a print was added to the photo wall
+
+- **GIVEN** the panel and the tab on one saved wall photo, the tab in "Change photo", and a print hanging in the panel
+- **WHEN** "Add to my layout" is pressed in the panel, and "Sample room" is then picked in the tab
+- **THEN** both pages show the template in the sample room without the print, and the photo is still stored with its scale
 
 #### Scenario: The saved wall cannot be read again
 

@@ -12,7 +12,7 @@ One is worse than its bullet said. On a wall photo, leaving "Change photo" with 
 - **A wall the other page saved is read once a change waiting here is over (BL-247)**, also when that change is put back.
 - **A change made while the other page's wall is being read is kept (BL-228).** So is a photo step opened then: today it closes by itself.
 - **Leaving a photo step shows the wall the other page saved meanwhile (BL-230)**, and no longer writes an unchanged layout over it on a wall photo.
-- **A print added while the tab is in a photo step stays (BL-226)** when the step is left with the layout as it was.
+- **A print added while the tab is in a photo step stays (BL-226)** when the step is left with the layout as it was. A new photo, or another way out that lays the wall out afresh, still drops it, as within one page.
 
 ## Members
 
