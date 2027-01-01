@@ -3,14 +3,15 @@ import path from "node:path";
 
 import { type BrowserContext, chromium, expect, type Page, test as base } from "@playwright/test";
 
-import { JOURNAL } from "../apps/extension/src/store";
-import { wallDelete, wallGet, wallHandle } from "./fixtures/wall-db";
+import { CHANNEL, JOURNAL } from "../apps/extension/src/store";
+import { wallDelete, wallGet, wallHandle, wallPut } from "./fixtures/wall-db";
 import { scalePhoto, storedWall } from "./fixtures/wall-photo";
 
 /*
  * The saved wall's write races (BL-59) and the Wall select in the upload step (BL-56): a panel
  * closed before its 300 ms write, two pages edited at once, and back to the saved photo from
- * "Change photo". And a save that knows nothing of the photo the other page saved (BL-227).
+ * "Change photo". And a save that knows nothing of the photo the other page saved (BL-227), and a
+ * save that overlaps a read or another save (BL-229, BL-232, BL-242, BL-243).
  */
 const DIST = path.resolve(import.meta.dirname, "../apps/extension/dist");
 const PHOTO = path.resolve(import.meta.dirname, "fixtures/wall-1200x900.png");
@@ -588,4 +589,286 @@ test("a file stored by the first of two writes is not replaced by a smaller copy
   await expect.poll(() => storedGap(page)).toBe(2);
   expect(await storedPair(page)).toEqual(NEW_PAIR);
   expect(await device.evaluate((d) => d.copies)).toBe(0);
+});
+
+/** Past the 300 ms write of a change, or past a render and a save once the store is free. */
+const settle = (page: Page) => page.waitForTimeout(600);
+
+/** Tells every page that another one saved the wall. */
+const otherPageSaved = (page: Page) =>
+  page.evaluate((channel) => {
+    const bus = new BroadcastChannel(channel);
+    bus.postMessage({ from: "another page" });
+    bus.close();
+  }, CHANNEL);
+
+/** Runs `act` and waits until the page has queued a transaction of that mode, behind any held one. */
+async function queues(page: Page, mode: IDBTransactionMode, act: () => Promise<unknown>) {
+  const seen = await page.evaluateHandle((mode) => {
+    const seen = { queued: false };
+    const { transaction } = IDBDatabase.prototype;
+    IDBDatabase.prototype.transaction = function (...args) {
+      const opened = transaction.apply(this, args);
+      if (opened.mode === mode) seen.queued = true;
+      return opened;
+    };
+    return seen;
+  }, mode);
+  await act();
+  await expect.poll(() => seen.evaluate((s) => s.queued)).toBe(true);
+}
+
+for (const [name, message] of [
+  ["", false],
+  [", though the other page's save is heard of too", true],
+] as const) {
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-change-undone-while-its-save-is-running} */
+  test(`a gap put back while its save is running is saved${name}`, async ({
+    context,
+    extensionId,
+  }) => {
+    const panel = await open(context, extensionId, "sidepanel");
+    await setGap(panel, "1");
+    await expect.poll(() => storedGap(panel)).toBe(1);
+    const tab = await open(context, extensionId, "tab");
+    const held = await holdStore(panel);
+    await setGap(panel, "2");
+    await settle(panel);
+    await setGap(panel, "1");
+    if (message) await otherPageSaved(panel);
+    await settle(panel);
+    await held.evaluate((hold) => (hold.store = false));
+    await settle(panel);
+    expect(await storedGap(panel)).toBe(1);
+    await expect(gap(panel)).toHaveValue("1");
+    await expect(gap(tab)).toHaveValue("1");
+    await panel.reload();
+    await expect(gap(panel)).toHaveValue("1");
+  });
+}
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-back-to-the-sample-room-while-the-first-photo-is-saving} */
+test("back to the sample room while the first photo is saving keeps both", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await setGap(page, "1");
+  await expect.poll(() => storedGap(page)).toBe(1);
+  const held = await holdStore(page);
+  await scalePhoto(page, PHOTO);
+  await settle(page);
+  await wallSelect(page).selectOption("sample");
+  await settle(page);
+  await held.evaluate((hold) => (hold.store = false));
+  await settle(page);
+  const { meta } = await storedPhoto(page, 1200);
+  expect((await storedWall(page))?.planner.wall).toBe("sample");
+  await expect(wallSelect(page)).toHaveValue("sample");
+
+  await page.reload();
+  await expect(wallSelect(page)).toHaveValue("sample");
+  await wallSelect(page).selectOption("photo");
+  await expect.poll(() => shownWidth(page)).toBe(1200);
+  await expect.poll(async () => (await storedWall(page))?.planner.wall).toBe("photo");
+  expect((await storedWall(page))?.photo?.scale).toBe(meta?.scale);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-change-saved-while-the-other-pages-wall-is-being-read} */
+test("a gap saved while the other page's wall is read stays on screen", async ({
+  context,
+  extensionId,
+}) => {
+  const panel = await open(context, extensionId, "sidepanel");
+  await setGap(panel, "1");
+  await expect.poll(() => storedGap(panel)).toBe(1);
+  const tab = await open(context, extensionId, "tab");
+  const held = await holdStore(panel);
+  await queues(panel, "readonly", () => otherPageSaved(panel));
+  await setGap(panel, "2");
+  await settle(panel);
+  await held.evaluate((hold) => (hold.store = false));
+  await settle(panel);
+  expect(await storedGap(panel)).toBe(2);
+  await expect(gap(panel)).toHaveValue("2");
+  await expect(gap(tab)).toHaveValue("2");
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-new-photo-saved-while-the-other-pages-wall-is-being-read} */
+test("a new photo saved while the other page's wall is read stays", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await scalePhoto(page, PHOTO);
+  const old = await storedPhoto(page, 1200);
+  const held = await holdStore(page);
+  await queues(page, "readonly", () => otherPageSaved(page));
+  await scalePhoto(page, NEW_PHOTO);
+  await settle(page);
+  await held.evaluate((hold) => (hold.store = false));
+  await settle(page);
+  expect(await storedPair(page)).toEqual(NEW_PAIR);
+  expect(await shownWidth(page)).toBe(3024);
+  await setGap(page, "2");
+  await expect.poll(() => storedGap(page)).toBe(2);
+  expect(await storedPair(page)).toEqual(NEW_PAIR);
+  expect((await storedWall(page))?.photo?.scale).not.toBe(old.meta?.scale);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-new-photo-saved-while-the-other-pages-wall-is-being-read} */
+test("a new photo's smaller copy saved while the other page's wall is read stays", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await scalePhoto(page, PHOTO);
+  await storedPhoto(page, 1200);
+  const device = await nearlyFull(page, NEW_PAIR.size - 1, true);
+  await scalePhoto(page, NEW_PHOTO);
+  await expect.poll(() => device.evaluate((d) => d.copies)).toBe(1);
+  const held = await holdStore(page);
+  await queues(page, "readonly", () => otherPageSaved(page));
+  await queues(page, "readwrite", () => device.evaluate((d) => (d.slow = false)));
+  await held.evaluate((hold) => (hold.store = false));
+  await settle(page);
+  expect((await storedPair(page)).width).toBe(3024);
+  // The copy's own width, read back from the store.
+  expect(await shownWidth(page)).toBe(1800);
+  await setGap(page, "2");
+  await expect.poll(() => storedGap(page)).toBe(2);
+  const { width, size } = await storedPair(page);
+  expect(width).toBe(3024);
+  expect(size).toBeLessThan(NEW_PAIR.size);
+});
+
+/** Both pages on a saved gap of 1 in, and a new photo in the tab whose smaller copy is being made. */
+async function shrinkingInTab(context: BrowserContext, extensionId: string, room: number) {
+  const panel = await open(context, extensionId, "sidepanel");
+  await setGap(panel, "1");
+  await expect.poll(() => storedGap(panel)).toBe(1);
+  const tab = await open(context, extensionId, "tab");
+  const device = await nearlyFull(tab, room, true);
+  await scalePhoto(tab, NEW_PHOTO);
+  await expect.poll(() => device.evaluate((d) => d.copies)).toBe(1);
+  return { panel, tab, device };
+}
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-other-page-saves-while-a-new-photo-is-made-smaller} */
+test("a new photo being made smaller is kept over the other page's gap", async ({
+  context,
+  extensionId,
+}) => {
+  const { panel, tab, device } = await shrinkingInTab(context, extensionId, NEW_PAIR.size - 1);
+  await setGap(panel, "2");
+  await settle(panel);
+  expect(await storedGap(panel)).toBe(2);
+  await device.evaluate((d) => (d.slow = false));
+  await settle(tab);
+  await expect(wallSelect(tab)).toHaveValue("photo");
+  const { meta, size } = await storedPhoto(tab, 3024);
+  expect(size).toBeLessThan(NEW_PAIR.size);
+  // In the picked photo's pixels per inch: 12 in the copy's.
+  expect(meta?.scale).toBeCloseTo(20.15, 1);
+  expect(await storedGap(tab)).toBe(1);
+  for (const page of [tab, panel]) {
+    await expect.poll(() => shownWidth(page)).toBe(1800);
+    await expect(gap(page)).toHaveValue("1");
+  }
+});
+
+/** The tab keeps its new photo, which fits in no size, and says so. */
+async function keepsUnsaved(tab: Page) {
+  await expect(wallSelect(tab)).toHaveValue("photo");
+  expect(await shownWidth(tab)).toBe(3024);
+  await expect(tab.getByText("Last changes not saved")).toBeVisible();
+  expect((await storedWall(tab))?.photo).toBeNull();
+}
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-other-page-saves-while-a-new-photo-fits-in-no-size} */
+test("a new photo that fits in no size stays on screen over the other page's gap", async ({
+  context,
+  extensionId,
+}) => {
+  const { panel, tab, device } = await shrinkingInTab(context, extensionId, 0);
+  await setGap(panel, "2");
+  await settle(panel);
+  await device.evaluate((d) => (d.slow = false));
+  await settle(tab);
+  await keepsUnsaved(tab);
+  expect(await storedGap(tab)).toBe(2);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-other-page-saves-while-a-new-photo-fits-in-no-size} */
+test("a read queued behind the refused smaller copy does not take the new photo away", async ({
+  context,
+  extensionId,
+}) => {
+  const { tab, device } = await shrinkingInTab(context, extensionId, 0);
+  const held = await holdStore(tab);
+  await queues(tab, "readwrite", () => device.evaluate((d) => (d.slow = false)));
+  await queues(tab, "readonly", () => otherPageSaved(tab));
+  await held.evaluate((hold) => (hold.store = false));
+  await settle(tab);
+  await keepsUnsaved(tab);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-other-page-saves-while-a-new-photo-is-made-smaller} */
+test("a new photo scaled while a gap is saved over the other page's photo is kept", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await scalePhoto(page, PHOTO);
+  await storedPhoto(page, 1200);
+  // The other page's save, not heard of here.
+  const theirs = await storedWall(page);
+  await wallPut(page, "current", { ...theirs, photo: { ...theirs?.photo, stamp: "theirs" } });
+  const device = await nearlyFull(page, NEW_PAIR.size - 1, true);
+  const held = await holdStore(page);
+  await setGap(page, "2");
+  await settle(page);
+  await scalePhoto(page, NEW_PHOTO);
+  await settle(page);
+  await held.evaluate((hold) => (hold.store = false));
+  await settle(page);
+  expect(await device.evaluate((d) => d.copies)).toBe(1);
+  await device.evaluate((d) => (d.slow = false));
+  await settle(page);
+  // The copy's own width, read back from the store.
+  expect(await shownWidth(page)).toBe(1800);
+  const { width, size } = await storedPair(page);
+  expect(width).toBe(3024);
+  expect(size).toBeLessThan(NEW_PAIR.size);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-back-to-a-new-photo-that-is-still-saving} */
+test("back to the new photo after its save and the sample room's, before the wall is read again", async ({
+  context,
+  extensionId,
+}) => {
+  const { page, held } = await savingNewPhoto(context, extensionId);
+  await wallSelect(page).selectOption("sample");
+  await settle(page);
+  // The read after the sample room's save, which kept the new photo, does not end.
+  const read = await page.evaluateHandle(() => {
+    const read = { hold: true, held: false };
+    const { getAllKeys } = IDBObjectStore.prototype;
+    IDBObjectStore.prototype.getAllKeys = function (...args) {
+      if (this.transaction.mode === "readonly") {
+        const wait = () => {
+          read.held = read.hold;
+          if (read.hold) this.count().onsuccess = wait;
+        };
+        wait();
+      }
+      return getAllKeys.apply(this, args);
+    };
+    return read;
+  });
+  await held.evaluate((hold) => (hold.store = false));
+  await expect.poll(() => read.evaluate((r) => r.held)).toBe(true);
+  await wallSelect(page).selectOption("photo");
+  await expect.poll(() => shownWidth(page)).toBe(3024);
+  expect(await read.evaluate((r) => r.held)).toBe(true);
 });

@@ -458,7 +458,7 @@ test("Sample room chosen while the smaller copy is made stays the saved wall", a
   await scalePhoto(page, NEW_PHOTO);
   await expect.poll(() => device.evaluate((d) => d.copies)).toBe(1);
 
-  // Back on the wall as saved: there is nothing to write, and still the copy comes too late.
+  // Back on the wall as saved: written again, as the photo's save still runs; the copy comes too late.
   await wallSelect(page).selectOption("sample");
   await pastTheWrite(page);
   await device.evaluate((d) => {
