@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-254**
+_Next id:_ **BL-255**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -76,32 +76,6 @@ when to add and when to fold items in.
   hides the added print until the next open; an ended try whose picture never fits stays stored, unseen, until
   the next "Try on my wall".
   _Refs:_ `apps/extension/src/saved-wall.ts` (`replayJournal`), `apps/extension/src/store.ts` (`readTry`, `finishEndedTry`) · _Status:_ deferred — a report of either, or the next change to `replayJournal` or `finishEndedTry` (backlog-18 review)
-- **[BL-226] A print added while the tab is in a photo step leaves the wall** — "Add to my layout" pressed in the panel while the
-  full-size tab is in a photo step: the tab never reads the wall with the print, and its next save drops it. The try is already
-  gone. On a wall photo, leaving the step is enough: it writes the old layout. Split on 2027-01-01: its two rarer paths are BL-249
-  and BL-250.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`), `apps/extension/src/saved-wall.ts` (`savedPhoto`) · _Status:_ open
-- **[BL-228] A change made while the other page's wall is read is lost** — when the panel or the tab hears that the
-  other one saved, it reads the wall and shows it over a change made here in those few milliseconds, which is then
-  never saved. Only a change still in its 300 ms wait is lost: one whose save has started wins. The read owed after a
-  save already gives way to a waiting change (`load("owed")`); here the other page's change would be lost instead, so
-  decide which one wins.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`load`, `loadNewer`) · _Status:_ open — its trigger, the next change to which page's layout wins, is BL-232's fix in backlog-24; left out there because the batch was full (backlog-24 triage)
-- **[BL-230] Backing out of a photo step can show an old wall** — a page in a photo step ignores the other page's save,
-  and backing out with no change neither writes nor reads, so it shows the older wall until the next change in either
-  page. On a wall photo it is worse: "Back to my photo" writes the old layout over what the other page saved. Read in the code, not
-  reproduced (corrected in backlog-25 triage).
-  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`) · _Status:_ open — its trigger, the next change to `loadNewer`, is backlog-24; left out there because the batch was full. A read on backing out would also change what the test "a stale page's added frame gets its own id" sets up (backlog-24 triage)
-- **[BL-247] A waiting change put back just after the other page saved leaves the old wall on screen** — the other page's
-  save is ignored while a change waits here, since that change's own save comes next. Undone within its 300 ms, it has
-  nothing to save, so the other page's wall is not read until the next message or reload. Marking the read as owed there
-  would fix it, for one more read after each such save. Read in the code, not reproduced.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`) · _Status:_ open
-- **[BL-248] A failed read of the wall puts the default one on screen** — when the page reads the wall again and storage
-  refuses, the planner starts fresh as on a first open, and the visitor's next change is saved over the real wall.
-  Since backlog-24 more such reads follow a save. Keep the wall on screen when one was already shown, and decide what the
-  saved line then says. Read in the code, not reproduced (backlog-24 review).
-  _Refs:_ `apps/extension/src/use-wall.ts` (`load`) · _Status:_ open
 - **[BL-249] "Add" pressed in two side panels at once can lose one print** — two windows, a panel in each. One is reading the other's
   "Add" when its own is pressed; that read takes its frame off the screen, and a change made before its save settles drops the
   print, its try already gone. Letting the later "Add" win only changes which print is lost: keeping both needs a merge.
@@ -114,11 +88,15 @@ when to add and when to fold items in.
   the stored wall or writing the change failed, so one refused write loses it for good. Keep the journal then, unless it cannot be parsed.
   _Refs:_ `apps/extension/src/saved-wall.ts` (`replayJournal`) · _Status:_ deferred — a report of it, or the next change to `replayJournal` (BL-217) (backlog-25 triage)
 - **[BL-252] A first open that cannot read the wall lets the next change be saved over it** — the planner starts fresh, as the spec says,
-  but when only that one read failed, the visitor's first change is saved over the real wall. BL-248 covers later reads only.
+  but when only that one read failed, the visitor's first change is saved over the real wall. A later read that fails keeps the wall on screen.
   _Refs:_ `apps/extension/src/use-wall.ts` (`load`) · _Status:_ deferred — a report of it (backlog-25 triage)
 - **[BL-253] A change made while the other page's "Add" is being read is lost** — for those milliseconds the print wins over a change or
   a photo step begun after it, so that it is never dropped. Keeping both needs a merge.
   _Refs:_ `apps/extension/src/use-wall.ts` (`load`) · _Status:_ deferred — a report of it (left over from BL-228, backlog-25 triage)
+- **[BL-254] An extension race test only passes when its steps fit in 300 ms** — it picks "My wall photo", installs a hook and sets the
+  gap in separate Playwright steps; with a 600 ms pause between them it fails, so a slow CI machine could trip it. Run them in one
+  `evaluate` that asserts its time, as its neighbours do. An edit to an existing test: it needs the owner's yes.
+  _Refs:_ `e2e/extension-races.spec.ts` ("a change made while the other page's kept photo is read is saved") · _Status:_ gated — the owner's yes to the edit (backlog-25)
 - **[BL-246] Leaving a new photo while its file is still being read can lose it** — "Sample room" or "Change photo" and then "My
   wall photo", pressed before the browser has read the new photo's file, brings back the older photo. That one can then be
   saved over the new one, or be drawn at the new one's scale until a reload. With "Sample room" alone the photo's late save
