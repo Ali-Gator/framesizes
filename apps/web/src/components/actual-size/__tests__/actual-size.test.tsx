@@ -619,6 +619,35 @@ describe("only the screen sizes this screen can have", () => {
     typeSize("5");
     expect(note()?.textContent).toBe("");
   });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-the-made-up-guess-typed-by-hand} */
+  it("says nothing when the made-up guess is typed by hand, and saves the range's end", () => {
+    // hypot(501, 501) / 7.1 ≈ 99.8: the rounded guess is a step outside the range.
+    stubScreen({ w: 501, h: 501, phone: true });
+    mount();
+    click(button("Check it with a card"));
+    click(button("No card? Pick your screen size"));
+    typeSize("7.1");
+    leave();
+    expect(note()?.textContent).toBe("");
+    click(button("Use 7.1 in"));
+    expect(loadCheck({ w: 501, h: 501, dpr: window.devicePixelRatio })?.scale).toBe(100);
+  });
+
+  /** {@link openspec/specs/actual-size/spec.md#scenario-a-size-the-screen-cannot-have} */
+  it("still says the made-up guess can't be this screen's once another size is picked", () => {
+    stubScreen({ w: 501, h: 501, phone: true });
+    mount();
+    click(button("Check it with a card"));
+    click(button("No card? Pick your screen size"));
+    typeSize("7");
+    leave();
+    expect(button("Use 7 in")).toBeTruthy();
+    typeSize("7.1");
+    leave();
+    expect(note()?.textContent).toBe("This screen can't be 7.1 in. The check uses 7 in.");
+    expect(button("Use 7 in")).toBeTruthy();
+  });
 });
 
 describe("a guess the touch slider can show", () => {
