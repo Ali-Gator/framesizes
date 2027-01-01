@@ -81,15 +81,16 @@ The note also requires `typed !== sizeInUse(state, step)`. Compare with the size
 `sameSaved` asks whether the wall is already stored, but `record` moves only when a write lands.
 
 - `write` (284): take the "nothing to save" exit only when no other write is running.
-- `loadNewer` (391–399): while a write is running, a waiting change counts as real. Set `owed` and return, so the other page's wall is read after it.
+- `loadNewer` (391–399): while a write is running, a waiting change counts as real. Set `owed` and return, so the other page's wall is read after it. The `justAdded` branch stays ahead of this check.
 
 ### BL-232 and BL-243: `load` and `write`
 
-- **`load`** knows why it runs: from a message, from "Add" in the other page, or as an owed read. After its read, before `loads` is bumped (203):
+- **`load`** knows why it runs. Three kinds: plain (the start, a message, the journal event, `addPrint`'s own read), `added` ("Add" in the other page) and owed. Only the owed read yields to a waiting change (BL-228 stays as it is). After its read, before `loads` is bumped (203):
   - a write is running, and the read is not for an "Add": set `owed`, return;
+  - a save failed since this read began, and the read is not for an "Add": set `owed`, return. Such a read was queued behind the refused put and lands once nothing is running; applied, it would take the photo and the warning away (BL-232 again);
   - an owed read, and a change waits or a photo step is open: return, `owed` stays set (as `yields` does today).
 - **Paying.** At the end of `write`, and on every exit but a failed save: when `owed` is set, no write is running, no change waits and no photo step is open, start the owed read. This replaces the `load(true)` at 362: a kept photo of the other page's sets `owed`.
-- **A failed save does not pay.** The read would take the unsaved photo and the warning off the screen together. The next save pays.
+- **A failed save does not pay**, and nothing pays while the latest save is a failed one: an older write that leaves at 311 would otherwise wipe a newer one's warning. The next save that lands, or finds nothing to save, pays. A read that begins after the failure still applies, as the spec says today.
 - **"Add" in the other page still wins** (`added`): its read applies while a write runs, and bumps `loads`.
   - A write still making its copy then drops itself at 311, as today. The new photo is given up with no warning; this needs "Add" in one page within the second a photo is being shrunk in the other.
   - A write whose put was already queued lands after that read. On success with `loads` moved: leave `record` as the load set it, set `overtaken` and `owed`. Otherwise the screen and the store differ until the next change. That the print itself can be lost there is BL-226's third case.
