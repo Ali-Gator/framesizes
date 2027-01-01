@@ -35,8 +35,8 @@ No existing test may be edited, apart from the comment in 2.8. If a fix needs mo
 
 - [x] 3.1 pnpm fix, pnpm test, and the full e2e suite
 - [x] 3.2 docs/backlog.md: delete shipped BL-193, BL-229, BL-232, BL-242, BL-243 and retired BL-210, BL-211, BL-236. BL-226, BL-228 and BL-230 stay `open`; correct their text where `load` or `loadNewer` now reads differently
-- [ ] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
-- [ ] 3.4 archive (/opsx:archive flow, no Tracker), then by hand:
+- [x] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
+- [x] 3.4 archive (/opsx:archive flow, no Tracker), then by hand:
   - `openspec/specs/gallery-wall-extension/spec.md`, Behavior: "a write that changes nothing saved is skipped"; the page that "then reads the wall again" after a kept photo; the copy's second try "unless the other page's wall was read"; "A write started before the other page's write landed is dropped"; the exception for a waiting change that alters nothing saved
   - `openspec/specs/actual-size/spec.md`, Edge Cases: the bullet on a typed screen size
-- [ ] 3.5 Preflight, push, PR, auto-merge. Say in the PR that the four wall fixes reach visitors with the next upload to the Chrome, Edge and Opera stores
+- [x] 3.5 Preflight, push, PR, auto-merge. Say in the PR that the four wall fixes reach visitors with the next upload to the Chrome, Edge and Opera stores

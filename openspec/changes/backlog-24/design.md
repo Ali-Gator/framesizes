@@ -73,7 +73,7 @@ Rejected:
 ### 5. What the code settled (technical, 2027-01-01)
 
 - All eleven race tests failed on the old code for the reasons given here, so no scenario was dropped.
-- A third ref, `failure`, says whether the latest save failed, and lets a read tell a failure that came after it began. Shown state cannot be read from the callbacks. A save that lands, finds nothing to save, or a load clears it; an older save that lands does not.
+- A third ref, `failure`, says whether the latest save failed, and lets a read tell a failure that came after it began. Shown state cannot be read from the callbacks. A save that lands, finds nothing to save, or a load clears it; an older save that lands does not, and the warning stays.
 - Paying sits in one `finally` around `write`, so every exit reaches it. The `failure` ref alone holds it off after a failed save.
 - An owed read that gives way sets `owed` again: another read may have cleared it meanwhile.
 - The write count is no longer bumped before the smaller copy's put: only `load`'s old check needed it.

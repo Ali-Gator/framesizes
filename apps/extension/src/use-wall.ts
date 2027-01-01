@@ -293,9 +293,11 @@ export function useWall() {
         }
         return false;
       };
-      // An older save that lands does not undo a newer one's failure.
-      const landed = () => {
+      // The wall is saved; but an older save does not undo a newer one's failure, nor its warning.
+      const landed = (hasPhoto: boolean) => {
         if (writes.current === turn) failure.current = null;
+        send({ type: "saved", hasPhoto });
+        if (failure.current) send({ type: "failed" });
       };
       // Over once: when the wall is stored, before its pictures are, or on any other way out.
       let over = false;
@@ -318,8 +320,7 @@ export function useWall() {
         const next: WallRecord = { planner: toSaved(planner), photo };
         // The saved wall is what it was only while no other write is under way (BL-229).
         if (!overtaken.current && running.current === 1 && sameSaved(record.current, next)) {
-          landed();
-          send({ type: "saved", hasPhoto: !!photo });
+          landed(!!photo);
           return true;
         }
         let stored = toStored(next, record.current);
@@ -377,12 +378,11 @@ export function useWall() {
         // one saved meanwhile: a stamp never goes with other bytes.
         const held = keptTheirs ? (record.current?.photo ?? null) : stored.photo;
         if (!behind) record.current = { planner: next.planner, photo: held };
-        landed();
         release();
         // The bytes saved are this photo's from now on: later saves do not write them again.
         if (!keptTheirs && url && stored.photo && photo !== kept && picked.current.has(url))
           picked.current.set(url, Promise.resolve(stored.photo.blob));
-        send({ type: "saved", hasPhoto: keptTheirs || !!stored.photo });
+        landed(keptTheirs || !!stored.photo);
         channel.current?.postMessage({ from: pageId.current, added: why === "added" });
         if (!persisted.current) {
           persisted.current = true;
@@ -570,7 +570,7 @@ export function useWall() {
         // which drops it; one without the frame came after, and wins as on the channel.
         if (!ok || loads.current === startedAt || !lacks(applied.current)) return;
         if (pending.current && lacks(pending.current.planner)) return;
-        if (!inFlow(current.current)) void load();
+        if (!inFlow(current.current) && !failure.current) void load();
       });
       return { frame: id, saved };
     },

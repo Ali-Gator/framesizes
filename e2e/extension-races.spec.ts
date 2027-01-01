@@ -595,12 +595,15 @@ test("a file stored by the first of two writes is not replaced by a smaller copy
 const settle = (page: Page) => page.waitForTimeout(600);
 
 /** Tells every page that another one saved the wall. */
-const otherPageSaved = (page: Page) =>
-  page.evaluate((channel) => {
-    const bus = new BroadcastChannel(channel);
-    bus.postMessage({ from: "another page" });
-    bus.close();
-  }, CHANNEL);
+const otherPageSaved = (page: Page, added = false) =>
+  page.evaluate(
+    ([channel, added]) => {
+      const bus = new BroadcastChannel(channel);
+      bus.postMessage({ from: "another page", added });
+      bus.close();
+    },
+    [CHANNEL, added] as const,
+  );
 
 /** Runs `act` and waits until the page has queued a transaction of that mode, behind any held one. */
 async function queues(page: Page, mode: IDBTransactionMode, act: () => Promise<unknown>) {
@@ -871,4 +874,48 @@ test("back to the new photo after its save and the sample room's, before the wal
   await wallSelect(page).selectOption("photo");
   await expect.poll(() => shownWidth(page)).toBe(3024);
   expect(await read.evaluate((r) => r.held)).toBe(true);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall} */
+test("a gap saved after the other page's Add was read shows on both pages", async ({
+  context,
+  extensionId,
+}) => {
+  const panel = await open(context, extensionId, "sidepanel");
+  await setGap(panel, "1");
+  await expect.poll(() => storedGap(panel)).toBe(1);
+  const tab = await open(context, extensionId, "tab");
+  const held = await holdStore(panel);
+  // "Add" wins over a save under way, so this read is shown; the gap's save is queued behind it.
+  await queues(panel, "readonly", () => otherPageSaved(panel, true));
+  await setGap(panel, "2");
+  await settle(panel);
+  await held.evaluate((hold) => (hold.store = false));
+  await settle(panel);
+  expect(await storedGap(panel)).toBe(2);
+  await expect(gap(panel)).toHaveValue("2");
+  await expect(gap(tab)).toHaveValue("2");
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-is-saved-on-this-device} */
+test("an older save that lands does not take away a new photo's warning", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await open(context, extensionId, "sidepanel");
+  await setGap(page, "1");
+  await expect.poll(() => storedGap(page)).toBe(1);
+  const held = await holdStore(page);
+  await setGap(page, "2");
+  await settle(page);
+  // The new photo's file cannot be read: its save fails at once, the gap's still waits.
+  await page.evaluate(() => (window.fetch = () => Promise.reject(new TypeError())));
+  await scalePhoto(page, NEW_PHOTO);
+  const warning = page.getByText("Your last changes are not saved on this device");
+  await expect(warning).toBeVisible();
+  await held.evaluate((hold) => (hold.store = false));
+  await settle(page);
+  expect(await storedGap(page)).toBe(2);
+  expect(await shownWidth(page)).toBe(3024);
+  await expect(warning).toBeVisible();
 });
