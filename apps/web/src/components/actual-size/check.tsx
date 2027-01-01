@@ -148,7 +148,7 @@ export function Diagonals({
   };
   const typed = committed.trim() === "" ? Number.NaN : Number(committed);
   const note =
-    typed > 0 && !fits(typed)
+    typed > 0 && !fits(typed) && typed !== sizeInUse(state, step)
       ? `This screen can't be ${typed} in. The check uses ${sizeInUse(state, step)} in.`
       : "";
   return (

@@ -12,6 +12,7 @@ import {
 
 import { JOURNAL } from "../apps/extension/src/store";
 import { wallDelete, wallGet, wallHandle, wallKeys, wallPut } from "./fixtures/wall-db";
+import { scalePhoto as scaleFile, storedWall } from "./fixtures/wall-photo";
 
 /*
  * "Try on my wall" in the side panel. Playwright cannot click Chrome's context menu or get an
@@ -20,6 +21,7 @@ import { wallDelete, wallGet, wallHandle, wallKeys, wallPut } from "./fixtures/w
  */
 const DIST = path.resolve(import.meta.dirname, "../apps/extension/dist");
 const PHOTO = path.resolve(import.meta.dirname, "fixtures/wall-1200x900.png");
+const NEW_PHOTO = path.resolve(import.meta.dirname, "fixtures/photo-3024x4032.png");
 const WCAG_22_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"];
 
 const test = base.extend<{ context: BrowserContext; extensionId: string }>({
@@ -1028,6 +1030,119 @@ for (const [picture, late, how] of [
     await expect.poll(() => pictureSizes(planner(page).locator(".wf-art-img"))).toEqual(pictures);
   });
 }
+
+/**
+ * The panel and the tab on the 1200 px photo; the tab then saves the 3024 px one, and the panel's
+ * read of it is held open until `data-photo` is no longer "held". It says "read" once that read is
+ * over, and `data-files` counts the wall photos the panel stores. `stamp` is the new photo's.
+ */
+async function readingNewPhoto(
+  context: BrowserContext,
+  id: string,
+  before: (panel: Page) => Promise<unknown>,
+) {
+  const panel = await openPanel(context, id);
+  await scalePhoto(panel);
+  await expect.poll(async () => (await storedWall(panel))?.photo?.width).toBe(1200);
+  const tab = await context.newPage();
+  await tab.goto(`chrome-extension://${id}/tab.html`);
+  await expect(planner(tab).getByAltText("Your wall photo").first()).toBeVisible();
+  await before(panel);
+  await panel.evaluate(() => {
+    const html = document.documentElement.dataset;
+    const { get, put } = IDBObjectStore.prototype;
+    html.files = "0";
+    IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+      if (key === "photo") html.files = String(Number(html.files) + 1);
+      return put.call(this, value, key);
+    };
+    IDBObjectStore.prototype.get = function (key) {
+      const request = get.call(this, key) as IDBRequest<
+        { photo?: { width: number; stamp: string } } | undefined
+      >;
+      if (key !== "current" || this.transaction.mode !== "readonly") return request;
+      request.addEventListener("success", () => {
+        // An earlier save of the tab, in its photo steps, is not held: its next one would wait.
+        const photo = request.result?.photo;
+        if (html.photo || photo?.width !== 3024) return;
+        html.photo = "held";
+        html.stamp = photo.stamp;
+        const wait = () => {
+          if (html.photo === "held") this.count().onsuccess = wait;
+        };
+        wait();
+        this.transaction.addEventListener("complete", () => (html.photo = "read"));
+      });
+      return request;
+    };
+  });
+  await scaleFile(tab, NEW_PHOTO);
+  await expect(panel.locator("html")).toHaveAttribute("data-photo", "held");
+  const stamp = await panel.evaluate(() => document.documentElement.dataset.stamp);
+  expect(stamp).toBeTruthy();
+  return { panel, tab, stamp };
+}
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-print-added-just-as-the-other-pages-new-photo-arrives} */
+test("a print added before the tab's new photo is drawn does not store the older one", async ({
+  context,
+  extensionId,
+}) => {
+  const { panel, tab, stamp } = await readingNewPhoto(context, extensionId, async (panel) => {
+    await seedTry(panel, [inches(24, 36)]);
+    await hangButton(panel).click();
+    await expect(addButton(panel)).toBeVisible();
+  });
+  const render = await holdRender(panel);
+  await panel.evaluate(() => (document.documentElement.dataset.photo = "go"));
+  await expect(panel.locator("html")).toHaveAttribute("data-photo", "read");
+  await addButton(panel).click();
+  await render();
+  for (const page of [panel, tab]) {
+    await expect(frameF(page)).toBeVisible();
+    await expect
+      .poll(() => pictureSizes(planner(page).getByAltText("Your wall photo").first()))
+      .toEqual([[3024, 4032]]);
+  }
+  // Past the 300 ms write after "Add".
+  await panel.waitForTimeout(600);
+  await expect(panel.locator("html")).toHaveAttribute("data-files", "0");
+  expect((await storedWall(panel))?.photo?.stamp).toBe(stamp);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall} */
+test("a gap changed just as the tab's new photo arrives does not store the older one", async ({
+  context,
+  extensionId,
+}) => {
+  const { panel, stamp } = await readingNewPhoto(context, extensionId, async (panel) => {
+    // Renders can be held from now on, by `data-render`.
+    await (
+      await holdRender(panel)
+    )();
+  });
+  const waited = await planner(panel)
+    .getByLabel("Gap between frames", { exact: true })
+    .evaluate(async (el) => {
+      const start = performance.now();
+      const input = el as HTMLInputElement;
+      const html = document.documentElement.dataset;
+      input.focus();
+      const value = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+      value?.set?.call(input, "2");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.blur();
+      // The change is drawn, and waits for its write, when the read ends.
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      html.render = "held";
+      html.photo = "go";
+      return performance.now() - start;
+    });
+  expect(waited).toBeLessThan(300);
+  await panel.waitForTimeout(600);
+  // The gap itself is lost: BL-228.
+  expect((await storedWall(panel))?.photo?.stamp).toBe(stamp);
+});
 
 /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-full-layout} */
 test("a full layout cannot take the print", async ({ context, extensionId }) => {

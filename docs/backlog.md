@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-246**
+_Next id:_ **BL-249**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -59,22 +59,7 @@ when to add and when to fold items in.
 - **[BL-245] Post-launch checks for C1** — once `/canvas-sizes` is deployed: the preview card
   shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
   URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t20-canvas-sizes · _Status:_ gated — the page's deploy
-
-- **[BL-236] Post-launch checks for Q3** — once `/change-dpi` is deployed: the preview card
-  shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
-  URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t19-change-dpi · _Status:_ open — the page is live (200 on 2026-12-30): run the three checks (backlog-23 triage)
-
-- **[BL-211] Post-launch checks for Q2** — once `/dpi-checker` is deployed: the preview card
-  shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
-  URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t18-dpi-checker · _Status:_ gated — Google has not crawled it yet: on 2026-12-22 the social image and the Rich Results Test passed, URL Inspection read "URL is unknown to Google", and Request indexing was clicked; recheck URL Inspection only (backlog-20 triage)
-
-- **[BL-210] Post-launch checks for Q1** — once `/pixels-to-inches` is deployed: the preview card
-  shows its own social image (checklist 7), the Rich Results Test passes its `BreadcrumbList` (15), and
-  URL Inspection shows it indexed with its own canonical.
-  _Refs:_ On-page SEO guide, pre-publish checklist, t17-pixels-to-inches · _Status:_ gated — Google has not crawled it yet: on 2026-12-22 the social image and the Rich Results Test passed, URL Inspection read "URL is unknown to Google", and Request indexing was clicked; recheck URL Inspection only (backlog-20 triage)
+  _Refs:_ On-page SEO guide, pre-publish checklist, t20-canvas-sizes · _Status:_ gated — Google has not crawled it yet: on 2026-12-31 the page was live, the social image and the Rich Results Test passed, URL Inspection read "URL is unknown to Google", and Request indexing was clicked on 2027-01-01; recheck URL Inspection only (backlog-24 triage)
 
 - **[BL-161] P2 "Print layout" on Safari and iOS** — CI prints in Chromium only. On macOS Safari and an
   iPhone, press Print layout and check one Letter page with the board prints, then print from the browser's
@@ -93,42 +78,38 @@ when to add and when to fold items in.
   _Refs:_ `apps/extension/src/saved-wall.ts` (`replayJournal`), `apps/extension/src/store.ts` (`readTry`, `finishEndedTry`) · _Status:_ deferred — a report of either, or the next change to `replayJournal` or `finishEndedTry` (backlog-18 review)
 - **[BL-226] Three rare ways an added print still leaves the wall** — the full-size tab is in a photo step while "Add
   to my layout" is pressed in the panel, so it never reads the wall with the print and its next save drops it; or
-  a wall read under way at the click lands and the visitor changes something else in the milliseconds before the
-  print's save settles; or the tab starts a slow save (a new photo's bytes) just before it hears of the "Add", it
-  lands over 300 ms later, and the print has no picture. In all three the try is already gone.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`, `addPrint`) · _Status:_ deferred — a report of any, or the next
-  change to which page's layout wins (backlog-21 review)
+  the other page's own "Add" is being read at the click, and the visitor changes something else in the milliseconds
+  before the print's save settles (any other read gives way to that save since backlog-24); or the tab starts a slow save (a new photo's bytes) just before it has read the "Add", and it
+  lands over 300 ms later: a print with a picture is lost too, and the tab drops it from the screen as well. In all three
+  the try is already gone. For the third, the tab could write the wall it shows again instead of reading the stored one.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`, `addPrint`) · _Status:_ open — its trigger, the next change to
+  which page's layout wins, is BL-232's fix in backlog-24; left out there because the batch was full (backlog-24 triage)
 - **[BL-228] A change made while the other page's wall is read is lost** — when the panel or the tab hears that the
   other one saved, it reads the wall and shows it over a change made here in those few milliseconds, which is then
-  never saved. The read after a kept photo already gives way to such a change (`load(true)`); here the other page's
-  change would be lost instead, so decide which one wins.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`load`, `loadNewer`) · _Status:_ deferred — a report of it, or the next change to which page's layout wins (backlog-22 review)
-- **[BL-229] A change undone while its save is running stays saved** — the page notes what is saved only once the write
-  lands, so an undo written before that looks like nothing to save, and the stored wall then differs from the screen
-  under a "saved" line. The same goes for a mark put back in "Change photo". Needs a save slower than 300 ms, or one that starts at once ("Add", a hidden page). Read in
-  the code, not reproduced.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `sameSaved`) · _Status:_ open — its trigger, the next change to `write`, is BL-231's fix in backlog-23; left out there because the batch was full (backlog-23 triage)
+  never saved. Only a change still in its 300 ms wait is lost: one whose save has started wins. The read owed after a
+  save already gives way to a waiting change (`load("owed")`); here the other page's change would be lost instead, so
+  decide which one wins.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`load`, `loadNewer`) · _Status:_ open — its trigger, the next change to which page's layout wins, is BL-232's fix in backlog-24; left out there because the batch was full (backlog-24 triage)
 - **[BL-230] Backing out of a photo step can show an old wall** — a page in a photo step ignores the other page's save,
   and backing out with no change neither writes nor reads, so it shows the older wall until the next change in either
   page. Nothing stored is lost. Read in the code, not reproduced.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`) · _Status:_ deferred — a report of it, or the next change to `loadNewer` (backlog-22)
-- **[BL-232] On a full device, a new photo can vanish without the warning** — a write that kept the other page's photo reads
-  the wall again while a newer write here is making the smaller copy of a new photo; the read lands first and that
-  write drops itself as stale. Checking the write's own turn before the read is not enough: a newer write that found
-  nothing to save would then leave the page on the old photo. Read in the code, not reproduced.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `load`) · _Status:_ open — its trigger, the next change to `write`, is BL-231's fix in backlog-23; left out there because the batch was full (backlog-23 triage)
-- **[BL-242] The extension can show the older wall photo while the new one is stored** — "My wall photo", pressed while
-  a new photo's file is still being read, brings back the older one, and the new one's save can land after it; a later
-  read can then draw the older picture at the new one's scale until a reload. When a read of the wall is under way as a
-  new photo's save starts, or "Add to my layout" is pressed just as a read lands, the older photo can be saved over the
-  new one. The stored file and scale always match. Read in the code, not reproduced. Add tests for two guards that have
-  none: the photo `write` keeps when another was kept, and `load` clearing the waiting change.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`chooseWall`, `load`, `write`, `addPrint`) · _Status:_ open (backlog-23)
-- **[BL-243] On a full device, a photo save tried again can land after the other page's wall was read** — the second try
-  checks for a newer wall only before it starts, so a read that ends while it runs leaves the other page's wall on
-  screen and this page's in the store, until the next change. Read in the code, not reproduced. Reading the wall once
-  more after such a try would settle it.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`write`, `loadNewer`) · _Status:_ open (backlog-23 review)
+  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`) · _Status:_ open — its trigger, the next change to `loadNewer`, is backlog-24; left out there because the batch was full. A read on backing out would also change what the test "a stale page's added frame gets its own id" sets up (backlog-24 triage)
+- **[BL-247] A waiting change put back just after the other page saved leaves the old wall on screen** — the other page's
+  save is ignored while a change waits here, since that change's own save comes next. Undone within its 300 ms, it has
+  nothing to save, so the other page's wall is not read until the next message or reload. Marking the read as owed there
+  would fix it, for one more read after each such save. Read in the code, not reproduced.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`) · _Status:_ open
+- **[BL-248] A failed read of the wall puts the default one on screen** — when the page reads the wall again and storage
+  refuses, the planner starts fresh as on a first open, and the visitor's next change is saved over the real wall.
+  Since backlog-24 more such reads follow a save. Keep the wall on screen when one was already shown, and decide what the
+  saved line then says. Read in the code, not reproduced (backlog-24 review).
+  _Refs:_ `apps/extension/src/use-wall.ts` (`load`) · _Status:_ open
+- **[BL-246] Leaving a new photo while its file is still being read can lose it** — "Sample room" or "Change photo" and then "My
+  wall photo", pressed before the browser has read the new photo's file, brings back the older photo. That one can then be
+  saved over the new one, or be drawn at the new one's scale until a reload. With "Sample room" alone the photo's late save
+  puts the photo wall back in the store. The photo has already been drawn by then, so its file is at hand: the read would
+  have to take seconds. The fix is a select that waits for the file. Split from BL-242; read in the code, not reproduced.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`chooseWall`, `write`, `load`) · _Status:_ deferred — a report of it (backlog-24 triage)
 - **[BL-220] A product picture linked to its zoom page loses the page's sizes** — on a product page whose picture
   links to a page of its own (`…/blue-hour/zoom`) or to a full-size address with no extension on another path
   (`…/abc/small` to `…/abc/large`), the link counts as another page: no size is found, and a heading such as
@@ -175,12 +156,6 @@ when to add and when to fold items in.
 
 ## Widgets
 
-- **[BL-193] F3's note contradicts itself when the made-up guess is typed** — on a screen where no listed
-  size fits (coarse 501 × 501), typing the named guess "7.1" and leaving the field reads "This screen can't
-  be 7.1 in. The check uses 7.1 in.", since 7.1 in gives 99.8 px/in. The spec requires the note there.
-  Owner to choose: stay quiet for the guess, or new wording.
-  _Refs:_ `apps/web/src/components/actual-size/check.tsx` note, `openspec/specs/actual-size/spec.md` · _Status:_ gated — owner decision;
-  backlog-19 triage suggests rounding the guess toward inside the range, which edits three tests
 - **[BL-47] Gallery engine re-measures and re-validates** — `place()` measures every subtree again
   at each level, and `measureGroup` checks each hanger twice (once itself, once in `nailMarks`).
   Harmless at 12 frames; pass the measured sizes down if the cap grows.
