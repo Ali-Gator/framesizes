@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-249**
+_Next id:_ **BL-254**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -76,14 +76,11 @@ when to add and when to fold items in.
   hides the added print until the next open; an ended try whose picture never fits stays stored, unseen, until
   the next "Try on my wall".
   _Refs:_ `apps/extension/src/saved-wall.ts` (`replayJournal`), `apps/extension/src/store.ts` (`readTry`, `finishEndedTry`) · _Status:_ deferred — a report of either, or the next change to `replayJournal` or `finishEndedTry` (backlog-18 review)
-- **[BL-226] Three rare ways an added print still leaves the wall** — the full-size tab is in a photo step while "Add
-  to my layout" is pressed in the panel, so it never reads the wall with the print and its next save drops it; or
-  the other page's own "Add" is being read at the click, and the visitor changes something else in the milliseconds
-  before the print's save settles (any other read gives way to that save since backlog-24); or the tab starts a slow save (a new photo's bytes) just before it has read the "Add", and it
-  lands over 300 ms later: a print with a picture is lost too, and the tab drops it from the screen as well. In all three
-  the try is already gone. For the third, the tab could write the wall it shows again instead of reading the stored one.
-  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`, `addPrint`) · _Status:_ open — its trigger, the next change to
-  which page's layout wins, is BL-232's fix in backlog-24; left out there because the batch was full (backlog-24 triage)
+- **[BL-226] A print added while the tab is in a photo step leaves the wall** — "Add to my layout" pressed in the panel while the
+  full-size tab is in a photo step: the tab never reads the wall with the print, and its next save drops it. The try is already
+  gone. On a wall photo, leaving the step is enough: it writes the old layout. Split on 2027-01-01: its two rarer paths are BL-249
+  and BL-250.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`), `apps/extension/src/saved-wall.ts` (`savedPhoto`) · _Status:_ open
 - **[BL-228] A change made while the other page's wall is read is lost** — when the panel or the tab hears that the
   other one saved, it reads the wall and shows it over a change made here in those few milliseconds, which is then
   never saved. Only a change still in its 300 ms wait is lost: one whose save has started wins. The read owed after a
@@ -92,7 +89,8 @@ when to add and when to fold items in.
   _Refs:_ `apps/extension/src/use-wall.ts` (`load`, `loadNewer`) · _Status:_ open — its trigger, the next change to which page's layout wins, is BL-232's fix in backlog-24; left out there because the batch was full (backlog-24 triage)
 - **[BL-230] Backing out of a photo step can show an old wall** — a page in a photo step ignores the other page's save,
   and backing out with no change neither writes nor reads, so it shows the older wall until the next change in either
-  page. Nothing stored is lost. Read in the code, not reproduced.
+  page. On a wall photo it is worse: "Back to my photo" writes the old layout over what the other page saved. Read in the code, not
+  reproduced (corrected in backlog-25 triage).
   _Refs:_ `apps/extension/src/use-wall.ts` (`loadNewer`) · _Status:_ open — its trigger, the next change to `loadNewer`, is backlog-24; left out there because the batch was full. A read on backing out would also change what the test "a stale page's added frame gets its own id" sets up (backlog-24 triage)
 - **[BL-247] A waiting change put back just after the other page saved leaves the old wall on screen** — the other page's
   save is ignored while a change waits here, since that change's own save comes next. Undone within its 300 ms, it has
@@ -104,6 +102,23 @@ when to add and when to fold items in.
   Since backlog-24 more such reads follow a save. Keep the wall on screen when one was already shown, and decide what the
   saved line then says. Read in the code, not reproduced (backlog-24 review).
   _Refs:_ `apps/extension/src/use-wall.ts` (`load`) · _Status:_ open
+- **[BL-249] "Add" pressed in two side panels at once can lose one print** — two windows, a panel in each. One is reading the other's
+  "Add" when its own is pressed; that read takes its frame off the screen, and a change made before its save settles drops the
+  print, its try already gone. Letting the later "Add" win only changes which print is lost: keeping both needs a merge.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`load`, `addPrint`) · _Status:_ deferred — a report of it (split from BL-226, backlog-25 triage)
+- **[BL-250] A print added just as the tab stores a new photo can be lost** — the new photo's save reaches the store just before the tab
+  has read the "Add", or before it begins to, and lands over 300 ms later: the stored wall has neither the print nor its picture.
+  The fix needs `writeWall` to say that it overwrote an unseen print, and the picture's bytes to be put back.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`write`), `apps/extension/src/saved-wall.ts` (`writeWall`) · _Status:_ deferred — a report of it (split from BL-226, backlog-25 triage)
+- **[BL-251] A closing page's change is lost when its journal cannot be replayed** — `replayJournal` drops the journal even when reading
+  the stored wall or writing the change failed, so one refused write loses it for good. Keep the journal then, unless it cannot be parsed.
+  _Refs:_ `apps/extension/src/saved-wall.ts` (`replayJournal`) · _Status:_ deferred — a report of it, or the next change to `replayJournal` (BL-217) (backlog-25 triage)
+- **[BL-252] A first open that cannot read the wall lets the next change be saved over it** — the planner starts fresh, as the spec says,
+  but when only that one read failed, the visitor's first change is saved over the real wall. BL-248 covers later reads only.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`load`) · _Status:_ deferred — a report of it (backlog-25 triage)
+- **[BL-253] A change made while the other page's "Add" is being read is lost** — for those milliseconds the print wins over a change or
+  a photo step begun after it, so that it is never dropped. Keeping both needs a merge.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`load`) · _Status:_ deferred — a report of it (left over from BL-228, backlog-25 triage)
 - **[BL-246] Leaving a new photo while its file is still being read can lose it** — "Sample room" or "Change photo" and then "My
   wall photo", pressed before the browser has read the new photo's file, brings back the older photo. That one can then be
   saved over the new one, or be drawn at the new one's scale until a reload. With "Sample room" alone the photo's late save
