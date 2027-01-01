@@ -54,6 +54,7 @@ interface Wall {
 type WallAction =
   | Action
   | { type: "load"; planner: PlannerState; hasPhoto: boolean; read: boolean }
+  | { type: "unread" }
   | { type: "saved"; hasPhoto: boolean }
   | { type: "failed" };
 
@@ -61,10 +62,11 @@ function wallReducer(wall: Wall, action: WallAction): Wall {
   switch (action.type) {
     case "load": {
       const { planner, hasPhoto, read } = action;
-      // A read that failed does not make a failed save good.
-      const unread = wall.save === "failed" ? "failed" : "unknown";
-      return { planner, ready: true, hasPhoto, save: read ? "saved" : unread };
+      return { planner, ready: true, hasPhoto, save: read ? "saved" : "unknown" };
     }
+    case "unread":
+      // A read that failed does not make a failed save good.
+      return { ...wall, save: wall.save === "failed" ? "failed" : "unknown" };
     case "saved":
       return { ...wall, hasPhoto: action.hasPhoto, save: "saved" };
     case "failed":
@@ -102,9 +104,9 @@ const freshId = (nextId: number) => `a${nextId}-${crypto.randomUUID().slice(0, 8
 /**
  * G1's planner on the wall saved on this device: read on start, written 300 ms after a change
  * (at once when the page is hidden or a print is added), and read again when the other page (the
- * panel or the tab) says it wrote. A read that ends while a write here is under way gives way, and
- * the wall is read again after it. The last write wins, but keeps a photo the other page saved
- * meanwhile (BL-227).
+ * panel or the tab) says it wrote. That read gives way to a write under way, a change waiting and a
+ * photo step here, and is made after the next save instead. The last write wins, but keeps a photo
+ * the other page saved meanwhile (BL-227).
  * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall}
  * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-wall-select-switches-walls-without-losing-the-photo}
  */
@@ -137,7 +139,7 @@ export function useWall() {
   const overtaken = useRef(false);
   /** Writes under way: a read that ends meanwhile gives way to them. */
   const running = useRef(0);
-  /** A read that gave way, or a stored wall that is not the one shown: read it after the writes. */
+  /** The stored wall may not be the one shown: it is read after the next save that lands. */
   const owed = useRef(false);
   /** Set while the last save is a failed one, to a new object each time. */
   const failure = useRef<object | null>(null);
@@ -186,8 +188,9 @@ export function useWall() {
 
   /**
    * Reads the saved wall and shows it, unless a write here is under way or has failed meanwhile: the
-   * read is then owed. The other page's "Add" (`added`) wins over those. An `owed` read also gives
-   * way to a change made here meanwhile.
+   * read is then owed. The other page's "Add" (`added`) wins over those. An `owed` read, of a wall
+   * the other page saved, also gives way to a change waiting here and to a photo step. A read that
+   * fails leaves the wall on screen, and is owed.
    */
   const load = useCallback(
     async (kind: "plain" | "added" | "owed" = "plain") => {
@@ -208,13 +211,19 @@ export function useWall() {
           ({ record: saved, blobs } = await readWall());
         read = true;
       } catch {
-        // Storage blocked: the planner starts fresh and nothing is kept.
+        // Storage blocked: the first read starts the planner fresh, a later one keeps the wall shown.
       }
       // After a failure the wall here is only on screen: a read from before it must not take it away.
       const failed = failure.current !== null && failure.current !== failedBefore;
       const busy = kind !== "added" && (running.current > 0 || failed);
       if (busy || (kind === "owed" && (pending.current || inFlow(current.current)))) {
         owed.current = true;
+        return;
+      }
+      // The wall on screen stays: the stored one is read after the next save (BL-248).
+      if (!read && applied.current) {
+        owed.current = true;
+        send({ type: "unread" });
         return;
       }
       owed.current = false;
@@ -421,36 +430,28 @@ export function useWall() {
   }, [write]);
 
   /**
-   * Another page wrote: read its wall, unless a task is under way here or a change of this page's
-   * own is still to write. That one wins: its write comes next and the other page reads it then.
-   * With a write under way too, the other page's wall is read after both (`owed`).
+   * Another page wrote: read its wall. In a photo step, or with a change of this page's own still to
+   * write, the read is owed: it follows the next save here, whether or not that had anything to save.
    * - "Add" is written at the click (`added`), so it is later than a change waiting here and wins.
    * - What waits right after an "Add" here is written again, so an older write of the other page
    *   does not take the print off the wall.
-   * - A waiting change that alters nothing saved, such as a selection, holds nothing off, unless a
-   *   write is under way: it may be that write's change put back (BL-229).
    * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-change-waiting-in-the-tab-when-the-print-is-added}
    */
   const loadNewer = useCallback(
     (added = false) => {
-      if (inFlow(current.current)) return;
+      if (inFlow(current.current)) {
+        owed.current = true;
+        return;
+      }
       const waiting = pending.current?.planner;
       if (waiting && !added) {
-        if (waiting.added.some((a) => a.id === justAdded.current)) {
-          overtaken.current = true;
-          return;
-        }
-        if (running.current > 0) {
-          owed.current = true;
-          return;
-        }
-        // On a photo wall this is a new object, never the same: the waiting write goes ahead there.
-        const photo = savedPhoto(waiting, record.current?.photo ?? null, null, true);
-        if (!sameSaved(record.current, { planner: toSaved(waiting), photo })) return;
+        if (waiting.added.some((a) => a.id === justAdded.current)) overtaken.current = true;
+        else owed.current = true;
+        return;
       }
       clearTimeout(pending.current?.timer);
       pending.current = null;
-      void load(added ? "added" : "plain");
+      void load(added ? "added" : "owed");
     },
     [load],
   );

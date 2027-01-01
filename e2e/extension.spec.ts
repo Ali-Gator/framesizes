@@ -642,14 +642,19 @@ test("a wall that cannot be read again leaves the tab's warning", async ({
   await refuseWall(tab);
   await setGap(tab, "2");
   await expect(warning(tab)).toHaveText(TAB_UNSAVED);
-  await tab.evaluate(() => {
+  const reads = await tab.evaluateHandle(() => {
+    const reads = { refused: 0 };
     IDBDatabase.prototype.transaction = () => {
+      reads.refused += 1;
       throw new DOMException("Blocked", "UnknownError");
     };
+    return reads;
   });
   await setGap(panel, "1");
-  // The tab read again, in vain: a fresh planner, at the default gap.
-  await expect(field(tab, "Gap between frames")).toHaveValue("3");
+  // The tab read again, in vain; the refusal is counted before its result is drawn.
+  await expect.poll(() => reads.evaluate((r) => r.refused)).toBeGreaterThan(0);
+  await pastTheWrite(tab);
+  await expect(field(tab, "Gap between frames")).toHaveValue("2");
   await expect(warning(tab)).toHaveText(TAB_UNSAVED);
   await expect(savedLine(tab, TAB_SAVED)).toHaveCount(0);
 });

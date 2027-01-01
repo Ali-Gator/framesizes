@@ -11,6 +11,8 @@ import {
 } from "@playwright/test";
 
 import { JOURNAL } from "../apps/extension/src/store";
+import { holdRender } from "./fixtures/hold-render";
+import { stopHearing } from "./fixtures/stop-hearing";
 import { wallDelete, wallGet, wallHandle, wallKeys, wallPut } from "./fixtures/wall-db";
 import { scalePhoto as scaleFile, storedWall } from "./fixtures/wall-photo";
 
@@ -315,6 +317,7 @@ const shownArt = (page: Page) =>
 test("a stale page's print gets its own id and picture", async ({ context, extensionId }) => {
   const first = await openPanel(context, extensionId);
   const second = await openPanel(context, extensionId);
+  await stopHearing(second);
   await planner(second).getByRole("button", { name: "Use my wall photo" }).click();
   // The second page's first write lands before the first page adds anything.
   await expect.poll(() => storedKeys(first)).toContain("current");
@@ -326,8 +329,8 @@ test("a stale page's print gets its own id and picture", async ({ context, exten
   const [p1] = await storedPrints(first);
   expect(p1?.w).toBe(24);
 
-  // P2: the second page backs out of the upload without saving, so its wall is stale, and adds a
-  // landscape picture, which hangs 36 wide.
+  // P2: the second page, whose wall is stale since it did not hear of P1, backs out of the upload
+  // and adds a landscape picture, which hangs 36 wide.
   await second.getByRole("combobox", { name: "Wall" }).selectOption("sample");
   await seedTry(second, [inches(24, 36)], { w: 450, h: 300 });
   await hangButton(second).click();
@@ -969,20 +972,6 @@ async function holdLoad(page: Page) {
   return () => page.evaluate(() => delete document.documentElement.dataset.hold);
 }
 
-/** Holds the page's next renders, which React queues as port messages, until the returned function is called. */
-async function holdRender(page: Page) {
-  await page.evaluate(() => {
-    const html = document.documentElement.dataset;
-    const post = MessagePort.prototype.postMessage as (message: unknown) => void;
-    html.render = "held";
-    MessagePort.prototype.postMessage = function (this: MessagePort, message: unknown) {
-      const send = () => (html.render ? void setTimeout(send) : post.call(this, message));
-      send();
-    };
-  });
-  return () => page.evaluate(() => delete document.documentElement.dataset.render);
-}
-
 for (const [picture, late, how] of [
   [true, false, "with a picture"],
   [false, false, "without a picture"],
@@ -1140,8 +1129,106 @@ test("a gap changed just as the tab's new photo arrives does not store the older
     });
   expect(waited).toBeLessThan(300);
   await panel.waitForTimeout(600);
-  // The gap itself is lost: BL-228.
   expect((await storedWall(panel))?.photo?.stamp).toBe(stamp);
+  expect((await storedWall(panel))?.planner.gap).toBe(2);
+});
+
+/**
+ * The panel and the tab on one wall, the sample room's or a saved photo's; the tab then opens its
+ * photo step, and a print is added in the panel and stored with its picture.
+ */
+async function addedDuringPhotoStep(context: BrowserContext, id: string, onPhoto: boolean) {
+  const panel = await openPanel(context, id);
+  if (onPhoto) {
+    await scalePhoto(panel);
+    await expect.poll(async () => (await storedWall(panel))?.photo?.width).toBe(1200);
+  }
+  const photo = (await storedWall(panel))?.photo ?? null;
+  const tab = await context.newPage();
+  await tab.goto(`chrome-extension://${id}/tab.html`);
+  await expect(planner(tab).locator(".wf-hit")).toHaveCount(5);
+  await planner(tab)
+    .getByRole("button", { name: onPhoto ? "Change photo" : "Use my wall photo" })
+    .click();
+  // The tab's own write of the step lands first.
+  await tab.waitForTimeout(600);
+  // Not `hang`: on the photo there is no ceiling to measure to.
+  await seedTry(panel, [inches(24, 36)]);
+  await hangButton(panel).click();
+  await addButton(panel).click();
+  await expect(frameF(panel)).toBeVisible();
+  await expect.poll(() => storedPrints(panel)).toHaveLength(1);
+  await expect.poll(() => storedKeys(panel)).toContainEqual(expect.stringMatching(/^art:/));
+  // Past the 300 ms write after "Add".
+  await panel.waitForTimeout(600);
+  return { panel, tab, photo };
+}
+
+for (const [name, onPhoto, leave] of [
+  [
+    "the upload step, left by Sample room",
+    false,
+    (tab: Page) => tab.getByRole("combobox", { name: "Wall" }).selectOption("sample"),
+  ],
+  [
+    "Change photo, left by Back to my photo",
+    true,
+    (tab: Page) => planner(tab).getByRole("button", { name: "Back to my photo" }).click(),
+  ],
+] as const) {
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-print-added-while-the-other-page-is-in-a-photo-step} */
+  test(`a print added while the tab is in ${name}, shows in both`, async ({
+    context,
+    extensionId,
+  }) => {
+    const { panel, tab } = await addedDuringPhotoStep(context, extensionId, onPhoto);
+    const [print] = await storedPrints(panel);
+    await leave(tab);
+    await tab.waitForTimeout(600);
+    expect(await storedPrints(tab)).toEqual([print]);
+    await expect(planner(tab).locator(".wf-hit")).toHaveCount(6);
+    const shown = async () => {
+      for (const page of [tab, panel]) {
+        await expect(frameF(page)).toBeVisible();
+        await expect
+          .poll(() => pictureSizes(planner(page).locator(".wf-art-img")))
+          .toEqual([[300, 450]]);
+      }
+    };
+    await shown();
+
+    await saveGap(tab);
+    const both = async () => {
+      await shown();
+      for (const page of [tab, panel])
+        await expect(planner(page).getByLabel("Gap between frames", { exact: true })).toHaveValue(
+          "2",
+        );
+    };
+    await both();
+    for (const page of [tab, panel]) await page.reload();
+    await both();
+    expect(await storedPrints(tab)).toEqual([print]);
+    expect(await storedKeys(tab)).toContain(`art:${print?.id}`);
+  });
+}
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-to-the-sample-room-after-a-print-was-added-to-the-photo-wall} */
+test("Sample room picked in Change photo drops a print the panel added meanwhile", async ({
+  context,
+  extensionId,
+}) => {
+  const { panel, tab, photo } = await addedDuringPhotoStep(context, extensionId, true);
+  await tab.getByRole("combobox", { name: "Wall" }).selectOption("sample");
+  await tab.waitForTimeout(600);
+  for (const page of [tab, panel]) {
+    await expect(page.getByRole("combobox", { name: "Wall" })).toHaveValue("sample");
+    await expect(planner(page).locator(".wf-hit")).toHaveCount(5);
+    await expect(planner(page).locator(".wf-art-img")).toHaveCount(0);
+  }
+  expect(await storedPrints(tab)).toEqual([]);
+  expect(await storedKeys(tab)).toEqual(["current", "photo"]);
+  expect((await storedWall(tab))?.photo).toEqual(photo);
 });
 
 /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-full-layout} */

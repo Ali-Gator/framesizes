@@ -119,8 +119,9 @@ export function savedPhoto(
   const { width, height } = state.photo;
   const { known, marks, floor, scale } = state;
   const photo = { blob: bytes, width, height, known, marks, floor, scale };
-  if (!fromStore || state.mode === "photo") return photo;
-  // "Change photo" on the stored photo as it is: the very same one, so there is nothing to write.
+  // A v1 photo has no stamp: on screen it counts as new, so its bytes are put again.
+  if (state.mode === "photo" && !kept?.stamp) return photo;
+  // The stored photo as it is: the very same one, so there is nothing to write.
   // Any Blob is `{}` in JSON: the file is compared as the object it is.
   const same = (key: keyof typeof photo) =>
     key === "blob"
