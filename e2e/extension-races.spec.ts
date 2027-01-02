@@ -1,17 +1,21 @@
-import { statSync } from "node:fs";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { type BrowserContext, chromium, expect, type Page, test as base } from "@playwright/test";
 
 import { CHANNEL, JOURNAL } from "../apps/extension/src/store";
+import { holdRender } from "./fixtures/hold-render";
+import { refuseReads } from "./fixtures/refuse-reads";
+import { stopHearing } from "./fixtures/stop-hearing";
 import { wallDelete, wallGet, wallHandle, wallPut } from "./fixtures/wall-db";
-import { scalePhoto, storedWall } from "./fixtures/wall-photo";
+import { markPhoto, scalePhoto, storedWall } from "./fixtures/wall-photo";
 
 /*
  * The saved wall's write races (BL-59) and the Wall select in the upload step (BL-56): a panel
  * closed before its 300 ms write, two pages edited at once, and back to the saved photo from
  * "Change photo". And a save that knows nothing of the photo the other page saved (BL-227), and a
- * save that overlaps a read or another save (BL-229, BL-232, BL-242, BL-243).
+ * save that overlaps a read or another save (BL-229, BL-232, BL-242, BL-243). And a read that fails
+ * (BL-248), and a change or a photo step that the other page's save meets (BL-228, BL-230, BL-247).
  */
 const DIST = path.resolve(import.meta.dirname, "../apps/extension/dist");
 const PHOTO = path.resolve(import.meta.dirname, "fixtures/wall-1200x900.png");
@@ -150,6 +154,7 @@ const storedAdded = async (page: Page) => {
 test("a stale page's added frame gets its own id", async ({ context, extensionId }) => {
   const first = await open(context, extensionId, "sidepanel");
   const second = await open(context, extensionId, "sidepanel");
+  await stopHearing(second);
   await planner(second).getByRole("button", { name: "Use my wall photo" }).click();
   // The second page's first write lands before the first page adds anything.
   await expect.poll(() => storedAdded(first)).toEqual([]);
@@ -162,8 +167,8 @@ test("a stale page's added frame gets its own id", async ({ context, extensionId
   await expect.poll(() => storedAdded(first)).toHaveLength(1);
   const [f1] = (await storedAdded(first)) ?? [];
 
-  // F2: the second page backs out of the upload without saving, so its wall is stale, and adds
-  // another size, so its write is told apart from the first page's.
+  // F2: the second page, whose wall is stale since it did not hear of F1, backs out of the upload
+  // and adds another size, so its write is told apart from the first page's.
   await wallSelect(second).selectOption("sample");
   await planner(second).getByRole("button", { name: "Add a frame" }).click();
   await planner(second)
@@ -244,8 +249,24 @@ test("back to the sample room keeps the first photo, saved by the other page", a
   await scalePhoto(panel, PHOTO);
   const theirs = await storedPhoto(panel, 1200);
 
-  await wallSelect(tab).selectOption("sample");
-  await setGap(tab, "2");
+  // Both inside the 300 ms write: left alone in the sample room, the tab would show the photo wall.
+  const waited = await wallSelect(tab).evaluate(async (el) => {
+    const start = performance.now();
+    (el as HTMLSelectElement).value = "sample";
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    // The layout is back, and its gap field with it.
+    const label = [...document.querySelectorAll<HTMLLabelElement>("main .g label")].find(
+      (l) => l.textContent?.trim() === "Gap between frames",
+    );
+    const input = label?.control as HTMLInputElement;
+    input.focus();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "2");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.blur();
+    return performance.now() - start;
+  });
+  expect(waited).toBeLessThan(300);
   await expect.poll(() => storedGap(tab)).toBe(2);
   expect(await storedPhoto(tab, 1200)).toEqual(theirs);
   await expect(gap(panel)).toHaveValue("2");
@@ -918,4 +939,337 @@ test("an older save that lands does not take away a new photo's warning", async 
   expect(await storedGap(page)).toBe(2);
   expect(await shownWidth(page)).toBe(3024);
   await expect(warning).toBeVisible();
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-saved-wall-cannot-be-read-again} */
+test("a wall that cannot be read again stays on screen with its added frame", async ({
+  context,
+  extensionId,
+}) => {
+  const tab = await open(context, extensionId, "tab");
+  await setGap(tab, "1");
+  await planner(tab).getByRole("button", { name: "Add a frame" }).click();
+  await planner(tab)
+    .getByRole("button", { name: /^Add \d/ })
+    .click();
+  await expect.poll(() => storedAdded(tab)).toHaveLength(1);
+  expect(await storedGap(tab)).toBe(1);
+  const added = await storedAdded(tab);
+  const frames = planner(tab).locator(".wf-hit");
+  await expect(frames).toHaveCount(6);
+  await settle(tab);
+
+  const reads = await refuseReads(tab);
+  await otherPageSaved(tab);
+  await expect.poll(() => reads.evaluate((r) => r.refused)).toBeGreaterThan(0);
+  // The refusal is counted before its result is drawn.
+  await settle(tab);
+  await expect(gap(tab)).toHaveValue("1");
+  await expect(frames).toHaveCount(6);
+  const saved = tab.getByText("Saved on this device", { exact: true });
+  await expect(saved).toHaveCount(0);
+  await expect(tab.locator("header").getByRole("status")).toHaveText("");
+
+  await reads.evaluate((r) => (r.refuse = false));
+  await setGap(tab, "2");
+  await expect.poll(() => storedGap(tab)).toBe(2);
+  expect(await storedAdded(tab)).toEqual(added);
+  await expect(saved).toBeVisible();
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-saved-wall-cannot-be-read-again} */
+test("after a wall that could not be read, selecting a frame brings the other page's wall", async ({
+  context,
+  extensionId,
+}) => {
+  const tab = await open(context, extensionId, "tab");
+  await setGap(tab, "1");
+  await expect.poll(() => storedGap(tab)).toBe(1);
+  await settle(tab);
+  // The other page's save, not heard of here yet.
+  const wall = await storedWall(tab);
+  await wallPut(tab, "current", { ...wall, planner: { ...wall?.planner, gap: 2 } });
+  const reads = await refuseReads(tab);
+  await otherPageSaved(tab);
+  await expect.poll(() => reads.evaluate((r) => r.refused)).toBe(1);
+  await settle(tab);
+  await reads.evaluate((r) => (r.refuse = false));
+  await expect(gap(tab)).toHaveValue("1");
+
+  // Changes nothing saved, yet the read still owed follows.
+  const frame = planner(tab).locator(".wf-hit").last();
+  await expect(frame).toHaveAttribute("aria-pressed", "false");
+  await frame.dispatchEvent("pointerdown", { button: 0 });
+  await frame.dispatchEvent("click");
+  await settle(tab);
+  await expect(frame).toHaveAttribute("aria-pressed", "true");
+  await expect(gap(tab)).toHaveValue("2");
+  expect(await storedGap(tab)).toBe(2);
+});
+
+/** A function in the page that types a gap at once, for steps that must fit in 300 ms. */
+const gapTyper = (page: Page) =>
+  gap(page).evaluateHandle((el) => (value: string) => {
+    const input = el as HTMLInputElement;
+    input.focus();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.blur();
+  });
+
+for (const [name, back, end] of [
+  ["put back after the other page's save shows that save", true, 2],
+  ["left as it is after the other page's save wins", false, 3],
+] as const) {
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-change-waiting-when-the-other-page-saves-then-put-back} */
+  test(`a waiting gap ${name}`, async ({ context, extensionId }) => {
+    const page = await open(context, extensionId, "sidepanel");
+    await setGap(page, "1");
+    await expect.poll(() => storedGap(page)).toBe(1);
+    await settle(page);
+    // The other page's save, not heard of here yet.
+    const wall = await storedWall(page);
+    await wallPut(page, "current", { ...wall, planner: { ...wall?.planner, gap: 2 } });
+    const waited = await page.evaluate(
+      async ({ type, channel, back }) => {
+        const start = performance.now();
+        // Made after the app's own listener, so it hears the message after the app does.
+        const ear = new BroadcastChannel(channel);
+        const heard = new Promise((resolve) => (ear.onmessage = resolve));
+        type("3");
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        // A channel does not hear itself.
+        const other = new BroadcastChannel(channel);
+        other.postMessage({ from: "another page" });
+        await heard;
+        if (back) type("1");
+        ear.close();
+        other.close();
+        return performance.now() - start;
+      },
+      { type: await gapTyper(page), channel: CHANNEL, back },
+    );
+    expect(waited).toBeLessThan(300);
+    await settle(page);
+    await expect(gap(page)).toHaveValue(String(end));
+    expect(await storedGap(page)).toBe(end);
+  });
+}
+
+/** Both pages on a gap of 1 in, and the panel's read of the other page's, 4 in, waiting for the store. */
+async function readingOtherGap(context: BrowserContext, extensionId: string, added = false) {
+  const panel = await open(context, extensionId, "sidepanel");
+  await setGap(panel, "1");
+  await expect.poll(() => storedGap(panel)).toBe(1);
+  const tab = await open(context, extensionId, "tab");
+  await expect(gap(tab)).toHaveValue("1");
+  await settle(panel);
+  const wall = await storedWall(panel);
+  await wallPut(panel, "current", { ...wall, planner: { ...wall?.planner, gap: 4 } });
+  const held = await holdStore(panel);
+  await queues(panel, "readonly", () => otherPageSaved(panel, added));
+  return { panel, tab, held };
+}
+
+for (const [name, added, end] of [
+  ["a gap set while the other page's wall is read wins over it", false, 2],
+  ["a gap set while the other page's Add is read is given up", true, 4],
+] as const) {
+  /**
+   * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-change-not-saved-yet-when-the-other-pages-wall-has-been-read}
+   * {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall}
+   */
+  test(name, async ({ context, extensionId }) => {
+    const { panel, tab, held } = await readingOtherGap(context, extensionId, added);
+    // A render after the read would drop the waiting write too: with "Add" it comes only after the
+    // 300 ms, so the read itself must drop it. Holds at once, and again by `data-render`.
+    const render = added ? await holdRender(panel) : null;
+    await render?.();
+    const waited = await panel.evaluate(
+      async ({ type, hold, added }) => {
+        const start = performance.now();
+        type("2");
+        // The change is drawn, and waits for its write, when the read ends.
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        if (added) document.documentElement.dataset.render = "held";
+        hold.store = false;
+        return performance.now() - start;
+      },
+      { type: await gapTyper(panel), hold: held, added },
+    );
+    expect(waited).toBeLessThan(300);
+    await settle(panel);
+    await render?.();
+    await settle(panel);
+    for (const page of [panel, tab]) await expect(gap(page)).toHaveValue(String(end));
+    expect(await storedGap(panel)).toBe(end);
+  });
+}
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-photo-step-opened-while-the-other-pages-wall-is-being-read} */
+test("a photo step opened while the other page's wall is read stays open", async ({
+  context,
+  extensionId,
+}) => {
+  const { panel, held } = await readingOtherGap(context, extensionId);
+  await planner(panel).getByRole("button", { name: "Use my wall photo" }).click();
+  await settle(panel);
+  await held.evaluate((hold) => (hold.store = false));
+  await settle(panel);
+  await expect(wallSelect(panel)).toHaveValue("new");
+  await wallSelect(panel).selectOption("sample");
+  await settle(panel);
+  await expect(gap(panel)).toHaveValue("4");
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-out-of-the-upload-step-after-the-other-page-saved} */
+test("out of the upload step the tab shows the gap the panel saved meanwhile", async ({
+  context,
+  extensionId,
+}) => {
+  const panel = await open(context, extensionId, "sidepanel");
+  const tab = await open(context, extensionId, "tab");
+  await planner(tab).getByRole("button", { name: "Use my wall photo" }).click();
+  // The tab's own write of the step lands first.
+  await settle(tab);
+  await setGap(panel, "2");
+  await expect.poll(() => storedGap(panel)).toBe(2);
+  await settle(panel);
+  await wallSelect(tab).selectOption("sample");
+  await settle(tab);
+  await expect(gap(tab)).toHaveValue("2");
+  await expect(gap(panel)).toHaveValue("2");
+  expect(await storedGap(tab)).toBe(2);
+});
+
+for (const [name, leave] of [
+  [
+    "Back to my photo",
+    (tab: Page) => planner(tab).getByRole("button", { name: "Back to my photo" }).click(),
+  ],
+  ["My wall photo", (tab: Page) => wallSelect(tab).selectOption("photo")],
+] as const) {
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-back-to-my-photo-after-the-other-page-saved} */
+  test(`${name} keeps the gap the panel saved meanwhile`, async ({ context, extensionId }) => {
+    const panel = await open(context, extensionId, "sidepanel");
+    await scalePhoto(panel, PHOTO);
+    const { meta } = await storedPhoto(panel, 1200);
+    const tab = await open(context, extensionId, "tab");
+    await planner(tab).getByRole("button", { name: "Change photo" }).click();
+    await settle(tab);
+    await setGap(panel, "2");
+    await expect.poll(() => storedGap(panel)).toBe(2);
+    await settle(panel);
+    await leave(tab);
+    await settle(tab);
+    expect(await storedGap(tab)).toBe(2);
+    for (const page of [tab, panel]) {
+      await expect(wallSelect(page)).toHaveValue("photo");
+      await expect(gap(page)).toHaveValue("2");
+    }
+    expect((await storedWall(tab))?.photo).toEqual(meta);
+  });
+}
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-back-to-the-photo-after-the-other-page-went-to-the-sample-room} */
+test("My wall photo picked again stays after the panel went to the sample room", async ({
+  context,
+  extensionId,
+}) => {
+  const panel = await open(context, extensionId, "sidepanel");
+  await scalePhoto(panel, PHOTO);
+  const saved = await storedPhoto(panel, 1200);
+  const tab = await open(context, extensionId, "tab");
+  await planner(tab).getByRole("button", { name: "Change photo" }).click();
+  await settle(tab);
+  await wallSelect(panel).selectOption("sample");
+  await settle(panel);
+  expect((await storedWall(panel))?.planner.wall).toBe("sample");
+
+  await wallSelect(tab).selectOption("photo");
+  await settle(tab);
+  await expect(wallSelect(tab)).toHaveValue("sample");
+
+  await wallSelect(tab).selectOption("photo");
+  await settle(tab);
+  for (const page of [tab, panel]) await expect(wallSelect(page)).toHaveValue("photo");
+  expect((await storedWall(tab))?.planner.wall).toBe("photo");
+  expect(await storedPhoto(tab, 1200)).toEqual(saved);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-out-of-the-upload-step-after-the-other-page-saved-the-first-photo} */
+test("out of the upload step the tab shows the first photo the panel saved meanwhile", async ({
+  context,
+  extensionId,
+}) => {
+  const panel = await open(context, extensionId, "sidepanel");
+  const tab = await open(context, extensionId, "tab");
+  await planner(tab).getByRole("button", { name: "Use my wall photo" }).click();
+  // The tab's own write of the step lands first.
+  await settle(tab);
+  await scalePhoto(panel, PHOTO);
+  await settle(panel);
+  const theirs = await storedPhoto(panel, 1200);
+  expect((await storedWall(panel))?.planner.wall).toBe("photo");
+
+  await wallSelect(tab).selectOption("sample");
+  await settle(tab);
+  await expect(wallSelect(tab)).toHaveValue("photo");
+  await expect.poll(() => shownWidth(tab)).toBe(1200);
+  expect(await storedPhoto(tab, 1200)).toEqual(theirs);
+
+  await wallSelect(tab).selectOption("sample");
+  await settle(tab);
+  for (const page of [tab, panel]) await expect(wallSelect(page)).toHaveValue("sample");
+  expect((await storedWall(tab))?.planner.wall).toBe("sample");
+  expect(await storedPhoto(tab, 1200)).toEqual(theirs);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall} */
+test("a new photo with the same size, marks and scale is saved though the other page saves", async ({
+  context,
+  extensionId,
+}, testInfo) => {
+  // The same picture in another file: bytes after the PNG's end do not change it.
+  const second = testInfo.outputPath("same-picture.png");
+  writeFileSync(second, Buffer.concat([readFileSync(PHOTO), Buffer.from("another file")]));
+  const page = await open(context, extensionId, "sidepanel");
+  await scalePhoto(page, PHOTO);
+  await settle(page);
+  const old = await storedPhoto(page, 1200);
+  // No write during the photo steps: the page's saved wall stays the photo one, which the new one
+  // differs from only in its file.
+  await page.evaluate(() => {
+    const { setTimeout } = window;
+    const html = document.documentElement.dataset;
+    html.writes = "held";
+    window.setTimeout = ((run: () => void, ms?: number, ...args: unknown[]) =>
+      html.writes && ms === 300 ? 0 : setTimeout(run, ms, ...args)) as typeof setTimeout;
+  });
+  await markPhoto(page, second);
+  await settle(page);
+  expect((await storedWall(page))?.planner.wall).toBe("photo");
+  const waited = await planner(page)
+    .getByRole("button", { name: "Set the scale" })
+    .evaluate(async (button: HTMLElement, channel) => {
+      const start = performance.now();
+      // Made after the app's own listener, so it hears the message after the app does.
+      const ear = new BroadcastChannel(channel);
+      const heard = new Promise((resolve) => (ear.onmessage = resolve));
+      delete document.documentElement.dataset.writes;
+      button.click();
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      // A channel does not hear itself.
+      const other = new BroadcastChannel(channel);
+      other.postMessage({ from: "another page" });
+      await heard;
+      ear.close();
+      other.close();
+      return performance.now() - start;
+    }, CHANNEL);
+  expect(waited).toBeLessThan(300);
+  await settle(page);
+  const { meta, size } = await storedPhoto(page, 1200);
+  expect(size).toBe(statSync(second).size);
+  expect({ ...meta, stamp: "" }).toEqual({ ...old.meta, stamp: "" });
 });

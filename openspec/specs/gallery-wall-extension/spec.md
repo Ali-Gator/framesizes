@@ -142,8 +142,8 @@ type SaveState = "unknown" | "saved" | "failed"; // useWall's save: unknown unti
 - A write puts `current`, the photo's bytes only when their `stamp` changes, and deletes `art:` keys whose print is gone, in one transaction. Once it has committed, each new print's picture follows in a write of its own, put only while the stored wall holds its frame; then the page posts on the channel again. A picture that fails is tried again after the next layout write. A v1 record is read as it is and split into keys on the next write. The bytes are always those of the photo on screen: each object URL has its own file, one made from the stored photo included.
 - A write that names no new photo bytes reads the stored photo first, in the same transaction. When the `photo` key holds bytes and the stored `stamp` is not the one being written, that photo stays with its own meta and only the layout is written. The page then owes a read (below).
 - When a write with new photo bytes fails, the page makes one smaller copy from the picked file (`smallerCopy`) and tries the write once more with it, unless the other page's "Add" was read or a newer write started here meanwhile. When the write before it has stored that very file by then, it makes no copy and writes only the layout. A photo has one copy, whatever URL shows it. The copy takes the file's place only once it is saved; until then each save tries the file first. The photo's `width`, `height` and marks stay those of the picked file.
-- `save` follows the last write: `saved` after a read of storage, a write that landed or one with nothing to save; `failed` after a write whose last try failed, or a new photo whose bytes could not be read. A stale or overtaken write, and a print's picture that does not fit, change nothing.
-- After a write the page posts on the channel; the other page reads the wall again and keeps its selection, unless it has a change of its own waiting or a photo flow open. A read that ends while a write of this page is under way, or after one failed meanwhile, is not shown: the page owes a read, and makes it once no write is under way, no change waits and no photo step is open. After a failed save it waits for the next save that lands. Only the other page's "Add" is shown at once: a write still on its way to the store is then dropped, and one that lands after it makes the page owe a read. The last write wins, on the photo saved last. Three exceptions keep that true when "Add" is written at the click: its message (`added`) wins over a change waiting in the other page, which is given up; a page that hears of another write in the 300 ms after its own "Add" writes its wall once more; and a waiting change that alters nothing saved, such as a selection, does not hold off the other page's wall (on a photo wall it still does, and so does any change while a write is under way).
+- `save` follows the last write: `saved` after a read of storage, a write that landed or one with nothing to save; `failed` after a write whose last try failed, or a new photo whose bytes could not be read. A stale or overtaken write, and a print's picture that does not fit, change nothing. After a read that failed with a wall on screen it is `unknown`, or stays `failed`.
+- After a write the page posts on the channel; the other page reads the wall again and keeps its selection. With a change of its own waiting or a photo step open, it owes that read instead. A read that ends while a write of this page is under way, a change waits or a photo step is open, or after a write failed meanwhile, is not shown, and is owed too. So is a read that fails with a wall on screen, which stays there. An owed read is made when a write is over, even one with nothing to save, once no other write is under way, no change waits and no photo step is open. After a failed save it waits for the next save that lands. Only the other page's "Add" is shown at once: a write still on its way to the store is then dropped, also when that "Add" cannot be read, and one that lands after it makes the page owe a read. The last write wins, on the photo saved last. Two exceptions keep that true when "Add" is written at the click: its message (`added`) wins over a change waiting in the other page, which is given up; and a page that hears of another write in the 300 ms after its own "Add" writes its wall once more, in a photo step opened since too.
 - Chrome drops an IndexedDB write started while a page closes, so the hide flush also journals `current` in `localStorage` with its time. The next page to read the wall, or an open page on the `storage` event, writes it when the stored `current` is older, then drops it. A write with new photo bytes is not journaled.
 - "Add" and "Back" note the ended try in `localStorage` at once, with the added frame. "Back" deletes the stored try at once. After "Add" the panel deletes it only when the wall's write has saved the frame and the picture's write has settled, stored or not; when no saved wall holds the frame the try stays. An action that takes the added frame off the wall (remove, a template switch, the "Wall" select) drops the frame from the note and deletes the try. A page that loads later hides a try that is over and, after replaying the journal and before reading the wall, puts its picture under the frame when missing and deletes it, in one transaction. A try whose frame is on no saved wall and in no newer journal is not over: it is offered again.
 - "Sample room" dispatches `toSample`; "My wall photo" dispatches `restorePhoto` on a fresh object URL of this page's new photo while a write is putting it, else of the stored photo, or `upload` with neither. In the upload and scale steps the select reads a disabled "New wall photo".
@@ -155,7 +155,7 @@ type SaveState = "unknown" | "saved" | "failed"; // useWall's save: unknown unti
 ## Edge Cases
 
 - `STORE` set to a value `STORES` lacks, an inherited key such as `constructor` included, stops the build, so a typo never overwrites `dist/` with Chrome's package. Anything in `_locales` that is not a folder is left as it is.
-- A record of another version, or none, starts the planner fresh. Storage that cannot be read starts it fresh, with no saved line; a save that fails shows the warning until one lands or the wall is read again.
+- A record of another version, or none, starts the planner fresh. Storage that cannot be read starts it fresh, with no saved line, on a page's first read only: a later read that fails keeps the wall on screen; a save that fails shows the warning until one lands or the wall is read again.
 - A wall photo of which not even the smaller copy fits, or whose file cannot be read, is not saved, nor is a layout made on it: the last saved wall stays whole.
 - A page closed in the upload or a scale step comes back on the wall it came from: the scaled photo after "Change photo", else the sample room.
 - A stored photo with no bytes, size or scale lays the template out again in the sample room. A print whose picture is missing, or did not fit on the device, hangs as a plain frame.
@@ -350,9 +350,13 @@ A change made in the panel SHALL show in an open full-size tab without a reload,
 
 When one page saves a new wall photo and the other, which has not read it yet, then saves a change of its own, the new photo SHALL stay saved with its own scale, marks and floor line. The later change's layout SHALL be kept on that photo, and the page that made it SHALL then show the wall as saved. This holds for a change saved as a page closes, too.
 
-A page that hears of the other page's save while a save of its own is still running SHALL finish its own first, and the last save wins. A new wall photo that is still being made smaller to fit SHALL NOT be given up for a change saved in the other page meanwhile: it is saved with the layout of the page it was scaled in. Only a print added in the other page meanwhile SHALL win over it. Once saves of the two pages that overlapped have landed, with no change waiting and no photo step open, both pages SHALL show the wall that is stored.
+A page that hears of the other page's save while a save of its own is still running, or while a change of its own waits to be saved, SHALL finish its own first, and the last save wins. A change made while the other page's wall is being read SHALL win over that wall in the same way, and a photo step opened then SHALL stay open. A new wall photo that is still being made smaller to fit SHALL NOT be given up for a change saved in the other page meanwhile: it is saved with the layout of the page it was scaled in. Only a print added in the other page meanwhile SHALL win over it, as it wins over a change made before it or while the wall with that print is being read. Once saves of the two pages that overlapped have landed, with no change waiting and no photo step open, both pages SHALL show the wall that is stored. A waiting change that is put back, or that alters nothing saved, SHALL NOT keep the other page's wall off the screen once its wait is over.
+
+A page in a photo step SHALL NOT show the other page's wall, a print added there included, until the step is left. Leaving the step with the layout as it was SHALL save nothing, on a wall photo too, and the page SHALL then show the stored wall. Picking or scaling a new photo, or leaving the step in a way that changes the layout, is a change of this page and SHALL be saved as one: added frames and prints go, the other page's included, as they do within one page.
 
 When the page's own save fails, it SHALL keep its unsaved wall on screen under the warning, and SHALL NOT replace it with a wall the other page saved while that save was running.
+
+When the saved wall cannot be read again, a page that already shows a wall SHALL keep it on screen, with its added frames and their pictures, and SHALL NOT show the default wall. It SHALL NOT claim that the wall is saved: with no save failed neither line shows, and a warning that shows SHALL stay. The page SHALL read the wall again after its next save, or when the other page saves. When it is a print added in the other page that cannot be read, a save of this page still running SHALL be given up as when it can be read, so that it does not take the print off the stored wall.
 
 #### Scenario: A gap set in the tab reaches the panel
 
@@ -396,9 +400,59 @@ When the page's own save fails, it SHALL keep its unsaved wall on screen under t
 - **WHEN** a new photo is scaled in the tab, and "Add to my layout" is pressed in the panel just after it has read that wall and before it has drawn it
 - **THEN** the older photo's file is never stored again, and both pages show the print on the new photo
 
+#### Scenario: A change waiting when the other page saves, then put back
+
+- **GIVEN** the panel and the tab on one wall with the gap at 1 in, and the gap just set to 3 in in the panel and not saved yet
+- **WHEN** the tab saves a gap of 2 in, and the panel's gap is then put back to 1 in before it was saved
+- **THEN** the panel, the tab and the stored wall read 2 in
+
+#### Scenario: A change not saved yet when the other page's wall has been read
+
+- **GIVEN** the panel and the tab open, and the panel reading the wall the tab has just saved
+- **WHEN** the gap is set to 2 in in the panel, and that read ends before the change is saved
+- **THEN** the panel, the tab and the stored wall read 2 in, and a photo the tab saved is still the stored one
+
+#### Scenario: A photo step opened while the other page's wall is being read
+
+- **GIVEN** the panel reading the wall the tab has just saved with a gap of 4 in
+- **WHEN** "Use my wall photo" is pressed in the panel before that read ends
+- **THEN** the upload step stays open, and after "Sample room" is picked the panel's gap reads 4 in
+
+#### Scenario: Out of the upload step after the other page saved
+
+- **GIVEN** the panel and the tab in the sample room, the tab in its upload step
+- **WHEN** the gap is set to 2 in in the panel, and the tab then goes back to the sample room
+- **THEN** the tab's gap reads 2 in, and the stored gap is still 2 in
+
+#### Scenario: Back to my photo after the other page saved
+
+- **GIVEN** the panel and the tab on one saved wall photo, the tab in "Change photo"
+- **WHEN** the gap is set to 2 in in the panel, and "Back to my photo" is pressed in the tab
+- **THEN** the stored gap is still 2 in, and both pages read 2 in
+
+#### Scenario: A print added while the other page is in a photo step
+
+- **GIVEN** the full-size tab in a photo step, and a print hanging in the panel
+- **WHEN** "Add to my layout" is pressed in the panel, the tab leaves the step with its layout as it was, and its gap is set to 2 in once it shows the print
+- **THEN** both pages show the print with its picture and a gap of 2 in, and so they do after a reload
+
+#### Scenario: To the sample room after a print was added to the photo wall
+
+- **GIVEN** the panel and the tab on one saved wall photo, the tab in "Change photo", and a print hanging in the panel
+- **WHEN** "Add to my layout" is pressed in the panel, and "Sample room" is then picked in the tab
+- **THEN** both pages show the template in the sample room without the print, and the photo is still stored with its scale
+
+#### Scenario: The saved wall cannot be read again
+
+- **GIVEN** the full-size tab on a saved wall with a gap of 1 in and an added frame, and storage that refuses the next read
+- **WHEN** the tab hears that the other page saved
+- **THEN** the tab keeps its gap of 1 in and the added frame and shows neither line, and after the gap is then set to 2 in with storage working again the stored wall still holds the frame and the line reads "Saved on this device"
+
 ### Requirement: The wall select switches walls without losing the photo
 
 "Sample room" SHALL lay the template out in the sample room and keep any saved wall photo with its scale, one the other page saved meanwhile included. "My wall photo" SHALL return to the saved photo, or to a newer one scaled on this page while its save is still running, and lay the template out on it. With neither, it SHALL open the upload step.
+
+"Sample room" picked in the upload step, before a photo is picked there, only leaves the step: the layout stays as it was. When the other page has saved meanwhile, the page then shows that wall, on its photo if it is on one ("The panel and the tab show one wall"). In the same way, "My wall photo" picked in "Change photo" with the layout unchanged shows the sample room when the other page has switched to it meanwhile; picked again, it stays on the photo.
 
 #### Scenario: To the sample room and back
 
@@ -415,8 +469,20 @@ When the page's own save fails, it SHALL keep its unsaved wall on screen under t
 #### Scenario: Back to the sample room after the other page saved the first photo
 
 - **GIVEN** no saved wall photo, and the tab in its upload step
-- **WHEN** a photo is scaled in the panel, and the tab then goes back to the sample room and sets the gap to 2 in
+- **WHEN** a photo is scaled in the panel, and the tab then goes back to the sample room and at once sets the gap to 2 in
 - **THEN** the panel's photo is still stored with its scale, and "My wall photo" shows it in both pages
+
+#### Scenario: Out of the upload step after the other page saved the first photo
+
+- **GIVEN** no saved wall photo, and the tab in its upload step
+- **WHEN** a photo is scaled in the panel, the tab then goes back to the sample room, and nothing else is changed
+- **THEN** the tab shows the panel's photo wall, the photo is still stored with its scale, and "Sample room" picked again in the tab puts both pages in the sample room
+
+#### Scenario: Back to the photo after the other page went to the sample room
+
+- **GIVEN** the panel and the tab on one saved wall photo, the tab in "Change photo"
+- **WHEN** "Sample room" is picked in the panel, and "My wall photo" is then picked in the tab, twice
+- **THEN** after the first pick the tab shows the sample room, and after the second both pages and the stored wall are on the photo with its scale
 
 #### Scenario: Back to a new photo that is still saving
 
@@ -816,8 +882,8 @@ Each print added from a try SHALL get a frame id that no other page of the exten
 
 #### Scenario: A stale page adds a print
 
-- **GIVEN** two extension pages on one wall, both before any print, and the second page in the upload step
-- **WHEN** the first page adds print P1, the second page goes back to the sample room without saving and adds print P2 from a try
+- **GIVEN** two extension pages on one wall, both before any print, and the second page not told of the first page's save
+- **WHEN** the first page adds print P1, and the second page, still on the wall without P1, adds print P2 from a try
 - **THEN** P1 and P2 have different frame ids; the second page's write wins, so the store holds P2's picture under `art:<P2's id>` only, and after both pages reload, each shows P2 with P2's picture, never P1's
 
 #### Scenario: An older saved print
@@ -832,8 +898,8 @@ Each frame added with "Add a frame" in the panel or the tab SHALL get a frame id
 
 #### Scenario: A stale page adds a frame
 
-- **GIVEN** two extension pages on one wall with the same frames, and the second page in the upload step
-- **WHEN** the first page adds a frame with "Add a frame", and the second page goes back to the sample room without saving and adds a frame with "Add a frame"
+- **GIVEN** two extension pages on one wall with the same frames, and the second page not told of the first page's save
+- **WHEN** the first page adds a frame with "Add a frame", and the second page, still on the wall without it, adds a frame with "Add a frame"
 - **THEN** the two added frames have different frame ids
 
 #### Scenario: An older saved frame

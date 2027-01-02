@@ -186,6 +186,29 @@ describe("the saved wall", () => {
     expect(savedPhoto(changing, kept, own, true)?.blob).toBe(own);
   });
 
+  /** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall} */
+  it("finds nothing to save on the stored photo as it is, unless it changed or has no stamp", () => {
+    const loaded = run(ON_SOFA);
+    const fresh = savedPhoto(loaded, null, BLOB) as SavedPhoto;
+    const kept = { ...fresh, stamp: "s1" };
+    expect(savedPhoto(loaded, kept, null, true)).toBe(kept);
+    expect(savedPhoto(loaded, kept, BLOB, true)).toBe(kept);
+    expect(savedPhoto(loaded, kept, BLOB)).toBe(kept);
+
+    const floor = savedPhoto({ ...loaded, floor: 700 }, kept, BLOB);
+    expect(floor).not.toBe(kept);
+    expect(floor).toMatchObject({ blob: BLOB, floor: 700 });
+    // As many bytes: only the file tells the two apart.
+    const other = new Blob(["other bytes"]);
+    expect(other.size).toBe(BLOB.size);
+    for (const fromStore of [true, false])
+      expect(savedPhoto(loaded, kept, other, fromStore)?.blob).toBe(other);
+    // A v1 photo has no stamp: its bytes are put again.
+    const unstamped = savedPhoto(loaded, fresh, BLOB, true);
+    expect(unstamped).not.toBe(fresh);
+    expect(unstamped).toEqual(fresh);
+  });
+
   it("keeps the old photo when a new photo's bytes could not be read", () => {
     const kept = savedPhoto(run(ON_SOFA), null, BLOB);
     const other = run([
