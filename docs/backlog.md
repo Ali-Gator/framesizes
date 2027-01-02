@@ -14,7 +14,7 @@ below and bumps that line by one. Do not use the highest id still in the file, b
 every time a shipped item is deleted. Ids are **never reused**, so a `BL-nn` in a commit message
 or an archived change always means the same item.
 
-_Next id:_ **BL-255**
+_Next id:_ **BL-256**
 
 **Status** is one of: **open** (actionable now), **gated — X** (blocked on a named decision or
 dependency), **deferred — X** (waiting on purpose for a named trigger). Split a multi-part item
@@ -97,6 +97,11 @@ when to add and when to fold items in.
   gap in separate Playwright steps; with a 600 ms pause between them it fails, so a slow CI machine could trip it. Run them in one
   `evaluate` that asserts its time, as its neighbours do. An edit to an existing test: it needs the owner's yes.
   _Refs:_ `e2e/extension-races.spec.ts` ("a change made while the other page's kept photo is read is saved") · _Status:_ gated — the owner's yes to the edit (backlog-25)
+- **[BL-255] Three rare leftovers of an "Add" that could not be read** — the other page's "Add" arrives and storage refuses that one read.
+  A save under way that storage then refuses too shows no warning; `justAdded` stays set, so a later selection in that panel can write
+  its old wall over the other page's (clear it where `loadNewer` cancels the waiting change); a change made while this page's own added
+  picture is still being written can be dropped by `addPrint`'s read. The last two need two side panels. Traced, not reproduced.
+  _Refs:_ `apps/extension/src/use-wall.ts` (`load`, `loadNewer`, `addPrint`) · _Status:_ deferred — a report of any, or the next change to `loadNewer` or `addPrint` (backlog-25 review)
 - **[BL-246] Leaving a new photo while its file is still being read can lose it** — "Sample room" or "Change photo" and then "My
   wall photo", pressed before the browser has read the new photo's file, brings back the older photo. That one can then be
   saved over the new one, or be drawn at the new one's scale until a reload. With "Sample room" alone the photo's late save

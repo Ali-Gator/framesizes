@@ -227,7 +227,7 @@ export function useWall() {
       if (!read && applied.current) {
         owed.current = true;
         // As when it is read: a save under way would take the new print off the stored wall. It is
-        // given up, and its `finally` reads again.
+        // given up; the wall is read again after it, or after the next save that lands.
         if (kind === "added") loads.current += 1;
         send({ type: "unread" });
         return;
