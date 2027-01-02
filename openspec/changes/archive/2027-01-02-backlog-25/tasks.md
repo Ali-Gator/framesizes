@@ -38,8 +38,8 @@ Write every test of 2.1 to 2.5 first, on today's code, and run each. All but the
 - [x] 3.1 pnpm fix, pnpm test, and the full e2e suite
 - [x] 3.2 docs/backlog.md: delete shipped BL-226, BL-228, BL-230, BL-247 and BL-248. BL-249 to BL-253 stay
 - [x] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
-- [ ] 3.4 archive (/opsx:archive flow, no Tracker), then by hand in `openspec/specs/gallery-wall-extension/spec.md`:
+- [x] 3.4 archive (/opsx:archive flow, no Tracker), then by hand in `openspec/specs/gallery-wall-extension/spec.md`:
   - Behavior, "After a write the page posts on the channel": "unless it has a change of its own waiting or a photo flow open" (the read is now owed); "A read that ends while a write of this page is under way, or after one failed meanwhile, is not shown" (nor while a change waits or a photo step is open); the third exception, a waiting change that alters nothing saved, goes
   - Behavior, "`save` follows the last write": after a read that failed with a wall on screen it is `unknown`, or stays `failed`
   - Edge Cases: "Storage that cannot be read starts it fresh, with no saved line" holds for a page's first read only
-- [ ] 3.5 Preflight, push, PR, auto-merge. Say in the PR that the fixes reach visitors with the next upload to the Chrome, Edge and Opera stores, and name BL-249 to BL-255
+- [x] 3.5 Preflight, push, PR, auto-merge. Say in the PR that the fixes reach visitors with the next upload to the Chrome, Edge and Opera stores, and name BL-249 to BL-255
