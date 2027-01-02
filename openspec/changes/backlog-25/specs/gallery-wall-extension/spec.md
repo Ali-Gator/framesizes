@@ -136,6 +136,12 @@ When the saved wall cannot be read again, a page that already shows a wall SHALL
 - **WHEN** a photo is scaled in the panel, the tab then goes back to the sample room, and nothing else is changed
 - **THEN** the tab shows the panel's photo wall, the photo is still stored with its scale, and "Sample room" picked again in the tab puts both pages in the sample room
 
+#### Scenario: Back to the photo after the other page went to the sample room
+
+- **GIVEN** the panel and the tab on one saved wall photo, the tab in "Change photo"
+- **WHEN** "Sample room" is picked in the panel, and "My wall photo" is then picked in the tab, twice
+- **THEN** after the first pick the tab shows the sample room, and after the second both pages and the stored wall are on the photo with its scale
+
 #### Scenario: Back to a new photo that is still saving
 
 - **GIVEN** an older wall photo saved, and a new photo scaled whose save is still running

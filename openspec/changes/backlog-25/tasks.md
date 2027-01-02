@@ -31,6 +31,7 @@ Write every test of 2.1 to 2.5 first, on today's code, and run each. All but the
   - A refused read of the other page's "Add" while a new photo's smaller copy is being made: the save is given up and the print stays stored ({@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall})
   - "Add", an older save of the other page over it, and a photo step opened inside 300 ms: the print is stored again ({@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall})
   - Guard: after one refused read, selecting a frame brings the other page's wall ({@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-saved-wall-cannot-be-read-again})
+  - Guard for the owner's answer of 2027-01-02 (Decision 3): the first "My wall photo" gives the sample room, the second stays ({@link openspec/specs/gallery-wall-extension/spec.md#scenario-back-to-the-photo-after-the-other-page-went-to-the-sample-room})
 
 ## 3. Verify, delete, review, archive, ship
 

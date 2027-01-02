@@ -1171,6 +1171,32 @@ for (const [name, leave] of [
   });
 }
 
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-back-to-the-photo-after-the-other-page-went-to-the-sample-room} */
+test("My wall photo picked again stays after the panel went to the sample room", async ({
+  context,
+  extensionId,
+}) => {
+  const panel = await open(context, extensionId, "sidepanel");
+  await scalePhoto(panel, PHOTO);
+  const saved = await storedPhoto(panel, 1200);
+  const tab = await open(context, extensionId, "tab");
+  await planner(tab).getByRole("button", { name: "Change photo" }).click();
+  await settle(tab);
+  await wallSelect(panel).selectOption("sample");
+  await settle(panel);
+  expect((await storedWall(panel))?.planner.wall).toBe("sample");
+
+  await wallSelect(tab).selectOption("photo");
+  await settle(tab);
+  await expect(wallSelect(tab)).toHaveValue("sample");
+
+  await wallSelect(tab).selectOption("photo");
+  await settle(tab);
+  for (const page of [tab, panel]) await expect(wallSelect(page)).toHaveValue("photo");
+  expect((await storedWall(tab))?.planner.wall).toBe("photo");
+  expect(await storedPhoto(tab, 1200)).toEqual(saved);
+});
+
 /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-out-of-the-upload-step-after-the-other-page-saved-the-first-photo} */
 test("out of the upload step the tab shows the first photo the panel saved meanwhile", async ({
   context,
