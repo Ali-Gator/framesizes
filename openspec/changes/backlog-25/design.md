@@ -55,6 +55,13 @@ Two ways out of "Change photo" lay the template out afresh with no new photo pic
 
 **Answer:** A (user, 2027-01-01)
 
+The review found a third case. The tab is in "Change photo" and the other page switches to "Sample room"; "My wall photo" or "Back to my photo" is then pressed in the tab with the layout unchanged.
+
+- **A (recommended).** The same rule as Decision 2: the tab shows the photo, then about 0.3 s later the stored sample room. Picked again, "My wall photo" stays.
+- **B.** "My wall photo" keeps the photo and moves both pages to it. A little more code.
+
+**Answer:** A (user, 2027-01-02)
+
 ### 4. BL-226: its two rarer paths
 
 - **A (recommended).** Park them until a report. The fix for two panels only changes which print is lost; the other needs a new answer from `writeWall` and the picture's bytes put back.
@@ -75,10 +82,10 @@ Each was asked by name; each answer is **yes (user, 2027-01-01)**.
 
 `owed` and its payer, the `finally` of `write` (402–408), exist since backlog-24. Every visitor's change, an undo and a way out of a photo step included, makes a new state object, so a write follows within 300 ms, and that write pays even when it finds nothing to save. No timer, effect or retry is needed.
 
-- **`loadNewer`, in a photo step (436):** set `owed`, return.
+- **`loadNewer`, in a photo step (436):** set `owed`, return. The `justAdded` branch comes before it (found in review): a photo step opened right after "Add" must not stop the print from being written again.
 - **`loadNewer`, a change waiting (438–450):** set `owed`, return, whatever the change is and whether or not a write is running. The comparison with `savedPhoto` and `sameSaved` goes. A selection then delays the other page's wall by at most 300 ms. The `justAdded` branch stays first, as it is.
 - **`loadNewer`'s own read (453):** `load("owed")` in place of `"plain"`, which already gives way to a waiting change and to a photo step (216).
-- **`load`, a read that failed with a wall on screen** (`!read` and `applied.current` set): after the check at 216, set `owed`, tell the reducer, return. Nothing else moves: not `record`, `loads`, `pending`, the pictures' URLs, or `failure`.
+- **`load`, a read that failed with a wall on screen** (`!read` and `applied.current` set): after the check at 216, set `owed`, tell the reducer, return. Nothing else moves: not `record`, `pending`, the pictures' URLs, or `failure`. `loads` moves only for an `added` read (found in review): a save under way is then given up as when the read succeeds, or it would land over the new print. That save's `finally` reads the wall again.
 - **The reducer** gets one action for that: `save` becomes "unknown", or stays "failed". `planner` and `hasPhoto` stay.
 - **`savedPhoto` (`saved-wall.ts:122`):** an unchanged photo is the very same one in `photo` mode too, see Trap 2.
 

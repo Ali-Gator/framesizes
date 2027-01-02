@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import path from "node:path";
 
 import AxeBuilder from "@axe-core/playwright";
@@ -10,8 +11,9 @@ import {
   test as base,
 } from "@playwright/test";
 
-import { JOURNAL } from "../apps/extension/src/store";
+import { CHANNEL, JOURNAL } from "../apps/extension/src/store";
 import { holdRender } from "./fixtures/hold-render";
+import { refuseReads } from "./fixtures/refuse-reads";
 import { stopHearing } from "./fixtures/stop-hearing";
 import { wallDelete, wallGet, wallHandle, wallKeys, wallPut } from "./fixtures/wall-db";
 import { scalePhoto as scaleFile, storedWall } from "./fixtures/wall-photo";
@@ -1229,6 +1231,127 @@ test("Sample room picked in Change photo drops a print the panel added meanwhile
   expect(await storedPrints(tab)).toEqual([]);
   expect(await storedKeys(tab)).toEqual(["current", "photo"]);
   expect((await storedWall(tab))?.photo).toEqual(photo);
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall} */
+test("a print whose wall the tab could not read stays, though a new photo there is being made smaller", async ({
+  context,
+  extensionId,
+}) => {
+  const panel = await openPanel(context, extensionId);
+  await saveGap(panel);
+  const tab = await context.newPage();
+  await tab.goto(`chrome-extension://${extensionId}/tab.html`);
+  await expect(planner(tab).locator(".wf-hit")).toHaveCount(5);
+  await hang(panel);
+  // The tab has no room for the picked file, and its smaller copy is not ready while `slow`.
+  const device = await tab.evaluateHandle((size) => {
+    const device = { slow: true, copies: 0 };
+    const { put } = IDBObjectStore.prototype;
+    IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+      const request = put.call(this, value, key);
+      if (key === "photo" && (value as Blob).size >= size) this.transaction.abort();
+      return request;
+    };
+    const { convertToBlob } = OffscreenCanvas.prototype;
+    OffscreenCanvas.prototype.convertToBlob = async function (options) {
+      device.copies += 1;
+      while (device.slow) await new Promise((resolve) => setTimeout(resolve, 10));
+      return convertToBlob.call(this, options);
+    };
+    return device;
+  }, statSync(NEW_PHOTO).size);
+  await scaleFile(tab, NEW_PHOTO);
+  await expect.poll(() => device.evaluate((d) => d.copies)).toBe(1);
+
+  const reads = await refuseReads(tab);
+  await addButton(panel).click();
+  await expect.poll(() => reads.evaluate((r) => r.refused)).toBeGreaterThan(0);
+  await expect.poll(() => storedKeys(panel)).toContainEqual(expect.stringMatching(/^art:/));
+  // Past the 300 ms write after "Add".
+  await panel.waitForTimeout(600);
+  const [print] = await storedPrints(panel);
+  expect(print?.w).toBe(24);
+  await reads.evaluate((r) => (r.refuse = false));
+  await device.evaluate((d) => (d.slow = false));
+  await tab.waitForTimeout(600);
+
+  expect(await storedPrints(panel)).toEqual([print]);
+  expect(await storedKeys(panel)).toContain(`art:${print?.id}`);
+  for (const page of [tab, panel]) {
+    await expect(frameF(page)).toBeVisible();
+    await expect
+      .poll(() => pictureSizes(planner(page).locator(".wf-art-img")))
+      .toEqual([[300, 450]]);
+  }
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall} */
+test("a photo step opened right after Add does not lose the print to an older save", async ({
+  context,
+  extensionId,
+}) => {
+  const page = await openPanel(context, extensionId);
+  await saveGap(page);
+  await hang(page);
+  // In one go, each step inside the 300 ms: "Add", its write, the other page's write of the old
+  // wall, the upload step, and only then that page's message.
+  const waited = await addButton(page).evaluate(async (button: HTMLElement, channel) => {
+    const drawn = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const open = indexedDB.open("gallery-wall");
+      open.onsuccess = () => resolve(open.result);
+    });
+    const run = <T>(work: (store: IDBObjectStore) => IDBRequest<T>) =>
+      new Promise<T>((resolve) => {
+        const tx = db.transaction("wall", "readwrite");
+        const request = work(tx.objectStore("wall"));
+        tx.oncomplete = () => resolve(request.result);
+      });
+    const old = await run((store) => store.get("current"));
+    // Made after the app's own listener, so it hears the message after the app does.
+    const ear = new BroadcastChannel(channel);
+    const added = performance.now();
+    button.click();
+    let art: IDBValidKey | undefined;
+    while (!art)
+      art = (await run((store) => store.getAllKeys())).find((k) => String(k).startsWith("art:"));
+    const gone = art;
+    await run((store) => {
+      store.delete(gone);
+      return store.put({ ...old, at: Date.now() }, "current");
+    });
+    db.close();
+    // The hang view has the same button.
+    while (button.isConnected) await drawn();
+    const upload = [...document.querySelectorAll<HTMLElement>("main .g button")].find(
+      (b) => b.textContent?.trim() === "Use my wall photo",
+    );
+    const opened = performance.now();
+    upload?.click();
+    await drawn();
+    await drawn();
+    const heard = new Promise((resolve) => (ear.onmessage = resolve));
+    const other = new BroadcastChannel(channel);
+    other.postMessage({ from: "the tab" });
+    await heard;
+    ear.close();
+    other.close();
+    return { opened: opened - added, heard: performance.now() - opened };
+  }, CHANNEL);
+  expect(waited.opened).toBeLessThan(300);
+  expect(waited.heard).toBeLessThan(300);
+  const wallSelect = page.getByRole("combobox", { name: "Wall" });
+  await expect(wallSelect).toHaveValue("new");
+  await page.waitForTimeout(600);
+  await wallSelect.selectOption("sample");
+  await page.waitForTimeout(600);
+
+  const prints = await storedPrints(page);
+  expect(prints.map((p) => p.w)).toEqual([24]);
+  expect(await storedKeys(page)).toEqual([`art:${prints[0]?.id}`, "current"]);
+  await expect(frameF(page)).toBeVisible();
+  await expect.poll(() => pictureSizes(planner(page).locator(".wf-art-img"))).toEqual([[300, 450]]);
 });
 
 /** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-full-layout} */

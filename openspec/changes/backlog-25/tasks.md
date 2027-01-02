@@ -27,12 +27,16 @@ Write every test of 2.1 to 2.5 first, on today's code, and run each. All but the
 - [x] 2.5 BL-226 — failing e2e in `e2e/extension-try.spec.ts`, twice: the tab in the upload step from the sample room, left by "Sample room"; the tab in "Change photo" on a saved photo, left by "Back to my photo". Before it is left, "Add to my layout" in the panel. The tab shows the print with its picture; gap 2 in the tab; both pages show both, also after a reload, and the `art:` key is stored ({@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-print-added-while-the-other-page-is-in-a-photo-step}). A guard, passes today: both on a saved photo, the tab in "Change photo", the print added in the panel, then "Sample room" in the tab: no print in either page, the photo still stored ({@link openspec/specs/gallery-wall-extension/spec.md#scenario-to-the-sample-room-after-a-print-was-added-to-the-photo-wall})
 - [x] 2.6 BL-248 — `apps/extension/src/use-wall.ts`: the failed read in `load` and the reducer's action, until 2.1 passes
 - [x] 2.7 BL-247, BL-228, BL-230, BL-226 — `loadNewer` in `use-wall.ts` and `savedPhoto` in `saved-wall.ts` as in Decision 6 with its traps, and the comments of Trap 9, until 2.2 to 2.5 and every other extension test pass. Run the three extension e2e files three times over: no flake
+- [x] 2.8 Review findings — failing e2e first, then `use-wall.ts`:
+  - A refused read of the other page's "Add" while a new photo's smaller copy is being made: the save is given up and the print stays stored ({@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall})
+  - "Add", an older save of the other page over it, and a photo step opened inside 300 ms: the print is stored again ({@link openspec/specs/gallery-wall-extension/spec.md#requirement-the-panel-and-the-tab-show-one-wall})
+  - Guard: after one refused read, selecting a frame brings the other page's wall ({@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-saved-wall-cannot-be-read-again})
 
 ## 3. Verify, delete, review, archive, ship
 
 - [x] 3.1 pnpm fix, pnpm test, and the full e2e suite
 - [x] 3.2 docs/backlog.md: delete shipped BL-226, BL-228, BL-230, BL-247 and BL-248. BL-249 to BL-253 stay
-- [ ] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
+- [x] 3.3 /code-review high in a fresh subagent; fix, log the rest as new BL items
 - [ ] 3.4 archive (/opsx:archive flow, no Tracker), then by hand in `openspec/specs/gallery-wall-extension/spec.md`:
   - Behavior, "After a write the page posts on the channel": "unless it has a change of its own waiting or a photo flow open" (the read is now owed); "A read that ends while a write of this page is under way, or after one failed meanwhile, is not shown" (nor while a change waits or a photo step is open); the third exception, a waiting change that alters nothing saved, goes
   - Behavior, "`save` follows the last write": after a read that failed with a wall on screen it is `unknown`, or stays `failed`

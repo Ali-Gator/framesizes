@@ -5,6 +5,7 @@ import { type BrowserContext, chromium, expect, type Page, test as base } from "
 
 import { CHANNEL, JOURNAL } from "../apps/extension/src/store";
 import { holdRender } from "./fixtures/hold-render";
+import { refuseReads } from "./fixtures/refuse-reads";
 import { stopHearing } from "./fixtures/stop-hearing";
 import { wallDelete, wallGet, wallHandle, wallPut } from "./fixtures/wall-db";
 import { markPhoto, scalePhoto, storedWall } from "./fixtures/wall-photo";
@@ -958,18 +959,7 @@ test("a wall that cannot be read again stays on screen with its added frame", as
   await expect(frames).toHaveCount(6);
   await settle(tab);
 
-  const reads = await tab.evaluateHandle(() => {
-    const reads = { refuse: true, refused: 0 };
-    const { transaction } = IDBDatabase.prototype;
-    IDBDatabase.prototype.transaction = function (...args) {
-      if (reads.refuse && args[1] === "readonly") {
-        reads.refused += 1;
-        throw new DOMException("Blocked", "UnknownError");
-      }
-      return transaction.apply(this, args);
-    };
-    return reads;
-  });
+  const reads = await refuseReads(tab);
   await otherPageSaved(tab);
   await expect.poll(() => reads.evaluate((r) => r.refused)).toBeGreaterThan(0);
   // The refusal is counted before its result is drawn.
@@ -985,6 +975,36 @@ test("a wall that cannot be read again stays on screen with its added frame", as
   await expect.poll(() => storedGap(tab)).toBe(2);
   expect(await storedAdded(tab)).toEqual(added);
   await expect(saved).toBeVisible();
+});
+
+/** {@link openspec/specs/gallery-wall-extension/spec.md#scenario-the-saved-wall-cannot-be-read-again} */
+test("after a wall that could not be read, selecting a frame brings the other page's wall", async ({
+  context,
+  extensionId,
+}) => {
+  const tab = await open(context, extensionId, "tab");
+  await setGap(tab, "1");
+  await expect.poll(() => storedGap(tab)).toBe(1);
+  await settle(tab);
+  // The other page's save, not heard of here yet.
+  const wall = await storedWall(tab);
+  await wallPut(tab, "current", { ...wall, planner: { ...wall?.planner, gap: 2 } });
+  const reads = await refuseReads(tab);
+  await otherPageSaved(tab);
+  await expect.poll(() => reads.evaluate((r) => r.refused)).toBe(1);
+  await settle(tab);
+  await reads.evaluate((r) => (r.refuse = false));
+  await expect(gap(tab)).toHaveValue("1");
+
+  // Changes nothing saved, yet the read still owed follows.
+  const frame = planner(tab).locator(".wf-hit").last();
+  await expect(frame).toHaveAttribute("aria-pressed", "false");
+  await frame.dispatchEvent("pointerdown", { button: 0 });
+  await frame.dispatchEvent("click");
+  await settle(tab);
+  await expect(frame).toHaveAttribute("aria-pressed", "true");
+  await expect(gap(tab)).toHaveValue("2");
+  expect(await storedGap(tab)).toBe(2);
 });
 
 /** A function in the page that types a gap at once, for steps that must fit in 300 ms. */

@@ -14,7 +14,7 @@ A page in a photo step SHALL NOT show the other page's wall, a print added there
 
 When the page's own save fails, it SHALL keep its unsaved wall on screen under the warning, and SHALL NOT replace it with a wall the other page saved while that save was running.
 
-When the saved wall cannot be read again, a page that already shows a wall SHALL keep it on screen, with its added frames and their pictures, and SHALL NOT show the default wall. It SHALL NOT claim that the wall is saved: with no save failed neither line shows, and a warning that shows SHALL stay. The page SHALL read the wall again after its next save, or when the other page saves.
+When the saved wall cannot be read again, a page that already shows a wall SHALL keep it on screen, with its added frames and their pictures, and SHALL NOT show the default wall. It SHALL NOT claim that the wall is saved: with no save failed neither line shows, and a warning that shows SHALL stay. The page SHALL read the wall again after its next save, or when the other page saves. When it is a print added in the other page that cannot be read, a save of this page still running SHALL be given up as when it can be read, so that it does not take the print off the stored wall.
 
 #### Scenario: A gap set in the tab reaches the panel
 
@@ -110,7 +110,7 @@ When the saved wall cannot be read again, a page that already shows a wall SHALL
 
 "Sample room" SHALL lay the template out in the sample room and keep any saved wall photo with its scale, one the other page saved meanwhile included. "My wall photo" SHALL return to the saved photo, or to a newer one scaled on this page while its save is still running, and lay the template out on it. With neither, it SHALL open the upload step.
 
-"Sample room" picked in the upload step, before a photo is picked there, only leaves the step: the layout stays as it was. When the other page has saved meanwhile, the page then shows that wall, on its photo if it is on one ("The panel and the tab show one wall").
+"Sample room" picked in the upload step, before a photo is picked there, only leaves the step: the layout stays as it was. When the other page has saved meanwhile, the page then shows that wall, on its photo if it is on one ("The panel and the tab show one wall"). In the same way, "My wall photo" picked in "Change photo" with the layout unchanged shows the sample room when the other page has switched to it meanwhile; picked again, it stays on the photo.
 
 #### Scenario: To the sample room and back
 

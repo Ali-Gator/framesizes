@@ -143,7 +143,10 @@ export function useWall() {
   const owed = useRef(false);
   /** Set while the last save is a failed one, to a new object each time. */
   const failure = useRef<object | null>(null);
-  /** Bumped on every wall shown: a write that started before one is stale, and dropped if it can be. */
+  /**
+   * Bumped on every wall shown, and on an "Add" of the other page that could not be read: a write
+   * that started before is stale, and dropped if it can be.
+   */
   const loads = useRef(0);
   /** Bumped on every write: one still making a smaller copy gives way to a newer one. */
   const writes = useRef(0);
@@ -190,7 +193,7 @@ export function useWall() {
    * Reads the saved wall and shows it, unless a write here is under way or has failed meanwhile: the
    * read is then owed. The other page's "Add" (`added`) wins over those. An `owed` read, of a wall
    * the other page saved, also gives way to a change waiting here and to a photo step. A read that
-   * fails leaves the wall on screen, and is owed.
+   * fails leaves the wall on screen, and is owed; an `added` one still gives up a write under way.
    */
   const load = useCallback(
     async (kind: "plain" | "added" | "owed" = "plain") => {
@@ -223,6 +226,9 @@ export function useWall() {
       // The wall on screen stays: the stored one is read after the next save (BL-248).
       if (!read && applied.current) {
         owed.current = true;
+        // As when it is read: a save under way would take the new print off the stored wall. It is
+        // given up, and its `finally` reads again.
+        if (kind === "added") loads.current += 1;
         send({ type: "unread" });
         return;
       }
@@ -433,20 +439,19 @@ export function useWall() {
    * Another page wrote: read its wall. In a photo step, or with a change of this page's own still to
    * write, the read is owed: it follows the next save here, whether or not that had anything to save.
    * - "Add" is written at the click (`added`), so it is later than a change waiting here and wins.
-   * - What waits right after an "Add" here is written again, so an older write of the other page
-   *   does not take the print off the wall.
+   * - What waits right after an "Add" here, a photo step opened since included, is written again, so
+   *   an older write of the other page does not take the print off the wall.
    * {@link openspec/specs/gallery-wall-extension/spec.md#scenario-a-change-waiting-in-the-tab-when-the-print-is-added}
    */
   const loadNewer = useCallback(
     (added = false) => {
-      if (inFlow(current.current)) {
-        owed.current = true;
+      const waiting = pending.current?.planner;
+      if (!added && waiting?.added.some((a) => a.id === justAdded.current)) {
+        overtaken.current = true;
         return;
       }
-      const waiting = pending.current?.planner;
-      if (waiting && !added) {
-        if (waiting.added.some((a) => a.id === justAdded.current)) overtaken.current = true;
-        else owed.current = true;
+      if (inFlow(current.current) || (waiting && !added)) {
+        owed.current = true;
         return;
       }
       clearTimeout(pending.current?.timer);
